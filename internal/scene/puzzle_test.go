@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/noxer/worlds/internal/input"
@@ -189,5 +190,73 @@ func TestStuckCrateResets(t *testing.T) {
 	h.runUntil("leaving", 200, func() bool { return h.e.fade == 0 })
 	if crate.pos != cell(12, 6) {
 		t.Fatalf("the crate left its plate: %v", crate.pos)
+	}
+}
+
+// TestNotShutInTheBackRoom: the crate pushed past the plate, the party
+// went in while one of them held the plate down, and after the fight the
+// doors shut behind them. The lever inside opens them again.
+func TestNotShutInTheBackRoom(t *testing.T) {
+	h := newBattleHarness(t)
+	for _, n := range h.e.npcs { // the bandits are beaten
+		if n.enemy != "" && !n.Pos.Map.IsMain() {
+			h.e.story.SetFlag(defeatedFlag(n), true)
+			n.active, n.defeated = false, true
+		}
+	}
+	crate, door := h.e.puzzle.byKey["cellar/crate_1"], h.e.puzzle.byKey["cellar/door_2b"]
+	h.e.moveBlock(crate, cell(14, 6)) // past the plate, into the corner
+	h.e.party.PlaceAll(cell(6, 4), world.Right)
+	h.tick(input.Frame{})
+	if door.on {
+		t.Fatal("the doors are open with nothing on the plate")
+	}
+	h.walk(input.Right)
+	if h.leader().Pos != cell(6, 4) {
+		t.Fatalf("walked through a shut door to %v", h.leader().Pos)
+	}
+	// The lever by the doors, from below.
+	h.e.party.PlaceAll(cell(6, 2), world.Up)
+	h.tick(input.Frame{})
+	h.press(input.Confirm)
+	if !door.on {
+		t.Fatal("the lever inside doesn't open the doors")
+	}
+	h.e.party.PlaceAll(cell(6, 4), world.Right)
+	h.tick(input.Frame{})
+	h.walkTo(input.Right, input.Right)
+	if h.leader().Pos != cell(8, 4) {
+		t.Fatalf("still shut in: at %v", h.leader().Pos)
+	}
+}
+
+// TestWedgedCrate: a crate that can no longer reach its plate says so when
+// bumped; one that still can doesn't.
+func TestWedgedCrate(t *testing.T) {
+	h := newBattleHarness(t)
+	crate := h.e.puzzle.byKey["cellar/crate_1"]
+	for _, c := range []struct {
+		at     world.Pos
+		wedged bool
+	}{
+		{crate.home, false},
+		{cell(13, 6), false}, // next to the plate, on the wall: push it left
+		{cell(12, 6), false}, // on it
+		{cell(14, 1), true},  // a corner
+		{cell(14, 6), true},  // the corner past the plate
+		{cell(10, 1), true},  // along the top wall: never back down
+	} {
+		h.e.moveBlock(crate, c.at)
+		if got := h.e.wedged(crate); got != c.wedged {
+			t.Errorf("crate at %v: wedged %v, want %v", c.at, got, c.wedged)
+		}
+	}
+	// Bumped in the corner, it says how to get it back.
+	h.e.moveBlock(crate, cell(14, 1))
+	h.e.party.PlaceAll(cell(13, 1), world.Right)
+	h.tick(input.Frame{})
+	h.walk(input.Right)
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Leave, and it'll be back") {
+		t.Fatalf("bumping the wedged crate: notice %+v", h.e.notice)
 	}
 }

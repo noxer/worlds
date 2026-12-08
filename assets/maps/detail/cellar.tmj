@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 14,
+ "nextobjectid": 15,
  "tilesets": [
   {
    "firstgid": 1,
@@ -657,6 +657,25 @@
    "objects": [
     {
      "id": 1,
+     "name": "lever_2",
+     "type": "lever",
+     "x": 96,
+     "y": 32,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "target",
+       "type": "string",
+       "value": "door_2a,door_2b,door_2c"
+      }
+     ],
+     "gid": 295
+    },
+    {
+     "id": 2,
      "name": "hilde_crate",
      "type": "pickup",
      "x": 32,
@@ -680,7 +699,7 @@
      "gid": 90
     },
     {
-     "id": 2,
+     "id": 3,
      "name": "bandit_1",
      "type": "npc",
      "x": 48,
@@ -704,7 +723,7 @@
      "gid": 87
     },
     {
-     "id": 3,
+     "id": 4,
      "name": "door_2a",
      "type": "door",
      "x": 112,
@@ -713,11 +732,17 @@
      "height": 16,
      "rotation": 0,
      "visible": true,
-     "properties": [],
+     "properties": [
+      {
+       "name": "mode",
+       "type": "string",
+       "value": "any"
+      }
+     ],
      "gid": 300
     },
     {
-     "id": 4,
+     "id": 5,
      "name": "crate_1",
      "type": "block",
      "x": 160,
@@ -730,7 +755,7 @@
      "gid": 299
     },
     {
-     "id": 5,
+     "id": 6,
      "name": "bandit_2",
      "type": "npc",
      "x": 48,
@@ -754,7 +779,7 @@
      "gid": 112
     },
     {
-     "id": 6,
+     "id": 7,
      "name": "door_2b",
      "type": "door",
      "x": 112,
@@ -763,11 +788,17 @@
      "height": 16,
      "rotation": 0,
      "visible": true,
-     "properties": [],
+     "properties": [
+      {
+       "name": "mode",
+       "type": "string",
+       "value": "any"
+      }
+     ],
      "gid": 300
     },
     {
-     "id": 7,
+     "id": 8,
      "name": "bandit_3",
      "type": "npc",
      "x": 80,
@@ -791,7 +822,7 @@
      "gid": 112
     },
     {
-     "id": 8,
+     "id": 9,
      "name": "door_2c",
      "type": "door",
      "x": 112,
@@ -800,11 +831,17 @@
      "height": 16,
      "rotation": 0,
      "visible": true,
-     "properties": [],
+     "properties": [
+      {
+       "name": "mode",
+       "type": "string",
+       "value": "any"
+      }
+     ],
      "gid": 300
     },
     {
-     "id": 9,
+     "id": 10,
      "name": "plate_1",
      "type": "plate",
      "x": 192,
@@ -823,7 +860,7 @@
      "gid": 297
     },
     {
-     "id": 10,
+     "id": 11,
      "name": "door_1",
      "type": "door",
      "x": 128,
@@ -836,7 +873,7 @@
      "gid": 300
     },
     {
-     "id": 11,
+     "id": 12,
      "name": "lever_1",
      "type": "lever",
      "x": 48,
@@ -855,7 +892,7 @@
      "gid": 295
     },
     {
-     "id": 12,
+     "id": 13,
      "name": "entrance",
      "type": "spawn",
      "x": 112,
@@ -873,7 +910,7 @@
      ]
     },
     {
-     "id": 13,
+     "id": 14,
      "name": "exit",
      "type": "warp",
      "x": 112,
