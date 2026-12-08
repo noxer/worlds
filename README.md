@@ -7,6 +7,8 @@ plus placeholder tiles drawn for this project (`assets/tiles/worlds.png`).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
+Play it in the browser: https://noxer.github.io/worlds/ (built from `main` by the Pages workflow).
+
 ## Running
 
 ```sh

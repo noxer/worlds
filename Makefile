@@ -1,4 +1,6 @@
 WEB_OUT ?= build/web
+# Extra flags for the browser build (the Pages workflow strips symbols).
+WEB_FLAGS ?=
 
 .PHONY: run test web serve
 
@@ -12,7 +14,7 @@ test:
 # Browser build: build/web contains everything a static web server needs.
 web:
 	mkdir -p $(WEB_OUT)
-	GOOS=js GOARCH=wasm go build -o $(WEB_OUT)/worlds.wasm ./cmd/worlds
+	GOOS=js GOARCH=wasm go build $(WEB_FLAGS) -o $(WEB_OUT)/worlds.wasm ./cmd/worlds
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" $(WEB_OUT)/
 	cp web/index.html $(WEB_OUT)/
 

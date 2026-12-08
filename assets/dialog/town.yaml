@@ -117,6 +117,11 @@ smith:
       speaker: Hilde
       lines:
         - Mind the anvil. The new hammer rings like a bell, by the way.
+        - For you, the forge is open. Blades, a bow, a spear, and something to keep the bandits' knives off you.
+      choices:
+        - text: Show us what you have.
+          do: shop forge
+        - text: Another time.
 
 lina:
   start: main
@@ -126,3 +131,60 @@ lina:
       lines:
         - Busy day! Square in the morning, Hilde's at noon, the pond after.
         - Same every day. You could set a clock by me.
+
+inn_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "THE SLEEPING BEE  -  Beds, broth, and no questions."
+
+innkeeper:
+  start: main
+  nodes:
+    main:
+      speaker: Marta
+      lines:
+        - Welcome to the Sleeping Bee. A bed's five coins, breakfast included.
+      choices:
+        - text: A night's rest, please. (5 coins)
+          if: [item coin 5]
+          effects: [take coin 5]
+          do: rest
+          next: sleep
+        - text: We can't afford it.
+          if: ["!item coin 5"]
+          next: broke
+        - text: Not tonight.
+    sleep:
+      speaker: Marta
+      lines:
+        - Sleep well. I'll knock at seven.
+    broke:
+      speaker: Marta
+      lines:
+        - Then off with you, unless you fancy sleeping in the hay. Come back when your purse is heavier.
+
+store_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "BROOKHAVEN STORES  -  Tonics, salts, cakes. We buy too."
+
+shopkeeper:
+  start: main
+  nodes:
+    main:
+      speaker: Oskar
+      lines:
+        - Come in, come in. Tonics for the road, cakes for the soul. Buying or selling?
+      choices:
+        - text: Let's trade.
+          do: shop store
+        - text: Just looking.
+          next: bye
+    bye:
+      speaker: Oskar
+      lines:
+        - Look all you like. Touching is free too, mostly.

@@ -3,6 +3,7 @@ package scene
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 
@@ -37,6 +38,9 @@ func (e *Explore) Snapshot() (save.State, error) {
 	}
 	st.Flags, st.Items = e.story.Flags(), e.story.Items()
 	st.Blocks = e.puzzleBlocks()
+	st.Wounds = maps.Clone(e.wounds)
+	st.XP = maps.Clone(e.xp)
+	st.Gear = cloneGear(e.gear)
 	ids := make([]infra.ID, 0, len(e.visited))
 	for id := range e.visited {
 		ids = append(ids, id)
@@ -101,6 +105,9 @@ func (e *Explore) Restore(st save.State) error {
 	e.story.Restore(st.Flags, st.Items)
 	e.applyDefeated()
 	e.restorePuzzles(st.Blocks)
+	e.wounds = maps.Clone(st.Wounds)
+	e.xp = maps.Clone(st.XP)
+	e.gear = cloneGear(st.Gear)
 	e.restorePickups()
 	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
 	e.nearLines, e.ranks = nil, nil
@@ -143,4 +150,15 @@ func (e *Explore) placeName() string {
 		}
 	}
 	return "the world"
+}
+
+func cloneGear(g map[string]map[string]string) map[string]map[string]string {
+	if g == nil {
+		return nil
+	}
+	out := make(map[string]map[string]string, len(g))
+	for k, v := range g {
+		out[k] = maps.Clone(v)
+	}
+	return out
 }

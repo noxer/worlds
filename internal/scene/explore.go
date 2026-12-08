@@ -89,8 +89,12 @@ type Explore struct {
 	pendingNotice string                        // shown when the fade is over
 	story         *story.State                  // flags and items (see storystate.go)
 	puzzle        puzzles                       // levers, plates, blocks, doors (see puzzle.go)
+	wounds        map[string]int                // hit points missing, by member (see health.go)
+	xp            map[string]int                // experience, by member (see levels.go)
+	gear          map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
 	pickups       []*pickup                     // things to take (see pickup.go)
 	items         map[string]story.Item         // the kinds of items, by id
+	shops         map[string]story.Shop         // the shops, by id
 	quests        quest.Book                    // the quests (see questlog.go)
 	toasts        []toast                       // banners waiting to be shown; the first is on show
 	toastAge      int                           // ticks the first banner has been shown
@@ -127,6 +131,7 @@ type ExploreConfig struct {
 	Saves   save.Store            // where the menu saves and loads (nil: no saving)
 	Combat  *combat.Rules         // the rules of fights (nil: enemies just stand there)
 	Items   map[string]story.Item // the kinds of items, by id
+	Shops   map[string]story.Shop // the shops, by id
 	Quests  quest.Book            // the quests
 }
 
@@ -144,6 +149,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		combat:  cfg.Combat,
 		story:   story.New(),
 		items:   cfg.Items,
+		shops:   cfg.Shops,
 		quests:  cfg.Quests,
 		crowd:   newCrowd(),
 

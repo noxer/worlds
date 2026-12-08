@@ -945,7 +945,9 @@ When riding, the whole party rides.
 
 The world comes from the seed, and nothing in it can be changed yet, so a
 save is small: the clock, the party (members by name, leader first; where
-the leader stands, facing, riding) and the places visited. NPCs, trains,
+the leader stands, facing, riding) and the places visited; and the story
+(flags, items), crates moved, and each member's missing hit points,
+experience and gear. NPCs, trains,
 the crowd and the light follow from the clock. A save names the world's
 seed; one from another world is refused. Saves are versioned JSON
 (`save.Version`); a save of another version is refused rather than
@@ -983,8 +985,11 @@ inventory, quest journal, world map, save/load.
 - **Abilities are data** (`assets/combat.yaml`): action points, range in
   steps, whether a line of sight is needed (a straight line on the grid,
   blocked by solid tiles), damage, push. So far: Strike (next to the
-  target), Shot (2 to 6 steps, in sight), Shove (moves the target a tile
-  straight away; it only hurts if there is no room). Stats per kind in the
+  target), Thrust (1 to 2 steps, in sight: a spear over a friend's
+  shoulder), Throw (2 to 4, in sight), Shot (2 to 6, in sight), Shove
+  (moves the target a tile straight away; it only hurts if there is no
+  room). Each party member has a role: Ari strikes and throws, Bryn
+  shoots, Cato thrusts, Dagny is the sturdiest and throws. Stats per kind in the
   same file: the party's members by name, enemies by kind.
 - **AI:** the best ability it can use from where it stands (a kill first),
   else the nearest tile it can use one from, else closer to the nearest
@@ -992,7 +997,8 @@ inventory, quest journal, world map, save/load.
 - **In the game:** enemies are NPCs with an `enemy` property, in plain
   sight on the map; a fight starts when one sees the party (5 steps, with
   a line of sight) or the party walks into one, with the enemies within 10
-  tiles and every party member. The `Battle` scene goes on top of the
+  tiles and every party member, who gather round the leader (the free tiles
+  nearest it, those towards the enemy first). The `Battle` scene goes on top of the
   exploration scene, on the same map: the camera holds on the middle of
   the fight, other NPCs are bystanders nobody can stand on. Arrows move a
   tile cursor, Menu cycles the action (Move, the member's abilities, End),
@@ -1250,6 +1256,45 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 
    Step 8 is done: a first quest uses talk, exploring, puzzles, a fight
    and a reward. Next is to judge how it plays and widen what is thin.
+9. Rewards that matter: what the party earns is worth something, and it
+   grows.
+   0. **done:** the fight's feel, after playing the first quest (hard to
+      reach the enemies): a role each in the party (Cato's spear reaches 2
+      tiles, Ari and Dagny can throw), a step more movement, a three-tile
+      opening into the cellar's back room, and the party gathering round
+      its leader when a fight starts instead of staying strung out in its
+      marching line. The cellar fight now takes about 3 rounds instead of
+      6, with more health left;
+   1. **done:** health carries over between fights (`scene/health.go`;
+      the save keeps what each member is missing); the fallen get up with
+      1 HP after a win; the Sleeping Bee, an inn in Brookhaven (5 coins a
+      night, healed by 07:00, the dialog action `rest`); Camp in the menu
+      (8 hours, at least half health, outdoors and with no enemy near); a
+      defeat wakes the party at the inn, a quarter of its coins gone; HP
+      on the party screen. Decisions: `docs/decisions/step-9.md`;
+   2. **done:** usable items: `use: {heal, revive}` in `items.yaml` (honey
+      cake, herb tonic, smelling salts); the menu's Items page uses one on
+      a member; in a fight the bar's Items (1 AP, oneself or a friend
+      next to one; `combat.Treatment`); the bar wraps on narrow screens;
+   3. **done:** shops (`assets/shops.yaml`, `scene/shop.go`, opened by the
+      dialog action `shop <id>`): buy at an item's `price`, sell anything
+      priced for half; Brookhaven Stores (Oskar; `tools/art/store.py`).
+      Hilde's forge comes with equipment (5);
+   4. **done:** experience and levels (`scene/levels.go`,
+      `combat.LevelAt`, `Rules.AtLevel`): enemies are worth `xp` and
+      `coins`; every member gets the whole XP of a fight won; levels at
+      10, 30, 60, 100, ... XP; a level adds the member's `growth` in HP,
+      and power (+1 damage per hit) every second level; only XP is saved;
+      banners for levels gained, levels on the party screen;
+   5. **done:** equipment (`scene/equipment.go`; `equip` in `items.yaml`):
+      a weapon (power) and an armour (guard: damage off every hit taken,
+      at least 1 still lands; some add HP) per member, some fitting only
+      some members; worn items leave the bag; the menu's Gear page;
+      Hilde's Forge (a shop) after her quest; saved.
+
+   Step 9 is done: fights pay XP and coins, which buy healing and gear,
+   and the party grows. Decisions made along the way are in
+   `docs/decisions/step-9.md`.
 
 ## Asset delivery
 

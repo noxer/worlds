@@ -49,6 +49,13 @@ type State struct {
 
 	// Puzzle blocks moved from where they started: "<map>/<name>" to x, y.
 	Blocks map[string][2]int64 `json:"blocks,omitempty"`
+	// Wounds is the hit points each member of the party is missing, by
+	// name (members at full health are left out).
+	Wounds map[string]int `json:"wounds,omitempty"`
+	// XP is each member's experience, by name.
+	XP map[string]int `json:"xp,omitempty"`
+	// Gear is what each member wears: member -> slot -> item.
+	Gear map[string]map[string]string `json:"gear,omitempty"`
 }
 
 // Encode returns s as JSON.
