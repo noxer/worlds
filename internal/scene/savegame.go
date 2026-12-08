@@ -42,6 +42,13 @@ func (e *Explore) Snapshot() (save.State, error) {
 	st.XP = maps.Clone(e.xp)
 	st.Gear = cloneGear(e.gear)
 	st.Inn = string(e.inn)
+	st.InnInstance = e.innInst
+	if e.hasInnBack {
+		st.InnBack = &[2]int64{e.innBack.X, e.innBack.Y}
+	}
+	if e.hasBack {
+		st.Back = &[2]int64{e.back.X, e.back.Y}
+	}
 	st.Wild = e.wildSave()
 	ids := make([]infra.ID, 0, len(e.visited))
 	for id := range e.visited {
@@ -111,10 +118,18 @@ func (e *Explore) Restore(st save.State) error {
 	e.xp = maps.Clone(st.XP)
 	e.gear = cloneGear(st.Gear)
 	e.inn = world.MapID(st.Inn)
+	e.innInst = st.InnInstance
+	e.hasInnBack, e.hasBack = st.InnBack != nil, st.Back != nil
+	if st.InnBack != nil {
+		e.innBack = world.Pos{Map: world.Main, X: st.InnBack[0], Y: st.InnBack[1]}
+	}
+	if st.Back != nil {
+		e.back = world.Pos{Map: world.Main, X: st.Back[0], Y: st.Back[1]}
+	}
 	e.wildBeaten = maps.Clone(st.Wild)
 	kept := e.npcs[:0] // the wild groups are placed afresh
 	for _, n := range e.npcs {
-		if n.wild == "" {
+		if n.wild == "" && !n.keeper {
 			kept = append(kept, n)
 		}
 	}

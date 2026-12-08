@@ -81,20 +81,27 @@ func ticksTo(c sim.Clock, hour int) int64 {
 	return wait*sim.TicksPerMinute - c.Ticks()%sim.TicksPerMinute
 }
 
-// lastInn is the inn (its detail map) the party last slept at, where a
-// defeat ends; Brookhaven's before any other.
-func (e *Explore) lastInn() world.MapID {
+// lastInn is the inn (its detail map, and instance for a generated
+// village's) the party last slept at, where a defeat ends; Brookhaven's
+// before any other.
+func (e *Explore) lastInn() world.MapRef {
 	if e.inn != "" {
-		if _, ok := e.w.Spawn(e.inn, innBed); ok {
-			return e.inn
+		if _, ok := e.w.Spawn(e.inn, innBed); ok && (e.innInst == 0 || e.hasInnBack) {
+			return world.MapRef{Template: e.inn, Instance: e.innInst}
 		}
 	}
-	return innMap
+	return world.Detail(innMap)
 }
 
-// innName is an inn's name (its map property "inn").
-func (e *Explore) innName(inn world.MapID) string {
-	if n := e.w.TemplateProps(inn).String("inn"); n != "" {
+// innName is an inn's name (its map property "inn"; a generated village's
+// own).
+func (e *Explore) innName(inn world.MapRef) string {
+	if inn.Instance != 0 && e.hasInnBack {
+		if s, ok := e.villageAt(e.innBack); ok {
+			return e.villageInnName(s)
+		}
+	}
+	if n := e.w.TemplateProps(inn.Template).String("inn"); n != "" {
 		return n
 	}
 	return "the inn"
@@ -103,16 +110,25 @@ func (e *Explore) innName(inn world.MapID) string {
 // sleepAtInn passes the night at an inn: the party wakes in its bed in the
 // morning, healed. note is shown when it wakes ("" for the inn's own
 // morning line).
-func (e *Explore) sleepAtInn(inn world.MapID, note string) {
+func (e *Explore) sleepAtInn(inn world.MapRef, note string) {
 	e.healAll()
-	e.inn = inn
+	if inn.Instance != 0 && inn != (world.MapRef{Template: e.inn, Instance: e.innInst}) {
+		// A generated village's inn: its way out is the door the party
+		// came in by.
+		e.innBack, e.hasInnBack = e.back, e.hasBack
+	}
+	if inn.Instance != 0 {
+		e.back, e.hasBack = e.innBack, e.hasInnBack // waking there after a defeat
+	}
+	e.inn, e.innInst = inn.Template, inn.Instance
 	e.clock.AdvanceTicks(ticksTo(e.clock, innMorning))
 	if note == "" {
-		note = e.w.TemplateProps(inn).String("morning")
+		note = e.w.TemplateProps(inn.Template).String("morning")
 	}
 	to, facing := e.home, world.Down
-	if s, ok := e.w.Spawn(inn, innBed); ok {
+	if s, ok := e.w.Spawn(inn.Template, innBed); ok {
 		to = s.Pos
+		to.Map = inn
 		if s.HasFacing {
 			facing = s.Facing
 		}
@@ -182,9 +198,9 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 		switch {
 		case a == "rest":
 			// At the inn the party is in (a map with a bed).
-			inn := e.party.Leader().Pos.Map.Template
-			if _, ok := e.w.Spawn(inn, innBed); !ok {
-				inn = innMap
+			inn := e.party.Leader().Pos.Map
+			if _, ok := e.w.Spawn(inn.Template, innBed); !ok {
+				inn = world.Detail(innMap)
 			}
 			e.sleepAtInn(inn, "")
 		case strings.HasPrefix(a, "shop "):

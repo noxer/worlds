@@ -69,8 +69,8 @@ func TestReachability(t *testing.T) {
 	inGreyfell := map[world.MapID]bool{"kettle": true, "supplies": true, "mine_1": true, "mine_2": true, "cave": true}
 	var goals []world.Pos
 	for _, id := range w.Templates() {
-		if w.TemplateProps(id).String("vehicle") != "" {
-			continue // vehicle interiors are reached by boarding
+		if w.TemplateProps(id).String("vehicle") != "" || w.TemplateProps(id).Bool("generated") {
+			continue // vehicle interiors are reached by boarding, generated villages' by their doors
 		}
 		g := firstWalkable(t, w, world.Pos{Map: world.Detail(id)}, 64)
 		if inGreyfell[id] {

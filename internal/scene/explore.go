@@ -47,6 +47,7 @@ type NPC struct {
 	enemy    string       // the kind of enemy it is (combat rules); "": no enemy
 	defeated bool         // beaten in a fight: gone
 	wild     string       // a group in the wild: its cell (see wild.go)
+	keeper   bool         // a generated inn's or shop's keeper (see villages.go)
 	path     []nav.Move
 	wait     int
 }
@@ -94,15 +95,21 @@ type Explore struct {
 	xp            map[string]int                // experience, by member (see levels.go)
 	gear          map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
 	inn           world.MapID                   // the inn last slept at (see health.go)
-	wildBeaten    map[string]int64              // wild groups beaten, by cell: when (see wild.go)
-	pickups       []*pickup                     // things to take (see pickup.go)
-	items         map[string]story.Item         // the kinds of items, by id
-	shops         map[string]story.Shop         // the shops, by id
-	sounds        Sounds                        // effects and music; nil: silence (see music.go)
-	musicMap      world.MapRef                  // the map the music was chosen for
-	quests        quest.Book                    // the quests (see questlog.go)
-	toasts        []toast                       // banners waiting to be shown; the first is on show
-	toastAge      int                           // ticks the first banner has been shown
+	innInst       uint64                        // its instance (a generated village's inn)
+	innBack       world.Pos                     // the way out of that inn, for a generated one
+	hasInnBack    bool
+	wildBeaten    map[string]int64   // wild groups beaten, by cell: when (see wild.go)
+	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
+	back          world.Pos          // where the way out of a generated interior leads
+	hasBack       bool
+	pickups       []*pickup             // things to take (see pickup.go)
+	items         map[string]story.Item // the kinds of items, by id
+	shops         map[string]story.Shop // the shops, by id
+	sounds        Sounds                // effects and music; nil: silence (see music.go)
+	musicMap      world.MapRef          // the map the music was chosen for
+	quests        quest.Book            // the quests (see questlog.go)
+	toasts        []toast               // banners waiting to be shown; the first is on show
+	toastAge      int                   // ticks the first banner has been shown
 	combat        *combat.Rules
 	pendingBattle *NPC       // an enemy that starts a fight on the next tick
 	camLock       *world.Pos // the camera stays on this tile (a fight) instead of the leader
@@ -203,6 +210,11 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			e.signs[o.Pos] = o.Props.String("dialog")
 		case "cart_stop":
 			cartStops = append(cartStops, o.Pos)
+		case "way_back":
+			if e.waysBack == nil {
+				e.waysBack = map[world.Pos]bool{}
+			}
+			e.waysBack[o.Pos] = true
 		case "pickup":
 			if err := e.addPickup(o); err != nil {
 				return nil, err
@@ -371,6 +383,7 @@ func (e *Explore) Update(ctx *Context) {
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
 	}
+	e.updateKeepers()
 	e.updateMusic()
 	if arrived || e.clock.Ticks()%20 == 0 {
 		e.lookOut()
@@ -389,6 +402,11 @@ func (e *Explore) Update(ctx *Context) {
 			e.warp = wp
 			e.sfx("door")
 			e.fade = fadeTicks
+			return
+		}
+		if e.isWayBack(leader.Pos) {
+			e.cancelPath()
+			e.leaveVillage()
 			return
 		}
 	}
@@ -420,6 +438,9 @@ func (e *Explore) bump(p world.Pos) {
 	}
 	if n := e.npcAt(p); n != nil && n.enemy != "" && e.combat != nil {
 		e.pendingBattle = n // walking into an enemy attacks it
+		return
+	}
+	if e.villageBump(p) {
 		return
 	}
 	if e.vehicleBump(p) {
@@ -689,6 +710,9 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 		return
 	}
 	if e.vehicleTalk(ctx, p) {
+		return
+	}
+	if e.villageTalk(ctx, p) {
 		return
 	}
 	id := ""
