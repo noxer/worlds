@@ -77,6 +77,7 @@ for y, row in enumerate(plan):
 m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
      "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
      "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,
+     "properties": [{"name": "music", "type": "string", "value": "mine"}],
      "tilesets": [{"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"},
                   {"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"}],
      "layers": [

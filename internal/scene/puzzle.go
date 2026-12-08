@@ -140,6 +140,7 @@ func (e *Explore) pullLever(l *piece) {
 	l.on = !l.on
 	e.story.SetFlag(leverFlag(l), l.on)
 	e.updatePuzzles()
+	e.sfx("lever")
 	e.say("Clunk.")
 }
 
@@ -153,6 +154,7 @@ func (e *Explore) tryLock(l *piece) {
 	}
 	name := e.itemName(l.keyItem)
 	if e.story.Count(l.keyItem) == 0 {
+		e.sfx("refuse")
 		e.say("Locked. It needs " + name + ".")
 		return
 	}
@@ -160,6 +162,7 @@ func (e *Explore) tryLock(l *piece) {
 		e.story.Take(l.keyItem, 1)
 	}
 	e.openLock(l)
+	e.sfx("unlock")
 	e.say("You unlock it with " + name + ".")
 }
 
@@ -178,6 +181,7 @@ func (e *Explore) pushBlock(b *piece, d world.Dir) bool {
 		return false
 	}
 	e.moveBlock(b, to)
+	e.sfx("crate")
 	return true
 }
 

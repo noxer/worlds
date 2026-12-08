@@ -12,6 +12,13 @@
  "tileheight": 16,
  "nextlayerid": 5,
  "nextobjectid": 15,
+ "properties": [
+  {
+   "name": "music",
+   "type": "string",
+   "value": "mine"
+  }
+ ],
  "tilesets": [
   {
    "firstgid": 1,

@@ -17,6 +17,11 @@
    "name": "title",
    "type": "string",
    "value": "The Greyfell Deep, lower level"
+  },
+  {
+   "name": "music",
+   "type": "string",
+   "value": "mine"
   }
  ],
  "tilesets": [

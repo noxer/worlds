@@ -62,6 +62,7 @@ func (e *Explore) pickupAt(pos world.Pos) *pickup {
 
 // take picks a pickup up.
 func (e *Explore) take(p *pickup) {
+	e.sfx("chest")
 	e.story.SetFlag(takenFlag(p), true)
 	e.story.Give(p.item, p.count)
 	e.w.SetBlocked(p.pos, false)

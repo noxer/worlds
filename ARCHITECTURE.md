@@ -1336,18 +1336,19 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    villages, and danger in the open country. Decisions:
    `docs/decisions/step-10.md`.
 11. Sound and music, all made by code (no recorded assets):
-   0. a synthesizer (package `synth`): oscillators, envelopes, noise,
-      pitch slides; sound effects described as data; songs as patterns
-      of notes for a few voices; rendered to PCM, deterministic and
-      tested without an audio device;
-   1. sound effects in the game (package `sound` wraps Ebitengine's
-      audio; the scene calls it through a small interface that is
-      silent in tests): steps, bumps, doors, levers, crates, chests,
-      menus and dialogs, the cart, and in fights hits, poison, stuns,
-      healing, falls, victory and defeat;
-   2. music: a tune for villages, the open country, the mine, fights and
-      the boss, chosen by where the party is, faded from one to the
-      next; Sound in the menu (music and effects on or off).
+   0. **done:** a synthesizer (package `synth`): oscillators, envelopes,
+      noise, pitch slides; sound effects as data; songs as patterns of
+      notes, played as an endless stream computed as it plays; tested
+      without an audio device;
+   1. **done:** sound effects (package `sound` wraps Ebitengine's audio;
+      the scene calls a `Sounds` interface, silent in tests): steps,
+      doors, levers, crates, locks, chests, coins, menus and dialogs, the
+      cart's hooves; in fights hits, shoves, poison, stuns, healing,
+      falls; jingles for victory, defeat, levels and quest news;
+   2. **done:** music: village, country, mine, fight and boss, chosen by
+      where the party is (detail maps: property "music"; bosses:
+      `boss: true`), faded over a second; Sound in the menu. Decisions:
+      `docs/decisions/step-11.md`.
 12. Life in the generated world: the generated villages and towns get
    something to do.
    0. an inn and a shop in generated villages and towns: prefabs whose

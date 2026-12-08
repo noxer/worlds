@@ -180,6 +180,7 @@ func (m *Menu) items() []menuItem {
 				ctx.Pop()
 				m.e.camp()
 			}},
+		m.soundItem(),
 		{text: "Save", off: m.store == nil, do: func(m *Menu, ctx *Context) { m.open(menuSave) }},
 		{text: "Load", off: m.store == nil, do: func(m *Menu, ctx *Context) { m.open(menuLoad) }},
 	}
@@ -187,6 +188,22 @@ func (m *Menu) items() []menuItem {
 		out = append(out, menuItem{text: "Quit", do: func(m *Menu, ctx *Context) { ctx.Quit() }})
 	}
 	return out
+}
+
+// switchable is sound that can be turned off.
+type switchable interface {
+	On() bool
+	SetOn(bool)
+}
+
+// soundItem is the menu's Sound entry: on or off.
+func (m *Menu) soundItem() menuItem {
+	sw, ok := m.e.sounds.(switchable)
+	if !ok {
+		return menuItem{text: "Sound: none", off: true}
+	}
+	text := map[bool]string{true: "Sound: on", false: "Sound: off"}[sw.On()]
+	return menuItem{text: text, about: "Music and sound effects.", do: func(m *Menu, ctx *Context) { sw.SetOn(!sw.On()) }}
 }
 
 // open switches to a page.
@@ -297,6 +314,7 @@ func (m *Menu) Update(ctx *Context) {
 	m.w, m.h = ctx.W, ctx.H
 	its := m.items()
 	if in.Pressed(input.Cancel) || in.Pressed(input.Menu) {
+		ctx.Play("back")
 		switch m.page {
 		case menuMain:
 			ctx.Pop()
@@ -312,6 +330,7 @@ func (m *Menu) Update(ctx *Context) {
 		return
 	}
 	step := func(d int) {
+		ctx.Play("move")
 		for range its {
 			m.cursor = (m.cursor + d + len(its)) % len(its)
 			if !its[m.cursor].off {
@@ -331,6 +350,7 @@ func (m *Menu) Update(ctx *Context) {
 			if p.In(r) && !its[i].off {
 				m.cursor = i
 				if its[i].do != nil {
+					ctx.Play("ok")
 					its[i].do(m, ctx)
 				}
 				return
@@ -346,6 +366,7 @@ func (m *Menu) Update(ctx *Context) {
 		}
 	}
 	if in.Pressed(input.Confirm) && m.cursor < len(its) && !its[m.cursor].off && its[m.cursor].do != nil {
+		ctx.Play("ok")
 		its[m.cursor].do(m, ctx)
 	}
 }

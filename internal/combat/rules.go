@@ -39,6 +39,8 @@ type Stats struct {
 	Abilities []AbilityID `yaml:"abilities"`
 	// Guard is taken off the damage of every hit on it (at least 1 lands).
 	Guard int `yaml:"guard"`
+	// Boss: a fight with it plays the boss music.
+	Boss bool `yaml:"boss"`
 	// What beating it is worth (enemies): experience, coins found, and
 	// items it leaves (item ids).
 	XP    int      `yaml:"xp"`

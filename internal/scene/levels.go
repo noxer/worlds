@@ -70,6 +70,7 @@ func (e *Explore) reward(kinds []string) string {
 				text = capitalize(strings.Join(gains, ", ")) + "."
 			}
 			e.toasts = append(e.toasts, toast{fmt.Sprintf("%s reaches level %d", m.Name, now), text})
+			e.sfx("fanfare")
 		}
 	}
 	var got []string

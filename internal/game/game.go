@@ -17,6 +17,7 @@ import (
 	"github.com/noxer/worlds/internal/save"
 	"github.com/noxer/worlds/internal/scene"
 	"github.com/noxer/worlds/internal/sim"
+	"github.com/noxer/worlds/internal/sound"
 	"github.com/noxer/worlds/internal/world"
 )
 
@@ -31,6 +32,7 @@ const (
 
 // Game implements ebiten.Game.
 type Game struct {
+	sound   *sound.Player // nil: no sound
 	input   input.State
 	stack   *scene.Stack
 	world   *world.World
@@ -72,9 +74,19 @@ func New(fsys fs.FS) (*Game, error) {
 		log.Printf("saving is off: %v", err)
 		saves = nil
 	}
+	// Sound: effects and music made by code (package sound); the game
+	// goes on silent without it.
+	var snd scene.Sounds
+	player, err := sound.New()
+	if err != nil {
+		log.Printf("sound is off: %v", err)
+	} else {
+		snd = player
+	}
 	explore, err := scene.NewExplore(scene.ExploreConfig{
 		World: c.World, Sheets: sheets, Dialogs: c.Dialogs, Party: party, Start: c.Start,
 		Clock: sim.NewClock(1, 8, 0), Infra: c.Infra, Saves: saves, Combat: c.Combat, Items: c.Items, Shops: c.Shops, Quests: c.Quests,
+		Sounds: snd,
 	})
 	if err != nil {
 		return nil, err
@@ -82,8 +94,9 @@ func New(fsys fs.FS) (*Game, error) {
 	// Build chunks around the party ahead of time, so fast travel never
 	// stalls a frame on generation.
 	c.World.StartStreaming(world.DefaultWorkers())
-	g := &Game{world: c.World, explore: explore, scale: 1}
+	g := &Game{world: c.World, explore: explore, scale: 1, sound: player}
 	g.stack = scene.NewStack(&g.input, explore)
+	g.stack.SetSounds(snd)
 	g.input.ToLogical = func(p image.Point) image.Point {
 		return image.Pt((p.X-g.offX)/g.scale, (p.Y-g.offY)/g.scale)
 	}
@@ -97,6 +110,9 @@ func (g *Game) Update() error {
 	t1 := time.Now()
 	g.input.Update()
 	g.stack.Update()
+	if g.sound != nil {
+		g.sound.Update()
+	}
 	if g.stack.Quitting() {
 		return ebiten.Termination
 	}

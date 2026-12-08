@@ -51,7 +51,7 @@ combatants:
   # Far out in the wild (more than 9 km from Brookhaven): raiders.
   raider:        {hp: 18, move: 4, ap: 3, init: 5, guard: 1, abilities: [strike, shove], xp: 12, coins: 6}
   raider_archer: {hp: 12, move: 4, ap: 3, init: 6, abilities: [shot], xp: 10, coins: 5}
-  lake_horror: {hp: 75, move: 3, ap: 3, init: 4, guard: 2, abilities: [claw, sweep, spit], xp: 50, coins: 40,
+  lake_horror: {hp: 75, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 
 default: {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike, shove]}

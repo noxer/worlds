@@ -98,6 +98,8 @@ type Explore struct {
 	pickups       []*pickup                     // things to take (see pickup.go)
 	items         map[string]story.Item         // the kinds of items, by id
 	shops         map[string]story.Shop         // the shops, by id
+	sounds        Sounds                        // effects and music; nil: silence (see music.go)
+	musicMap      world.MapRef                  // the map the music was chosen for
 	quests        quest.Book                    // the quests (see questlog.go)
 	toasts        []toast                       // banners waiting to be shown; the first is on show
 	toastAge      int                           // ticks the first banner has been shown
@@ -135,6 +137,7 @@ type ExploreConfig struct {
 	Combat  *combat.Rules         // the rules of fights (nil: enemies just stand there)
 	Items   map[string]story.Item // the kinds of items, by id
 	Shops   map[string]story.Shop // the shops, by id
+	Sounds  Sounds                // effects and music; nil: silence
 	Quests  quest.Book            // the quests
 }
 
@@ -153,6 +156,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		story:   story.New(),
 		items:   cfg.Items,
 		shops:   cfg.Shops,
+		sounds:  cfg.Sounds,
 		quests:  cfg.Quests,
 		crowd:   newCrowd(),
 
@@ -367,6 +371,7 @@ func (e *Explore) Update(ctx *Context) {
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
 	}
+	e.updateMusic()
 	if arrived || e.clock.Ticks()%20 == 0 {
 		e.lookOut()
 	}
@@ -382,6 +387,7 @@ func (e *Explore) Update(ctx *Context) {
 				e.cancelPath()
 			}
 			e.warp = wp
+			e.sfx("door")
 			e.fade = fadeTicks
 			return
 		}
@@ -497,6 +503,7 @@ func (e *Explore) tryStep(d world.Dir) bool {
 	to, ok := e.w.Neighbor(leader.Pos, d)
 	if b := e.pieceAt(to, pzBlock); ok && b != nil && !e.riding && e.pushBlock(b, d) {
 		e.party.Step(e.w, d, to, e.ticksFor) // after the crate
+		e.sfx("step")
 		return true
 	}
 	if !ok || !e.walkable(to) {
@@ -514,6 +521,7 @@ func (e *Explore) tryStep(d world.Dir) bool {
 		return false
 	}
 	e.party.Step(e.w, d, to, e.ticksFor)
+	e.sfx("step")
 	return true
 }
 
@@ -663,6 +671,7 @@ func (e *Explore) followPath(ctx *Context) {
 	e.waiting = 0
 	e.path = e.path[1:]
 	e.party.Step(e.w, m.Dir, m.To, e.ticksFor)
+	e.sfx("step")
 }
 
 // talk starts the conversation with whoever or whatever is at p.
