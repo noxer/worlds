@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/noxer/worlds/internal/input"
@@ -226,5 +227,36 @@ func TestNotShutInTheBackRoom(t *testing.T) {
 	h.walkTo(input.Right, input.Right)
 	if h.leader().Pos != cell(8, 4) {
 		t.Fatalf("still shut in: at %v", h.leader().Pos)
+	}
+}
+
+// TestWedgedCrate: a crate that can no longer reach its plate says so when
+// bumped; one that still can doesn't.
+func TestWedgedCrate(t *testing.T) {
+	h := newBattleHarness(t)
+	crate := h.e.puzzle.byKey["cellar/crate_1"]
+	for _, c := range []struct {
+		at     world.Pos
+		wedged bool
+	}{
+		{crate.home, false},
+		{cell(13, 6), false}, // next to the plate, on the wall: push it left
+		{cell(12, 6), false}, // on it
+		{cell(14, 1), true},  // a corner
+		{cell(14, 6), true},  // the corner past the plate
+		{cell(10, 1), true},  // along the top wall: never back down
+	} {
+		h.e.moveBlock(crate, c.at)
+		if got := h.e.wedged(crate); got != c.wedged {
+			t.Errorf("crate at %v: wedged %v, want %v", c.at, got, c.wedged)
+		}
+	}
+	// Bumped in the corner, it says how to get it back.
+	h.e.moveBlock(crate, cell(14, 1))
+	h.e.party.PlaceAll(cell(13, 1), world.Right)
+	h.tick(input.Frame{})
+	h.walk(input.Right)
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Leave, and it'll be back") {
+		t.Fatalf("bumping the wedged crate: notice %+v", h.e.notice)
 	}
 }

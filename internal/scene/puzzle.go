@@ -199,6 +199,45 @@ func (e *Explore) updatePuzzles() {
 	}
 }
 
+// wedged reports whether a block can no longer be pushed onto any plate of
+// its map (pushed into a corner, or along a wall away from them). Each push
+// needs room beyond the block and somewhere to stand behind it; people in
+// the way are left aside, as they move. A map without plates has nothing
+// to wedge.
+func (e *Explore) wedged(b *piece) bool {
+	plates := map[world.Pos]bool{}
+	for _, q := range e.puzzle.all {
+		if q.kind == pzPlate && q.pos.Map == b.pos.Map {
+			plates[q.pos] = true
+		}
+	}
+	if len(plates) == 0 {
+		return false
+	}
+	floor := func(p world.Pos) bool {
+		// The block's own tile is solid only because of the block.
+		return (p == b.pos || !e.w.Solid(p)) && e.w.Terrain(p) == world.Land && e.w.WarpAt(p) == nil
+	}
+	seen := map[world.Pos]bool{b.pos: true}
+	queue := []world.Pos{b.pos}
+	for len(queue) > 0 && len(seen) < 1024 {
+		at := queue[0]
+		queue = queue[1:]
+		if plates[at] {
+			return false
+		}
+		for _, d := range world.Dirs {
+			to, ok1 := e.w.Neighbor(at, d)
+			from, ok2 := e.w.Neighbor(at, d.Opposite())
+			if ok1 && ok2 && !seen[to] && floor(to) && floor(from) {
+				seen[to] = true
+				queue = append(queue, to)
+			}
+		}
+	}
+	return len(seen) < 1024 // searched it all and found no plate
+}
+
 // puzzleBump says what a piece is when the party walks into it; it reports
 // whether there was one.
 func (e *Explore) puzzleBump(p world.Pos) bool {
@@ -206,7 +245,11 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 	case e.pieceAt(p, pzLever) != nil:
 		e.say("A lever. Press to pull it.")
 	case e.pieceAt(p, pzBlock) != nil:
-		e.say("It won't budge that way.")
+		if e.wedged(e.pieceAt(p, pzBlock)) {
+			e.say("It's wedged fast and won't get anywhere useful now. Leave, and it'll be back where it was.")
+		} else {
+			e.say("It won't budge that way.")
+		}
 	case e.pieceAt(p, pzDoor) != nil:
 		e.say("The door is shut fast. There's no keyhole.")
 	case e.pickupAt(p) != nil:
