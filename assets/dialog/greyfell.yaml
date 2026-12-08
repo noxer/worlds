@@ -21,13 +21,6 @@ mine_sign:
       lines:
         - "GREYFELL DEEP  -  Closed by order of the foreman. Keep out."
 
-mine_boards:
-  start: main
-  nodes:
-    main:
-      lines:
-        - Planks are nailed across the mine's mouth. Cold air breathes through the gaps.
-
 kettle_keeper:
   start: main
   nodes:

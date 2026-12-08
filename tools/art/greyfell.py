@@ -75,7 +75,12 @@ for x in range(1, W - 1):
     for y in range(22, H - 1):
         at(deco, x, y, rnd.choice([SMALL_TREE, SMALL_TREE, BUSH, TREE_TRUNKLESS]))
 at(deco, 17, 21, MINE_MOUTH)
-obj("mine_boards", "sign", 17, 21, [("dialog", "string", "mine_boards"), ("solid", "bool", True), ("bump", "string", "mine_boards")])
+# The mine's door: locked until Hale hands over his key (a lock piece; see
+# internal/scene/puzzle.go), then the way into the mine.
+obj("mine_door", "lock", 17, 21, [("key", "string", "mine_key"), ("keep", "bool", True)])
+objs[-1]["gid"] = WORLDS + 167
+objs[-1]["y"] += 16  # a tile object: y is its bottom
+obj("to_mine", "warp", 17, 21, [("to_map", "string", "mine_1"), ("to_spawn", "string", "entrance")])
 obj("mine_mouth", "spawn", 17, 22 - 2, [("facing", "string", "down")])
 obj("mine_sign", "sign", 19, 20, [("dialog", "string", "mine_sign")])
 at(deco, 19, 20, SIGN)

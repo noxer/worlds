@@ -1,0 +1,107 @@
+package scene
+
+import (
+	"testing"
+
+	"github.com/noxer/worlds/internal/input"
+	"github.com/noxer/worlds/internal/world"
+)
+
+func mine1(x, y int64) world.Pos { return world.Pos{Map: world.Detail("mine_1"), X: x, Y: y} }
+func mine2(x, y int64) world.Pos { return world.Pos{Map: world.Detail("mine_2"), X: x, Y: y} }
+
+// faceAndPress stands the party next to tile p (on side d of it), facing
+// it, and presses confirm.
+func (h *harness) faceAndPress(p world.Pos, d world.Dir) {
+	h.t.Helper()
+	at, ok := h.w.Neighbor(p, d)
+	if !ok {
+		h.t.Fatalf("no tile %v of %v", d, p)
+	}
+	h.e.party.PlaceAll(at, d.Opposite())
+	h.tick(input.Frame{})
+	h.press(input.Confirm)
+}
+
+// TestThroughTheMine: Hale's key opens the mine; the crate on the plate
+// opens the office, whose strongbox holds the gate key; the gate opens to
+// the shaft; the two levers below open the blast door to the cave.
+func TestThroughTheMine(t *testing.T) {
+	h := newBattleHarness(t)
+	for _, n := range h.e.npcs { // the mine's creatures keep out of it
+		if n.enemy != "" && !n.Pos.Map.IsMain() {
+			n.active, n.defeated = false, true
+		}
+	}
+	door := h.e.puzzle.byKey["main/mine_door"]
+	if door == nil || !h.w.Solid(door.pos) {
+		t.Fatal("the mine's door isn't locked")
+	}
+	h.faceAndPress(door.pos, world.Up)
+	if door.on || h.e.notice == nil || h.e.notice.text != "Locked. It needs Hale's key." {
+		t.Fatalf("without the key: open %v, notice %+v", door.on, h.e.notice)
+	}
+	h.e.story.Give("mine_key", 1)
+	h.press(input.Confirm)
+	if !door.on || h.w.Solid(door.pos) || h.e.story.Count("mine_key") != 1 || !h.e.story.Flag("unlocked.main/mine_door") {
+		t.Fatalf("with the key: open %v, keys %d", door.on, h.e.story.Count("mine_key"))
+	}
+	h.walk(input.Down)
+	h.runUntil("into the mine", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == "mine_1" })
+
+	// The crate onto the plate opens the office.
+	crate, plate, office := h.e.puzzle.byKey["mine_1/crate_1"], h.e.puzzle.byKey["mine_1/plate_1"], h.e.puzzle.byKey["mine_1/door_1"]
+	h.e.moveBlock(crate, plate.pos)
+	h.e.updatePuzzles()
+	if !office.on {
+		t.Fatal("the crate on the plate doesn't open the office")
+	}
+	chest := h.e.pickups[0]
+	for _, pk := range h.e.pickups {
+		if pk.item == "deep_key" {
+			chest = pk
+		}
+	}
+	h.faceAndPress(chest.pos, world.Down)
+	if h.e.story.Count("deep_key") != 1 {
+		t.Fatal("no gate key from the strongbox")
+	}
+	gate := h.e.puzzle.byKey["mine_1/lock_1"]
+	h.faceAndPress(gate.pos, world.Left)
+	if !gate.on {
+		t.Fatalf("the gate stays locked (notice %+v)", h.e.notice)
+	}
+	h.e.party.PlaceAll(mine1(31, 12), world.Right)
+	h.walk(input.Right)
+	h.runUntil("down the shaft", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == "mine_2" })
+
+	// Both levers for the blast door.
+	blast := h.e.puzzle.byKey["mine_2/door_1"]
+	for k, l := range []*piece{h.e.puzzle.byKey["mine_2/lever_1"], h.e.puzzle.byKey["mine_2/lever_2"]} {
+		if blast.on {
+			t.Fatalf("the blast door opened with %d levers", k)
+		}
+		h.faceAndPress(l.pos, world.Down)
+		if !l.on {
+			t.Fatalf("lever %d didn't move", k+1)
+		}
+	}
+	if !blast.on {
+		t.Fatal("both levers pulled, the blast door is shut")
+	}
+	h.e.party.PlaceAll(mine2(29, 14), world.Up)
+	h.walk(input.Up)
+	h.runUntil("into the cave", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == "cave" })
+
+	// Saved and loaded, the doors stay open.
+	st, err := h.e.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := h.e.Restore(st); err != nil {
+		t.Fatal(err)
+	}
+	if !door.on || !gate.on || h.w.Solid(gate.pos) {
+		t.Error("locks shut again after loading")
+	}
+}

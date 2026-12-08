@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 32,
+ "nextobjectid": 33,
  "properties": [
   {
    "name": "surround",
@@ -3131,8 +3131,32 @@
    "objects": [
     {
      "id": 1,
-     "name": "mine_boards",
-     "type": "sign",
+     "name": "mine_door",
+     "type": "lock",
+     "x": 272,
+     "y": 352,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "key",
+       "type": "string",
+       "value": "mine_key"
+      },
+      {
+       "name": "keep",
+       "type": "bool",
+       "value": true
+      }
+     ],
+     "gid": 432
+    },
+    {
+     "id": 2,
+     "name": "to_mine",
+     "type": "warp",
      "x": 272,
      "y": 336,
      "width": 16,
@@ -3141,24 +3165,19 @@
      "visible": true,
      "properties": [
       {
-       "name": "dialog",
+       "name": "to_map",
        "type": "string",
-       "value": "mine_boards"
+       "value": "mine_1"
       },
       {
-       "name": "solid",
-       "type": "bool",
-       "value": true
-      },
-      {
-       "name": "bump",
+       "name": "to_spawn",
        "type": "string",
-       "value": "mine_boards"
+       "value": "entrance"
       }
      ]
     },
     {
-     "id": 2,
+     "id": 3,
      "name": "mine_mouth",
      "type": "spawn",
      "x": 272,
@@ -3176,7 +3195,7 @@
      ]
     },
     {
-     "id": 3,
+     "id": 4,
      "name": "mine_sign",
      "type": "sign",
      "x": 304,
@@ -3194,7 +3213,7 @@
      ]
     },
     {
-     "id": 4,
+     "id": 5,
      "name": "north_gate",
      "type": "road_end",
      "x": 272,
@@ -3206,7 +3225,7 @@
      "properties": []
     },
     {
-     "id": 5,
+     "id": 6,
      "name": "cart_stop",
      "type": "cart_stop",
      "x": 304,
@@ -3218,7 +3237,7 @@
      "properties": []
     },
     {
-     "id": 6,
+     "id": 7,
      "name": "cart_arrival",
      "type": "spawn",
      "x": 272,
@@ -3236,7 +3255,7 @@
      ]
     },
     {
-     "id": 7,
+     "id": 8,
      "name": "start_greyfell",
      "type": "spawn",
      "x": 288,
@@ -3254,7 +3273,7 @@
      ]
     },
     {
-     "id": 8,
+     "id": 9,
      "name": "to_kettle",
      "type": "warp",
      "x": 128,
@@ -3277,7 +3296,7 @@
      ]
     },
     {
-     "id": 9,
+     "id": 10,
      "name": "kettle_door",
      "type": "spawn",
      "x": 128,
@@ -3295,7 +3314,7 @@
      ]
     },
     {
-     "id": 10,
+     "id": 11,
      "name": "kettle_sign",
      "type": "sign",
      "x": 160,
@@ -3313,7 +3332,7 @@
      ]
     },
     {
-     "id": 11,
+     "id": 12,
      "name": "to_supplies",
      "type": "warp",
      "x": 432,
@@ -3336,7 +3355,7 @@
      ]
     },
     {
-     "id": 12,
+     "id": 13,
      "name": "supplies_door",
      "type": "spawn",
      "x": 432,
@@ -3354,7 +3373,7 @@
      ]
     },
     {
-     "id": 13,
+     "id": 14,
      "name": "supplies_sign",
      "type": "sign",
      "x": 400,
@@ -3372,7 +3391,7 @@
      ]
     },
     {
-     "id": 14,
+     "id": 15,
      "name": "foreman_door",
      "type": "sign",
      "x": 112,
@@ -3400,7 +3419,7 @@
      ]
     },
     {
-     "id": 15,
+     "id": 16,
      "name": "foreman_home",
      "type": "spawn",
      "x": 112,
@@ -3418,7 +3437,7 @@
      ]
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "brannock_door",
      "type": "sign",
      "x": 448,
@@ -3446,7 +3465,7 @@
      ]
     },
     {
-     "id": 17,
+     "id": 18,
      "name": "brannock_home",
      "type": "spawn",
      "x": 448,
@@ -3464,7 +3483,7 @@
      ]
     },
     {
-     "id": 18,
+     "id": 19,
      "name": "cottage_w_door",
      "type": "sign",
      "x": 80,
@@ -3492,7 +3511,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 20,
      "name": "cottage_w_home",
      "type": "spawn",
      "x": 80,
@@ -3510,7 +3529,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 21,
      "name": "cottage_e_door",
      "type": "sign",
      "x": 480,
@@ -3538,7 +3557,7 @@
      ]
     },
     {
-     "id": 21,
+     "id": 22,
      "name": "cottage_e_home",
      "type": "spawn",
      "x": 480,
@@ -3556,7 +3575,7 @@
      ]
     },
     {
-     "id": 22,
+     "id": 23,
      "name": "well_side",
      "type": "spawn",
      "x": 256,
@@ -3574,7 +3593,7 @@
      ]
     },
     {
-     "id": 23,
+     "id": 24,
      "name": "square_n",
      "type": "spawn",
      "x": 304,
@@ -3592,7 +3611,7 @@
      ]
     },
     {
-     "id": 24,
+     "id": 25,
      "name": "square_e",
      "type": "spawn",
      "x": 352,
@@ -3610,7 +3629,7 @@
      ]
     },
     {
-     "id": 25,
+     "id": 26,
      "name": "garden_e",
      "type": "spawn",
      "x": 480,
@@ -3628,7 +3647,7 @@
      ]
     },
     {
-     "id": 26,
+     "id": 27,
      "name": "gate",
      "type": "spawn",
      "x": 304,
@@ -3646,7 +3665,7 @@
      ]
     },
     {
-     "id": 27,
+     "id": 28,
      "name": "mine_watch",
      "type": "spawn",
      "x": 256,
@@ -3664,7 +3683,7 @@
      ]
     },
     {
-     "id": 28,
+     "id": 29,
      "name": "hale",
      "type": "npc",
      "x": 256,
@@ -3693,7 +3712,7 @@
      "gid": 220
     },
     {
-     "id": 29,
+     "id": 30,
      "name": "tobin",
      "type": "npc",
      "x": 256,
@@ -3722,7 +3741,7 @@
      "gid": 221
     },
     {
-     "id": 30,
+     "id": 31,
      "name": "brannock",
      "type": "npc",
      "x": 480,
@@ -3751,7 +3770,7 @@
      "gid": 233
     },
     {
-     "id": 31,
+     "id": 32,
      "name": "pip",
      "type": "npc",
      "x": 304,

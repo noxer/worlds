@@ -66,7 +66,7 @@ func TestReachability(t *testing.T) {
 	if !ok {
 		t.Fatal("no spawn start_greyfell")
 	}
-	inGreyfell := map[world.MapID]bool{"kettle": true, "supplies": true}
+	inGreyfell := map[world.MapID]bool{"kettle": true, "supplies": true, "mine_1": true, "mine_2": true, "cave": true}
 	var goals []world.Pos
 	for _, id := range w.Templates() {
 		if w.TemplateProps(id).String("vehicle") != "" {

@@ -666,6 +666,10 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 		e.pullLever(l)
 		return
 	}
+	if l := e.pieceAt(p, pzLock); l != nil {
+		e.tryLock(l)
+		return
+	}
 	if pk := e.pickupAt(p); pk != nil {
 		e.take(pk)
 		return

@@ -53,6 +53,15 @@ mail_shirt:
   text: Riveted rings, heavy on the shoulders. Too heavy for Bryn.
   equip: {slot: armour, guard: 1, hp: 4, who: [Ari, Cato, Dagny]}
   price: 36
+mine_key:
+  name: Hale's key
+  text: A heavy iron key on a leather thong. It opens the door of the Greyfell Deep.
+deep_key:
+  name: Shaft gate key
+  text: Rusted, but it turns. It opens the iron gate before the shaft to the lower level.
+miners_lamp:
+  name: Miner's lamp
+  text: A brass lamp from a miner's pack, left in the Drowned Hollow. Someone will want it back.
 coin:
   name: Coin
   text: Brookhaven silver. Good anywhere a road leads.

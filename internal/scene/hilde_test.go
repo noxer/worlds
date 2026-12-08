@@ -176,7 +176,7 @@ func TestHildesDelivery(t *testing.T) {
 		t.Fatalf("after loading: %d crates, chest %v, stage %q", h.e.story.Count("crate"), h.e.pickupAt(chest), stage())
 	}
 	for _, n := range h.e.npcs {
-		if n.enemy != "" && !n.Pos.Map.IsMain() && n.active {
+		if n.enemy != "" && n.Pos.Map.Template == "cellar" && n.active {
 			t.Errorf("%s is back after loading", n.Name)
 		}
 	}

@@ -70,3 +70,44 @@ within those, with the reason for each.
   worlds sheet (170–175). Growing the sheet would have meant regenerating
   all five vehicle interiors, because their second tileset starts right
   after it. The horse is a placeholder, like the bicycle.
+
+## 10.2: the mine and the cave
+
+- **Three maps** from one script (`tools/art/mine.py`), drawn from ASCII
+  plans like the cellar:
+  - **the upper level:** old workings with rails from the mouth down to an
+    iron gate before the shaft;
+  - **the lower level:** tunnels that end in a blast door the miners shut
+    when they fled;
+  - **the Drowned Hollow:** a natural cave round a black lake.
+- **The way through:**
+  1. Hale's key opens the mine door in Greyfell.
+  2. Upper level: push the crate in the store onto the plate between the
+     rooms. That opens the foreman's office, whose strongbox holds the key
+     to the shaft gate.
+  3. Lower level: pull a lever at the end of each of two branches. Only
+     both together open the blast door, so you have to explore the level.
+  4. Through the breach into the cave. The boss waits on the far shore by
+     a miner's dropped pack.
+- **A new puzzle piece, the lock:**
+  - It opens for a key item, which is used up unless marked `keep`.
+  - It stays open; the story flag `unlocked.<map>/<name>` is saved, so
+    dialogs can ask about it too.
+  - Hale's key opens the mine door and stays in the bag, since you go in
+    and out. The gate key is used up.
+  - I picked keys over more levers because they make exploring pay off:
+    the key is somewhere else in the level.
+- **The creatures are placed** but get their rules in 10.3:
+  - bats and a tunnel rat on the upper level;
+  - cave spiders below ("the things that click in the dark");
+  - the boss, `lake_horror`, by the lake.
+
+  Until then they fight with the default stats.
+- **The art:**
+  - brown rock with pebbled faces, sand floors, and the worlds sheet's
+    rails;
+  - tunnel mouths are the dark "door open" tile;
+  - the lake is the outdoor deep-water tile and looks too bright for a
+    cave. A darker variant would be a small art task.
+- **New items** (no price, so they can't be sold): Hale's key, the shaft
+  gate key, and the miner's lamp (a quest item for 10.4).

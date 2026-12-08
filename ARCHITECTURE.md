@@ -1311,9 +1311,11 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       inn) and Greyfell Supplies (a shop), Hale the foreman and three
       more people with schedules, the boarded mine mouth in a quarried
       hillside; a defeat now ends at the inn last slept at (saved);
-   2. the mine and the cave: 2–3 floors of hand-made detail maps, the old
-      mine's tunnels breaking into a natural cave below; the puzzle pieces
-      so far and a new one (keys and locked doors);
+   2. **done:** the mine and the cave (`tools/art/mine.py`): the upper
+      level (a crate puzzle opens the office with the gate key), the lower
+      level (two levers open the blast door), the Drowned Hollow round its
+      lake; a new puzzle piece, the lock (opens for a key item, saved as
+      `unlocked.<map>/<name>`); the mine's door in Greyfell is one;
    3. tougher enemies: new kinds above the bandits, with new tricks
       (poison, a stun, attacks that hit several tiles), a boss at the
       bottom, unique gear as loot;
