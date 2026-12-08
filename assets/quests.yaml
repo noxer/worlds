@@ -29,3 +29,18 @@
       text: Bring the crate back to Hilde at her forge.
       done: [flag crate_back]
   effects: [give coin 20]
+
+- id: greyfell_deep
+  name: The Greyfell Deep
+  start: [flag deep_job]
+  stages:
+    - id: hale
+      text: Go to Greyfell, south of Brookhaven (the carrier's cart leaves from the south gate), and find Hale, the mine's foreman.
+      done: [flag hale_key]
+    - id: deep
+      text: Hale gave you the key to the Greyfell Deep. Go down through the mine and find what came up out of the cave below.
+      done: [flag defeated.cave_lake_horror_1]
+    - id: report
+      text: The thing in the lake is dead. Tell Hale the Deep is safe again.
+      done: [flag deep_done]
+  effects: [give coin 80]

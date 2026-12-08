@@ -121,7 +121,16 @@ smith:
       choices:
         - text: Show us what you have.
           do: shop forge
+        - text: Any other work going?
+          if: ["!flag deep_job"]
+          next: copper
         - text: Another time.
+    copper:
+      speaker: Hilde
+      lines:
+        - Work? Find me some copper. Greyfell's sent nothing for a month. Jory says the mine's shut and the foreman won't say why.
+        - Greyfell's south of here, past the lake. Jory's cart leaves from our south gate. Ask for Hale.
+      effects: [set deep_job]
 
 lina:
   start: main

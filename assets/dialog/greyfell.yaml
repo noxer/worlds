@@ -1,0 +1,180 @@
+# Greyfell, the mining village south of Brookhaven (patch greyfell.tmj).
+
+kettle_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "THE COPPER KETTLE  -  Hot stew, warm beds, cold ale."
+
+supplies_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "GREYFELL SUPPLIES  -  Lamps, rope, tonics. Miners' rates."
+
+mine_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "GREYFELL DEEP  -  Closed by order of the foreman. Keep out."
+
+kettle_keeper:
+  start: main
+  nodes:
+    main:
+      speaker: Odo
+      lines:
+        - Welcome to the Kettle. Six coins for a bed, and the stew's on the house. Not that there's many in it these days.
+      choices:
+        - text: A bed for the night, please. (6 coins)
+          if: [item coin 6]
+          effects: [take coin 6]
+          do: rest
+          next: sleep
+        - text: We can't afford it.
+          if: ["!item coin 6"]
+          next: broke
+        - text: Not tonight.
+    sleep:
+      speaker: Odo
+      lines:
+        - Sleep sound. If you hear knocking from the hill, it's only the wind. Probably.
+    broke:
+      speaker: Odo
+      lines:
+        - Ah. Times are hard all round since the mine shut. Come back when you've a few coins.
+
+quartermaster:
+  start: main
+  nodes:
+    main:
+      speaker: Frida
+      lines:
+        - Greyfell Supplies. Used to sell lamp oil by the barrel. Now it's tonics for the scrapes folk get poking round the hill.
+      choices:
+        - text: Let's trade.
+          do: shop supplies
+        - text: Just looking.
+
+hale:
+  start: main
+  starts:
+    - {if: [flag deep_done], node: done}
+    - {if: [flag quest.greyfell_deep.deep], node: thanks}
+    - {if: [flag hale_key], node: waiting}
+  nodes:
+    main:
+      speaker: Hale
+      lines:
+        - Hale, foreman of the Greyfell Deep. Or I was, while there was a Deep to be foreman of.
+        - Three weeks back the lads on the bottom level broke through into a cave. Old, natural, nobody knew it was there.
+        - Something came up out of it. I pulled everyone out and locked the mine. Nobody goes in.
+      choices:
+        - text: What came up?
+          next: what
+        - text: Let us go down and deal with it.
+          next: offer
+        - text: We'll leave you to it.
+    what:
+      speaker: Hale
+      lines:
+        - Bats, first. Clouds of them. Then things that clicked in the dark. Two men came out bitten and fevered for a week.
+        - Without the mine this village dies by winter. But I'll not send anyone down there to be eaten.
+      choices:
+        - text: Let us go down and deal with it.
+          next: offer
+        - text: We'll leave you to it.
+    offer:
+      speaker: Hale
+      lines:
+        - You? ...You've the look of folk who've done this before. Very well.
+        - Here's my key to the mine door. The gate to the shaft has its own key, in my strongbox in the office. The office door sticks; there's a trick to it with the crates in the store.
+        - Below, the blast door to the breach opens from two levers, one at the end of each tunnel. And take antidotes. Frida sells them.
+      effects: [set deep_job, set hale_key, give mine_key]
+    waiting:
+      speaker: Hale
+      lines:
+        - Still in one piece? Good. Whatever's down there came out of the cave. That's where it'll be.
+    thanks:
+      speaker: Hale
+      lines:
+        - Dead? The thing in the lake, dead? You'll forgive me if I sit down.
+        - Greyfell owes you more than it can pay. This is what we have. And Hilde will have her copper by the end of the week, tell her.
+      effects: [set deep_done]
+    done:
+      speaker: Hale
+      lines:
+        - Hear that? Picks, on the bottom level. Best sound in the world.
+
+tobin:
+  start: main
+  starts:
+    - {if: [item miners_lamp], node: lamp}
+    - {if: [flag deep_done], node: after}
+  nodes:
+    main:
+      speaker: Tobin
+      lines:
+        - Forty years I worked that hill. The old tunnels go deeper than Hale's maps show, mark me.
+        - My grandfather swore there was a cave under the third level, with a lake in it, and something living in the lake.
+        - Nobody believed him. Nobody's laughing now. My nephew Wil was down there when they broke through. Left his lamp behind, running.
+    lamp:
+      speaker: Tobin
+      lines:
+        - That's Wil's lamp! You've been down to the lake? You've seen it?
+        - Here, take these for your trouble. Wil will want to buy you a drink, too, if he ever stops shaking.
+      effects: [take miners_lamp, give herb_tonic 3]
+    after:
+      speaker: Tobin
+      lines:
+        - A lake under the hill, and a monster in it. Grandfather, you old liar. You were right.
+
+brannock:
+  start: main
+  nodes:
+    main:
+      speaker: Widow Brannock
+      lines:
+        - Visitors! We've not had visitors since the carter stopped bringing the post every day.
+        - Mind the hill at night. I hear clicking, under the ground, when the wind drops.
+
+pip:
+  start: main
+  starts:
+    - {if: [flag deep_done], node: after}
+  nodes:
+    after:
+      speaker: Pip
+      lines:
+        - You killed the lake monster! I told everyone you would. Hale says I'm still not allowed down there.
+    main:
+      speaker: Pip
+      lines:
+        - Are you adventurers? Real ones? Have you got swords?
+        - I bet you could clear out the mine. Hale says nobody's allowed, but Hale says that about everything.
+
+cart_exit:
+  start: main
+  nodes:
+    main:
+      lines:
+        - The tailboard's latched while we roll. Wait till we stop.
+
+cart_seat:
+  start: main
+  nodes:
+    main:
+      lines:
+        - A plank bench, polished by a thousand passengers.
+
+carrier:
+  start: main
+  nodes:
+    main:
+      speaker: Jory
+      lines:
+        - Jory, carrier. Brookhaven to Greyfell and back, all day long if the horse agrees. Passengers ride free; the post pays my keep.
+        - I used to bring Greyfell's copper up to the smiths in Brookhaven. Not since the mine shut. Hilde's been on at me about it.

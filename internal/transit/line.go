@@ -3,7 +3,8 @@
 // where its timetable says whether or not anyone watches (like NPC
 // schedules, see package sim).
 //
-// A Line is a route with one vehicle of a Kind (train, ferry, bus, plane)
+// A Line is a route with one vehicle of a Kind (train, ferry, bus, plane,
+// cart)
 // shuttling between its two ends: it waits, leaves gently, speeds up to
 // its cruising speed and slows down into the other end the same way. A
 // taxi's trip is a line made for the occasion.
@@ -28,6 +29,7 @@ const (
 	Bus               // on a road between two towns' bus stops
 	Taxi              // one trip, from a taxi rank to where the party asked
 	Plane             // a flight between two metropolises' airports
+	Cart              // a carrier's cart on a footpath between two villages' cart stops
 )
 
 // spec is how a kind of vehicle runs.
@@ -50,6 +52,9 @@ var specs = [...]spec{
 	// takes a quarter of an hour.
 	Plane: {cars: 3, vMax: 13333.0 / sim.TicksPerMinute, vSlow: 1, aSlow: 1.0 / 120, aFast: 0.4, dwell: 15 * sim.TicksPerMinute},
 	Taxi:  {cars: 2, vMax: 1000.0 / sim.TicksPerMinute, vSlow: 0.3, aSlow: 0.006, aFast: 0.08, dwell: 120},
+	// About 12 km/h, a horse's trot; a quarter of an hour at each end
+	// while the carrier loads and unloads.
+	Cart: {cars: 2, vMax: 200.0 / sim.TicksPerMinute, vSlow: 0.1, aSlow: 0.002, aFast: 0.01, dwell: 15 * sim.TicksPerMinute},
 }
 
 // Timing, in ticks (60 per game minute).
@@ -92,6 +97,36 @@ func NewTrain(in *infra.Infra, e infra.Edge, worldW, worldH int64, seed uint64) 
 		pts = append(pts, q)
 	}
 	return newLine(Train, e, pts, worldW, worldH, seed)
+}
+
+// NewCart makes the carrier's line of a footpath edge, from gate to gate
+// (the way's ends), or returns nil if it has no route. Which paths have a
+// cart is the game's business (both villages need a cart stop).
+func NewCart(in *infra.Infra, e infra.Edge, worldW, worldH int64, seed uint64) *Line {
+	way := in.WayOf(e)
+	if way == nil || way.Net != infra.Path || len(way.Pts) < 2 {
+		return nil
+	}
+	var pts [][2]int64
+	for _, p := range way.Pts {
+		q := [2]int64{way.OX + geom.FloorDiv(p[0], 16), way.OY + geom.FloorDiv(p[1], 16)}
+		if n := len(pts); n > 0 && pts[n-1] == q {
+			continue
+		}
+		pts = append(pts, q)
+	}
+	return newLine(Cart, e, pts, worldW, worldH, seed)
+}
+
+// End returns where the line ends at A or B: the tile a vehicle's front
+// stops on.
+func (l *Line) End(atA bool) (x, y float64) {
+	s := 0.0
+	if !atA {
+		s = l.Length
+	}
+	x, y, _ = l.Pos(s)
+	return x, y
 }
 
 // NewBus makes the bus line of a road edge, between its two towns' bus

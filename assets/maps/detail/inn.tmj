@@ -12,6 +12,18 @@
  "tileheight": 16,
  "nextlayerid": 5,
  "nextobjectid": 5,
+ "properties": [
+  {
+   "name": "inn",
+   "type": "string",
+   "value": "the Sleeping Bee"
+  },
+  {
+   "name": "morning",
+   "type": "string",
+   "value": "Morning. Marta's knock wakes you; the room smells of bread."
+  }
+ ],
  "tilesets": [
   {
    "firstgid": 1,

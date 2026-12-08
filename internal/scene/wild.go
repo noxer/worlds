@@ -1,0 +1,233 @@
+package scene
+
+import (
+	"fmt"
+	"sort"
+
+	"github.com/noxer/worlds/internal/entity"
+	"github.com/noxer/worlds/internal/geom"
+	"github.com/noxer/worlds/internal/infra"
+	"github.com/noxer/worlds/internal/sim"
+	"github.com/noxer/worlds/internal/world"
+)
+
+// Enemies in the wild: groups out in the open country of the main map,
+// away from villages, towns, roads and paths. Where they are follows from
+// the world's seed: the main map is divided into cells of wildCell tiles,
+// and some cells hold a group, on a spot chosen by the seed. What kind of
+// group depends on how far it is from where the game starts: slimes and
+// wisps near Brookhaven, bandits further out, then the creatures of the
+// deep places, then raiders. A group exists as NPCs only while the party is
+// near; one beaten comes back after a day (its cell is remembered, and
+// saved, until then). They stand their ground and fight whoever comes in
+// sight, like the hand-placed enemies.
+
+const (
+	wildCell   = 64                                     // tiles: the grid of possible groups
+	wildChance = 4                                      // one cell in this many has a group
+	wildReach  = 40                                     // tiles: groups this close to the party are placed
+	wildDrop   = 72                                     // tiles: groups further than this are taken away
+	wildSafe   = 300                                    // tiles: no groups this close to the start
+	wildBack   = sim.MinutesPerDay * sim.TicksPerMinute // ticks until a beaten group is back
+	wildSalt   = 0x77696c64                             // "wild"
+)
+
+// wildTier is the kinds of group found from a distance from the start.
+type wildTier struct {
+	from  int64      // tiles from the start
+	kinds [][]string // the groups it may hold
+}
+
+var wildTiers = []wildTier{
+	{wildSafe, [][]string{{"slime"}, {"slime", "slime"}, {"wisp"}, {"slime", "wisp"}}},
+	{1500, [][]string{{"bandit", "bandit"}, {"bandit", "bandit_archer"}, {"wisp", "wisp", "slime"}}},
+	{4000, [][]string{{"cave_spider", "cave_spider"}, {"tunnel_rat", "tunnel_rat", "bat"}, {"bandit", "bandit", "bandit_archer"}}},
+	{9000, [][]string{{"raider", "raider", "raider_archer"}, {"raider", "cave_spider", "cave_spider"}, {"raider", "raider", "raider"}}},
+}
+
+// wildSprites are the enemies' looks.
+var wildSprites = map[string]entity.Sprite{
+	"slime":         {Sheet: "tinydungeon", Index: 108},
+	"wisp":          {Sheet: "tinydungeon", Index: 121},
+	"bandit":        {Sheet: "tinydungeon", Index: 111},
+	"bandit_archer": {Sheet: "tinydungeon", Index: 86},
+	"bat":           {Sheet: "tinydungeon", Index: 120},
+	"tunnel_rat":    {Sheet: "tinydungeon", Index: 124},
+	"cave_spider":   {Sheet: "tinydungeon", Index: 122},
+	"raider":        {Sheet: "tinybattle", Index: 160},
+	"raider_archer": {Sheet: "tinybattle", Index: 161},
+}
+
+// wildGroup is a group's place in the world.
+type wildGroup struct {
+	key   string // "<cx>,<cy>": its cell
+	spots []world.Pos
+	kinds []string
+}
+
+// hash mixes the seed and values (splitmix64).
+func wildHash(seed uint64, vals ...int64) uint64 {
+	h := seed ^ 0x9e3779b97f4a7c15 ^ wildSalt
+	for _, v := range vals {
+		h ^= uint64(v)
+		h += 0x9e3779b97f4a7c15
+		h = (h ^ h>>30) * 0xbf58476d1ce4e5b9
+		h = (h ^ h>>27) * 0x94d049bb133111eb
+		h ^= h >> 31
+	}
+	return h
+}
+
+// wildAt returns the group of a cell, if it has one.
+func (e *Explore) wildAt(cx, cy int64) (wildGroup, bool) {
+	h := wildHash(e.w.Seed, cx, cy)
+	if h%wildChance != 0 {
+		return wildGroup{}, false
+	}
+	// Its tier, by the distance of the cell's middle from the start.
+	mx, my := cx*wildCell+wildCell/2, cy*wildCell+wildCell/2
+	dx, dy := geom.WrapDelta(e.home.X, mx, e.w.W), geom.WrapDelta(e.home.Y, my, e.w.H)
+	d := geom.Isqrt(dx*dx + dy*dy)
+	tier := -1
+	for i, t := range wildTiers {
+		if d >= t.from {
+			tier = i
+		}
+	}
+	if tier < 0 {
+		return wildGroup{}, false
+	}
+	kinds := wildTiers[tier].kinds[(h>>8)%uint64(len(wildTiers[tier].kinds))]
+	for k := int64(0); k < 6; k++ {
+		hk := wildHash(e.w.Seed, cx, cy, k)
+		x := geom.Mod(cx*wildCell+8+int64(hk%(wildCell-16)), e.w.W)
+		y := geom.Mod(cy*wildCell+8+int64((hk>>32)%(wildCell-16)), e.w.H)
+		if spots, ok := e.wildSpots(x, y, len(kinds)); ok {
+			return wildGroup{key: fmt.Sprintf("%d,%d", cx, cy), spots: spots, kinds: kinds}, true
+		}
+	}
+	return wildGroup{}, false
+}
+
+// wildSpots finds n free tiles round (x, y) in open country: dry land, off
+// the roads and paths, away from settlements and hand-made places.
+func (e *Explore) wildSpots(x, y int64, n int) ([]world.Pos, bool) {
+	if e.infra != nil {
+		for _, s := range e.infra.Near(x, y, 1200, infra.POI) {
+			dx, dy := geom.WrapDelta(s.X, x, e.w.W), geom.WrapDelta(s.Y, y, e.w.H)
+			if r := s.Radius + 40; dx*dx+dy*dy < r*r {
+				return nil, false
+			}
+		}
+		onWay := false
+		e.infra.Paint(x-3, y-3, 7, func(int, infra.Network) { onWay = true })
+		if onWay {
+			return nil, false
+		}
+	}
+	for _, p := range e.w.Patches() {
+		dx, dy := geom.WrapDelta(p.X, x, e.w.W), geom.WrapDelta(p.Y, y, e.w.H)
+		if dx >= -20 && dx < p.W+20 && dy >= -20 && dy < p.H+20 {
+			return nil, false
+		}
+	}
+	at := world.Pos{Map: world.Main, X: x, Y: y}
+	var out []world.Pos
+	for _, o := range [][2]int64{{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}} {
+		p, ok := e.w.Offset(at, o[0], o[1])
+		if ok && !e.w.Solid(p) && e.w.Terrain(p) == world.Land {
+			out = append(out, p)
+			if len(out) == n {
+				return out, true
+			}
+		}
+	}
+	return nil, false
+}
+
+// updateWild places the groups near the party and takes away those far
+// from it, or beaten.
+func (e *Explore) updateWild() {
+	if e.combat == nil {
+		return
+	}
+	now := e.clock.Ticks()
+	for k, t := range e.wildBeaten {
+		if now-t >= wildBack {
+			delete(e.wildBeaten, k)
+		}
+	}
+	l := e.party.Leader()
+	// Away: beaten, or far from the party.
+	kept := e.npcs[:0]
+	placed := map[string]bool{}
+	for _, n := range e.npcs {
+		if n.wild != "" && n != e.pendingBattle {
+			far := !l.Pos.Map.IsMain()
+			if !far {
+				dx, dy, _ := e.w.Delta(l.Pos, n.Pos)
+				far = max(geom.Abs(dx), geom.Abs(dy)) > wildDrop
+			}
+			if n.defeated || far {
+				continue
+			}
+			placed[n.wild] = true
+		}
+		kept = append(kept, n)
+	}
+	clear(e.npcs[len(kept):])
+	e.npcs = kept
+	if !l.Pos.Map.IsMain() {
+		return
+	}
+	// Near: the cells round the party.
+	c0x, c0y := geom.FloorDiv(l.Pos.X-wildReach, wildCell), geom.FloorDiv(l.Pos.Y-wildReach, wildCell)
+	c1x, c1y := geom.FloorDiv(l.Pos.X+wildReach, wildCell), geom.FloorDiv(l.Pos.Y+wildReach, wildCell)
+	for cy := c0y; cy <= c1y; cy++ {
+		for cx := c0x; cx <= c1x; cx++ {
+			g, ok := e.wildAt(geom.Mod(cx, e.w.W/wildCell), geom.Mod(cy, e.w.H/wildCell))
+			if !ok || placed[g.key] {
+				continue
+			}
+			if _, beaten := e.wildBeaten[g.key]; beaten {
+				continue
+			}
+			dx, dy, _ := e.w.Delta(l.Pos, g.spots[0])
+			if max(geom.Abs(dx), geom.Abs(dy)) > wildReach {
+				continue
+			}
+			for k, kind := range g.kinds {
+				n := &NPC{enemy: kind, active: true, wild: g.key}
+				n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
+				n.Sprite = wildSprites[kind]
+				n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
+				e.npcs = append(e.npcs, n)
+			}
+		}
+	}
+}
+
+// wildBeat remembers a group beaten until it comes back.
+func (e *Explore) wildBeat(n *NPC) {
+	if e.wildBeaten == nil {
+		e.wildBeaten = map[string]int64{}
+	}
+	e.wildBeaten[n.wild] = e.clock.Ticks()
+}
+
+// wildSave returns the groups beaten, for the save (in a stable order).
+func (e *Explore) wildSave() map[string]int64 {
+	if len(e.wildBeaten) == 0 {
+		return nil
+	}
+	keys := make([]string, 0, len(e.wildBeaten))
+	for k := range e.wildBeaten {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	out := make(map[string]int64, len(keys))
+	for _, k := range keys {
+		out[k] = e.wildBeaten[k]
+	}
+	return out
+}

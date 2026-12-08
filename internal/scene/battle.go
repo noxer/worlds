@@ -134,13 +134,15 @@ func newBattle(e *Explore, n *NPC) *Battle {
 	board := battleBoard{e: e, others: map[world.Pos]bool{}}
 	var cs []combat.Combatant
 	taken := map[world.Pos]bool{}
-	// The enemies: the one that started it and those near it.
+	// The enemies: the one that started it and those near it that can
+	// walk to it (not those behind a wall).
+	near := e.openGround(n.Pos, 2*battleRadius)
 	for _, m := range e.npcs {
 		if !m.active || m.Pos.Map != n.Pos.Map {
 			continue
 		}
 		dx, dy, _ := e.w.Delta(n.Pos, m.Pos)
-		if m.enemy == "" || max(geom.Abs(dx), geom.Abs(dy)) > battleRadius {
+		if m.enemy == "" || max(geom.Abs(dx), geom.Abs(dy)) > battleRadius || !near[m.Pos] {
 			if max(geom.Abs(dx), geom.Abs(dy)) <= 2*battleRadius {
 				board.others[m.Pos] = true // a bystander
 			}
@@ -184,6 +186,28 @@ func newBattle(e *Explore, n *NPC) *Battle {
 	b.log = "A fight!"
 	b.startTurn()
 	return b
+}
+
+// openGround returns the tiles within steps of p over open ground (people
+// left aside: they move).
+func (e *Explore) openGround(p world.Pos, steps int) map[world.Pos]bool {
+	seen := map[world.Pos]bool{p: true}
+	frontier := []world.Pos{p}
+	for k := 0; k < steps && len(frontier) > 0; k++ {
+		var next []world.Pos
+		for _, q := range frontier {
+			for _, d := range world.Dirs {
+				r, ok := e.w.Neighbor(q, d)
+				if !ok || seen[r] || e.w.Solid(r) || e.w.Terrain(r) != world.Land {
+					continue
+				}
+				seen[r] = true
+				next = append(next, r)
+			}
+		}
+		frontier = next
+	}
+	return seen
 }
 
 // deploy returns n tiles for the party round its leader at p: the nearest
@@ -287,7 +311,7 @@ func (b *Battle) usable() []itemEntry {
 // treatment is what using an item does, for the fight.
 func (b *Battle) treatment(id string) combat.Treatment {
 	it := b.e.items[id]
-	return combat.Treatment{Name: it.Name, Heal: it.Use.Heal, Revive: it.Use.Revive}
+	return combat.Treatment{Name: it.Name, Heal: it.Use.Heal, Revive: it.Use.Revive, Cure: it.Use.Cure}
 }
 
 // openItems shows the items on the bar, or the abilities again.
@@ -342,18 +366,52 @@ func (b *Battle) show(r combat.Result) {
 	switch {
 	case r.Healed > 0:
 		b.popups = append(b.popups, battlePopup{fmt.Sprintf("+%d", r.Healed), t.Pos, popupTicks, battleHPOwn})
+	case r.Cured:
+		b.popups = append(b.popups, battlePopup{"cured", t.Pos, popupTicks, battleHPOwn})
 	case r.Pushed:
 		b.walk(target, []world.Pos{r.To})
 		b.popups = append(b.popups, battlePopup{"pushed", r.To, popupTicks, gfx.ColorPaper})
-	case r.Damage > 0:
-		b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", r.Damage), t.Pos, popupTicks, gfx.ColorAccent})
 	}
-	if r.Downed {
-		if n := b.foes[r.Target]; n != nil {
-			n.active, n.defeated = false, true
+	for _, x := range append([]combat.Result{r}, r.Others...) {
+		at := b.f.Combatants()[x.Target].Pos
+		switch {
+		case x.Damage > 0:
+			b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", x.Damage), at, popupTicks, gfx.ColorAccent})
+		case x.Stunned:
+			b.popups = append(b.popups, battlePopup{"stunned", at, popupTicks, gfx.ColorPaper})
+		}
+		if x.Downed {
+			b.fell(x.Target)
 		}
 	}
 	b.pause = battlePause
+}
+
+// fell marks a combatant down: an enemy is gone from the map.
+func (b *Battle) fell(id int) {
+	if n := b.foes[id]; n != nil {
+		n.active, n.defeated = false, true
+	}
+}
+
+// showNotes shows what happened by itself (poison, stuns) as turns
+// passed; it reports whether there was anything.
+func (b *Battle) showNotes() bool {
+	notes := b.f.TakeNotes()
+	for _, n := range notes {
+		c := b.f.Combatants()[n.Who]
+		b.log = n.Text
+		if n.Damage > 0 {
+			b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", n.Damage), c.Pos, popupTicks, battlePoison})
+		}
+		if n.Downed {
+			b.fell(n.Who)
+		}
+	}
+	if len(notes) > 0 {
+		b.pause = battlePause
+	}
+	return len(notes) > 0
 }
 
 // faceTo returns the direction from p towards q along the longer axis.
@@ -488,7 +546,7 @@ func (b *Battle) Update(ctx *Context) {
 	if b.pause > 0 {
 		b.pause--
 	}
-	if b.busy() {
+	if b.busy() || b.showNotes() {
 		return
 	}
 	if o := b.f.Outcome(); o != combat.Ongoing {
@@ -602,7 +660,11 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 	l := e.party.Leader()
 	if o == combat.Victory {
 		for _, n := range b.foes {
-			if n != nil {
+			switch {
+			case n == nil:
+			case n.wild != "":
+				e.wildBeat(n) // back in a day
+			default:
 				e.story.SetFlag(defeatedFlag(n), true) // they stay gone
 			}
 		}
@@ -638,6 +700,7 @@ var (
 	battleReach  = color.NRGBA{0x60, 0xa0, 0xff, 0x48}
 	battleTarget = color.NRGBA{0xff, 0x50, 0x40, 0x60}
 	battleHeal   = color.NRGBA{0x58, 0xd0, 0x58, 0x60}
+	battlePoison = color.NRGBA{0x9c, 0xd0, 0x40, 0xff}
 	battleHPBack = color.NRGBA{0x2b, 0x1d, 0x23, 0xff}
 	battleHPFoe  = color.NRGBA{0xd0, 0x48, 0x40, 0xff}
 	battleHPOwn  = color.NRGBA{0x58, 0xb0, 0x58, 0xff}
@@ -696,6 +759,14 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 		}
 		w := (bar.Dx() - 2) * m.HP / m.MaxHP
 		gfx.FillRect(dst, image.Rect(bar.Min.X+1, bar.Min.Y+1, bar.Min.X+1+w, bar.Max.Y-1), col)
+		// Marks for poison (a green drop) and a stun (a pale bar), left of
+		// the health bar.
+		if m.Poison > 0 {
+			gfx.FillRect(dst, image.Rect(bar.Min.X-3, bar.Min.Y, bar.Min.X-1, bar.Max.Y), battlePoison)
+		}
+		if m.Stunned {
+			gfx.FillRect(dst, image.Rect(bar.Min.X, bar.Min.Y-3, bar.Max.X, bar.Min.Y-2), gfx.ColorPaper)
+		}
 		if m == c && (ebiten.Tick()/15)%2 == 0 {
 			gfx.FillRect(dst, image.Rect(x+6, y-10, x+10, y-7), gfx.ColorPaper)
 		}

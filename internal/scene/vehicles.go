@@ -12,8 +12,8 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// Vehicles in the exploration scene: trains, ferries, buses, taxis and
-// planes. Each runs on a line with a timetable (package transit); the scene
+// Vehicles in the exploration scene: trains, ferries, buses, taxis,
+// planes and carts. Each runs on a line with a timetable (package transit); the scene
 // draws those near the party, lets the party board at a stop or by walking
 // into a waiting vehicle, plays the ride inside the vehicle's detail map
 // with the world passing outside, and puts the party off at the other end.
@@ -24,8 +24,8 @@ import (
 //
 //   - vehicles.go: the kinds, lines near the party, boarding, the ride,
 //     getting off;
-//   - stops.go: stations, harbours, bus stops and airports, and their
-//     timetables;
+//   - stops.go: stations, harbours, bus stops, airports and cart stops,
+//     and their timetables;
 //   - vehicledraw.go: the vehicles on the main map;
 //   - vehicleview.go: the world passing outside (windows, a deck, the sky);
 //   - taxis.go: taxi ranks and trips.
@@ -35,6 +35,7 @@ const (
 	ferryMap      world.MapID = "ferry" // the ferry's deck
 	busMap        world.MapID = "bus"   // the inside of a bus
 	planeMap      world.MapID = "plane" // an airliner's cabin
+	cartMap       world.MapID = "cart"  // the carrier's cart
 	airportReach              = 400     // airports this close have their planes drawn
 	vehicleReach              = 48      // lines this close to the party are drawn
 	ferryReach                = 3000    // harbours this close have their ferries drawn
@@ -134,6 +135,15 @@ var vehicles = map[transit.Kind]*vehicle{
 			return infra.Point{X: a.X, Y: a.Y}, true
 		},
 	},
+	transit.Cart: {
+		mapID: cartMap, exit: "cart_exit", seat: "cart_seat",
+		none: "The carrier doesn't come this way.", forced: "Whoa! This is as far as I go. Everyone down, please.",
+		net: infra.Path, newLine: transit.NewCart, sprite: twoTileSprite("cart", "front", "back"), deck: true,
+		dropOff: func(e *Explore, r *ride, at infra.Settlement) (infra.Point, bool) {
+			x, y := r.line.End(at.ID == r.line.Edge.A.ID) // on the path at the gate
+			return infra.Point{X: geom.Mod(int64(math.Round(x)), e.w.W), Y: geom.Mod(int64(math.Round(y)), e.w.H)}, true
+		},
+	},
 	transit.Plane: {
 		mapID: planeMap, exit: "plane_exit", seat: "plane_seat",
 		none: "No flights leave from here.", forced: "Thank you for flying with us. Everyone off, please.",
@@ -175,14 +185,16 @@ func isVehicleExit(id string) bool {
 
 // vehicleState is what the scene keeps about vehicles.
 type vehicleState struct {
-	lines        map[infra.Edge]*transit.Line // by edge, made on first use
-	nearLines    []*transit.Line              // lines whose vehicles may be in view
-	vehicleCells map[world.Pos]vehicleCar     // the tiles vehicles stand on this tick
-	vehicleTiles map[string]int               // tile indices by name
-	ranks        map[world.Pos]infra.BusStop  // parked taxis near the party (see taxis.go)
-	lastTaxi     *transit.Line                // the taxi just left, until it drives off
-	ride         *ride                        // the party's journey, if it is on one
-	viewImg      *ebiten.Image                // scratch for a window's view
+	lines        map[infra.Edge]*transit.Line   // by edge, made on first use
+	nearLines    []*transit.Line                // lines whose vehicles may be in view
+	vehicleCells map[world.Pos]vehicleCar       // the tiles vehicles stand on this tick
+	vehicleTiles map[string]int                 // tile indices by name
+	ranks        map[world.Pos]infra.BusStop    // parked taxis near the party (see taxis.go)
+	cartStops    map[world.Pos]infra.Settlement // cart stops' posts, by the village they are in
+	carts        map[infra.ID]bool              // villages with a cart stop
+	lastTaxi     *transit.Line                  // the taxi just left, until it drives off
+	ride         *ride                          // the party's journey, if it is on one
+	viewImg      *ebiten.Image                  // scratch for a window's view
 }
 
 func newVehicleState() vehicleState {
@@ -204,6 +216,9 @@ func (e *Explore) line(edge infra.Edge) *transit.Line {
 		if v.newLine != nil && v.net == edge.Net {
 			l = v.newLine(e.infra, edge, e.w.W, e.w.H, e.w.Seed)
 		}
+	}
+	if edge.Net == infra.Path && !(e.carts[edge.A.ID] && e.carts[edge.B.ID]) {
+		l = nil // a cart only runs between two cart stops
 	}
 	if len(e.lines) > 256 {
 		clear(e.lines)
@@ -252,8 +267,11 @@ func (e *Explore) gatherLines(p world.Pos) {
 	e.nearLines = e.nearLines[:0]
 	seen := map[*transit.Line]bool{}
 	for _, w := range e.infra.WaysIn(p.X-vehicleReach, p.Y-vehicleReach, 2*vehicleReach, 2*vehicleReach) {
-		if (w.Net != infra.Rail && w.Net != infra.Road) || w.Access {
+		if (w.Net != infra.Rail && w.Net != infra.Road && w.Net != infra.Path) || w.Access {
 			continue
+		}
+		if w.Net == infra.Path && !(e.carts[w.Edge.A.ID] && e.carts[w.Edge.B.ID]) {
+			continue // no cart: don't make the line
 		}
 		if line := e.line(w.Edge); line != nil && !seen[line] {
 			seen[line] = true

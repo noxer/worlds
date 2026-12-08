@@ -13,15 +13,15 @@ import (
 // Health between fights. Hit points carry over from one fight to the next;
 // the party doesn't heal by walking. It heals:
 //
-//   - at the inn: a night's rest (it costs coins, said in the innkeeper's
+//   - at an inn: a night's rest (it costs coins, said in the innkeeper's
 //     dialog, which asks for the action "rest") heals everyone fully and
 //     lasts until the next morning;
 //   - by camping (the menu's Camp, outdoors and with no enemy about): eight
 //     hours, after which everyone has at least half their hit points;
 //   - after a won fight, members who went down get up with 1 hit point.
 //
-// A lost fight isn't the end: the party wakes up at the inn the next
-// morning, healed, but a quarter of its coins is gone, and the enemies of
+// A lost fight isn't the end: the party wakes up at the inn it last slept
+// at (Brookhaven's before any other) the next morning, healed, but a quarter of its coins is gone, and the enemies of
 // that fight are back.
 //
 // What is kept is the hit points each member is missing (zero, and left
@@ -29,11 +29,11 @@ import (
 // or a new rule, needs nothing done to old saves.
 
 const (
-	innMorning   = 7 // o'clock, when the night at the inn is over
-	campHours    = 8 // how long camping takes
-	defeatCoinsQ = 4 // a defeat costs 1/defeatCoinsQ of the coins
-	innMap       = "inn"
-	innBed       = "bed" // the spawn on innMap where the party wakes
+	innMorning   = 7     // o'clock, when the night at the inn is over
+	campHours    = 8     // how long camping takes
+	defeatCoinsQ = 4     // a defeat costs 1/defeatCoinsQ of the coins
+	innMap       = "inn" // Brookhaven's: where a defeat ends before any other inn
+	innBed       = "bed" // the spawn on an inn's map where the party wakes
 )
 
 // maxHP is a member's maximum hit points (by the combat rules).
@@ -81,13 +81,37 @@ func ticksTo(c sim.Clock, hour int) int64 {
 	return wait*sim.TicksPerMinute - c.Ticks()%sim.TicksPerMinute
 }
 
-// sleepAtInn passes the night at the inn: the party wakes in its bed in the
-// morning, healed. note is shown when it wakes.
-func (e *Explore) sleepAtInn(note string) {
+// lastInn is the inn (its detail map) the party last slept at, where a
+// defeat ends; Brookhaven's before any other.
+func (e *Explore) lastInn() world.MapID {
+	if e.inn != "" {
+		if _, ok := e.w.Spawn(e.inn, innBed); ok {
+			return e.inn
+		}
+	}
+	return innMap
+}
+
+// innName is an inn's name (its map property "inn").
+func (e *Explore) innName(inn world.MapID) string {
+	if n := e.w.TemplateProps(inn).String("inn"); n != "" {
+		return n
+	}
+	return "the inn"
+}
+
+// sleepAtInn passes the night at an inn: the party wakes in its bed in the
+// morning, healed. note is shown when it wakes ("" for the inn's own
+// morning line).
+func (e *Explore) sleepAtInn(inn world.MapID, note string) {
 	e.healAll()
+	e.inn = inn
 	e.clock.AdvanceTicks(ticksTo(e.clock, innMorning))
+	if note == "" {
+		note = e.w.TemplateProps(inn).String("morning")
+	}
 	to, facing := e.home, world.Down
-	if s, ok := e.w.Spawn(innMap, innBed); ok {
+	if s, ok := e.w.Spawn(inn, innBed); ok {
 		to = s.Pos
 		if s.HasFacing {
 			facing = s.Facing
@@ -103,11 +127,12 @@ func (e *Explore) sleepAtInn(note string) {
 func (e *Explore) defeated() {
 	lost := e.story.Count("coin") / defeatCoinsQ
 	e.story.Take("coin", lost)
-	note := "You wake up at the Sleeping Bee. Someone carried you here."
+	inn := e.lastInn()
+	note := "You wake up at " + e.innName(inn) + ". Someone carried you here."
 	if lost > 0 {
 		note += fmt.Sprintf(" Your purse is %d coins lighter.", lost)
 	}
-	e.sleepAtInn(note)
+	e.sleepAtInn(inn, note)
 }
 
 // canCamp reports whether the party can camp here, and if not, why.
@@ -156,7 +181,12 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
 		switch {
 		case a == "rest":
-			e.sleepAtInn("Morning. Marta's knock wakes you; the room smells of bread.")
+			// At the inn the party is in (a map with a bed).
+			inn := e.party.Leader().Pos.Map.Template
+			if _, ok := e.w.Spawn(inn, innBed); !ok {
+				inn = innMap
+			}
+			e.sleepAtInn(inn, "")
 		case strings.HasPrefix(a, "shop "):
 			if sh, ok := e.shops[strings.TrimPrefix(a, "shop ")]; ok {
 				ctx.Push(NewShop(e, sh))
@@ -172,7 +202,7 @@ func (e *Explore) useItem(id, member string) (string, bool) {
 	switch {
 	case !ok || it.Use == nil || e.story.Count(id) == 0:
 		return "That can't be used.", false
-	case it.Use.Revive:
+	case it.Use.Revive || it.Use.Heal == 0: // reviving and curing poison: fights only
 		return "Only in a fight.", false
 	}
 	cur, mx := e.hp(member)

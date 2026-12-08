@@ -46,6 +46,7 @@ type NPC struct {
 	ambient  bool         // part of the crowd (see crowd.go)
 	enemy    string       // the kind of enemy it is (combat rules); "": no enemy
 	defeated bool         // beaten in a fight: gone
+	wild     string       // a group in the wild: its cell (see wild.go)
 	path     []nav.Move
 	wait     int
 }
@@ -92,6 +93,8 @@ type Explore struct {
 	wounds        map[string]int                // hit points missing, by member (see health.go)
 	xp            map[string]int                // experience, by member (see levels.go)
 	gear          map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
+	inn           world.MapID                   // the inn last slept at (see health.go)
+	wildBeaten    map[string]int64              // wild groups beaten, by cell: when (see wild.go)
 	pickups       []*pickup                     // things to take (see pickup.go)
 	items         map[string]story.Item         // the kinds of items, by id
 	shops         map[string]story.Shop         // the shops, by id
@@ -158,6 +161,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		signs:        map[world.Pos]string{},
 		bumps:        map[world.Pos]string{},
 	}
+	var cartStops []world.Pos
 	for _, o := range e.w.Objects() {
 		if ok, err := e.addPiece(o); ok {
 			if err != nil {
@@ -193,6 +197,8 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			e.npcs = append(e.npcs, n)
 		case "sign":
 			e.signs[o.Pos] = o.Props.String("dialog")
+		case "cart_stop":
+			cartStops = append(cartStops, o.Pos)
 		case "pickup":
 			if err := e.addPickup(o); err != nil {
 				return nil, err
@@ -210,6 +216,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 				}
 			}
 		}
+	}
+	if err := e.addCartStops(cartStops); err != nil {
+		return nil, err
 	}
 	if err := e.wirePuzzles(); err != nil {
 		return nil, err
@@ -355,6 +364,9 @@ func (e *Explore) Update(ctx *Context) {
 	e.updateCrowd()
 	e.updateVehicles()
 	leader := e.party.Leader()
+	if e.clock.Ticks()%60 == 0 {
+		e.updateWild()
+	}
 	if arrived || e.clock.Ticks()%20 == 0 {
 		e.lookOut()
 	}
@@ -657,6 +669,10 @@ func (e *Explore) followPath(ctx *Context) {
 func (e *Explore) talk(ctx *Context, p world.Pos) {
 	if l := e.pieceAt(p, pzLever); l != nil {
 		e.pullLever(l)
+		return
+	}
+	if l := e.pieceAt(p, pzLock); l != nil {
+		e.tryLock(l)
 		return
 	}
 	if pk := e.pickupAt(p); pk != nil {

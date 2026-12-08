@@ -5,13 +5,24 @@
 # ap: action points an ability costs; range: nearest and farthest target in
 # steps; sight: needs a line of sight; damage: least and most; push: tiles
 # the target is moved straight away (the damage then only counts if it
-# can't move).
+# can't move); poison: turns the target is poisoned (2 damage as each of
+# its turns begins); stun: the target loses its next turn (not twice in a
+# row); area: the hit also lands on the target's side within that many
+# steps of it.
 abilities:
   strike: {name: Strike, ap: 2, range: [1, 1], damage: [3, 5]}
   shot:   {name: Shot, ap: 2, range: [2, 6], sight: true, damage: [2, 4]}
   shove:  {name: Shove, ap: 1, range: [1, 1], push: 1, damage: [2, 2]}
   thrust: {name: Thrust, ap: 2, range: [1, 2], sight: true, damage: [3, 4]}
   throw:  {name: Throw, ap: 2, range: [2, 4], sight: true, damage: [2, 3]}
+  # The Greyfell Deep's creatures.
+  bite:   {name: Bite, ap: 2, range: [1, 1], damage: [2, 4]}
+  gnaw:   {name: Filthy bite, ap: 2, range: [1, 1], damage: [3, 4], poison: 3}
+  fang:   {name: Fang, ap: 2, range: [1, 1], damage: [3, 5], poison: 3}
+  web:    {name: Web, ap: 3, range: [2, 3], sight: true, damage: [0, 0], stun: true}
+  claw:   {name: Claw, ap: 2, range: [1, 1], damage: [6, 8]}
+  sweep:  {name: Tail sweep, ap: 3, range: [1, 1], damage: [4, 6], area: 1}
+  spit:   {name: Lake spit, ap: 2, range: [2, 5], sight: true, damage: [3, 4], stun: true}
 
 # hp: health; move: tiles per turn; ap: action points per turn; init:
 # initiative (higher goes first). Party members: growth: what each level
@@ -31,5 +42,16 @@ combatants:
   wisp:  {hp: 6, move: 4, ap: 2, init: 8, abilities: [shot], xp: 4, coins: 2}
   bandit:        {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike, shove], xp: 6, coins: 4}
   bandit_archer: {hp: 7, move: 4, ap: 3, init: 6, abilities: [shot], xp: 5, coins: 3}
+  # The Greyfell Deep: bats (quick, weak), tunnel rats (a filthy bite),
+  # cave spiders (poison fangs; webs that stun from a few steps off) and
+  # the thing in the lake (guard: hits on it do one less).
+  bat:         {hp: 8, move: 6, ap: 3, init: 9, abilities: [bite], xp: 4}
+  tunnel_rat:  {hp: 12, move: 4, ap: 3, init: 5, abilities: [gnaw], xp: 5, coins: 1}
+  cave_spider: {hp: 16, move: 4, ap: 3, init: 6, abilities: [fang, web], xp: 8, coins: 2}
+  # Far out in the wild (more than 9 km from Brookhaven): raiders.
+  raider:        {hp: 18, move: 4, ap: 3, init: 5, guard: 1, abilities: [strike, shove], xp: 12, coins: 6}
+  raider_archer: {hp: 12, move: 4, ap: 3, init: 6, abilities: [shot], xp: 10, coins: 5}
+  lake_horror: {hp: 75, move: 3, ap: 3, init: 4, guard: 2, abilities: [claw, sweep, spit], xp: 50, coins: 40,
+                drops: [lakeshell_mail, pale_pearl]}
 
 default: {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike, shove]}

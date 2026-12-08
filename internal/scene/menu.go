@@ -87,7 +87,7 @@ func (m *Menu) items() []menuItem {
 			if u := m.e.items[it.id].Use; u != nil {
 				id := it.id
 				mi.do = func(m *Menu, ctx *Context) {
-					if u.Revive {
+					if u.Revive || u.Heal == 0 {
 						m.msg = "Only in a fight."
 						return
 					}

@@ -96,7 +96,7 @@ func defeatedFlag(n *NPC) string { return "defeated." + n.Name }
 // world, and puts the others back: after a load.
 func (e *Explore) applyDefeated() {
 	for _, n := range e.npcs {
-		if n.enemy != "" {
+		if n.enemy != "" && n.wild == "" {
 			n.defeated = e.story.Flag(defeatedFlag(n))
 			n.active = !n.defeated
 		}

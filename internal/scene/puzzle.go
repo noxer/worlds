@@ -21,10 +21,14 @@ import (
 //   - "door": shut until every lever and plate wired to it is on (or any
 //     one of them, with the property "mode" set to "any"). It doesn't shut
 //     on anyone standing in it.
+//   - "lock": a locked door, opened by confirming while facing it with the
+//     item named by its property "key" (used up, unless "keep" is true);
+//     it stays open.
 //
-// Levers, blocks and shut doors are solid. A lever's position is kept as
-// the story flag "lever.<map>/<name>", so dialogs and quests can ask about
-// it; blocks moved are kept in the save.
+// Levers, blocks, shut doors and locks are solid. A lever's position is
+// kept as the story flag "lever.<map>/<name>", an open lock as
+// "unlocked.<map>/<name>", so dialogs and quests can ask about them;
+// blocks moved are kept in the save.
 
 type pieceKind uint8
 
@@ -33,9 +37,10 @@ const (
 	pzPlate
 	pzBlock
 	pzDoor
+	pzLock
 )
 
-var pieceKinds = map[string]pieceKind{"lever": pzLever, "plate": pzPlate, "block": pzBlock, "door": pzDoor}
+var pieceKinds = map[string]pieceKind{"lever": pzLever, "plate": pzPlate, "block": pzBlock, "door": pzDoor, "lock": pzLock}
 
 // piece is a puzzle piece.
 type piece struct {
@@ -45,7 +50,9 @@ type piece struct {
 	targets   []string  // lever, plate: the keys of its doors
 	any       bool      // door: opens when any one of its sources is on
 	sources   []*piece  // door: the levers and plates wired to it
-	on        bool      // lever pulled, plate pressed, door open
+	on        bool      // lever pulled, plate pressed, door or lock open
+	keyItem   string    // lock: the item that opens it
+	keep      bool      // lock: the key isn't used up
 }
 
 // puzzles are all the pieces in the world.
@@ -73,7 +80,11 @@ func (e *Explore) addPiece(o world.Object) (bool, error) {
 	if _, dup := e.puzzle.byKey[key]; dup {
 		return true, fmt.Errorf("%v: two puzzle pieces are called %q", o.Pos, o.Name)
 	}
-	p := &piece{key: key, kind: kind, pos: o.Pos, home: o.Pos, any: o.Props.String("mode") == "any"}
+	p := &piece{key: key, kind: kind, pos: o.Pos, home: o.Pos, any: o.Props.String("mode") == "any",
+		keyItem: o.Props.String("key"), keep: o.Props.Bool("keep")}
+	if kind == pzLock && p.keyItem == "" {
+		return true, fmt.Errorf("%v: lock %q has no key", o.Pos, o.Name)
+	}
 	prefix := key[:strings.LastIndex(key, "/")+1]
 	for _, t := range strings.Split(o.Props.String("target"), ",") {
 		if t = strings.TrimSpace(t); t != "" {
@@ -130,6 +141,32 @@ func (e *Explore) pullLever(l *piece) {
 	e.story.SetFlag(leverFlag(l), l.on)
 	e.updatePuzzles()
 	e.say("Clunk.")
+}
+
+// unlockFlag is the story flag of a lock opened.
+func unlockFlag(l *piece) string { return "unlocked." + l.key }
+
+// tryLock opens a lock if the party has its key, or says what it needs.
+func (e *Explore) tryLock(l *piece) {
+	if l.on {
+		return
+	}
+	name := e.itemName(l.keyItem)
+	if e.story.Count(l.keyItem) == 0 {
+		e.say("Locked. It needs " + name + ".")
+		return
+	}
+	if !l.keep {
+		e.story.Take(l.keyItem, 1)
+	}
+	e.openLock(l)
+	e.say("You unlock it with " + name + ".")
+}
+
+func (e *Explore) openLock(l *piece) {
+	l.on = true
+	e.story.SetFlag(unlockFlag(l), true)
+	e.w.SetBlocked(l.pos, false)
 }
 
 // pushBlock moves a block a tile in direction d, if the tile beyond is free
@@ -252,6 +289,8 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 		}
 	case e.pieceAt(p, pzDoor) != nil:
 		e.say("The door is shut fast. There's no keyhole.")
+	case e.pieceAt(p, pzLock) != nil:
+		e.say("Locked. Press to try it.")
 	case e.pickupAt(p) != nil:
 		e.say("Press to take a look.")
 	default:
@@ -332,6 +371,9 @@ func (e *Explore) restorePuzzles(blocks map[string][2]int64) {
 		switch p.kind {
 		case pzLever:
 			p.on = e.story.Flag(leverFlag(p))
+		case pzLock:
+			p.on = e.story.Flag(unlockFlag(p))
+			e.w.SetBlocked(p.pos, !p.on)
 		case pzBlock:
 			to := p.home
 			if xy, ok := blocks[k]; ok {

@@ -643,9 +643,11 @@ for the affected chunk, which clears navigation caches for that chunk only.
 a movement mode of the party: faster steps, ridden sprites, outdoors only.
 They have no interior.
 
-**Public transport** (taxi, bus, train, boat, airplane) is never steered by
-the player. Each has a **route** with **stops** (stations, harbours, airports,
-bus stops) and a timetable. A taxi instead takes the party to a chosen known
+**Public transport** (taxi, bus, train, boat, airplane, the carrier's cart)
+is never steered by the player. Each has a **route** with **stops**
+(stations, harbours, airports, bus stops, cart stops) and a timetable. The
+cart runs on the footpath between two hand-made villages that both have a
+"cart_stop" object (Brookhaven and Greyfell), from gate to gate. A taxi instead takes the party to a chosen known
 destination nearby. Each vehicle has two representations:
 
 - **Exterior:** a small entity on the main map, for example a 2×1-tile boat, a
@@ -1295,6 +1297,44 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Step 9 is done: fights pay XP and coins, which buy healing and gear,
    and the party grows. Decisions made along the way are in
    `docs/decisions/step-9.md`.
+10. A second place: a hand-made village about 3 km south of Brookhaven
+   (village cell 0,48, empty in the generated world), an old mine above it
+   that breaks into a natural cave, and danger in the wild.
+   0. **done:** the carrier's cart (`transit.Cart`, about 12 km/h, a
+      quarter of an hour at each end): on the footpath between two
+      villages with a "cart_stop" object, from gate to gate; ridden like
+      the ferry, on an open wagon with the country all round
+      (`tools/art/cart_interior.py`), Jory the carrier at the front; its
+      tiles drawn in the worlds sheet (170-175);
+   1. **done:** Greyfell (`tools/art/greyfell.py`; patch `greyfell.tmj`
+      at village cell 0,48): houses round a square, the Copper Kettle (an
+      inn) and Greyfell Supplies (a shop), Hale the foreman and three
+      more people with schedules, the boarded mine mouth in a quarried
+      hillside; a defeat now ends at the inn last slept at (saved);
+   2. **done:** the mine and the cave (`tools/art/mine.py`): the upper
+      level (a crate puzzle opens the office with the gate key), the lower
+      level (two levers open the blast door), the Drowned Hollow round its
+      lake; a new puzzle piece, the lock (opens for a key item, saved as
+      `unlocked.<map>/<name>`); the mine's door in Greyfell is one;
+   3. **done:** tougher enemies: poison, stun (not twice in a row) and area
+      hits in the combat rules, enemy guard and drops, the antidote; bats,
+      tunnel rats, cave spiders and the lake horror (drops Lakeshell
+      mail), tuned by simulation (`TestBalance`); fights only gather the
+      enemies that can walk to the one that started them, and the AI
+      closes in along the way round walls;
+   4. **done:** "The Greyfell Deep": Hilde (after her quest) or Hale
+      starts it; Hale's key and hints; the lake horror; Hale pays 80
+      coins; Tobin's lamp as a side errand;
+   5. **done:** enemies in the wild (`scene/wild.go`): groups placed by the
+      seed in 64-tile cells of open country (off roads and paths, away
+      from settlements and patches), tougher with the distance from
+      Brookhaven (slimes, bandits, the deep's creatures, raiders), placed
+      only near the party; a beaten group is back after a day (saved).
+
+   Step 10 is done: a second place a cart ride away, a dungeon of three
+   floors with a boss, new combat tricks, a quest that joins the two
+   villages, and danger in the open country. Decisions:
+   `docs/decisions/step-10.md`.
 
 ## Asset delivery
 
