@@ -320,3 +320,33 @@ func TestStore(t *testing.T) {
 		t.Fatalf("still in the shop: %T", h.top())
 	}
 }
+
+// TestLastInn: a night at Greyfell's inn wakes the party there; a defeat
+// afterwards ends there too, not in Brookhaven; the save keeps it.
+func TestLastInn(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.story.Give("coin", 20)
+	h.speakWith("kettle_keeper", "A bed for the night")
+	h.runUntil("waking up", 300, func() bool { return h.e.fade == 0 && h.e.warp == nil })
+	kettle, ok := h.w.Spawn("kettle", innBed)
+	if !ok || h.leader().Pos != kettle.Pos {
+		t.Fatalf("woke at %v, want the Kettle's bed", h.leader().Pos)
+	}
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Odo") {
+		t.Errorf("morning notice %+v", h.e.notice)
+	}
+	st, err := h.e.Snapshot()
+	if err != nil || st.Inn != "kettle" {
+		t.Fatalf("saved inn %q, %v", st.Inn, err)
+	}
+	b := h.meadowBattle()
+	for _, c := range b.f.Combatants() {
+		if c.Team == combat.Party {
+			c.HP, c.Down = 0, true
+		}
+	}
+	h.playBattle(b)
+	if h.leader().Pos != kettle.Pos {
+		t.Errorf("after the defeat the party is at %v, want the Kettle", h.leader().Pos)
+	}
+}

@@ -92,6 +92,7 @@ type Explore struct {
 	wounds        map[string]int                // hit points missing, by member (see health.go)
 	xp            map[string]int                // experience, by member (see levels.go)
 	gear          map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
+	inn           world.MapID                   // the inn last slept at (see health.go)
 	pickups       []*pickup                     // things to take (see pickup.go)
 	items         map[string]story.Item         // the kinds of items, by id
 	shops         map[string]story.Shop         // the shops, by id

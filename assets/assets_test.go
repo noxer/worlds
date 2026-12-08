@@ -20,8 +20,14 @@ func load(t *testing.T) *content.Content {
 
 // reachable follows plans leg by leg, applying warps, like the game does.
 func reachable(w *world.World, p *nav.Planner, from, goal world.Pos) bool {
+	return reachableIn(w, p, from, goal, 10)
+}
+
+// reachableIn is reachable with at most a number of planned legs (each
+// leg reaches as far as the planner looks).
+func reachableIn(w *world.World, p *nav.Planner, from, goal world.Pos, legs int) bool {
 	cur := from
-	for legs := 0; legs < 10; legs++ {
+	for ; legs > 0; legs-- {
 		if cur == goal {
 			return true
 		}
@@ -54,12 +60,29 @@ func TestReachability(t *testing.T) {
 	w := c.World
 	p := nav.NewPlanner(w)
 
+	// Greyfell is 3 km away: its own maps are checked from its square,
+	// and it from the start with more legs.
+	greyfell, ok := w.Spawn(world.MainMap, "start_greyfell")
+	if !ok {
+		t.Fatal("no spawn start_greyfell")
+	}
+	inGreyfell := map[world.MapID]bool{"kettle": true, "supplies": true}
 	var goals []world.Pos
 	for _, id := range w.Templates() {
 		if w.TemplateProps(id).String("vehicle") != "" {
 			continue // vehicle interiors are reached by boarding
 		}
-		goals = append(goals, firstWalkable(t, w, world.Pos{Map: world.Detail(id)}, 64))
+		g := firstWalkable(t, w, world.Pos{Map: world.Detail(id)}, 64)
+		if inGreyfell[id] {
+			if !reachable(w, p, greyfell.Pos, g) {
+				t.Errorf("%v is not reachable from Greyfell's square", g)
+			}
+			continue
+		}
+		goals = append(goals, g)
+	}
+	if !reachableIn(w, p, c.Start.Pos, greyfell.Pos, 200) {
+		t.Errorf("Greyfell is not reachable on foot from the start")
 	}
 	for _, name := range []world.MapID{"town", "meadow", "isle"} { // the isle: by swimming
 		o, ok := w.PatchOrigin(name)

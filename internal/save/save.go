@@ -56,6 +56,8 @@ type State struct {
 	XP map[string]int `json:"xp,omitempty"`
 	// Gear is what each member wears: member -> slot -> item.
 	Gear map[string]map[string]string `json:"gear,omitempty"`
+	// Inn is the inn (its detail map) the party last slept at.
+	Inn string `json:"inn,omitempty"`
 }
 
 // Encode returns s as JSON.

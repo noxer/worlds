@@ -1,0 +1,121 @@
+# Greyfell, the mining village south of Brookhaven (patch greyfell.tmj).
+
+kettle_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "THE COPPER KETTLE  -  Hot stew, warm beds, cold ale."
+
+supplies_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "GREYFELL SUPPLIES  -  Lamps, rope, tonics. Miners' rates."
+
+mine_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "GREYFELL DEEP  -  Closed by order of the foreman. Keep out."
+
+mine_boards:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Planks are nailed across the mine's mouth. Cold air breathes through the gaps.
+
+cart_stop:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "CARRIER'S CART  -  To Brookhaven. Stand here and wave."
+
+kettle_keeper:
+  start: main
+  nodes:
+    main:
+      speaker: Odo
+      lines:
+        - Welcome to the Kettle. Six coins for a bed, and the stew's on the house. Not that there's many in it these days.
+      choices:
+        - text: A bed for the night, please. (6 coins)
+          if: [item coin 6]
+          effects: [take coin 6]
+          do: rest
+          next: sleep
+        - text: We can't afford it.
+          if: ["!item coin 6"]
+          next: broke
+        - text: Not tonight.
+    sleep:
+      speaker: Odo
+      lines:
+        - Sleep sound. If you hear knocking from the hill, it's only the wind. Probably.
+    broke:
+      speaker: Odo
+      lines:
+        - Ah. Times are hard all round since the mine shut. Come back when you've a few coins.
+
+quartermaster:
+  start: main
+  nodes:
+    main:
+      speaker: Frida
+      lines:
+        - Greyfell Supplies. Used to sell lamp oil by the barrel. Now it's tonics for the scrapes folk get poking round the hill.
+      choices:
+        - text: Let's trade.
+          do: shop supplies
+        - text: Just looking.
+
+hale:
+  start: main
+  nodes:
+    main:
+      speaker: Hale
+      lines:
+        - Hale, foreman of the Greyfell Deep. Or I was, while there was a Deep to be foreman of.
+        - Three weeks back the lads on the bottom level broke through into a cave. Old, natural, nobody knew it was there.
+        - Something came up out of it. I pulled everyone out and boarded the mouth. Nobody goes in.
+      choices:
+        - text: What came up?
+          next: what
+        - text: We'll leave you to it.
+    what:
+      speaker: Hale
+      lines:
+        - Bats, first. Clouds of them. Then things that clicked in the dark. Two men came out bitten and fevered for a week.
+        - Without the mine this village dies by winter. But I'll not send anyone down there to be eaten.
+
+tobin:
+  start: main
+  nodes:
+    main:
+      speaker: Tobin
+      lines:
+        - Forty years I worked that hill. The old tunnels go deeper than Hale's maps show, mark me.
+        - My grandfather swore there was a cave under the third level, with a lake in it, and something living in the lake.
+        - Nobody believed him. Nobody's laughing now.
+
+brannock:
+  start: main
+  nodes:
+    main:
+      speaker: Widow Brannock
+      lines:
+        - Visitors! We've not had visitors since the carter stopped bringing the post every day.
+        - Mind the hill at night. I hear clicking, under the ground, when the wind drops.
+
+pip:
+  start: main
+  nodes:
+    main:
+      speaker: Pip
+      lines:
+        - Are you adventurers? Real ones? Have you got swords?
+        - I bet you could clear out the mine. Hale says nobody's allowed, but Hale says that about everything.

@@ -42,7 +42,9 @@ and the board above it), "runway", "runway mark" (the centre line),
 Row 10 (162-169): puzzle pieces, drawn over a floor: "lever off", "lever
 on", "plate" (a pressure plate), "plate down", "block" (a crate to push),
 "door closed", "door open" (an empty doorway), and "hatch" (a cellar's
-trapdoor in the grass).
+trapdoor in the grass); 170-175 the carrier's cart seen from above, two
+tiles long (the horse in front): "cart front e", "cart back e" (west:
+mirrored), "cart front s", "cart back s", "cart front n", "cart back n".
 Deep water lives in water.png."""
 import json, math, sys
 from PIL import Image, ImageDraw
@@ -691,6 +693,55 @@ for _ in range(70):
     x, y = rnd.randrange(16), rnd.randrange(16)
     ballast.putpixel((x, y), rnd.choice([(110, 102, 94, 255), (164, 154, 140, 255), (124, 114, 104, 255)]))
 sheet.alpha_composite(ballast, (0, 80))
+# --- the carrier's cart --------------------------------------------------------
+HORSE, HORSE_SH, HORSE_HI = (150, 96, 58, 255), (112, 70, 42, 255), (182, 124, 80, 255)
+MANE = (60, 40, 30, 255)
+PLANK, PLANK_SH, PLANK_HI = (176, 128, 80, 255), (136, 94, 56, 255), (206, 160, 106, 255)
+CANVAS, CANVAS_SH = (236, 226, 196, 255), (204, 190, 156, 255)
+def cart_e():
+    """The cart heading east, 32x16: the wagon (back tile), the horse (front
+    tile), seen from above."""
+    t = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    # The wheels, showing at the wagon's sides.
+    for x in (2, 10):
+        d.rectangle((x, 1, x + 3, 14), fill=INK)
+        d.rectangle((x + 1, 1, x + 2, 14), fill=(96, 76, 60, 255))
+    # The wagon bed, its load under a canvas cover.
+    d.rectangle((0, 3, 15, 12), fill=INK)
+    d.rectangle((1, 4, 14, 11), fill=PLANK)
+    d.line((1, 4, 14, 4), fill=PLANK_HI)
+    d.line((1, 11, 14, 11), fill=PLANK_SH)
+    d.rounded_rectangle((2, 5, 10, 10), radius=2, fill=CANVAS)
+    d.line((3, 10, 9, 10), fill=CANVAS_SH)
+    for x in (5, 8):
+        d.line((x, 5, x, 10), fill=CANVAS_SH)
+    d.rectangle((12, 5, 14, 10), fill=PLANK_SH)            # the driver's bench
+    # The shafts, along the horse's flanks.
+    d.line((15, 3, 25, 3), fill=INK)
+    d.line((15, 12, 25, 12), fill=INK)
+    # The horse from above: a broad back, the collar, neck and head.
+    d.ellipse((15, 4, 27, 11), fill=INK)
+    d.ellipse((16, 5, 26, 10), fill=HORSE)
+    d.line((17, 6, 25, 6), fill=HORSE_HI)
+    d.line((17, 9, 25, 9), fill=HORSE_SH)
+    d.rectangle((23, 5, 24, 10), fill=MANE)                # the collar
+    d.rectangle((25, 6, 31, 9), fill=INK)                  # neck and head
+    d.rectangle((26, 7, 30, 8), fill=HORSE)
+    d.line((26, 7, 28, 7), fill=MANE)                      # the mane
+    d.point((31, 7), fill=HORSE_HI)                        # the muzzle
+    d.point((31, 8), fill=HORSE_HI)
+    d.line((14, 7, 15, 8), fill=MANE)                      # the tail
+    return t
+ce = cart_e()
+sheet.alpha_composite(ce.crop((16, 0, 32, 16)), at_tile(170))   # 170 cart front e (the horse)
+sheet.alpha_composite(ce.crop((0, 0, 16, 16)), at_tile(171))    # 171 cart back e (the wagon)
+cs = ce.rotate(-90, expand=True)
+sheet.alpha_composite(cs.crop((0, 16, 16, 32)), at_tile(172))   # 172 cart front s
+sheet.alpha_composite(cs.crop((0, 0, 16, 16)), at_tile(173))    # 173 cart back s
+cn = ce.rotate(90, expand=True)
+sheet.alpha_composite(cn.crop((0, 0, 16, 16)), at_tile(174))    # 174 cart front n
+sheet.alpha_composite(cn.crop((0, 16, 16, 32)), at_tile(175))   # 175 cart back n
 sheet.save(out)
 
 def prop(name, typ, value):
@@ -728,6 +779,8 @@ for k, name in enumerate(["plane e", "plane s", "plane n"]):
 tiles.append({"id": 155, "properties": [prop("name", "string", "departures"), prop("solid", "bool", True), prop("above", "int", 156)]})
 for k, name in enumerate(["runway", "runway mark", "runway edge n", "runway edge s", "apron"]):
     tiles.append({"id": 157 + k, "properties": [prop("name", "string", name)]})
+for k, name in enumerate(("cart front e", "cart back e", "cart front s", "cart back s", "cart front n", "cart back n")):
+    tiles.append({"id": 170 + k, "properties": [prop("name", "string", name)]})
 for k, name in enumerate(["lever off", "lever on", "plate", "plate down", "block", "door closed", "door open", "hatch"]):
     tiles.append({"id": 162 + k, "properties": [prop("name", "string", name)]})
 tiles += [{"id": 64 + m, "properties": [prop("name", "string", f"fence {m}"), prop("solid", "bool", True)]} for m in range(16)]

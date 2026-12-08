@@ -1301,9 +1301,11 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    0. the way there: a carrier's cart on a timetable between Brookhaven
       and the new village along the footpath, ridden like the bus (a cart
       interior with the country passing by); its stops in both places;
-   1. the village: a hand-made patch with the "settlement" property, its
-      people (schedules), an inn and a shop, a quest giver, the mine's
-      entrance;
+   1. **done:** Greyfell (`tools/art/greyfell.py`; patch `greyfell.tmj`
+      at village cell 0,48): houses round a square, the Copper Kettle (an
+      inn) and Greyfell Supplies (a shop), Hale the foreman and three
+      more people with schedules, the boarded mine mouth in a quarried
+      hillside; a defeat now ends at the inn last slept at (saved);
    2. the mine and the cave: 2–3 floors of hand-made detail maps, the old
       mine's tunnels breaking into a natural cave below; the puzzle pieces
       so far and a new one (keys and locked doors);

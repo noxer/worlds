@@ -41,6 +41,7 @@ func (e *Explore) Snapshot() (save.State, error) {
 	st.Wounds = maps.Clone(e.wounds)
 	st.XP = maps.Clone(e.xp)
 	st.Gear = cloneGear(e.gear)
+	st.Inn = string(e.inn)
 	ids := make([]infra.ID, 0, len(e.visited))
 	for id := range e.visited {
 		ids = append(ids, id)
@@ -108,6 +109,7 @@ func (e *Explore) Restore(st save.State) error {
 	e.wounds = maps.Clone(st.Wounds)
 	e.xp = maps.Clone(st.XP)
 	e.gear = cloneGear(st.Gear)
+	e.inn = world.MapID(st.Inn)
 	e.restorePickups()
 	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
 	e.nearLines, e.ranks = nil, nil
