@@ -158,3 +158,27 @@ within those, with the reason for each.
   - **Fighters closing in took the straight line,** so an enemy behind a
     wall stood still forever. They now follow the way round, using a
     walking-distance search over the board.
+
+## 10.4: the quest chain
+
+- **"The Greyfell Deep,"** three stages:
+  1. Go to Greyfell and find Hale.
+  2. Go down through the mine and find what came up from the cave (done
+     when the lake horror is beaten).
+  3. Tell Hale. He pays 80 coins.
+- **Two ways in:**
+  - **Hilde**, once her own quest is done, asks for "any other work" and
+    sends you after her missing copper. This ties the two quests together,
+    and Jory's line on the cart sets it up.
+  - **Or just talk to Hale** in Greyfell. Offering help starts the quest
+    and gives his key at once. Nobody should have to go back to Brookhaven
+    first.
+- **Hale's briefing** gives hints for the mine's puzzles: the office door
+  "sticks, there's a trick to it with the crates", and the blast door
+  needs two levers. He also tells you to buy antidotes.
+- **A side errand:** the miner's lamp from the cave belongs to Tobin's
+  nephew Wil, who dropped it running. Tobin pays three herb tonics.
+- **Afterwards** Hale, Tobin and Pip have new lines, and Hale says Hilde
+  will get her copper.
+- **Not done:** Hilde has no new line about the copper arriving, and the
+  forge's stock doesn't change. Both are easy to add.

@@ -1322,9 +1322,9 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       mail), tuned by simulation (`TestBalance`); fights only gather the
       enemies that can walk to the one that started them, and the AI
       closes in along the way round walls;
-   4. the quest chain: starts in Brookhaven (Hilde's carter tells of
-      trouble on his road), 3–4 stages through the village and the mine,
-      ends with the boss;
+   4. **done:** "The Greyfell Deep": Hilde (after her quest) or Hale
+      starts it; Hale's key and hints; the lake horror; Hale pays 80
+      coins; Tobin's lamp as a side errand;
    5. enemies in the wild: roaming groups between places, by region,
       tougher the farther from Brookhaven; beaten groups come back after
       a while (unlike the hand-placed ones).

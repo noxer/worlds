@@ -3,7 +3,9 @@ package scene
 import (
 	"testing"
 
+	"github.com/noxer/worlds/assets"
 	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
@@ -140,5 +142,62 @@ func TestLakeHorrorLoot(t *testing.T) {
 	}
 	if h.e.story.Count("coin") < 40 || h.e.xp["Ari"] < 50 {
 		t.Errorf("coins %d, XP %d", h.e.story.Count("coin"), h.e.xp["Ari"])
+	}
+}
+
+// TestGreyfellDeepQuest: Hilde sends the party to Greyfell; Hale hands
+// over his key; the lake horror dead, Hale pays; Tobin takes back his
+// nephew's lamp.
+func TestGreyfellDeepQuest(t *testing.T) {
+	c, err := content.Load(assets.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newBattleHarness(t)
+	h.e.quests = c.Quests
+	stage := func() string {
+		for _, s := range h.e.quests.Journal(h.e.story) {
+			if s.Quest.ID == "greyfell_deep" {
+				if s.Done {
+					return "done"
+				}
+				return s.Stage.ID
+			}
+		}
+		return ""
+	}
+	h.e.story.SetFlag("quest.hilde_delivery.done", true)
+	h.speakWith("smith", "Any other work")
+	if stage() != "hale" {
+		t.Fatalf("after Hilde: stage %q", stage())
+	}
+	// To Greyfell, at a time Hale is at the mine (scheduled people are
+	// placed once the party is near).
+	h.setTime(10, 0)
+	sq, _ := h.w.Spawn(world.MainMap, "start_greyfell")
+	h.e.party.PlaceAll(sq.Pos, world.Down)
+	h.e.refreshReach()
+	for range 120 {
+		h.tick(input.Frame{})
+	}
+	h.speakWith("hale", "Let us go down")
+	if stage() != "deep" || h.e.story.Count("mine_key") != 1 {
+		t.Fatalf("after Hale: stage %q, keys %d", stage(), h.e.story.Count("mine_key"))
+	}
+	// The lake horror is beaten (see TestLakeHorrorLoot for the fight).
+	h.e.story.SetFlag("defeated.cave_lake_horror_1", true)
+	h.e.story.Give("miners_lamp", 1)
+	h.e.updateQuests()
+	if stage() != "report" {
+		t.Fatalf("after the fight: stage %q", stage())
+	}
+	coins := h.e.story.Count("coin")
+	h.speakWith("hale")
+	if stage() != "done" || h.e.story.Count("coin") != coins+80 {
+		t.Fatalf("after reporting: stage %q, %d coins (had %d)", stage(), h.e.story.Count("coin"), coins)
+	}
+	h.speakWith("tobin")
+	if h.e.story.Count("miners_lamp") != 0 || h.e.story.Count("herb_tonic") != 3 {
+		t.Fatalf("Tobin: lamps %d, tonics %d", h.e.story.Count("miners_lamp"), h.e.story.Count("herb_tonic"))
 	}
 }
