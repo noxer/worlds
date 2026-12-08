@@ -159,6 +159,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		signs:        map[world.Pos]string{},
 		bumps:        map[world.Pos]string{},
 	}
+	var cartStops []world.Pos
 	for _, o := range e.w.Objects() {
 		if ok, err := e.addPiece(o); ok {
 			if err != nil {
@@ -194,6 +195,8 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			e.npcs = append(e.npcs, n)
 		case "sign":
 			e.signs[o.Pos] = o.Props.String("dialog")
+		case "cart_stop":
+			cartStops = append(cartStops, o.Pos)
 		case "pickup":
 			if err := e.addPickup(o); err != nil {
 				return nil, err
@@ -211,6 +214,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 				}
 			}
 		}
+	}
+	if err := e.addCartStops(cartStops); err != nil {
+		return nil, err
 	}
 	if err := e.wirePuzzles(); err != nil {
 		return nil, err

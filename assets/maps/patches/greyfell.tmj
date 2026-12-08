@@ -3215,13 +3215,7 @@
      "height": 16,
      "rotation": 0,
      "visible": true,
-     "properties": [
-      {
-       "name": "dialog",
-       "type": "string",
-       "value": "cart_stop"
-      }
-     ]
+     "properties": []
     },
     {
      "id": 6,

@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 19,
+ "nextobjectid": 20,
  "layers": [
   {
    "id": 1,
@@ -1193,7 +1193,7 @@
     0,
     0,
     0,
-    0,
+    84,
     0,
     0,
     0,
@@ -2226,6 +2226,18 @@
        "value": "store_sign"
       }
      ]
+    },
+    {
+     "id": 19,
+     "name": "cart_stop",
+     "type": "cart_stop",
+     "x": 256,
+     "y": 288,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": []
     }
    ]
   }

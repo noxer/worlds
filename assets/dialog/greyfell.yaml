@@ -28,13 +28,6 @@ mine_boards:
       lines:
         - Planks are nailed across the mine's mouth. Cold air breathes through the gaps.
 
-cart_stop:
-  start: main
-  nodes:
-    main:
-      lines:
-        - "CARRIER'S CART  -  To Brookhaven. Stand here and wave."
-
 kettle_keeper:
   start: main
   nodes:
@@ -119,3 +112,26 @@ pip:
       lines:
         - Are you adventurers? Real ones? Have you got swords?
         - I bet you could clear out the mine. Hale says nobody's allowed, but Hale says that about everything.
+
+cart_exit:
+  start: main
+  nodes:
+    main:
+      lines:
+        - The tailboard's latched while we roll. Wait till we stop.
+
+cart_seat:
+  start: main
+  nodes:
+    main:
+      lines:
+        - A plank bench, polished by a thousand passengers.
+
+carrier:
+  start: main
+  nodes:
+    main:
+      speaker: Jory
+      lines:
+        - Jory, carrier. Brookhaven to Greyfell and back, all day long if the horse agrees. Passengers ride free; the post pays my keep.
+        - I used to bring Greyfell's copper up to the smiths in Brookhaven. Not since the mine shut. Hilde's been on at me about it.

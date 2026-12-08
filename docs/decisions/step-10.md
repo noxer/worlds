@@ -46,3 +46,27 @@ within those, with the reason for each.
 - **The tests:** the reachability test checks Greyfell's interiors from
   Greyfell's square, and checks Greyfell from Brookhaven with more legs of
   path planning. It's too far for the usual 10.
+
+## 10.0: the carrier's cart
+
+- **A new vehicle kind,** `transit.Cart`, on the footpath network. The cart
+  runs only on a path whose two villages both have a cart stop: an object
+  of type `cart_stop` in a hand-made village. For now those are Brookhaven
+  (by the south gate) and Greyfell (by the north gate). So carts don't
+  appear on every footpath in the world, and a third village can get one
+  by placing a stop.
+- **The cart waits at the gates,** where the footpath meets each village.
+  The stops are signposts next to them, and pressing one shows the
+  timetable, like a bus stop.
+- **Speed:** about 12 km/h, a horse's trot. The 3.5 km take about
+  20 game minutes (2 real minutes), and the cart waits a quarter of an hour
+  at each end. Sitting on a bench skips to the arrival, as on the bus.
+- **The ride** is on an open wagon, like the ferry's deck: the country
+  rolls past all round. Jory the carrier sits up front and talks about the
+  copper he used to bring to Hilde. That hooks into the quest chain (10.4).
+- **No fare.** "The post pays my keep." Tickets are still open from step 6,
+  so the cart doesn't start them.
+- **The art:** horse and wagon from above, in the six free tiles of the
+  worlds sheet (170–175). Growing the sheet would have meant regenerating
+  all five vehicle interiors, because their second tileset starts right
+  after it. The horse is a placeholder, like the bicycle.

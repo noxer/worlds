@@ -14,7 +14,8 @@ import (
 // Stops: where vehicles with a timetable are caught. A station's boards
 // (bump "station"), a bus stop's post ("bus_stop") and an airport's
 // departures board ("airport") are painted by the generator; a harbour's
-// stop is the water off the end of its pier. Bumping one says what it is,
+// stop is the water off the end of its pier; a cart stop is an object in a
+// hand-made village (see addCartStops). Bumping one says what it is,
 // confirming opens its timetable.
 
 // stop is a place to catch vehicles of one kind.
@@ -28,6 +29,16 @@ type stop struct {
 
 // stopAt returns the stop at tile p, whose bump id is id ("" if none).
 func (e *Explore) stopAt(p world.Pos, id string) (stop, bool) {
+	if s, ok := e.cartStops[p]; ok {
+		n := e.infra.Name(s) + " cart stop"
+		var edges []infra.Edge
+		for _, edge := range e.infra.Edges(infra.Path, s) {
+			if e.line(edge) != nil {
+				edges = append(edges, edge)
+			}
+		}
+		return stop{transit.Cart, s, edges, n, n + ". Press to read the timetable."}, true
+	}
 	switch id {
 	case "station":
 		if s, ok := e.stationAt(p); ok {
@@ -157,6 +168,30 @@ func (e *Explore) busStopAt(p world.Pos) (infra.Settlement, []infra.Edge, bool) 
 		return st.S, edges, true
 	}
 	return infra.Settlement{}, nil, false
+}
+
+// addCartStops places the cart stops (objects of type "cart_stop", in
+// hand-made villages): the cart runs on the footpath between two villages
+// that both have one.
+func (e *Explore) addCartStops(posts []world.Pos) error {
+	if len(posts) == 0 || e.infra == nil {
+		return nil
+	}
+	e.cartStops, e.carts = map[world.Pos]infra.Settlement{}, map[infra.ID]bool{}
+	for _, p := range posts {
+		var at infra.Settlement
+		for _, s := range e.infra.Near(p.X, p.Y, 200, infra.Village) {
+			if s.Fixed != "" {
+				at = s
+			}
+		}
+		if at.Fixed == "" {
+			return fmt.Errorf("%v: a cart stop outside a hand-made village", p)
+		}
+		e.cartStops[p] = at
+		e.carts[at.ID] = true
+	}
+	return nil
 }
 
 // timetable shows the vehicles leaving a stop, to board or wait for.

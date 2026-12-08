@@ -84,7 +84,7 @@ cobble(17, 13, 18, 20)       # the way up to the mine
 # The road from the gate down to the square.
 cobble(17, 0, 18, 12)
 obj("north_gate", "road_end", 17, 0)
-obj("cart_stop", "cart_stop", 19, 2, [("dialog", "string", "cart_stop")])
+obj("cart_stop", "cart_stop", 19, 2)
 at(deco, 19, 2, SIGN)
 obj("cart_arrival", "spawn", 17, 3, [("facing", "string", "down")])
 obj("start_greyfell", "spawn", 18, 14, [("facing", "string", "down")])

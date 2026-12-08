@@ -643,9 +643,11 @@ for the affected chunk, which clears navigation caches for that chunk only.
 a movement mode of the party: faster steps, ridden sprites, outdoors only.
 They have no interior.
 
-**Public transport** (taxi, bus, train, boat, airplane) is never steered by
-the player. Each has a **route** with **stops** (stations, harbours, airports,
-bus stops) and a timetable. A taxi instead takes the party to a chosen known
+**Public transport** (taxi, bus, train, boat, airplane, the carrier's cart)
+is never steered by the player. Each has a **route** with **stops**
+(stations, harbours, airports, bus stops, cart stops) and a timetable. The
+cart runs on the footpath between two hand-made villages that both have a
+"cart_stop" object (Brookhaven and Greyfell), from gate to gate. A taxi instead takes the party to a chosen known
 destination nearby. Each vehicle has two representations:
 
 - **Exterior:** a small entity on the main map, for example a 2×1-tile boat, a
@@ -1298,9 +1300,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 10. A second place: a hand-made village about 3 km south of Brookhaven
    (village cell 0,48, empty in the generated world), an old mine above it
    that breaks into a natural cave, and danger in the wild.
-   0. the way there: a carrier's cart on a timetable between Brookhaven
-      and the new village along the footpath, ridden like the bus (a cart
-      interior with the country passing by); its stops in both places;
+   0. **done:** the carrier's cart (`transit.Cart`, about 12 km/h, a
+      quarter of an hour at each end): on the footpath between two
+      villages with a "cart_stop" object, from gate to gate; ridden like
+      the ferry, on an open wagon with the country all round
+      (`tools/art/cart_interior.py`), Jory the carrier at the front; its
+      tiles drawn in the worlds sheet (170-175);
    1. **done:** Greyfell (`tools/art/greyfell.py`; patch `greyfell.tmj`
       at village cell 0,48): houses round a square, the Copper Kettle (an
       inn) and Greyfell Supplies (a shop), Hale the foreman and three
