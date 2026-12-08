@@ -15,10 +15,32 @@
   <script>
     // Keep the browser from acting on keys the game uses (F3: find next).
     window.addEventListener("keydown", (e) => { if (e.key === "F3") e.preventDefault(); }, true);
+    const status = document.getElementById("status");
     const go = new Go();
-    WebAssembly.instantiateStreaming(fetch("worlds.wasm"), go.importObject)
-      .then((r) => { document.getElementById("status").remove(); go.run(r.instance); })
-      .catch((e) => { document.getElementById("status").textContent = "Failed to start: " + e; });
+    (async () => {
+      // Download with progress (the game is several megabytes), then start.
+      const res = await fetch("worlds.wasm");
+      if (!res.ok) throw new Error("download failed: " + res.status);
+      const total = Number(res.headers.get("content-length")) || 0;
+      const reader = res.body.getReader();
+      const parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        status.textContent = "Downloading the game… " + (got / 1048576).toFixed(1) + " MB" +
+          (total > got ? " of " + (total / 1048576).toFixed(1) + " MB" : "");
+      }
+      status.textContent = "Starting…";
+      const bytes = new Uint8Array(got);
+      let at = 0;
+      for (const p of parts) { bytes.set(p, at); at += p.length; }
+      const r = await WebAssembly.instantiate(bytes, go.importObject);
+      status.remove();
+      go.run(r.instance);
+    })().catch((e) => { status.textContent = "Failed to start: " + e; });
   </script>
 </body>
 </html>
