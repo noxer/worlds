@@ -1295,6 +1295,27 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Step 9 is done: fights pay XP and coins, which buy healing and gear,
    and the party grows. Decisions made along the way are in
    `docs/decisions/step-9.md`.
+10. A second place: a hand-made village about 3 km south of Brookhaven
+   (village cell 0,48, empty in the generated world), an old mine above it
+   that breaks into a natural cave, and danger in the wild.
+   0. the way there: a carrier's cart on a timetable between Brookhaven
+      and the new village along the footpath, ridden like the bus (a cart
+      interior with the country passing by); its stops in both places;
+   1. the village: a hand-made patch with the "settlement" property, its
+      people (schedules), an inn and a shop, a quest giver, the mine's
+      entrance;
+   2. the mine and the cave: 2–3 floors of hand-made detail maps, the old
+      mine's tunnels breaking into a natural cave below; the puzzle pieces
+      so far and a new one (keys and locked doors);
+   3. tougher enemies: new kinds above the bandits, with new tricks
+      (poison, a stun, attacks that hit several tiles), a boss at the
+      bottom, unique gear as loot;
+   4. the quest chain: starts in Brookhaven (Hilde's carter tells of
+      trouble on his road), 3–4 stages through the village and the mine,
+      ends with the boss;
+   5. enemies in the wild: roaming groups between places, by region,
+      tougher the farther from Brookhaven; beaten groups come back after
+      a while (unlike the hand-placed ones).
 
 ## Asset delivery
 
