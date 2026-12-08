@@ -65,6 +65,10 @@ type State struct {
 	// Back is where the way out of a generated interior leads (main-map
 	// x, y), while the party is in one.
 	Back *[2]int64 `json:"back,omitempty"`
+	// Jobs are the jobs from notice boards in hand, as the game keeps
+	// them; JobsDone the ids of those finished lately.
+	Jobs     json.RawMessage `json:"jobs,omitempty"`
+	JobsDone []string        `json:"jobs_done,omitempty"`
 	// Wild is the groups in the wild beaten (by cell) and when, until
 	// they are back.
 	Wild map[string]int64 `json:"wild,omitempty"`

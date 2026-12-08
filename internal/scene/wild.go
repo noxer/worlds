@@ -213,6 +213,7 @@ func (e *Explore) wildBeat(n *NPC) {
 		e.wildBeaten = map[string]int64{}
 	}
 	e.wildBeaten[n.wild] = e.clock.Ticks()
+	e.wildJobs(n.wild)
 }
 
 // wildSave returns the groups beaten, for the save (in a stable order).

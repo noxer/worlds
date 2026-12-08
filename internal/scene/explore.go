@@ -100,6 +100,8 @@ type Explore struct {
 	hasInnBack    bool
 	wildBeaten    map[string]int64   // wild groups beaten, by cell: when (see wild.go)
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
+	jobs          []job              // jobs in hand (see jobs.go)
+	jobsDone      map[string]bool    // jobs finished, by id, lately
 	back          world.Pos          // where the way out of a generated interior leads
 	hasBack       bool
 	pickups       []*pickup             // things to take (see pickup.go)
@@ -382,6 +384,7 @@ func (e *Explore) Update(ctx *Context) {
 	leader := e.party.Leader()
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
+		e.updateJobs()
 	}
 	e.updateKeepers()
 	e.updateMusic()

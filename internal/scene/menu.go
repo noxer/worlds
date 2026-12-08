@@ -69,6 +69,10 @@ func (m *Menu) items() []menuItem {
 			}
 			out = append(out, it)
 		}
+		names, texts := m.e.jobEntries()
+		for i := range names {
+			out = append(out, menuItem{text: names[i], about: texts[i]})
+		}
 		if len(out) == 0 {
 			out = append(out, menuItem{text: "- none yet -", off: true})
 		}
