@@ -1335,6 +1335,28 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    floors with a boss, new combat tricks, a quest that joins the two
    villages, and danger in the open country. Decisions:
    `docs/decisions/step-10.md`.
+11. Sound and music, all made by code (no recorded assets):
+   0. a synthesizer (package `synth`): oscillators, envelopes, noise,
+      pitch slides; sound effects described as data; songs as patterns
+      of notes for a few voices; rendered to PCM, deterministic and
+      tested without an audio device;
+   1. sound effects in the game (package `sound` wraps Ebitengine's
+      audio; the scene calls it through a small interface that is
+      silent in tests): steps, bumps, doors, levers, crates, chests,
+      menus and dialogs, the cart, and in fights hits, poison, stuns,
+      healing, falls, victory and defeat;
+   2. music: a tune for villages, the open country, the mine, fights and
+      the boss, chosen by where the party is, faded from one to the
+      next; Sound in the menu (music and effects on or off).
+12. Life in the generated world: the generated villages and towns get
+   something to do.
+   0. an inn and a shop in generated villages and towns: prefabs whose
+      doors lead into interiors shared by all of them (each place its own
+      instance), keepers with generated names, stock by the place's size;
+   1. a notice board on each generated village's square with jobs made
+      from the seed and the day: clear a wild group nearby, or carry a
+      parcel to a neighbouring place; paid in coins and XP;
+   2. the jobs in the journal and the save; tests.
 
 ## Asset delivery
 
