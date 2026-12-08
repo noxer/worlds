@@ -378,3 +378,104 @@ func TestGuard(t *testing.T) {
 		t.Errorf("a strike on guard 10: %+v, %v (want 1 damage)", res, err)
 	}
 }
+
+const tricksYAML = `
+abilities:
+  fang:  {name: Fang, ap: 1, range: [1, 1], damage: [2, 2], poison: 2}
+  web:   {name: Web, ap: 1, range: [1, 3], damage: [0, 0], stun: true}
+  sweep: {name: Sweep, ap: 2, range: [1, 1], damage: [3, 3], area: 1}
+  strike: {name: Strike, ap: 2, range: [1, 1], damage: [3, 5]}
+combatants:
+  spider: {hp: 10, move: 3, ap: 3, init: 9, abilities: [fang, web]}
+  horror: {hp: 30, move: 3, ap: 3, init: 9, abilities: [sweep], guard: 1}
+  hero:   {hp: 12, move: 4, ap: 3, init: 5, abilities: [strike]}
+default:  {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike]}
+`
+
+func TestPoisonStunArea(t *testing.T) {
+	r, err := combat.LoadRules([]byte(tricksYAML))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := grid{"......", "......"}
+	f := combat.New(r, g, 1, []combat.Combatant{
+		place(r, "spider", combat.Enemy, 0, 0), place(r, "hero", combat.Party, 1, 0), place(r, "hero", combat.Party, 1, 1),
+	})
+	hero := f.At(at(1, 0))
+	// The spider bites (poison) and webs (stun) the hero.
+	res, err := f.Use("fang", at(1, 0))
+	if err != nil || !res.Poisoned || hero.Poison != 2 || hero.HP != 10 {
+		t.Fatalf("fang: %+v, %v, hero %+v", res, err, hero)
+	}
+	res, err = f.Use("web", at(1, 0))
+	if err != nil || !res.Stunned || !hero.Stunned || res.Damage != 0 {
+		t.Fatalf("web: %+v, %v", res, err)
+	}
+	f.EndTurn()
+	// The hero's turn: poison bites, the stun takes it; the other hero goes.
+	notes := f.TakeNotes()
+	if len(notes) != 2 || notes[0].Damage != combat.PoisonDamage || hero.HP != 8 || hero.Stunned {
+		t.Fatalf("notes %+v, hero %+v", notes, hero)
+	}
+	if f.Active().Pos != at(1, 1) {
+		t.Fatalf("%v's turn, want the second hero's", f.Active().Pos)
+	}
+	f.EndTurn() // back to the spider: it can't stun the hero again at once
+	if f.Active().Kind != "spider" {
+		t.Fatalf("%s's turn", f.Active().Name)
+	}
+	if res, _ = f.Use("web", at(1, 0)); res.Stunned {
+		t.Error("stunned twice in a row")
+	}
+	f.EndTurn()
+	notes = f.TakeNotes()
+	if len(notes) != 1 || hero.Poison != 0 || f.Active() != hero {
+		t.Fatalf("second poisoned turn: notes %+v, hero %+v, active %s", notes, hero, f.Active().Name)
+	}
+
+	// An area hit lands on everyone next to the target, through guard.
+	g2 := grid{"....", "...."}
+	f = combat.New(r, g2, 1, []combat.Combatant{
+		place(r, "horror", combat.Enemy, 0, 0), place(r, "hero", combat.Party, 1, 0), place(r, "hero", combat.Party, 2, 0),
+		place(r, "hero", combat.Party, 1, 1), place(r, "hero", combat.Party, 3, 1),
+	})
+	res, err = f.Use("sweep", at(1, 0))
+	if err != nil || res.Damage != 3 || len(res.Others) != 2 {
+		t.Fatalf("sweep: %+v, %v", res, err)
+	}
+	if far := f.At(at(3, 1)); far.HP != far.MaxHP {
+		t.Error("the sweep reached two steps away")
+	}
+	// Guard: the horror takes one less.
+	f.EndTurn()
+	hp := f.At(at(0, 0)).HP
+	res, _ = f.Use("strike", at(0, 0))
+	if hp-f.At(at(0, 0)).HP != res.Damage || res.Damage < 2 || res.Damage > 4 {
+		t.Errorf("a strike on guard 1: %+v", res)
+	}
+}
+
+func TestCure(t *testing.T) {
+	r, err := combat.LoadRules([]byte(tricksYAML))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := grid{"...."}
+	cs := []combat.Combatant{place(r, "hero", combat.Party, 0, 0), place(r, "spider", combat.Enemy, 3, 0)}
+	cs[0].Poison = 3
+	cs[0].Init = 20
+	f := combat.New(r, g, 1, cs)
+	// The poison bit as the hero's turn began.
+	if hero := f.Active(); hero.HP != hero.MaxHP-combat.PoisonDamage || hero.Poison != 2 {
+		t.Fatalf("hero %+v", hero)
+	}
+	antidote := combat.Treatment{Name: "Antidote", Cure: true}
+	res, err := f.Treat(antidote, at(0, 0))
+	if err != nil || !res.Cured || f.Active().Poison != 0 {
+		t.Fatalf("antidote: %+v, %v", res, err)
+	}
+	f.Active().HP = f.Active().MaxHP
+	if err := f.CanTreat(antidote, at(0, 0)); err == nil {
+		t.Error("an antidote on someone neither hurt nor poisoned")
+	}
+}

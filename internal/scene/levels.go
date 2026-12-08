@@ -27,16 +27,22 @@ func (e *Explore) member(name string) combat.Combatant {
 	return e.applyGear(name, e.combat.AtLevel(c, e.level(name)))
 }
 
-// reward gives the party what beating enemies of the given kinds is worth;
+// reward gives the party what beating enemies of the given kinds is worth
+// (experience, coins and the items they leave);
 // it returns a line saying so, and queues a banner for each level gained.
 func (e *Explore) reward(kinds []string) string {
 	if e.combat == nil {
 		return ""
 	}
 	xp, coins := 0, 0
+	var found []string
 	for _, k := range kinds {
 		s := e.combat.Combatants[k]
 		xp, coins = xp+s.XP, coins+s.Coins
+		for _, item := range s.Drops {
+			e.story.Give(item, 1)
+			found = append(found, e.itemName(item))
+		}
 	}
 	if coins > 0 {
 		e.story.Give("coin", coins)
@@ -73,6 +79,7 @@ func (e *Explore) reward(kinds []string) string {
 	if coins > 0 {
 		got = append(got, fmt.Sprintf("%d coins", coins))
 	}
+	got = append(got, found...)
 	if len(got) == 0 {
 		return ""
 	}

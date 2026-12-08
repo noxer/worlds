@@ -111,3 +111,50 @@ within those, with the reason for each.
     cave. A darker variant would be a small art task.
 - **New items** (no price, so they can't be sold): Hale's key, the shaft
   gate key, and the miner's lamp (a quest item for 10.4).
+
+## 10.3: tougher enemies
+
+- **Three new tricks in the combat rules,** as ability properties in
+  `combat.yaml`:
+  - **Poison:** a hit poisons for some turns, and the target loses
+    2 HP as each of its turns begins. Poison ends with the fight. Keeping
+    it afterwards would have needed a cure system outside fights for
+    little gain.
+  - **Stun:** the target loses its next turn, and **can't be stunned again
+    until it has had a turn**. Without that rule, two spiders could keep
+    someone stunned for the whole fight.
+  - **Area:** the hit also lands on everyone on the target's side within
+    that many steps, each rolling its own damage.
+- **Enemies can have guard** (like armour) and **drop items** when
+  beaten.
+- **The new antidote** (6 coins at Greyfell Supplies) ends poison. Like
+  the smelling salts, it can only be used in a fight.
+- **The creatures:**
+  - **bats:** quick and weak;
+  - **tunnel rats:** a poisonous bite;
+  - **cave spiders:** poison fangs, and webs that stun from 2–3 steps
+    away;
+  - **the lake horror:** 75 HP and guard 2. Each turn it uses one of a
+    heavy claw (6–8), a tail sweep that hits everyone next to its target
+    (4–6), or a stunning spit from a distance. It drops **Lakeshell mail**
+    (guard 2, +6 HP, fits anyone) and a pale pearl to sell (60).
+- **The numbers came from simulation:** each mine fight played 30 times
+  with the AI on both sides, at levels 2–5, with and without gear
+  (`BALANCE=1 go test ./internal/scene -run TestBalance`).
+  - **Upper level:** a warm-up. The party loses around 10 HP of 60.
+  - **The four spiders on the lower level:** the test at level 3. It is
+    won, but with about a third of the party's HP left and someone down,
+    if the party has no armour.
+  - **The boss:** at level 3 without gear the AI loses it 84% of the time.
+    At level 4, or with gear, the party wins with 40–55% of its HP left.
+    By XP the party arrives at level 4–5.
+  - The AI doesn't use items and you will, so real fights should go a bit
+    easier than these numbers.
+- **Two bugs fixed on the way:**
+  - **A fight gathered every enemy within 10 tiles, even behind solid
+    rock.** On the lower level that meant fights against spiders nobody
+    could reach, which never ended. Now only enemies that can walk to the
+    one that started the fight join.
+  - **Fighters closing in took the straight line,** so an enemy behind a
+    wall stood still forever. They now follow the way round, using a
+    walking-distance search over the board.

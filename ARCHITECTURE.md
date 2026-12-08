@@ -1316,9 +1316,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       level (two levers open the blast door), the Drowned Hollow round its
       lake; a new puzzle piece, the lock (opens for a key item, saved as
       `unlocked.<map>/<name>`); the mine's door in Greyfell is one;
-   3. tougher enemies: new kinds above the bandits, with new tricks
-      (poison, a stun, attacks that hit several tiles), a boss at the
-      bottom, unique gear as loot;
+   3. **done:** tougher enemies: poison, stun (not twice in a row) and area
+      hits in the combat rules, enemy guard and drops, the antidote; bats,
+      tunnel rats, cave spiders and the lake horror (drops Lakeshell
+      mail), tuned by simulation (`TestBalance`); fights only gather the
+      enemies that can walk to the one that started them, and the AI
+      closes in along the way round walls;
    4. the quest chain: starts in Brookhaven (Hilde's carter tells of
       trouble on his road), 3–4 stages through the village and the mine,
       ends with the boss;

@@ -6,7 +6,7 @@
 #
 # use: what using the item does to a member of the party (it is used up):
 # heal: hit points back; revive: in a fight, gets someone who is down back
-# on their feet (with heal hit points). Items are used from the menu's
+# on their feet (with heal hit points); cure: in a fight, ends poison. Items are used from the menu's
 # Items page, or in a fight on oneself or a friend next to one (1 AP).
 #
 # equip: something a party member wears (the menu's Gear): slot (weapon or
@@ -28,6 +28,11 @@ smelling_salts:
   text: One sniff and the fallen are back on their feet, with 4 HP. Only in a fight.
   use: {heal: 4, revive: true}
   price: 15
+antidote:
+  name: Antidote
+  text: Charcoal and bitter herbs. Ends poison. Only in a fight.
+  use: {cure: true}
+  price: 6
 iron_sword:
   name: Iron sword
   text: Hilde's work, balanced and keen. For Ari or Dagny.
@@ -53,6 +58,15 @@ mail_shirt:
   text: Riveted rings, heavy on the shoulders. Too heavy for Bryn.
   equip: {slot: armour, guard: 1, hp: 4, who: [Ari, Cato, Dagny]}
   price: 36
+lakeshell_mail:
+  name: Lakeshell mail
+  text: Plates of the lake horror's shell, laced with gut. Light, and harder than iron. Anyone can wear it.
+  equip: {slot: armour, guard: 2, hp: 6}
+  price: 80
+pale_pearl:
+  name: Pale pearl
+  text: From the lake horror's maw, big as a thumb and faintly glowing. A jeweller would pay well.
+  price: 60
 mine_key:
   name: Hale's key
   text: A heavy iron key on a leather thong. It opens the door of the Greyfell Deep.

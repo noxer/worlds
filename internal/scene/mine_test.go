@@ -3,6 +3,7 @@ package scene
 import (
 	"testing"
 
+	"github.com/noxer/worlds/internal/combat"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
@@ -103,5 +104,41 @@ func TestThroughTheMine(t *testing.T) {
 	}
 	if !door.on || !gate.on || h.w.Solid(gate.pos) {
 		t.Error("locks shut again after loading")
+	}
+}
+
+// TestLakeHorrorLoot: beating the lake horror pays its XP and coins and
+// leaves its shell and a pearl.
+func TestLakeHorrorLoot(t *testing.T) {
+	h := newBattleHarness(t)
+	var boss *NPC
+	for _, n := range h.e.npcs {
+		if n.enemy == "lake_horror" {
+			boss = n
+		}
+	}
+	at, ok := h.standNear(boss.Pos, 3)
+	if !ok {
+		t.Fatal("nowhere to stand near the lake horror")
+	}
+	h.e.party.PlaceAll(at, world.Down)
+	b := newBattle(h.e, boss)
+	if b == nil {
+		t.Fatal("no fight")
+	}
+	h.stack.scenes = append(h.stack.scenes, b)
+	for _, c := range b.f.Combatants() {
+		if c.Team == combat.Enemy { // on their last legs
+			c.HP = 1
+		}
+	}
+	if o := h.playBattle(b); o != combat.Victory {
+		t.Fatalf("outcome %v", o)
+	}
+	if h.e.story.Count("lakeshell_mail") != 1 || h.e.story.Count("pale_pearl") != 1 {
+		t.Fatalf("loot: %v", h.e.story.Items())
+	}
+	if h.e.story.Count("coin") < 40 || h.e.xp["Ari"] < 50 {
+		t.Errorf("coins %d, XP %d", h.e.story.Count("coin"), h.e.xp["Ari"])
 	}
 }

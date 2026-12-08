@@ -276,8 +276,9 @@ type Shop struct {
 
 // Use is what an item does to the party member it is used on (and it is
 // used up): hit points back, or, in a fight, getting someone who is down
-// back on their feet (with Heal hit points).
+// back on their feet (with Heal hit points), or ending poison.
 type Use struct {
 	Heal   int  `yaml:"heal"`
 	Revive bool `yaml:"revive"`
+	Cure   bool `yaml:"cure"` // ends poison (in a fight)
 }

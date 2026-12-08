@@ -19,6 +19,15 @@ type Ability struct {
 	// Push moves the target that many tiles straight away; the damage
 	// then only applies if it can't move at all.
 	Push int `yaml:"push"`
+	// Poison: a hit poisons the target for that many of its turns (it
+	// loses PoisonDamage hit points as each begins).
+	Poison int `yaml:"poison"`
+	// Stun: the target loses its next turn (and can't be stunned again
+	// until it has had one).
+	Stun bool `yaml:"stun"`
+	// Area: the hit also lands on the target's side within that many
+	// steps of the target (each rolls its own damage).
+	Area int `yaml:"area"`
 }
 
 // Stats are a combatant's numbers.
@@ -28,9 +37,13 @@ type Stats struct {
 	AP        int         `yaml:"ap"`
 	Init      int         `yaml:"init"`
 	Abilities []AbilityID `yaml:"abilities"`
-	// What beating it is worth (enemies): experience, and coins found.
-	XP    int `yaml:"xp"`
-	Coins int `yaml:"coins"`
+	// Guard is taken off the damage of every hit on it (at least 1 lands).
+	Guard int `yaml:"guard"`
+	// What beating it is worth (enemies): experience, coins found, and
+	// items it leaves (item ids).
+	XP    int      `yaml:"xp"`
+	Coins int      `yaml:"coins"`
+	Drops []string `yaml:"drops"`
 	// Growth is what a level more adds (party members): hit points.
 	Growth struct {
 		HP int `yaml:"hp"`
@@ -88,6 +101,8 @@ func LoadRules(data []byte) (*Rules, error) {
 			return nil, fmt.Errorf("combat rules: ability %q has range %v", id, a.Range)
 		case a.Damage[0] < 0 || a.Damage[1] < a.Damage[0]:
 			return nil, fmt.Errorf("combat rules: ability %q has damage %v", id, a.Damage)
+		case a.Poison < 0 || a.Area < 0:
+			return nil, fmt.Errorf("combat rules: ability %q has poison %d, area %d", id, a.Poison, a.Area)
 		}
 	}
 	check := func(name string, s Stats) error {
@@ -123,5 +138,5 @@ func (r *Rules) Combatant(kind, name string, team Team) Combatant {
 		s = r.Default
 	}
 	return Combatant{Name: name, Kind: kind, Team: team, HP: s.HP, MaxHP: s.HP, Move: s.Move, AP: s.AP,
-		Init: s.Init, Abilities: append([]AbilityID(nil), s.Abilities...)}
+		Init: s.Init, Guard: s.Guard, Abilities: append([]AbilityID(nil), s.Abilities...)}
 }

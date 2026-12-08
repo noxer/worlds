@@ -105,7 +105,7 @@ func LoadWith(fsys fs.FS, opt Options) (*Content, error) {
 		if it.Name == "" {
 			return nil, fmt.Errorf("items.yaml: item %q has no name", id)
 		}
-		if u := it.Use; u != nil && (u.Heal < 0 || (u.Heal == 0 && !u.Revive)) {
+		if u := it.Use; u != nil && (u.Heal < 0 || (u.Heal == 0 && !u.Revive && !u.Cure)) {
 			return nil, fmt.Errorf("items.yaml: using %q does nothing", id)
 		}
 		if q := it.Equip; q != nil && q.Slot != story.SlotWeapon && q.Slot != story.SlotArmour {

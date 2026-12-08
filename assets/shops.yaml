@@ -9,4 +9,4 @@ forge:
   sells: [iron_sword, yew_bow, ash_spear, leather_vest, mail_shirt]
 supplies:
   name: Greyfell Supplies
-  sells: [honey_cake, herb_tonic, smelling_salts, leather_vest]
+  sells: [honey_cake, herb_tonic, antidote, smelling_salts, leather_vest]

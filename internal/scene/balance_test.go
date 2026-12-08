@@ -1,0 +1,155 @@
+package scene
+
+import (
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+
+	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/geom"
+	"github.com/noxer/worlds/internal/world"
+)
+
+// TestBalance plays the mine's fights with the AI on both sides, many
+// times, at the levels and gear the party should have by then, and prints
+// how they go. It doesn't check anything; run it with BALANCE=1 when
+// tuning combat.yaml.
+func TestBalance(t *testing.T) {
+	if os.Getenv("BALANCE") == "" {
+		t.Skip("set BALANCE=1 to run")
+	}
+	type setup struct {
+		name  string
+		level int
+		gear  map[string][]string
+	}
+	plain := map[string][]string{}
+	geared := map[string][]string{"Ari": {"iron_sword", "leather_vest"}, "Bryn": {"yew_bow"}, "Cato": {"ash_spear", "leather_vest"}, "Dagny": {"iron_sword", "mail_shirt"}}
+	setups := []setup{{"L2 plain", 2, plain}, {"L3 plain", 3, plain}, {"L4 plain", 4, plain}, {"L5 plain", 5, plain}, {"L3 geared", 3, geared}, {"L4 geared", 4, geared}, {"L5 geared", 5, geared}}
+	maps := []world.MapID{"mine_1", "mine_2", "cave"}
+	for _, m := range maps {
+		h := newBattleHarness(t)
+		// The groups: each enemy and those a fight with it would gather.
+		var groups [][]*NPC
+		seen := map[*NPC]bool{}
+		for _, n := range h.e.npcs {
+			if n.enemy == "" || n.Pos.Map.Template != m || seen[n] {
+				continue
+			}
+			var g []*NPC
+			for _, o := range h.e.npcs {
+				if o.enemy != "" && o.Pos.Map == n.Pos.Map {
+					if dx, dy, _ := h.w.Delta(n.Pos, o.Pos); max(geom.Abs(dx), geom.Abs(dy)) <= battleRadius {
+						g = append(g, o)
+						seen[o] = true
+					}
+				}
+			}
+			groups = append(groups, g)
+		}
+		for _, g := range groups {
+			var kinds []string
+			for _, n := range g {
+				kinds = append(kinds, n.enemy)
+			}
+			sort.Strings(kinds)
+			for _, su := range setups {
+				wins, rounds, hpLeft, downs := 0, 0, 0, 0
+				const runs = 30
+				for seed := 0; seed < runs; seed++ {
+					h := newBattleHarness(t)
+					h.e.xp = map[string]int{}
+					for _, mem := range h.e.party.Members {
+						h.e.xp[mem.Name] = combat.XPFor(su.level)
+						for _, it := range su.gear[mem.Name] {
+							h.e.story.Give(it, 1)
+							slot := h.e.items[it].Equip.Slot
+							h.e.wear(mem.Name, slot, it)
+						}
+					}
+					var lead *NPC
+					for _, n := range h.e.npcs {
+						if n.Name == g[0].Name {
+							lead = n
+						}
+					}
+					at, ok := h.standNear(lead.Pos, 4)
+					if !ok {
+						t.Fatalf("nowhere to stand near %s", lead.Name)
+					}
+					h.e.party.PlaceAll(at, world.Down)
+					h.e.clock.AdvanceTicks(int64(seed) * 7919)
+					b := newBattle(h.e, lead)
+					if b == nil {
+						t.Fatalf("no fight with %s", lead.Name)
+					}
+					f := b.f
+					for k := 0; k < 2000 && f.Outcome() == combat.Ongoing; k++ {
+						switch a := f.Next(); a.Kind {
+						case combat.ActMove:
+							f.Move(a.To)
+						case combat.ActUse:
+							f.Use(a.Ability, a.To)
+						default:
+							f.EndTurn()
+						}
+					}
+					if f.Outcome() == combat.Victory {
+						wins++
+					} else if os.Getenv("BALANCE") == "why" && f.Outcome() == combat.Ongoing {
+						for _, c := range f.Combatants() {
+							if !c.Down {
+								fmt.Println("   stuck:", c.Name, c.Pos, c.HP)
+							}
+						}
+					}
+					rounds += f.Round
+					for _, c := range f.Combatants() {
+						if c.Team == combat.Party {
+							hpLeft += c.HP
+							if c.Down {
+								downs++
+							}
+						}
+					}
+				}
+				fmt.Printf("%-7s %-40s %-10s win %3d%%  rounds %4.1f  party HP left %5.1f  down %.1f\n",
+					m, groupName(kinds), su.name, wins*100/runs, float64(rounds)/runs, float64(hpLeft)/runs, float64(downs)/runs)
+			}
+		}
+	}
+}
+
+// standNear finds a walkable free tile about d steps from p.
+func (h *harness) standNear(p world.Pos, d int64) (world.Pos, bool) {
+	for r := d; r <= d+6; r++ {
+		for _, o := range [][2]int64{{0, -r}, {0, r}, {-r, 0}, {r, 0}, {-r, -r}, {r, r}, {-r, r}, {r, -r}} {
+			q, ok := h.w.Offset(p, o[0], o[1])
+			if ok && !h.w.Solid(q) && h.w.Terrain(q) == world.Land && h.e.npcAt(q) == nil && h.w.WarpAt(q) == nil {
+				return q, true
+			}
+		}
+	}
+	return world.Pos{}, false
+}
+
+// groupName counts the kinds in a group: "cave_spider x3, lake_horror".
+func groupName(kinds []string) string {
+	out := ""
+	for i := 0; i < len(kinds); {
+		j := i
+		for j < len(kinds) && kinds[j] == kinds[i] {
+			j++
+		}
+		if out != "" {
+			out += ", "
+		}
+		out += kinds[i]
+		if j-i > 1 {
+			out += fmt.Sprintf(" x%d", j-i)
+		}
+		i = j
+	}
+	return out
+}

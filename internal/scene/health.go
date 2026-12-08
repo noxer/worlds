@@ -202,7 +202,7 @@ func (e *Explore) useItem(id, member string) (string, bool) {
 	switch {
 	case !ok || it.Use == nil || e.story.Count(id) == 0:
 		return "That can't be used.", false
-	case it.Use.Revive:
+	case it.Use.Revive || it.Use.Heal == 0: // reviving and curing poison: fights only
 		return "Only in a fight.", false
 	}
 	cur, mx := e.hp(member)

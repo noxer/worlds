@@ -44,9 +44,18 @@ func (f *Fight) Next() Action {
 		// (Only while it can still pay for something, or it would walk
 		// back and forth.)
 		if f.canAfford(c) {
-			best, bestD := c.Pos, f.nearest(c, c.Pos)
+			// By the way there (round walls), or as the crow flies when
+			// no way is known.
+			way := f.wayToFoes(c)
+			dist := func(p world.Pos) int {
+				if d, ok := way[p]; ok {
+					return d
+				}
+				return 1<<20 + f.nearest(c, p)
+			}
+			best, bestD := c.Pos, dist(c.Pos)
 			for _, r := range reach[1:] {
-				if d := f.nearest(c, r.Pos); d < bestD {
+				if d := dist(r.Pos); d < bestD {
 					best, bestD = r.Pos, d
 				}
 			}
@@ -78,13 +87,14 @@ func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 			}
 			// Twice the average damage, so halves count; a kill is worth
 			// a lot; a shove that only moves is worth a little.
-			score := ab.Damage[0] + ab.Damage[1]
-			if ab.Push > 0 {
-				score = 1
-			} else if ab.Damage[0] >= t.HP {
-				score += 100
-			} else if (ab.Damage[0]+ab.Damage[1]+1)/2 >= t.HP {
-				score += 20
+			score := f.hitScore(c, ab, t)
+			// An area hit counts everyone it lands on.
+			if ab.Area > 0 {
+				for _, o := range f.cs {
+					if o != t && !o.Down && o.Team == t.Team && f.Distance(o.Pos, t.Pos) <= ab.Area {
+						score += f.hitScore(c, ab, o)
+					}
+				}
 			}
 			if score > bestScore {
 				best, bestScore = Action{Kind: ActUse, To: t.Pos, Ability: id}, score
@@ -92,6 +102,68 @@ func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 		}
 	}
 	return best, bestScore > 0
+}
+
+// hitScore is how much an ability landing on t is worth: twice the
+// average damage, so halves count; a kill is worth a lot; a shove that only
+// moves is worth a little; poison and a stun are worth a few points, on
+// those they would still take.
+func (f *Fight) hitScore(c *Combatant, ab Ability, t *Combatant) int {
+	lo, hi := ab.Damage[0], ab.Damage[1]
+	if lo > 0 {
+		lo, hi = max(lo+c.Power-t.Guard, 1), max(hi+c.Power-t.Guard, 1)
+	}
+	score := lo + hi
+	switch {
+	case ab.Push > 0:
+		score = 1
+	case lo > 0 && lo >= t.HP:
+		score += 100
+	case lo > 0 && (lo+hi+1)/2 >= t.HP:
+		score += 20
+	}
+	if ab.Poison > 0 && t.Poison == 0 && lo > 0 {
+		score += 4
+	}
+	if ab.Stun && !t.Stunned && !t.stunGuard {
+		score += 6
+	}
+	return score
+}
+
+// wayLimit bounds the search for the way to the opponents, in steps.
+const wayLimit = 80
+
+// wayToFoes returns, for the tiles round the opponents of c, the steps to
+// the nearest of them over walkable ground (combatants don't block: they
+// move).
+func (f *Fight) wayToFoes(c *Combatant) map[world.Pos]int {
+	dist := map[world.Pos]int{}
+	var frontier []world.Pos
+	for _, t := range f.cs {
+		if !t.Down && t.Team != c.Team {
+			dist[t.Pos] = 0
+			frontier = append(frontier, t.Pos)
+		}
+	}
+	for k := 1; k <= wayLimit && len(frontier) > 0; k++ {
+		var next []world.Pos
+		for _, p := range frontier {
+			for _, d := range steps {
+				q, ok := f.board.Offset(p, d[0], d[1])
+				if !ok {
+					continue
+				}
+				if _, seen := dist[q]; seen || !f.board.Walkable(q) {
+					continue
+				}
+				dist[q] = k
+				next = append(next, q)
+			}
+		}
+		frontier = next
+	}
+	return dist
 }
 
 // nearest is the distance from p to the nearest standing opponent of c.

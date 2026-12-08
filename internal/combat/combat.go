@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"sort"
+	"strings"
 
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/world"
@@ -55,6 +56,10 @@ type Combatant struct {
 
 	MP, APLeft int  // left this turn
 	Down       bool // out of the fight
+
+	Poison    int  // turns of poison left
+	Stunned   bool // loses its next turn
+	stunGuard bool // was stunned last turn: can't be stunned again yet
 }
 
 // Outcome is how a fight stands.
@@ -77,6 +82,23 @@ type Result struct {
 	Item          string    // the name of the item used, for a treatment
 	Healed        int       // hit points the target got back
 	Revived       bool      // the target got up again
+	Cured         bool      // the target's poison is gone
+	Poisoned      bool      // the hit poisoned the target
+	Stunned       bool      // the hit stunned the target
+	Others        []Result  // an area hit: the others it landed on
+}
+
+// PoisonDamage is what poison takes as each of a poisoned combatant's
+// turns begins.
+const PoisonDamage = 2
+
+// Note is something that happened by itself (poison, a stun), for whoever
+// shows the fight.
+type Note struct {
+	Who    int // combatant ID
+	Text   string
+	Damage int  // hit points lost
+	Downed bool // it went down
 }
 
 // Fight is a fight in progress.
@@ -88,6 +110,14 @@ type Fight struct {
 	order []int // combatant IDs by initiative
 	turn  int   // index into order
 	Round int   // starts at 1
+	notes []Note
+}
+
+// TakeNotes returns what happened by itself since it was last called.
+func (f *Fight) TakeNotes() []Note {
+	n := f.notes
+	f.notes = nil
+	return n
 }
 
 // Errors of actions that can't be done.
@@ -168,18 +198,44 @@ func (f *Fight) Outcome() Outcome {
 	return Ongoing
 }
 
-// next gives the turn to the next combatant standing.
+// next gives the turn to the next combatant standing. As its turn begins,
+// poison bites, and a stunned combatant loses it.
 func (f *Fight) next() {
-	for range f.order {
+	for range 2 * len(f.order) {
 		f.turn++
 		if f.turn >= len(f.order) {
 			f.turn = 0
 			f.Round++
 		}
-		if c := f.Active(); !c.Down {
-			c.MP, c.APLeft = c.Move, c.AP
-			return
+		c := f.Active()
+		if c.Down {
+			continue
 		}
+		if c.Poison > 0 {
+			c.Poison--
+			d := min(PoisonDamage, c.HP)
+			c.HP -= d
+			n := Note{Who: c.ID, Text: fmt.Sprintf("%s suffers %d from poison.", c.Name, d), Damage: d}
+			if c.HP <= 0 {
+				c.Down, c.Poison, n.Downed = true, 0, true
+				n.Text = fmt.Sprintf("%s succumbs to the poison.", c.Name)
+			}
+			f.notes = append(f.notes, n)
+			if c.Down {
+				if f.Outcome() != Ongoing {
+					return
+				}
+				continue
+			}
+		}
+		if c.Stunned {
+			c.Stunned, c.stunGuard = false, true
+			f.notes = append(f.notes, Note{Who: c.ID, Text: c.Name + " is stunned and loses the turn."})
+			continue
+		}
+		c.stunGuard = false
+		c.MP, c.APLeft = c.Move, c.AP
+		return
 	}
 }
 
@@ -373,6 +429,7 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 	if dmg > 0 {
 		dmg += c.Power
 	}
+	res.From = t.Pos
 	if ab.Push > 0 {
 		// A shove moves the target straight away from the shover, as far
 		// as there is room; it only hurts if there is none at all.
@@ -383,7 +440,6 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 		} else {
 			sx = 0
 		}
-		res.From = t.Pos
 		for k := 0; k < ab.Push; k++ {
 			q, ok := f.board.Offset(t.Pos, sx, sy)
 			if !ok || !f.board.Walkable(q) || f.At(q) != nil {
@@ -396,13 +452,23 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 			dmg = 0
 		}
 	}
-	if dmg > 0 {
-		dmg = max(dmg-t.Guard, 1)
-	}
-	res.Damage = min(dmg, t.HP)
-	t.HP -= res.Damage
-	if t.HP <= 0 {
-		t.Down, res.Downed = true, true
+	f.hit(ab, t, dmg, &res)
+	if ab.Area > 0 {
+		for _, o := range f.cs {
+			if o == t || o.Down || o.Team != t.Team || f.Distance(o.Pos, res.From) > ab.Area {
+				continue
+			}
+			r := Result{Actor: c.ID, Target: o.ID, Ability: id, From: o.Pos, To: o.Pos}
+			d := ab.Damage[0]
+			if ab.Damage[1] > ab.Damage[0] {
+				d += f.rng.IntN(ab.Damage[1] - ab.Damage[0] + 1)
+			}
+			if d > 0 {
+				d += c.Power
+			}
+			f.hit(ab, o, d, &r)
+			res.Others = append(res.Others, r)
+		}
 	}
 	return res, nil
 }
@@ -415,6 +481,7 @@ type Treatment struct {
 	Name   string // the item's name, for the log
 	Heal   int
 	Revive bool
+	Cure   bool // ends poison
 }
 
 const (
@@ -468,7 +535,7 @@ func (f *Fight) patient(t Treatment, target world.Pos) (*Combatant, error) {
 	switch {
 	case p == nil || p.Team != c.Team:
 		return nil, ErrNoTarget
-	case p.HP >= p.MaxHP:
+	case p.HP >= p.MaxHP && !(t.Cure && p.Poison > 0):
 		return nil, ErrFit
 	}
 	return p, nil
@@ -500,7 +567,31 @@ func (f *Fight) Treat(t Treatment, target world.Pos) (Result, error) {
 	before := p.HP
 	p.HP = min(p.MaxHP, max(p.HP+t.Heal, 1))
 	res.Healed = p.HP - before
+	if t.Cure && p.Poison > 0 {
+		p.Poison, res.Cured = 0, true
+	}
 	return res, nil
+}
+
+// hit lands dmg (before the target's guard) on t, with the ability's
+// poison and stun.
+func (f *Fight) hit(ab Ability, t *Combatant, dmg int, res *Result) {
+	if dmg > 0 {
+		dmg = max(dmg-t.Guard, 1)
+	}
+	res.Damage = min(dmg, t.HP)
+	t.HP -= res.Damage
+	if t.HP <= 0 {
+		t.Down, res.Downed = true, true
+		t.Poison, t.Stunned = 0, false
+		return
+	}
+	if ab.Poison > 0 && res.Damage > 0 {
+		t.Poison, res.Poisoned = max(t.Poison, ab.Poison), true
+	}
+	if ab.Stun && !t.stunGuard && !t.Stunned {
+		t.Stunned, res.Stunned = true, true
+	}
 }
 
 func sign(v int64) int64 {
@@ -511,6 +602,24 @@ func sign(v int64) int64 {
 		return -1
 	}
 	return 0
+}
+
+// hitText describes what a hit did to its target (", 3 damage, poisoned").
+func hitText(r Result) string {
+	s := ""
+	switch {
+	case r.Pushed:
+		s += ", pushed back"
+	case r.Damage > 0:
+		s += fmt.Sprintf(", %d damage", r.Damage)
+	}
+	if r.Poisoned {
+		s += ", poisoned"
+	}
+	if r.Stunned {
+		s += ", stunned"
+	}
+	return s
 }
 
 // String describes a result in words.
@@ -524,20 +633,31 @@ func (f *Fight) String(r Result) string {
 		if r.Revived {
 			s += ", back on their feet"
 		}
+		if r.Cured {
+			s += ", the poison gone"
+		}
 		if r.Healed > 0 {
 			s += fmt.Sprintf(", %d HP back", r.Healed)
 		}
 		return s + "."
 	}
 	s := fmt.Sprintf("%s: %s on %s", a.Name, ab.Name, t.Name)
-	switch {
-	case r.Pushed:
-		s += ", pushed back"
-	case r.Damage > 0:
-		s += fmt.Sprintf(", %d damage", r.Damage)
+	s += hitText(r)
+	for _, o := range r.Others {
+		s += "; " + f.cs[o.Target].Name + hitText(o)
 	}
-	if r.Downed {
-		s += ". " + t.Name + " is down"
+	var down []string
+	for _, x := range append([]Result{r}, r.Others...) {
+		if x.Downed {
+			down = append(down, f.cs[x.Target].Name)
+		}
+	}
+	switch len(down) {
+	case 0:
+	case 1:
+		s += ". " + down[0] + " is down"
+	default:
+		s += ". Down: " + strings.Join(down, ", ")
 	}
 	return s + "."
 }
