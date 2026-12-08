@@ -21,7 +21,9 @@
       // Download with progress (the game is several megabytes), then start.
       const res = await fetch("worlds.wasm");
       if (!res.ok) throw new Error("download failed: " + res.status);
-      const total = Number(res.headers.get("content-length")) || 0;
+      // A compressed download's length isn't the game's size: then show
+      // only what has arrived.
+      const total = res.headers.get("content-encoding") ? 0 : Number(res.headers.get("content-length")) || 0;
       const reader = res.body.getReader();
       const parts = [];
       let got = 0;
