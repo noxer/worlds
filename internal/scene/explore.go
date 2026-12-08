@@ -46,6 +46,7 @@ type NPC struct {
 	ambient  bool         // part of the crowd (see crowd.go)
 	enemy    string       // the kind of enemy it is (combat rules); "": no enemy
 	defeated bool         // beaten in a fight: gone
+	wild     string       // a group in the wild: its cell (see wild.go)
 	path     []nav.Move
 	wait     int
 }
@@ -93,6 +94,7 @@ type Explore struct {
 	xp            map[string]int                // experience, by member (see levels.go)
 	gear          map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
 	inn           world.MapID                   // the inn last slept at (see health.go)
+	wildBeaten    map[string]int64              // wild groups beaten, by cell: when (see wild.go)
 	pickups       []*pickup                     // things to take (see pickup.go)
 	items         map[string]story.Item         // the kinds of items, by id
 	shops         map[string]story.Shop         // the shops, by id
@@ -362,6 +364,9 @@ func (e *Explore) Update(ctx *Context) {
 	e.updateCrowd()
 	e.updateVehicles()
 	leader := e.party.Leader()
+	if e.clock.Ticks()%60 == 0 {
+		e.updateWild()
+	}
 	if arrived || e.clock.Ticks()%20 == 0 {
 		e.lookOut()
 	}

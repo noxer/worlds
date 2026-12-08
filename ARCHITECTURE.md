@@ -1325,9 +1325,16 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    4. **done:** "The Greyfell Deep": Hilde (after her quest) or Hale
       starts it; Hale's key and hints; the lake horror; Hale pays 80
       coins; Tobin's lamp as a side errand;
-   5. enemies in the wild: roaming groups between places, by region,
-      tougher the farther from Brookhaven; beaten groups come back after
-      a while (unlike the hand-placed ones).
+   5. **done:** enemies in the wild (`scene/wild.go`): groups placed by the
+      seed in 64-tile cells of open country (off roads and paths, away
+      from settlements and patches), tougher with the distance from
+      Brookhaven (slimes, bandits, the deep's creatures, raiders), placed
+      only near the party; a beaten group is back after a day (saved).
+
+   Step 10 is done: a second place a cart ride away, a dungeon of three
+   floors with a boss, new combat tricks, a quest that joins the two
+   villages, and danger in the open country. Decisions:
+   `docs/decisions/step-10.md`.
 
 ## Asset delivery
 

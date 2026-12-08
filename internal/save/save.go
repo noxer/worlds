@@ -58,6 +58,9 @@ type State struct {
 	Gear map[string]map[string]string `json:"gear,omitempty"`
 	// Inn is the inn (its detail map) the party last slept at.
 	Inn string `json:"inn,omitempty"`
+	// Wild is the groups in the wild beaten (by cell) and when, until
+	// they are back.
+	Wild map[string]int64 `json:"wild,omitempty"`
 }
 
 // Encode returns s as JSON.

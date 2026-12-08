@@ -182,3 +182,37 @@ within those, with the reason for each.
   will get her copper.
 - **Not done:** Hilde has no new line about the copper arriving, and the
   forge's stock doesn't change. Both are easy to add.
+
+## 10.5: enemies in the wild
+
+- **Placed by the world's seed,** like everything generated:
+  - The main map is cut into cells of 64×64 tiles, and about one cell in
+    four holds a group.
+  - Its spot is in open country: off roads and paths, at least 40 tiles
+    from any settlement (farms and camps included), and 20 tiles from any
+    hand-made place.
+  - Every player meets the same groups in the same places.
+- **Tougher with distance from Brookhaven:**
+
+  | Distance from Brookhaven | Groups |
+  |---|---|
+  | under 300 m | none (a safe zone round home) |
+  | 300 m – 1.5 km | slimes and wisps |
+  | 1.5 – 4 km | bandits, wisps (Greyfell is in this band) |
+  | 4 – 9 km | cave spiders, tunnel rats and bats, bandit bands |
+  | beyond 9 km | raiders, new (18 HP, guard 1) with archers |
+
+  The raiders use the little soldiers from Tiny Battle.
+- **Groups of 1–3.** They stand their ground and fight anyone who comes in
+  sight, like the hand-placed enemies. They don't walk around yet.
+  Wandering would need a small walking routine; I left that for later.
+- **They exist only near the party.** A group is placed when the party
+  comes within 40 tiles and taken away beyond 72. The game only ever
+  holds a handful.
+- **A beaten group comes back after one game day** (2.4 real hours). Until
+  then its cell is remembered, and saved. Hand-placed enemies stay gone
+  for good; wild ones keep the world dangerous and allow some grinding.
+  Their XP and coins are those of the same kinds in the mine.
+- **Encounter rate:** walking cross-country you meet a group about every
+  250 tiles, roughly a minute of walking. On paths and roads you meet
+  none, so travelling between places stays calm.

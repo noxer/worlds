@@ -660,7 +660,11 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 	l := e.party.Leader()
 	if o == combat.Victory {
 		for _, n := range b.foes {
-			if n != nil {
+			switch {
+			case n == nil:
+			case n.wild != "":
+				e.wildBeat(n) // back in a day
+			default:
 				e.story.SetFlag(defeatedFlag(n), true) // they stay gone
 			}
 		}
