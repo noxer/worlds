@@ -5,7 +5,8 @@ lever that opens the first door; a store room (north-east) with a crate to
 push onto a pressure plate, which opens the second door; and the back room
 (north-west), where three bandits keep Hilde's crate in a chest. The
 crate on the plate opens all three doors into the back room at once, so
-the party can come in side by side. Puzzle objects (see internal/scene/puzzle.go): "lever" and
+the party can come in side by side; a lever inside opens them as well, so
+nobody is shut in when the crate has been pushed off the plate. Puzzle objects (see internal/scene/puzzle.go): "lever" and
 "plate" name the doors they work in "target"; "block" is pushed by walking
 into it; "door" opens when every lever and plate wired to it is on."""
 import json, sys
@@ -16,7 +17,7 @@ WALL, FACE, FLOOR, STEP = 0, 40, 48, 49              # tinydungeon tiles
 LEVER, PLATE, BLOCK, DOOR = 162, 164, 166, 167        # worlds tiles
 plan = [
     "################",
-    "#ffffff#fffffff#",
+    "#fffffl#fffffff#",
     "#fCafff#fffffff#",
     "#ffffffDffBffff#",
     "#ffbfffDfffffff#",
@@ -50,13 +51,17 @@ for y, row in enumerate(plan):
             ground.append(DUNGEON + FLOOR)
         if c == "L":
             obj("lever_1", "lever", x, y, [("target", "string", "door_1")], WORLDS + LEVER)
+        elif c == "l":
+            # A way out of the back room: the doors open from inside too,
+            # whatever became of the crate on the plate.
+            obj("lever_2", "lever", x, y, [("target", "string", "door_2a,door_2b,door_2c")], WORLDS + LEVER)
         elif c == "P":
             obj("plate_1", "plate", x, y, [("target", "string", "door_2a,door_2b,door_2c")], WORLDS + PLATE)
         elif c == "B":
             obj("crate_1", "block", x, y, (), WORLDS + BLOCK)
         elif c == "D":
             n = "door_1" if y == 7 else "door_2" + "abc"[y - 3]
-            obj(n, "door", x, y, (), WORLDS + DOOR)
+            obj(n, "door", x, y, () if y == 7 else [("mode", "string", "any")], WORLDS + DOOR)
         elif c in "ab":
             n = sum(1 for o in objs if o["type"] == "npc") + 1
             kind = "bandit_archer" if c == "a" else "bandit"

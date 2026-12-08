@@ -191,3 +191,40 @@ func TestStuckCrateResets(t *testing.T) {
 		t.Fatalf("the crate left its plate: %v", crate.pos)
 	}
 }
+
+// TestNotShutInTheBackRoom: the crate pushed past the plate, the party
+// went in while one of them held the plate down, and after the fight the
+// doors shut behind them. The lever inside opens them again.
+func TestNotShutInTheBackRoom(t *testing.T) {
+	h := newBattleHarness(t)
+	for _, n := range h.e.npcs { // the bandits are beaten
+		if n.enemy != "" && !n.Pos.Map.IsMain() {
+			h.e.story.SetFlag(defeatedFlag(n), true)
+			n.active, n.defeated = false, true
+		}
+	}
+	crate, door := h.e.puzzle.byKey["cellar/crate_1"], h.e.puzzle.byKey["cellar/door_2b"]
+	h.e.moveBlock(crate, cell(14, 6)) // past the plate, into the corner
+	h.e.party.PlaceAll(cell(6, 4), world.Right)
+	h.tick(input.Frame{})
+	if door.on {
+		t.Fatal("the doors are open with nothing on the plate")
+	}
+	h.walk(input.Right)
+	if h.leader().Pos != cell(6, 4) {
+		t.Fatalf("walked through a shut door to %v", h.leader().Pos)
+	}
+	// The lever by the doors, from below.
+	h.e.party.PlaceAll(cell(6, 2), world.Up)
+	h.tick(input.Frame{})
+	h.press(input.Confirm)
+	if !door.on {
+		t.Fatal("the lever inside doesn't open the doors")
+	}
+	h.e.party.PlaceAll(cell(6, 4), world.Right)
+	h.tick(input.Frame{})
+	h.walkTo(input.Right, input.Right)
+	if h.leader().Pos != cell(8, 4) {
+		t.Fatalf("still shut in: at %v", h.leader().Pos)
+	}
+}
