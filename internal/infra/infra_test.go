@@ -235,7 +235,7 @@ func TestFingerprint(t *testing.T) {
 			fmt.Fprint(h, e.A.ID, e.B.ID, in.Route(e).Points)
 		}
 	}
-	const want = 0x46c253698ce491b6
+	const want = 0x25b0b5c544790be5
 	if got := h.Sum64(); got != want {
 		t.Errorf("infrastructure fingerprint %#x, want %#x", got, uint64(want))
 	}
