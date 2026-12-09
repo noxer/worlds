@@ -22,6 +22,38 @@ const Version = 2
 // Slots is the number of save slots.
 const Slots = 3
 
+// SettingsSlot is where a store keeps the player's settings (not a game).
+const SettingsSlot = -1
+
+// Settings are the player's choices that outlive a game.
+type Settings struct {
+	SoundOff bool `json:"sound_off,omitempty"`
+}
+
+// LoadSettings reads the settings (the defaults if there are none).
+func LoadSettings(st Store) Settings {
+	var s Settings
+	if st == nil {
+		return s
+	}
+	if data, err := st.Load(SettingsSlot); err == nil {
+		_ = json.Unmarshal(data, &s)
+	}
+	return s
+}
+
+// SaveSettings writes the settings.
+func SaveSettings(st Store, s Settings) error {
+	if st == nil {
+		return nil
+	}
+	data, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	return st.Save(SettingsSlot, data)
+}
+
 // State is a saved game.
 type State struct {
 	Version int       `json:"version"`

@@ -106,6 +106,7 @@ type Explore struct {
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
 	jobs          []job              // jobs in hand (see jobs.go)
 	jobsDone      map[string]bool    // jobs finished, by id, lately
+	calm          int                // ticks left in which no enemy picks a fight (after running away)
 	back          world.Pos          // where the way out of a generated interior leads
 	hasBack       bool
 	pickups       []*pickup             // things to take (see pickup.go)
@@ -391,6 +392,9 @@ func (e *Explore) Update(ctx *Context) {
 		e.updatePOIs()
 		e.jobThings()
 		e.updateJobs()
+	}
+	if e.calm > 0 {
+		e.calm--
 	}
 	e.updateKeepers()
 	e.updateHidden()

@@ -483,3 +483,23 @@ func (e *Explore) jobEntries() (names, texts []string) {
 	}
 	return names, texts
 }
+
+// giveUpJob drops a job in hand (its parcel or bundle goes with it); it
+// isn't offered again that day.
+func (e *Explore) giveUpJob(k int) {
+	if k < 0 || k >= len(e.jobs) {
+		return
+	}
+	j := e.jobs[k]
+	e.jobs = append(e.jobs[:k], e.jobs[k+1:]...)
+	if e.jobsDone == nil {
+		e.jobsDone = map[string]bool{}
+	}
+	e.jobsDone[j.ID] = true
+	switch j.Kind {
+	case jobDeliver:
+		e.story.Take(parcelItem, 1)
+	case jobFetch:
+		e.story.Take(j.Item, 1)
+	}
+}

@@ -24,6 +24,9 @@ func DefaultStore() (Store, error) {
 }
 
 func (f Files) path(slot int) string {
+	if slot == SettingsSlot {
+		return filepath.Join(string(f), "settings.json")
+	}
 	return filepath.Join(string(f), fmt.Sprintf("save%d.json", slot+1))
 }
 

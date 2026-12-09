@@ -46,6 +46,9 @@ const (
 
 // lookOut starts a fight if an enemy sees the party.
 func (e *Explore) lookOut() {
+	if e.calm > 0 {
+		return
+	}
 	if e.combat == nil || e.pendingBattle != nil || e.ride != nil {
 		return
 	}
@@ -104,6 +107,7 @@ type Battle struct {
 	popups []battlePopup
 	log    string
 	done   bool // the outcome has been shown and acknowledged
+	ctx    *Context
 	w, h   int
 }
 
@@ -122,6 +126,7 @@ type battleAction struct {
 	item    string // the id of an item to use
 	bag     bool   // opens the items
 	back    bool   // closes them
+	run     bool   // runs away
 }
 
 // newBattle starts a fight with the enemy n and its neighbours; nil if
@@ -304,7 +309,42 @@ func (b *Battle) actions() []battleAction {
 	if len(b.usable()) > 0 {
 		out = append(out, battleAction{label: fmt.Sprintf("Items %d", combat.ItemAP), bag: true})
 	}
-	return append(out, battleAction{label: "End", end: true})
+	return append(out, battleAction{label: "Run", run: true}, battleAction{label: "End", end: true})
+}
+
+// calmTicks is how long after running away no enemy picks a fight (the
+// party walks off).
+const calmTicks = 240
+
+// flee ends the fight by running away: no boss lets the party go. Wounds
+// stay, the fallen get up with 1 hit point, the enemies beaten stay
+// beaten, the others stay where they are.
+func (b *Battle) flee(ctx *Context) {
+	e := b.e
+	for i, c := range b.f.Combatants() {
+		if n := b.foes[i]; n == nil {
+			continue
+		} else if !c.Down && e.combat.Combatants[c.Kind].Boss {
+			b.log = "There's no getting away from this one!"
+			e.sfx("refuse")
+			return
+		}
+	}
+	for i, c := range b.f.Combatants() {
+		switch n := b.foes[i]; {
+		case n == nil:
+			e.setHP(c.Name, c.HP)
+		case c.Down && n.wild == "":
+			e.story.SetFlag(defeatedFlag(n), true)
+		}
+	}
+	e.camLock = nil
+	ctx.Pop()
+	l := e.party.Leader()
+	e.party.PlaceAll(l.Pos, l.Facing)
+	e.calm = calmTicks
+	e.musicMap = world.MapRef{} // the place's music again
+	e.say("You get away.")
 }
 
 // usable returns the party's items that can be used in a fight.
@@ -474,6 +514,8 @@ func (b *Battle) act(p world.Pos) {
 		b.endTurn()
 	case a.bag:
 		b.openItems(true)
+	case a.run:
+		b.flee(b.ctx)
 	case a.back:
 		b.openItems(false)
 	case a.item != "":
@@ -555,6 +597,7 @@ func (b *Battle) tileAt(p image.Point) (world.Pos, bool) {
 
 // Update implements Scene.
 func (b *Battle) Update(ctx *Context) {
+	b.ctx = ctx
 	in := ctx.Input
 	b.w, b.h = ctx.W, ctx.H
 	b.e.updateCamera(ctx)
@@ -655,6 +698,8 @@ func (b *Battle) playerInput(in *input.State) {
 			if p.In(r) {
 				b.action = i
 				switch {
+				case acts[i].run:
+					b.flee(b.ctx)
 				case acts[i].end:
 					b.endTurn()
 				case acts[i].bag:

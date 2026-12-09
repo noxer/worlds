@@ -185,3 +185,25 @@ func TestFetchAndBounty(t *testing.T) {
 		t.Fatalf("after claiming: %d jobs, %d coins (had %d)", len(h.e.jobs), h.e.story.Count("coin"), coins)
 	}
 }
+
+// TestGiveUpJob: the journal gives a job up on a second press; its parcel
+// goes with it.
+func TestGiveUpJob(t *testing.T) {
+	h := newBattleHarness(t)
+	site := h.marbridge()
+	s, _ := h.e.villageAt(world.Pos{Map: world.Main, X: site.Board.X, Y: site.Board.Y})
+	h.e.takeJob(h.e.jobsOffered(s)[1]) // the parcel
+	if len(h.e.jobs) != 1 || h.e.story.Count(parcelItem) != 1 {
+		t.Fatal("no job")
+	}
+	h.press(input.Menu)
+	h.menuTo("Quests")
+	h.menuTo("Job:")
+	if len(h.e.jobs) != 1 {
+		t.Fatal("given up on the first press")
+	}
+	h.press(input.Confirm)
+	if len(h.e.jobs) != 0 || h.e.story.Count(parcelItem) != 0 {
+		t.Fatalf("after giving up: %d jobs, %d parcels", len(h.e.jobs), h.e.story.Count(parcelItem))
+	}
+}

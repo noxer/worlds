@@ -82,6 +82,9 @@ func New(fsys fs.FS) (*Game, error) {
 		log.Printf("sound is off: %v", err)
 	} else {
 		snd = player
+		if save.LoadSettings(saves).SoundOff {
+			player.SetOn(false)
+		}
 	}
 	explore, err := scene.NewExplore(scene.ExploreConfig{
 		World: c.World, Sheets: sheets, Dialogs: c.Dialogs, Party: party, Start: c.Start,

@@ -63,3 +63,20 @@ func TestDecodeRefusesOtherVersions(t *testing.T) {
 		t.Error("garbage decoded")
 	}
 }
+
+func TestSettings(t *testing.T) {
+	for _, st := range []save.Store{save.Memory{}, save.Files(t.TempDir())} {
+		if s := save.LoadSettings(st); s.SoundOff {
+			t.Error("sound off by default")
+		}
+		if err := save.SaveSettings(st, save.Settings{SoundOff: true}); err != nil {
+			t.Fatal(err)
+		}
+		if !save.LoadSettings(st).SoundOff {
+			t.Errorf("%T: the setting wasn't kept", st)
+		}
+		if list := save.List(st); len(list) != save.Slots || list[0] != nil {
+			t.Errorf("%T: the settings show as a save: %v", st, list)
+		}
+	}
+}
