@@ -1365,6 +1365,17 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 
    Steps 11 and 12 are done. Decisions: `docs/decisions/step-11.md`,
    `docs/decisions/step-12.md`.
+13. The rest of the generated world.
+   0. towns and cities: the buildings nearest the square (towns) or the
+      station plaza (cities) are an inn and a shop, with interiors of
+      their own in the RPG Urban style; a notice board on the square or
+      plaza, whose deliveries go further (by bus or train) and pay more;
+   1. points of interest drawn: farms (a farmhouse, fields, a farmer),
+      bandit camps (tents, a fire, bandits, a chest) and ruins (old
+      stones, a guarded chest);
+   2. wild groups that wander a few tiles round their spot;
+   3. more jobs: fetch something from a camp or a ruin, and hunt a named
+      beast (one tough, unique enemy with its own drop, for a bounty).
 
 ## Asset delivery
 
