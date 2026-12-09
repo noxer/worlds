@@ -1967,6 +1967,36 @@
      "value": "ogre"
     }
    ]
+  },
+  {
+   "id": 186,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "crag"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cave_mouth"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
   }
  ]
 }

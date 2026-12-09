@@ -116,6 +116,8 @@ func (e *Explore) villageBump(p world.Pos) bool {
 		}
 	case "notice_board":
 		e.say("A notice board. Press to read it.")
+	case "cave_mouth":
+		e.enterCave(p)
 	default:
 		return false
 	}

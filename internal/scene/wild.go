@@ -168,7 +168,7 @@ func (e *Explore) updateWild() {
 			}
 		}
 		if n.wild != "" && n != e.pendingBattle {
-			far := !l.Pos.Map.IsMain()
+			far := n.Pos.Map != l.Pos.Map
 			if !far {
 				dx, dy, _ := e.w.Delta(l.Pos, n.Pos)
 				far = max(geom.Abs(dx), geom.Abs(dy)) > wildDrop
@@ -183,6 +183,7 @@ func (e *Explore) updateWild() {
 	clear(e.npcs[len(kept):])
 	e.npcs = kept
 	if !l.Pos.Map.IsMain() {
+		e.caveGroupsHere(placed)
 		return
 	}
 	// The guards of the camps and ruins near the party.

@@ -3,7 +3,7 @@ package infra
 import "github.com/noxer/worlds/internal/geom"
 
 // Points of interest: the smallest settlements, out in the country, each a
-// farm, a bandit camp or a ruin. Their layouts are small and fixed in shape,
+// farm, a bandit camp, a ruin or a cave's mouth. Their layouts are small and fixed in shape,
 // placed round the centre; the generator paints them (Marks, Buildings) and
 // the game puts in the people, the enemies and the chest (Spots, Chest).
 
@@ -12,6 +12,7 @@ const (
 	POIFarm = "farm"
 	POICamp = "camp"
 	POIRuin = "ruin"
+	POICave = "cave" // a cave's mouth in a crag; the cave is generated when entered
 )
 
 // Mark is something painted at a point of interest, by what it is:
@@ -22,6 +23,8 @@ const (
 //	tent, logs, barrel
 //	floor_<edge>     old flagstones (edge: the sides that are the floor's border, n/e/s/w)
 //	wall             a broken stone wall
+//	campfire, column, rubble
+//	crag, cave_mouth a rocky outcrop, and the way into the cave in it
 type Mark struct {
 	X, Y int64 // normalised
 	What string
@@ -77,8 +80,10 @@ func (in *Infra) layoutPOI(s Settlement) *POILayout {
 		p.Kind = POIFarm
 	case k < 7:
 		p.Kind = POICamp
-	default:
+	case k < 9:
 		p.Kind = POIRuin
+	default:
+		p.Kind = POICave
 	}
 	// Nothing goes on a way (a path may cross) or in water.
 	const half = 10
@@ -197,6 +202,37 @@ func (in *Infra) layoutPOI(s Settlement) *POILayout {
 		spot(-1, 1)
 		spot(1, 1)
 		spot(0, 2)
+	case POICave:
+		// A crag, rounded at the top, its mouth in the middle of the
+		// bottom row, opening south onto bare earth. All of it or none:
+		// a mouth without its rocks (or a way to it) would look odd.
+		var rocks [][2]int64
+		for dy := int64(-3); dy <= 0; dy++ {
+			for dx := int64(-3); dx <= 3; dx++ {
+				if dy == -3 && (dx < -1 || dx > 1) || dy == -2 && (dx < -2 || dx > 2) {
+					continue
+				}
+				rocks = append(rocks, [2]int64{dx, dy})
+			}
+		}
+		fits := ok(at(0, 1)) && ok(at(0, 2))
+		for _, d := range rocks {
+			fits = fits && ok(at(d[0], d[1]))
+		}
+		if !fits {
+			break // nothing there: no cave
+		}
+		for _, d := range rocks {
+			if d == [2]int64{0, 0} {
+				mark(0, 0, "cave_mouth")
+			} else {
+				mark(d[0], d[1], "crag")
+			}
+		}
+		for dx := int64(-1); dx <= 1; dx++ {
+			mark(dx, 1, "clearing")
+		}
+		mark(0, 2, "clearing")
 	}
 	return p
 }

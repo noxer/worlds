@@ -11,7 +11,10 @@ import (
 func (h *harness) poiNear(kind string) *infra.POILayout {
 	h.t.Helper()
 	for _, p := range h.e.infra.POIsIn(1048575-4000, 193770-4000, 8000, 8000) {
-		if p.Kind == kind && (kind != infra.POIFarm || len(p.Spots) > 0) && (kind == infra.POIFarm || p.HasChest) {
+		switch {
+		case p.Kind != kind:
+		case kind == infra.POIFarm && len(p.Spots) > 0, kind == infra.POICave && len(p.Marks) > 0,
+			kind != infra.POIFarm && kind != infra.POICave && p.HasChest:
 			return p
 		}
 	}

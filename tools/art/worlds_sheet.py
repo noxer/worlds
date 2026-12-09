@@ -830,8 +830,29 @@ def ogre():
     d.rectangle((13, 4, 15, 13), fill=INK)                           # the club
     d.rectangle((14, 5, 14, 12), fill=WOOD)
     return t
+ROCK, ROCK_HI, ROCK_SH = (128, 120, 112, 255), (164, 156, 144, 255), (92, 86, 80, 255)
+def crag():
+    """A rocky outcrop, filling its tile but for rounded corners."""
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((0, 1, 15, 15), radius=4, fill=INK)
+    d.rounded_rectangle((1, 2, 14, 14), radius=3, fill=ROCK)
+    d.line((3, 4, 8, 3), fill=ROCK_HI)
+    d.line((9, 7, 13, 6), fill=ROCK_HI)
+    d.line((2, 10, 6, 9), fill=ROCK_HI)
+    d.line((4, 12, 9, 13), fill=ROCK_SH)
+    d.line((10, 10, 12, 12), fill=ROCK_SH)
+    return t
+def cave_mouth():
+    t = crag()
+    d = ImageDraw.Draw(t)
+    d.pieslice((3, 4, 12, 20), 180, 360, fill=INK)      # the dark arch
+    d.rectangle((3, 12, 12, 15), fill=INK)
+    d.pieslice((4, 5, 11, 19), 180, 360, fill=(14, 12, 18, 255))
+    d.rectangle((4, 12, 11, 15), fill=(14, 12, 18, 255))
+    return t
 for k, img in enumerate((campfire(0), campfire(1), rubble(), column(), cave_water(0), cave_water(1), tent(),
-                         dread_bat(), broodmother(), ogre())):
+                         dread_bat(), broodmother(), ogre(), crag(), cave_mouth())):
     sheet.alpha_composite(img, at_tile(176 + k))
 sheet.save(out)
 
@@ -887,6 +908,8 @@ tiles.append({"id": 181, "properties": [prop("terrain", "string", "deep")]})
 tiles.append({"id": 182, "properties": [prop("name", "string", "tent"), prop("solid", "bool", True)]})
 for k, name in enumerate(("dread bat", "broodmother", "ogre")):
     tiles.append({"id": 183 + k, "properties": [prop("name", "string", name)]})
+tiles.append({"id": 186, "properties": [prop("name", "string", "crag"), prop("solid", "bool", True)]})
+tiles.append({"id": 187, "properties": [prop("name", "string", "cave_mouth"), prop("solid", "bool", True)]})
 ts = {"type": "tileset", "version": "1.10", "tiledversion": "1.11.0", "name": "worlds",
       "tilewidth": 16, "tileheight": 16, "tilecount": 256, "columns": 16,
       "image": "../tiles/worlds.png", "imagewidth": 256, "imageheight": 256,

@@ -1409,8 +1409,13 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    (animated, a light), a tent, rubble, a broken column, the cave's dark
    water (animated, deep) and the three bounty beasts. POI marks name
    worlds tiles (`deco: -3`). Decisions: `docs/decisions/step-16.md`.
-17. Generated caves: cave mouths in the country leading to small generated
-   dungeons.
+17. **Done.** Generated caves: a fourth kind of point of interest, a cave
+   mouth in a crag (one in ten); behind it a cave grown for it
+   (`gen.Cave`: cellular automaton, joined to the entrance, pools and
+   fallen rock that never cut a way off), carved into its own instance of
+   the template `wild_cave` (`World.Carve`); three wild groups and a chest
+   at the far end, by distance from the start (`scene/caves.go`).
+   Decisions: `docs/decisions/step-17.md`.
 
 ## Asset delivery
 

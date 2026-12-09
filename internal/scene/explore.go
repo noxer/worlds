@@ -13,6 +13,7 @@ import (
 	"github.com/noxer/worlds/internal/combat"
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/entity"
+	"github.com/noxer/worlds/internal/gen"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/gfx"
 	"github.com/noxer/worlds/internal/infra"
@@ -104,10 +105,12 @@ type Explore struct {
 	hasInnBack    bool
 	wildBeaten    map[string]int64   // wild groups beaten, by cell: when (see wild.go)
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
-	jobs          []job              // jobs in hand (see jobs.go)
-	jobsDone      map[string]bool    // jobs finished, by id, lately
-	calm          int                // ticks left in which no enemy picks a fight (after running away)
-	back          world.Pos          // where the way out of a generated interior leads
+	cave          *gen.CavePlan      // the plan of the cave last in (see caves.go)
+	caveRef       world.MapRef
+	jobs          []job           // jobs in hand (see jobs.go)
+	jobsDone      map[string]bool // jobs finished, by id, lately
+	calm          int             // ticks left in which no enemy picks a fight (after running away)
+	back          world.Pos       // where the way out of a generated interior leads
 	hasBack       bool
 	pickups       []*pickup             // things to take (see pickup.go)
 	items         map[string]story.Item // the kinds of items, by id
@@ -397,6 +400,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.calm--
 	}
 	e.updateKeepers()
+	e.updateCave()
 	e.updateHidden()
 	e.updateWander()
 	e.updateMusic()

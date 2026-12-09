@@ -114,7 +114,7 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 	e.townTile = town
 	e.hut, _ = info.Tilesets.Tile("tinybattle", 5)
 	e.poiNamed = map[string]world.Tile{}
-	for _, n := range []string{"campfire", "tent", "rubble", "column"} {
+	for _, n := range []string{"campfire", "tent", "rubble", "column", "crag", "cave_mouth"} {
 		if t, err2 := info.Tilesets.Named("worlds", n); err2 == nil {
 			e.poiNamed[n] = t
 		}
@@ -672,6 +672,7 @@ var poiTiles = map[string]struct {
 	solid        bool
 }{
 	"campfire": {25, -3, true}, "rubble": {-1, -3, true}, "column": {-1, -3, true},
+	"crag": {-1, -3, true}, "cave_mouth": {-1, -3, true},
 	"field": {25, -1, false}, "crop": {25, 17, false}, "clearing": {25, -1, false},
 	"fence_l": {-1, 80, true}, "fence": {-1, 81, true}, "fence_r": {-1, 82, true},
 	"tent": {25, -3, true}, "logs": {25, 106, true}, "barrel": {-1, 107, true},
@@ -713,6 +714,9 @@ func (e *Earth) poi(b *world.ChunkBuilder, p *infra.POILayout) {
 		}
 		if t.solid {
 			b.Block(x, y)
+		}
+		if m.What == "cave_mouth" {
+			b.Bump(x, y, "cave_mouth")
 		}
 	}
 }
