@@ -34,8 +34,8 @@ func TestJobs(t *testing.T) {
 		h.e.notice = nil
 		h.speakAt(board, prefix)
 	}
-	take("Take job 1")
-	take("Take job 2")
+	take("Deal with")
+	take("Take the parcel")
 	if len(h.e.jobs) != 2 || h.e.story.Count(parcelItem) != 1 {
 		t.Fatalf("jobs %d, parcels %d", len(h.e.jobs), h.e.story.Count(parcelItem))
 	}
