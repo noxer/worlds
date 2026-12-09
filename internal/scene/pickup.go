@@ -77,6 +77,7 @@ func (e *Explore) take(p *pickup) {
 		text = p.text + " " + text
 	}
 	e.say(text)
+	e.jobPicked(p.key)
 	e.updateQuests()
 }
 

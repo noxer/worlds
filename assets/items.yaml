@@ -67,6 +67,27 @@ pale_pearl:
   name: Pale pearl
   text: From the lake horror's maw, big as a thumb and faintly glowing. A jeweller would pay well.
   price: 60
+batwing_cloak:
+  name: Batwing cloak
+  text: Stitched from the wings of a dread bat. Lighter than it looks, and it turns a blade. Anyone can wear it.
+  equip: {slot: armour, guard: 1, hp: 4}
+  price: 40
+silk_vest:
+  name: Spider-silk vest
+  text: Woven from a broodmother's silk. Soft as cloth, tough as mail. Anyone can wear it.
+  equip: {slot: armour, guard: 2, hp: 2}
+  price: 70
+ogre_hide:
+  name: Ogre hide
+  text: A slab of ogre skin worn as a coat. It stinks, and nothing gets through it. Too heavy for Bryn.
+  equip: {slot: armour, guard: 3, hp: 4, who: [Ari, Cato, Dagny]}
+  price: 110
+stolen_goods:
+  name: Stolen goods
+  text: A bundle taken back from bandits. Its owner is waiting at a notice board.
+old_relic:
+  name: Old relic
+  text: A worn carving from a ruin. Someone at a notice board wants it.
 parcel:
   name: Parcel
   text: Wrapped in brown paper and string, with a name and a place on it. Someone is waiting for it.

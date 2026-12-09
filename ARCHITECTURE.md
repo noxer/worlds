@@ -1380,8 +1380,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       taken once; both tougher farther out (`scene/pois.go`);
    2. **done:** wild groups and the guards of camps and ruins wander, a
       step every one to three seconds, within 3 tiles of their spots;
-   3. more jobs: fetch something from a camp or a ruin, and hunt a named
-      beast (one tough, unique enemy with its own drop, for a bounty).
+   3. **done:** more jobs: fetch stolen goods from a camp or a relic from a
+      ruin, and bounties on named beasts (a dread bat, a broodmother, an
+      ogre, by distance; each with its own armour), made when taken;
+      three jobs a board a day.
+
+   Step 13 is done. Decisions: `docs/decisions/step-13.md`.
 
 ## Asset delivery
 

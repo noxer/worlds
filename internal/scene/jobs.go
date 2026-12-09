@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/noxer/worlds/internal/dialog"
+	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/world"
@@ -23,8 +24,10 @@ const (
 	maxJobs       = 3
 	jobClear      = "clear"
 	jobDeliver    = "deliver"
-	jobNear       = 100 // tiles: the nearest a group to clear is
-	jobFar        = 600 // and the farthest
+	jobFetch      = "fetch" // bring something back from a camp or a ruin
+	jobBeast      = "beast" // hunt a named beast
+	jobNear       = 100     // tiles: the nearest a group to clear is
+	jobFar        = 600     // and the farthest
 	parcelItem    = "parcel"
 	arrivedMargin = 16 // tiles beyond a place's radius that count as being there
 )
@@ -41,8 +44,11 @@ type job struct {
 	Radius     int64  // deliver: the place's radius
 	Text       string // what it says on the board
 	Coins, XP  int
-	Done       bool // clear: the group is beaten, the pay waits at the board
+	Done       bool // the deed is done, the pay waits at the board (clear, fetch, beast)
 	TakenTicks int64
+	Item       string // fetch: what to bring back
+	Beast      string // beast: its kind (combat rules)
+	BeastName  string // and its name
 }
 
 // jobsOffered are the jobs a village's board offers today.
@@ -106,7 +112,75 @@ func (e *Explore) jobsOffered(s *place) []job {
 			Text:  fmt.Sprintf("A parcel to go to %s, %s%s. Pay on delivery.", e.infra.Name(o), e.compass(s.S.X, s.S.Y, o.X, o.Y), how),
 			Coins: 5 + int(dist/150), XP: 4 + int(dist/300)})
 	}
+	// A third job: a fetch from a camp or a ruin, or a beast to hunt.
+	if (h>>40)%2 == 0 {
+		if j, ok := e.fetchJob(s, h, vk, day); ok {
+			out = append(out, j)
+		}
+	} else if j, ok := e.beastJob(s, h, vk, day); ok {
+		out = append(out, j)
+	}
 	return out
+}
+
+// fetchJob is a camp's stolen goods or a ruin's relic to bring back, from
+// one 300 m to 1.5 km away.
+func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool) {
+	var cands []*infra.POILayout
+	for _, p := range e.infra.POIsIn(s.S.X-1500, s.S.Y-1500, 3000, 3000) {
+		dx, dy := geom.WrapDelta(s.S.X, p.S.X, e.w.W), geom.WrapDelta(s.S.Y, p.S.Y, e.w.H)
+		if d := dx*dx + dy*dy; d >= 300*300 && d <= 1500*1500 && (p.Kind == infra.POICamp || p.Kind == infra.POIRuin) && len(p.Spots) > 0 {
+			cands = append(cands, p)
+		}
+	}
+	if len(cands) == 0 {
+		return job{}, false
+	}
+	sort.Slice(cands, func(a, b int) bool { return poiKey(cands[a]) < poiKey(cands[b]) })
+	p := cands[wildHash(h, 7)%uint64(len(cands))]
+	where := e.compass(s.S.X, s.S.Y, p.S.X, p.S.Y)
+	item, text := "stolen_goods", fmt.Sprintf("Bandits robbed a cart and took the goods to their camp, %s. Bring them back.", where)
+	if p.Kind == infra.POIRuin {
+		item, text = "old_relic", fmt.Sprintf("A relic lies in the old ruin %s. Fetch it for the village archive. Mind what lives there.", where)
+	}
+	t := e.poiTier(p.S.X, p.S.Y)
+	return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobFetch, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
+		Target: poiKey(p), TX: p.S.X, TY: p.S.Y, Item: item, Text: text,
+		Coins: 15 + 10*t, XP: 12 + 10*t}, true
+}
+
+// Named beasts, by how far out (the wild tiers): their kind and the words
+// for them.
+var beasts = []struct{ kind, what string }{
+	{"dread_bat", "a dread bat"}, {"dread_bat", "a dread bat"}, {"broodmother", "a broodmother spider"}, {"ogre", "an ogre"},
+}
+
+var (
+	beastFirst = []string{"Grizzle", "Old Mott", "Blackmaw", "Skrat", "Bonecrack", "Nettle", "Gorm", "Widow Vex", "Hollow Tom", "Mirefang"}
+	beastTitle = []string{"the Gnawer", "the Terror of the Hills", "the Hungry", "One-Eye", "the Old", "the Shadow", "the Bone-Pile", "the Unbidden"}
+)
+
+// beastJob is a named beast to hunt, 300 m to 1.2 km from the board.
+func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool) {
+	for k := int64(0); k < 16; k++ {
+		hk := wildHash(h, 50+k)
+		ang := float64(hk%3600) / 3600 * 2 * math.Pi
+		d := 300 + float64((hk>>16)%900)
+		x := geom.Mod(s.S.X+int64(d*math.Cos(ang)), e.w.W)
+		y := geom.Mod(s.S.Y+int64(d*math.Sin(ang)), e.w.H)
+		spots, ok := e.wildSpots(x, y, 1)
+		if !ok {
+			continue
+		}
+		b := beasts[e.poiTier(x, y)]
+		name := beastFirst[hk%uint64(len(beastFirst))] + " " + beastTitle[(hk>>8)%uint64(len(beastTitle))]
+		st := e.combat.Combatants[b.kind]
+		return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
+			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.kind, BeastName: name,
+			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.what, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
+			Coins: 2*st.Coins + 20, XP: st.XP/2 + 10}, true
+	}
+	return job{}, false
 }
 
 // groupWord names a wild group for a notice.
@@ -154,7 +228,7 @@ func (e *Explore) noticeBoard(ctx *Context, p world.Pos) {
 	var choices []dialog.Choice
 	// Pay first.
 	for k, j := range e.jobs {
-		if j.Kind == jobClear && j.Done && j.FromX == s.Board.X && j.FromY == s.Board.Y {
+		if j.Kind != jobDeliver && j.Done && j.FromX == s.Board.X && j.FromY == s.Board.Y && (j.Kind != jobFetch || e.story.Count(j.Item) > 0) {
 			choices = append(choices, dialog.Choice{Text: fmt.Sprintf("Claim the pay: %d coins, %d XP", j.Coins, j.XP), Do: fmt.Sprintf("claim %d", k)})
 		}
 	}
@@ -220,8 +294,11 @@ func (e *Explore) finishJob(k int) {
 		e.jobsDone = map[string]bool{}
 	}
 	e.jobsDone[j.ID] = true
-	if j.Kind == jobDeliver {
+	switch j.Kind {
+	case jobDeliver:
 		e.story.Take(parcelItem, 1)
+	case jobFetch:
+		e.story.Take(j.Item, 1)
 	}
 	e.story.Give("coin", j.Coins)
 	e.giveXP(j.XP)
@@ -237,12 +314,92 @@ func (e *Explore) giveXP(xp int) {
 	e.rewardXP(xp)
 }
 
-// wildJobs marks the clearings of a wild group beaten as done.
+// wildJobs marks the clearings and hunts of a group beaten as done.
 func (e *Explore) wildJobs(cell string) {
 	for k := range e.jobs {
-		if j := &e.jobs[k]; j.Kind == jobClear && j.Target == cell && !j.Done {
+		j := &e.jobs[k]
+		if j.Target != cell || j.Done || (j.Kind != jobClear && j.Kind != jobBeast) {
+			continue
+		}
+		j.Done = true
+		what := "The group is beaten."
+		if j.Kind == jobBeast {
+			what = j.BeastName + " is dead."
+		}
+		e.toasts = append(e.toasts, toast{"Job: " + j.From, what + " Claim the pay at " + j.From + "'s notice board."})
+	}
+}
+
+// jobThings puts what the jobs in hand need into the world near the
+// party: a fetch's bundle at its camp or ruin, a hunt's beast.
+func (e *Explore) jobThings() {
+	l := e.party.Leader()
+	if !l.Pos.Map.IsMain() {
+		return
+	}
+	for _, j := range e.jobs {
+		if j.Done {
+			continue
+		}
+		dx, dy := geom.WrapDelta(l.Pos.X, j.TX, e.w.W), geom.WrapDelta(l.Pos.Y, j.TY, e.w.H)
+		if max(geom.Abs(dx), geom.Abs(dy)) > poiReach {
+			continue
+		}
+		switch j.Kind {
+		case jobFetch:
+			key := "job/" + j.ID
+			if e.pickupByKey(key) != nil {
+				continue
+			}
+			for _, p := range e.nearPOIs(world.Pos{Map: world.Main, X: j.TX, Y: j.TY}, 2) {
+				if poiKey(p) != j.Target || !p.HasChest {
+					continue
+				}
+				// Beside the chest, on whichever side is free.
+				for _, o := range [][2]int64{{1, 0}, {-1, 0}, {0, 1}, {1, 1}, {-1, 1}} {
+					q := world.Pos{Map: world.Main, X: geom.Mod(p.Chest.X+o[0], e.w.W), Y: geom.Mod(p.Chest.Y+o[1], e.w.H)}
+					if e.w.Solid(q) || e.w.Terrain(q) != world.Land || e.npcAt(q) != nil {
+						continue
+					}
+					img, err := e.w.Tilesets().Tile("tinydungeon", 91)
+					if err != nil {
+						break
+					}
+					pk := &pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for.", img: img}
+					e.pickups = append(e.pickups, pk)
+					if !e.story.Flag(takenFlag(pk)) {
+						e.w.SetBlocked(q, true)
+					}
+					break
+				}
+			}
+		case jobBeast:
+			if e.hasNPC("wild_"+j.Target+"_0") || e.wildBeaten[j.Target] != 0 {
+				continue
+			}
+			at := world.Pos{Map: world.Main, X: j.TX, Y: j.TY}
+			e.placeGroup(wildGroup{key: j.Target, spots: []world.Pos{at}, kinds: []string{j.Beast}})
+			for _, n := range e.npcs {
+				if n.wild == j.Target {
+					n.title = j.BeastName
+					n.Sprite = beastSprites[j.Beast]
+				}
+			}
+		}
+	}
+}
+
+// beastSprites are the named beasts' looks.
+var beastSprites = map[string]entity.Sprite{
+	"dread_bat": spriteOf(120), "broodmother": spriteOf(122), "ogre": spriteOf(109),
+}
+
+// jobPicked marks a fetch done when its bundle is taken.
+func (e *Explore) jobPicked(key string) {
+	for k := range e.jobs {
+		if j := &e.jobs[k]; j.Kind == jobFetch && "job/"+j.ID == key {
 			j.Done = true
-			e.toasts = append(e.toasts, toast{"Job: " + j.From, "The group is beaten. Claim the pay at " + j.From + "'s notice board."})
+			e.toasts = append(e.toasts, toast{"Job: " + j.From, "Got it. Bring it back to " + j.From + "'s notice board."})
 		}
 	}
 }
@@ -282,6 +439,10 @@ func (e *Explore) jobEntries() (names, texts []string) {
 		case j.Kind == jobDeliver:
 			names = append(names, "Job: a parcel for "+j.Target)
 			texts = append(texts, fmt.Sprintf("Carry the parcel from %s to %s. %d coins, %d XP on delivery.", j.From, j.Target, j.Coins, j.XP))
+		case j.Kind == jobBeast && !j.Done:
+			names = append(names, "Bounty: "+j.BeastName)
+			texts = append(texts, j.Text)
+			continue
 		case j.Done:
 			names = append(names, "Job: "+j.From+" (done)")
 			texts = append(texts, fmt.Sprintf("Claim the pay at %s's notice board: %d coins, %d XP.", j.From, j.Coins, j.XP))

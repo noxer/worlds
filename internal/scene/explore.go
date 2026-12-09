@@ -50,6 +50,7 @@ type NPC struct {
 	keeper   bool         // a generated inn's or shop's keeper (see villages.go)
 	local    bool         // a point of interest's person, there while the party is near (see pois.go)
 	home     world.Pos    // a wild group member's spot, which it wanders round
+	title    string       // an enemy's own name in a fight (a named beast's)
 	path     []nav.Move
 	wait     int
 }
@@ -387,6 +388,7 @@ func (e *Explore) Update(ctx *Context) {
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
 		e.updatePOIs()
+		e.jobThings()
 		e.updateJobs()
 	}
 	e.updateKeepers()

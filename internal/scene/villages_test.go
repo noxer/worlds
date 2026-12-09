@@ -186,7 +186,7 @@ func TestTownInn(t *testing.T) {
 	}
 	pl, _ := h.e.villageAt(bp)
 	jobs := h.e.jobsOffered(pl)
-	if len(jobs) == 0 || !strings.Contains(jobs[len(jobs)-1].Text, "by ") {
+	if len(jobs) < 2 || jobs[1].Kind != jobDeliver || !strings.Contains(jobs[1].Text, "by bus") {
 		t.Errorf("jobs %+v", jobs)
 	}
 }

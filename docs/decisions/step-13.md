@@ -88,3 +88,39 @@ Below are the calls I made within those, with the reason for each.
 - **They still fight only on sight,** like before. Moving round makes
   them harder to sneak past: their line of sight changes as they turn.
 - **They don't chase the party yet,** as you asked: just a few tiles.
+
+## 13.3: fetch jobs and bounties
+
+- **Boards now offer three jobs a day:** a clearing, a delivery, and a
+  third that is a fetch or a bounty, chosen by the seed and the day.
+- **Fetch:**
+  - **The job:** bandits' stolen goods from a camp, or an old relic from a
+    ruin, 300 m to 1.5 km from the board.
+  - **The item:** while the job is in hand, a bundle (Tiny Dungeon's grey
+    chest) lies beside the place's chest. Taking it marks the job done,
+    and the pay is claimed at the board, which takes the item.
+  - **The guards are still there,** so it's usually a fight.
+  - **Pay:** 15 coins and 12 XP, +10 each per tier farther out.
+- **Bounty:**
+  - **The beast:** it has a name from the seed ("Hollow Tom One-Eye") and
+    is out in open country 300 m to 1.2 km away. It exists only once the
+    job is taken, and only while the party is near.
+  - **The fight:** it carries its name, and the boss music plays.
+  - **Three kinds** by distance, each with its own armour drop:
+
+    | Distance | Beast | HP | Fights with | Drops |
+    |---|---|---|---|---|
+    | nearer | dread bat | 30 | bites, a stunning spit | Batwing cloak (guard 1, HP +4) |
+    | further out | broodmother spider | 50 | fangs, webs | Spider-silk vest (guard 2, HP +2) |
+    | beyond 9 km | ogre | 80 | claw, tail sweep | Ogre hide (guard 3, HP +4, not for Bryn) |
+
+    The armour gives players a reason to hunt farther out.
+  - **Pay:** the bounty is twice the beast's coins plus 20, and half its
+    XP plus 10, on top of the fight's own XP, coins and drop.
+- **Not done:**
+  - giving up a job (you're stuck with it until done; at most three);
+  - time limits on jobs;
+  - more beast sprites: the dread bat and the broodmother reuse the bat
+    and spider sprites, and the ogre is Tiny Dungeon's cyclops;
+  - checking beast fights with the balance simulation. The broodmother
+    and ogre sit between the mine's spiders and the lake horror.
