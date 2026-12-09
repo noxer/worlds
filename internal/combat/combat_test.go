@@ -479,3 +479,57 @@ func TestCure(t *testing.T) {
 		t.Error("an antidote on someone neither hurt nor poisoned")
 	}
 }
+
+func TestAllyAbilitiesAndLearning(t *testing.T) {
+	r, err := combat.LoadRules([]byte(`
+abilities:
+  strike: {name: Strike, ap: 2, range: [1, 1], damage: [3, 5]}
+  mend:   {name: Mend, ap: 2, range: [0, 1], ally: true, heal: [4, 4]}
+  rally:  {name: Rally, ap: 3, range: [0, 0], ally: true, heal: [2, 2], area: 2}
+combatants:
+  healer: {hp: 10, move: 4, ap: 3, init: 9, abilities: [strike], learn: {3: [mend], 5: [rally]}}
+  hero:   {hp: 12, move: 4, ap: 3, init: 5, abilities: [strike]}
+  slime:  {hp: 8, move: 3, ap: 2, init: 2, abilities: [strike]}
+default:  {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike]}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h2 := r.AtLevel(r.Combatant("healer", "healer", combat.Party), 2)
+	h5 := r.AtLevel(r.Combatant("healer", "healer", combat.Party), 5)
+	if len(h2.Abilities) != 1 || len(h5.Abilities) != 3 {
+		t.Fatalf("abilities at 2: %v, at 5: %v", h2.Abilities, h5.Abilities)
+	}
+	h5.Pos = at(0, 0)
+	hero := place(r, "hero", combat.Party, 1, 0)
+	hero.HP = 5
+	g := grid{"......"}
+	f := combat.New(r, g, 1, []combat.Combatant{h5, hero, place(r, "slime", combat.Enemy, 5, 0)})
+	if err := f.CanUse("mend", at(5, 0)); err == nil {
+		t.Error("mending the slime")
+	}
+	if err := f.CanUse("mend", at(0, 0)); err == nil {
+		t.Error("mending oneself at full health")
+	}
+	if got := f.Targets("mend"); len(got) != 1 || got[0] != at(1, 0) {
+		t.Errorf("mend targets %v", got)
+	}
+	// The AI heals the hurt friend.
+	if a := f.Next(); a.Kind != combat.ActUse || a.Ability != "mend" || a.To != at(1, 0) {
+		t.Fatalf("the AI does %+v", a)
+	}
+	res, err := f.Use("mend", at(1, 0))
+	if err != nil || res.Healed != 4 || f.At(at(1, 0)).HP != 9 {
+		t.Fatalf("mend: %+v, %v", res, err)
+	}
+	if s := f.String(res); s != "healer: Mend on hero, 4 HP back." {
+		t.Errorf("log %q", s)
+	}
+	f.EndTurn()
+	f.EndTurn() // the slime
+	f.EndTurn() // back to the healer, AP again
+	res, err = f.Use("rally", at(0, 0))
+	if err != nil || len(res.Others) != 1 || f.At(at(1, 0)).HP != 11 {
+		t.Fatalf("rally: %+v, %v, hero %d", res, err, f.At(at(1, 0)).HP)
+	}
+}

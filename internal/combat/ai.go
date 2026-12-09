@@ -82,7 +82,20 @@ func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 	for _, id := range c.Abilities {
 		ab := f.rules.Abilities[id]
 		for _, t := range f.cs {
-			if t.Down || t.Team == c.Team || f.canUseFrom(c, from, id, t.Pos) != nil {
+			if t.Down || f.canUseFrom(c, from, id, t.Pos) != nil {
+				continue
+			}
+			if ab.Ally {
+				// Healing: worth what it would give back, to those hurt.
+				score := 0
+				for _, o := range f.cs {
+					if !o.Down && o.Team == c.Team && (o == t || (ab.Area > 0 && f.Distance(o.Pos, t.Pos) <= ab.Area)) {
+						score += min((ab.Heal[0]+ab.Heal[1])/2, o.MaxHP-o.HP) * 2
+					}
+				}
+				if score >= 6 && score > bestScore { // not for a scratch
+					best, bestScore = Action{Kind: ActUse, To: t.Pos, Ability: id}, score
+				}
 				continue
 			}
 			// Twice the average damage, so halves count; a kill is worth

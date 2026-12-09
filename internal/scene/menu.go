@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"runtime"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -124,7 +125,11 @@ func (m *Menu) items() []menuItem {
 		for _, mem := range m.e.party.Members {
 			name := mem.Name
 			c := m.e.member(name)
-			out = append(out, menuItem{text: name, about: fmt.Sprintf("Power %d, guard %d, max HP %d.", c.Power, c.Guard, c.MaxHP),
+			var abs []string
+			for _, id := range c.Abilities {
+				abs = append(abs, m.e.combat.Abilities[id].Name)
+			}
+			out = append(out, menuItem{text: name, about: fmt.Sprintf("Power %d, guard %d, max HP %d. %s.", c.Power, c.Guard, c.MaxHP, strings.Join(abs, ", ")),
 				do: func(m *Menu, ctx *Context) { m.open(menuGearSlot); m.who = name }})
 		}
 		return append(out, menuItem{text: "Back", do: func(m *Menu, ctx *Context) { m.open(menuMain) }})

@@ -83,6 +83,9 @@ func (e *Explore) rewardXP(xp int) {
 			if d := after.Power - before.Power; d > 0 {
 				gains = append(gains, fmt.Sprintf("power +%d", d))
 			}
+			for _, id := range after.Abilities[len(before.Abilities):] {
+				gains = append(gains, "learns "+e.combat.Abilities[id].Name)
+			}
 			text := ""
 			if len(gains) > 0 {
 				text = capitalize(strings.Join(gains, ", ")) + "."

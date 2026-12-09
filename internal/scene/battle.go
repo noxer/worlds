@@ -395,6 +395,8 @@ func (b *Battle) show(r combat.Result) {
 	for _, x := range append([]combat.Result{r}, r.Others...) {
 		at := b.f.Combatants()[x.Target].Pos
 		switch {
+		case x.Healed > 0 && r.Item == "":
+			b.popups = append(b.popups, battlePopup{fmt.Sprintf("+%d", x.Healed), at, popupTicks, battleHPOwn})
 		case x.Damage > 0:
 			b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", x.Damage), at, popupTicks, gfx.ColorAccent})
 		case x.Stunned:
@@ -753,8 +755,12 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 		a := acts[min(b.action, len(acts)-1)]
 		switch {
 		case a.ability != "":
+			col := battleTarget
+			if b.rules.Abilities[a.ability].Ally {
+				col = battleHeal // healing: on friends
+			}
 			for _, p := range b.f.Targets(a.ability) {
-				gfx.FillRect(dst, tileRect(p), battleTarget)
+				gfx.FillRect(dst, tileRect(p), col)
 			}
 		case a.item != "":
 			for _, p := range b.f.Patients(b.treatment(a.item)) {

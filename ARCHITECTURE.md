@@ -1386,9 +1386,16 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       three jobs a board a day.
 
    Step 13 is done. Decisions: `docs/decisions/step-13.md`.
-14. A playthrough: the game played in the browser as a player would, from
-   Brookhaven through the generated places, and fixes for what turns up
-   (findings and fixes in `docs/decisions/step-14.md`).
+14. **Done.** A playthrough: the game played in the browser as a player
+   would, and `TestPlaythrough`, the whole story played by the rules; fixes
+   for what turned up (`docs/decisions/step-14.md`).
+15. The party and the story.
+   0. **done:** abilities learned at levels 3 and 6 (`learn:`), and
+      abilities used on one's own side (`ally`, `heal`): Cleave, Rally,
+      Volley, Pinning shot, Mend, Lunge, Shield bash;
+   1. a recruit: Wil, Tobin's nephew, joins once the Deep is safe, with a
+      small quest of his own;
+   2. a story thread: what the lake horror's pearl is, and where it points.
 
 ## Asset delivery
 
