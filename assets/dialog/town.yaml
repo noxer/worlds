@@ -83,6 +83,7 @@ locked_door:
 smith:
   start: main
   starts:
+    - {if: [flag quest.hilde_delivery.done, flag deep_done], node: copper}
     - {if: [flag quest.hilde_delivery.done], node: done}
     - {if: [item crate], node: handover}
     - {if: [flag hilde_job], node: waiting}
@@ -123,9 +124,18 @@ smith:
           do: shop forge
         - text: Any other work going?
           if: ["!flag deep_job"]
-          next: copper
+          next: copper_work
         - text: Another time.
     copper:
+      speaker: Hilde
+      lines:
+        - Copper! A cartload from Greyfell this morning, the first in a month. Jory says I've you to thank. I'll not forget it.
+        - The forge is open, as ever. Better stock, now there's metal to work.
+      choices:
+        - text: Show us what you have.
+          do: shop forge
+        - text: Another time.
+    copper_work:
       speaker: Hilde
       lines:
         - Work? Find me some copper. Greyfell's sent nothing for a month. Jory says the mine's shut and the foreman won't say why.

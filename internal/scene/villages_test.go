@@ -1,6 +1,8 @@
 package scene
 
 import (
+	"github.com/noxer/worlds/assets"
+	"github.com/noxer/worlds/internal/content"
 	"image"
 	"strings"
 	"testing"
@@ -210,5 +212,57 @@ func TestTapBoard(t *testing.T) {
 	}
 	if _, ok := h.top().(*DialogBox); !ok {
 		t.Fatalf("tapping the board: top %T, leader at %v", h.top(), h.leader().Pos)
+	}
+}
+
+// TestPearlThread: after the Deep, Tobin points to Ysolde at Marbridge's
+// inn, who points to Draymoor; Hilde has her copper.
+func TestPearlThread(t *testing.T) {
+	c, err := content.Load(assets.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newBattleHarness(t)
+	h.e.quests = c.Quests
+	h.e.story.SetFlag("deep_done", true)
+	h.e.story.SetFlag("quest.hilde_delivery.done", true)
+	h.setTime(10, 0)
+	sq, _ := h.w.Spawn(world.MainMap, "start_greyfell")
+	h.e.party.PlaceAll(sq.Pos, world.Down)
+	h.e.refreshReach()
+	for range 120 {
+		h.tick(input.Frame{})
+	}
+	h.speakWith("tobin")
+	h.e.updateQuests()
+	if !h.e.story.Flag("pearl_lead") || !h.e.story.Flag("quest.pale_pearl") {
+		t.Fatal("Tobin gave no lead")
+	}
+	// Into Marbridge's inn: Ysolde sits there.
+	s := h.marbridge()
+	door := h.doorOf(s, infra.RoleInn)
+	step, _ := h.w.Neighbor(door, world.Down)
+	h.e.party.PlaceAll(step, world.Up)
+	h.walk(input.Up)
+	h.runUntil("going in", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == villageInnMap })
+	h.tick(input.Frame{})
+	if !h.e.hasNPC("ysolde") {
+		t.Fatal("no Ysolde at the inn")
+	}
+	h.speakWith("ysolde")
+	h.e.updateQuests()
+	var stage string
+	for _, q := range h.e.quests.Journal(h.e.story) {
+		if q.Quest.ID == "pale_pearl" && q.Stage != nil {
+			stage = q.Stage.ID
+		}
+	}
+	if stage != "draymoor" {
+		t.Fatalf("the pearl's quest at %q", stage)
+	}
+	// Hilde, with copper again.
+	h.speakWith("smith", "Show us")
+	if _, ok := h.top().(*Shop); !ok {
+		t.Fatalf("Hilde's copper line has no forge (top %T)", h.top())
 	}
 }

@@ -57,3 +57,29 @@ You were away for this step, so these are my calls, each with its reason.
     quest completes as soon as he joins.
 - **Saves:** they keep him; loading an older save without him takes him
   out of the party again.
+
+## 15.2: the story thread
+
+- **The question:** why was a sea creature in a hill lake? It starts from
+  something you already have, the lake horror's pale pearl, and from
+  Tobin's grandfather's tales.
+  1. **Tobin:** after the Deep, he remembers that the lake things "don't
+     belong to our hills" and points to Ysolde.
+  2. **Ysolde,** a collector of old stories, sits in the inn at Marbridge,
+     2.8 km east of Brookhaven. She names the pearl a *tide-pearl*: it
+     grows only deep under the sea, so something drove the creature
+     inland. The oldest record is in the drowned archive under Draymoor.
+  3. **Draymoor** is the nearest generated city, a real place in this
+     world, about 48 km south-east past the sea, with a station.
+- **I put Ysolde in Marbridge** so she's reachable on foot. The far city
+  is the hook for the next chapter: the trains, ferries and flights from
+  step 6 finally get a purpose.
+- **How she gets there:** a "visitor", a story NPC seated on a spot in a
+  named generated place's inn (`visitors` in `scene/villages.go`). There
+  is one so far; it is the way to put more story people into generated
+  places.
+- **The journal:** the quest "The pale pearl" ends on an open stage,
+  "(The story goes on from here in a later chapter.)". I left the hook
+  visible on purpose.
+- **Hilde:** once the Deep is safe, she says the copper's coming in again
+  (a loose end from step 10).

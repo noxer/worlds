@@ -1396,7 +1396,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    1. **done:** a recruit: Wil, Tobin's nephew, joins once the Deep is safe
       (the dialog action `join <name>`, `scene/recruits.go`), at the
       party's level; his quest: his father's pick by the cave's lake;
-   2. a story thread: what the lake horror's pearl is, and where it points.
+   2. **done:** a story thread: Tobin points to Ysolde (a "visitor" in
+      Marbridge's inn), who names the pearl a tide-pearl and points to the
+      drowned archive under Draymoor, a city 48 km south-east (the next
+      chapter); Hilde gets her copper.
+
+   Step 15 is done. Decisions: `docs/decisions/step-15.md`.
 
 ## Asset delivery
 

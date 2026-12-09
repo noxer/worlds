@@ -113,6 +113,7 @@ tobin:
   start: main
   starts:
     - {if: [item miners_lamp], node: lamp}
+    - {if: [flag deep_done, "!flag pearl_lead"], node: pearl}
     - {if: [flag deep_done], node: after}
   nodes:
     main:
@@ -131,6 +132,13 @@ tobin:
       speaker: Tobin
       lines:
         - A lake under the hill, and a monster in it. Grandfather, you old liar. You were right.
+    pearl:
+      speaker: Tobin
+      lines:
+        - A lake under the hill, and a monster in it. Grandfather, you old liar. You were right.
+        - "He said something else, too: that the lake things carry a pearl that glows, and that they don't belong to our hills at all. They come from somewhere far off, down the old waterways."
+        - "If you want to know more, there's a woman who sits in the inn at Marbridge, east of Brookhaven. Ysolde. Collects old stories like other folk collect spoons."
+      effects: [set pearl_lead]
 
 brannock:
   start: main

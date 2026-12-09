@@ -53,6 +53,8 @@ for y, row in enumerate(plan):
         deco.append({"b": DUNGEON + BED, "c": DUNGEON + TABLE, "r": DUNGEON + BARREL, "s": DUNGEON + STOOL}.get(c, 0) if y > 1 else 0)
         if y > 1 and c == "t":
             deco[-1] = DUNGEON + TABLE
+if KEEPER == "-":  # a generated place's: a guest may sit here (see scene/villages.go)
+    obj("guest", "spawn", 7, 6, [("facing", "string", "left")])
 if KEEPER == "-":  # a generated place's: the game puts a keeper here
     obj("keeper", "spawn", 4, 5, [("facing", "string", "down")])
 else:
