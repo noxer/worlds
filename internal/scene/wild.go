@@ -162,6 +162,11 @@ func (e *Explore) updateWild() {
 	kept := e.npcs[:0]
 	placed := map[string]bool{}
 	for _, n := range e.npcs {
+		if n.local {
+			if dx, dy, _ := e.w.Delta(l.Pos, n.Pos); !l.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > wildDrop {
+				continue
+			}
+		}
 		if n.wild != "" && n != e.pendingBattle {
 			far := !l.Pos.Map.IsMain()
 			if !far {
@@ -180,6 +185,15 @@ func (e *Explore) updateWild() {
 	if !l.Pos.Map.IsMain() {
 		return
 	}
+	// The guards of the camps and ruins near the party.
+	for _, p := range e.nearPOIs(l.Pos, wildReach) {
+		if g, ok := e.poiGroup(p); ok && !placed[g.key] {
+			if _, beaten := e.wildBeaten[g.key]; !beaten {
+				e.placeGroup(g)
+				placed[g.key] = true
+			}
+		}
+	}
 	// Near: the cells round the party.
 	c0x, c0y := geom.FloorDiv(l.Pos.X-wildReach, wildCell), geom.FloorDiv(l.Pos.Y-wildReach, wildCell)
 	c1x, c1y := geom.FloorDiv(l.Pos.X+wildReach, wildCell), geom.FloorDiv(l.Pos.Y+wildReach, wildCell)
@@ -196,14 +210,19 @@ func (e *Explore) updateWild() {
 			if max(geom.Abs(dx), geom.Abs(dy)) > wildReach {
 				continue
 			}
-			for k, kind := range g.kinds {
-				n := &NPC{enemy: kind, active: true, wild: g.key}
-				n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
-				n.Sprite = wildSprites[kind]
-				n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
-				e.npcs = append(e.npcs, n)
-			}
+			e.placeGroup(g)
 		}
+	}
+}
+
+// placeGroup puts a group's enemies on the map.
+func (e *Explore) placeGroup(g wildGroup) {
+	for k, kind := range g.kinds {
+		n := &NPC{enemy: kind, active: true, wild: g.key}
+		n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
+		n.Sprite = wildSprites[kind]
+		n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
+		e.npcs = append(e.npcs, n)
 	}
 }
 

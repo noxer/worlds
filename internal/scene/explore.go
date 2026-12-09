@@ -48,6 +48,7 @@ type NPC struct {
 	defeated bool         // beaten in a fight: gone
 	wild     string       // a group in the wild: its cell (see wild.go)
 	keeper   bool         // a generated inn's or shop's keeper (see villages.go)
+	local    bool         // a point of interest's person, there while the party is near (see pois.go)
 	path     []nav.Move
 	wait     int
 }
@@ -384,6 +385,7 @@ func (e *Explore) Update(ctx *Context) {
 	leader := e.party.Leader()
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
+		e.updatePOIs()
 		e.updateJobs()
 	}
 	e.updateKeepers()

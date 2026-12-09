@@ -35,3 +35,46 @@ Below are the calls I made within those, with the reason for each.
   network, and from cities by train. That is further than village
   parcels, so they pay more: the pay grows with distance as before. The
   notice says "by bus" or "by train".
+
+## 13.1: farms, camps and ruins
+
+- **The points of interest already existed** in the settlement data:
+  small places, one per 1 km cell (70% of cells), on dry land and away
+  from bigger places. Nothing was drawn for them. Now each is, by the
+  seed, a **farm** (40%), a **bandit camp** (30%) or a **ruin** (30%).
+- **Small, fixed layouts** round the centre (`infra/poi.go`). Nothing is
+  laid on a path that happens to cross, or on water, and no trees grow on
+  them.
+  - **Farm:** a farmhouse (a village house), two fenced fields of crops, a
+    barrel and the farmer.
+  - **Camp:** a dirt clearing, three tents (Tiny Battle's huts), a log
+    pile, a strongbox and three guards.
+  - **Ruin:** a square of old flagstones inside broken stone walls (never
+    blocked in the middle of a side, so there's always a way in), a chest
+    and guards.
+- **Filled in while the party is near,** like the wild groups:
+  - **The farmer** has a name from the seed. They warn of the nearest
+    camp or ruin within 1.5 km, with its direction, and spare two honey
+    cakes once per farm.
+  - **The guards** come back a day after being beaten, like wild groups.
+    By distance from Brookhaven:
+
+    | Distance | Camp guards | Ruin guards |
+    |---|---|---|
+    | nearest | bandits | wisps |
+    | further out | bandits with an archer | spiders and wisps |
+    | further still | bandits with an archer | spiders and bats |
+    | beyond 9 km | raiders | raiders with spiders |
+
+  - **The chest can be taken once,** for good (saved like the hand-placed
+    chests). It holds coins plus an item, both better farther out:
+
+    | Distance | Camp chest | Ruin chest |
+    |---|---|---|
+    | nearest | 12 coins and a tonic | 15 coins and smelling salts |
+    | beyond 9 km | 45 coins and smelling salts | 60 coins and a mail shirt |
+
+    Ruins pay better than camps.
+- **The art is improvised from Tiny Town and Tiny Battle,** with no
+  campfire. A small set of camp and ruin tiles (tents, a fire, rubble,
+  columns) would lift them.

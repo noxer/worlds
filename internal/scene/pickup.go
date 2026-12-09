@@ -20,6 +20,7 @@ type pickup struct {
 	pos   world.Pos
 	item  string
 	count int
+	coins int // coins with it (a chest's)
 	text  string
 	img   world.Tile // its sprite
 }
@@ -66,7 +67,12 @@ func (e *Explore) take(p *pickup) {
 	e.story.SetFlag(takenFlag(p), true)
 	e.story.Give(p.item, p.count)
 	e.w.SetBlocked(p.pos, false)
-	text := e.changesText([]story.Change{{Item: p.item, N: p.count}})
+	changes := []story.Change{{Item: p.item, N: p.count}}
+	if p.coins > 0 {
+		e.story.Give("coin", p.coins)
+		changes = append(changes, story.Change{Item: "coin", N: p.coins})
+	}
+	text := e.changesText(changes)
 	if p.text != "" {
 		text = p.text + " " + text
 	}

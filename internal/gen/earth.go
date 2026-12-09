@@ -34,6 +34,8 @@ type Earth struct {
 	dirtInner  [4]world.Tile         // dirt with grass in one corner: nw, ne, se, sw
 	cobble     world.Tile            // road
 	sign       world.Tile            // a signpost: beside a village inn's or shop's door
+	townTile   func(int) world.Tile  // a Tiny Town tile by index
+	hut        world.Tile            // a camp's tent (Tiny Battle's hut)
 	prefabs    []*world.Prefab       // by the index of infra.Building.Prefab
 	lamp       [2]world.Tile         // lamp post and lantern (the tile above)
 	busStop    [2]world.Tile         // bus stop post and sign (the tile above)
@@ -108,6 +110,8 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 	e.dirtInner = [4]world.Tile{town(39), town(40), town(41), town(42)}
 	e.cobble = town(43)
 	e.sign = town(83)
+	e.townTile = town
+	e.hut, _ = info.Tilesets.Tile("tinybattle", 5)
 	if err != nil {
 		return nil, fmt.Errorf("earth: %w", err)
 	}
@@ -273,10 +277,11 @@ type region struct {
 	raw    []bool  // elevation (or surroundings) asks for deep water
 	way    []uint8 // 0, or 1 + the network of a path or road on the cell
 	site   []infra.SiteCell
-	sites  []*infra.Site // villages overlapping the region
-	rail   []bool        // a rail line on the cell
-	fence  []bool        // the fence beside a railway in a town or village
-	bed    []bool        // a village's track bed (ballast) off the paths
+	sites  []*infra.Site      // villages overlapping the region
+	pois   []*infra.POILayout // points of interest overlapping it
+	rail   []bool             // a rail line on the cell
+	fence  []bool             // the fence beside a railway in a town or village
+	bed    []bool             // a village's track bed (ballast) off the paths
 	city   []infra.CityTile
 	cities []*infra.CityPlan // towns and cities overlapping the region
 	pier   []uint8           // 1: a pier, 2: the land cell a pier starts from
@@ -621,6 +626,9 @@ func (e *Earth) buildings(b *world.ChunkBuilder, r *region) {
 		lx, ly := geom.WrapDelta(cx, x, b.W()), geom.WrapDelta(cy, y, b.H())
 		return int(lx), int(ly), lx >= 0 && ly >= 0 && lx < world.ChunkSize && ly < world.ChunkSize
 	}
+	for _, p := range r.pois {
+		e.poi(b, p)
+	}
 	for _, s := range r.sites {
 		e.place(b, s.Buildings)
 		// The notice board on the square (see the scene's jobs).
@@ -644,6 +652,54 @@ func (e *Earth) buildings(b *world.ChunkBuilder, r *region) {
 			if lx, ly, ok := local(l.X, l.Y-1); ok {
 				b.Set(world.LayerOverhead, lx, ly, e.lamp[1])
 			}
+		}
+	}
+}
+
+// poiTiles are the tiles of points of interest's marks: the ground (Tiny
+// Town index, -1: leave it), the deco (Tiny Town index; -2: Tiny Battle's
+// hut; -1: none) and whether it is solid.
+var poiTiles = map[string]struct {
+	ground, deco int
+	solid        bool
+}{
+	"field": {25, -1, false}, "crop": {25, 17, false}, "clearing": {25, -1, false},
+	"fence_l": {-1, 80, true}, "fence": {-1, 81, true}, "fence_r": {-1, 82, true},
+	"tent": {25, -2, true}, "logs": {25, 106, true}, "barrel": {-1, 107, true},
+	"wall":   {-1, 126, true},
+	"floor_": {109, -1, false}, "floor_n": {97, -1, false}, "floor_s": {121, -1, false},
+	"floor_e": {110, -1, false}, "floor_w": {108, -1, false}, "floor_ne": {98, -1, false},
+	"floor_nw": {96, -1, false}, "floor_es": {122, -1, false}, "floor_sw": {120, -1, false},
+}
+
+// poi draws a point of interest: its farmhouse and its marks.
+func (e *Earth) poi(b *world.ChunkBuilder, p *infra.POILayout) {
+	e.place(b, p.Buildings)
+	cx, cy := b.CX*world.ChunkSize, b.CY*world.ChunkSize
+	for _, m := range p.Marks {
+		lx, ly := geom.WrapDelta(cx, m.X, b.W()), geom.WrapDelta(cy, m.Y, b.H())
+		if lx < 0 || ly < 0 || lx >= world.ChunkSize || ly >= world.ChunkSize {
+			continue
+		}
+		t, ok := poiTiles[m.What]
+		if !ok {
+			continue
+		}
+		x, y := int(lx), int(ly)
+		if t.ground >= 0 {
+			b.Set(world.LayerGround, x, y, e.townTile(t.ground))
+		}
+		switch {
+		case t.deco >= 0:
+			b.Set(world.LayerDeco, x, y, e.townTile(t.deco))
+		case t.deco == -2 && !e.hut.Empty():
+			b.Set(world.LayerDeco, x, y, e.hut)
+		default:
+			var none world.Tile
+			b.Set(world.LayerDeco, x, y, none) // no tree
+		}
+		if t.solid {
+			b.Block(x, y)
 		}
 	}
 }
@@ -785,6 +841,21 @@ func (e *Earth) classify(seed uint64, b *world.ChunkBuilder) *region {
 			mark(p.Root, 2)
 			for _, c := range p.Cells {
 				mark(c, 1)
+			}
+		}
+	}
+	// Points of interest: no trees on them.
+	if e.infra != nil {
+		r.pois = e.infra.POIsIn(r.x0, r.y0, int64(n), int64(n))
+		for _, p := range r.pois {
+			for y := 0; y < n; y++ {
+				for x := 0; x < n; x++ {
+					wx, wy := b.Wrap(r.x0+int64(x), r.y0+int64(y))
+					dx, dy := geom.WrapDelta(p.S.X, wx, b.W()), geom.WrapDelta(p.S.Y, wy, b.H())
+					if i := y*n + x; geom.Abs(dx) <= 9 && geom.Abs(dy) <= 9 && r.site[i] == infra.Outside {
+						r.site[i] = infra.Yard
+					}
+				}
 			}
 		}
 	}

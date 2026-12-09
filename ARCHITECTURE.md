@@ -1372,9 +1372,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       keepers like the city crowd; a notice board on the square or plaza
       (or near the centre, where that fell on water), whose deliveries go
       by bus or train;
-   1. points of interest drawn: farms (a farmhouse, fields, a farmer),
-      bandit camps (tents, a fire, bandits, a chest) and ruins (old
-      stones, a guarded chest);
+   1. **done:** points of interest drawn (`infra/poi.go`, painted by the
+      generator): farms (a farmhouse, fenced fields, a farmer who warns of
+      danger and spares food once), bandit camps (tents, logs, bandits, a
+      strongbox) and ruins (flagstones in broken walls, guards, a chest);
+      the guards come back after a day like wild groups, the chests are
+      taken once; both tougher farther out (`scene/pois.go`);
    2. wild groups that wander a few tiles round their spot;
    3. more jobs: fetch something from a camp or a ruin, and hunt a named
       beast (one tough, unique enemy with its own drop, for a bounty).
