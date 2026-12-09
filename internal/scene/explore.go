@@ -559,6 +559,10 @@ func (e *Explore) cancelPath() {
 	e.path, e.hasGoal, e.interact = nil, false, nil
 }
 
+// tallBoards are the bump ids of objects two tiles tall, drawn above
+// their post.
+var tallBoards = map[string]bool{"notice_board": true, "station": true, "airport": true, "bus_stop": true}
+
 // tapAt converts a tap to a tile on the current region and walks there.
 func (e *Explore) tapAt(p image.Point) {
 	m := e.party.Leader().Pos.Map
@@ -566,6 +570,15 @@ func (e *Explore) tapAt(p image.Point) {
 	target, ok := e.w.Normalize(world.Pos{Map: m, X: tx, Y: ty})
 	if !ok {
 		return
+	}
+	// A tall board (a notice board, a timetable) is drawn a tile above its
+	// post: tapping the board means the post.
+	if below, ok := e.w.Neighbor(target, world.Down); ok {
+		if _, here := e.w.Bump(target); !here {
+			if id, ok := e.w.Bump(below); ok && tallBoards[id] {
+				target = below
+			}
+		}
 	}
 	if l := e.party.Leader(); target == l.Pos && !l.Moving() {
 		// Tapping the leader gets on or off the bikes.

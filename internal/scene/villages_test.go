@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"image"
 	"strings"
 	"testing"
 
@@ -188,5 +189,26 @@ func TestTownInn(t *testing.T) {
 	jobs := h.e.jobsOffered(pl)
 	if len(jobs) < 2 || jobs[1].Kind != jobDeliver || !strings.Contains(jobs[1].Text, "by bus") {
 		t.Errorf("jobs %+v", jobs)
+	}
+}
+
+// TestTapBoard: tapping a notice board's board (the tile above its post)
+// walks up to it and reads it.
+func TestTapBoard(t *testing.T) {
+	h := newBattleHarness(t)
+	site := h.marbridge()
+	board := world.Pos{Map: world.Main, X: site.Board.X, Y: site.Board.Y}
+	at, _ := h.w.Offset(board, -3, 3)
+	h.e.party.PlaceAll(at, world.Up)
+	h.tick(input.Frame{})
+	above, _ := h.w.Neighbor(board, world.Up)
+	cx, cy := h.e.cameraAt(0)
+	x, y := h.e.screenAt(above.Map, float64(above.X*tile), float64(above.Y*tile), cx, cy)
+	h.tapAt(image.Pt(int(x)+8, int(y)+8))
+	for k := 0; k < 300 && h.top() == Scene(h.e); k++ {
+		h.tick(input.Frame{})
+	}
+	if _, ok := h.top().(*DialogBox); !ok {
+		t.Fatalf("tapping the board: top %T, leader at %v", h.top(), h.leader().Pos)
 	}
 }
