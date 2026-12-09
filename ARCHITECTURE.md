@@ -1365,6 +1365,27 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 
    Steps 11 and 12 are done. Decisions: `docs/decisions/step-11.md`,
    `docs/decisions/step-12.md`.
+13. The rest of the generated world.
+   0. **done:** towns and cities: the buildings nearest the square or the
+      station plaza are an inn and a shop (`CityPlan.centre`), with
+      interiors in the RPG Urban style (`tools/art/city_interiors.py`) and
+      keepers like the city crowd; a notice board on the square or plaza
+      (or near the centre, where that fell on water), whose deliveries go
+      by bus or train;
+   1. **done:** points of interest drawn (`infra/poi.go`, painted by the
+      generator): farms (a farmhouse, fenced fields, a farmer who warns of
+      danger and spares food once), bandit camps (tents, logs, bandits, a
+      strongbox) and ruins (flagstones in broken walls, guards, a chest);
+      the guards come back after a day like wild groups, the chests are
+      taken once; both tougher farther out (`scene/pois.go`);
+   2. **done:** wild groups and the guards of camps and ruins wander, a
+      step every one to three seconds, within 3 tiles of their spots;
+   3. **done:** more jobs: fetch stolen goods from a camp or a relic from a
+      ruin, and bounties on named beasts (a dread bat, a broodmother, an
+      ogre, by distance; each with its own armour), made when taken;
+      three jobs a board a day.
+
+   Step 13 is done. Decisions: `docs/decisions/step-13.md`.
 
 ## Asset delivery
 

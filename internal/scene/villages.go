@@ -22,6 +22,8 @@ import (
 const (
 	villageInnMap  world.MapID = "village_inn"
 	villageShopMap world.MapID = "village_shop"
+	cityInnMap     world.MapID = "city_inn" // towns' and cities'
+	cityShopMap    world.MapID = "city_shop"
 	villageInnCost             = 5 // coins a night
 )
 
@@ -33,34 +35,54 @@ var (
 	keeperLook = []int{84, 85, 86, 88, 98, 99, 100, 110, 112}
 )
 
-// villageAt returns the generated village whose layout tile p is in.
-func (e *Explore) villageAt(p world.Pos) (*infra.Site, bool) {
+// place is a generated village, town or city with an inn, a shop and a
+// notice board.
+type place struct {
+	S        infra.Settlement
+	Board    infra.Point // the notice board, if HasBoard
+	HasBoard bool
+	Town     bool // a town or city (a city plan), not a village
+}
+
+// villageAt returns the generated village, town or city tile p is in.
+func (e *Explore) villageAt(p world.Pos) (*place, bool) {
 	if e.infra == nil || !p.Map.IsMain() {
 		return nil, false
 	}
 	for _, s := range e.infra.SitesIn(p.X, p.Y, 1, 1) {
-		return s, true
+		return &place{S: s.S, Board: s.Board, HasBoard: s.HasBoard}, true
+	}
+	for _, c := range e.infra.CitiesIn(p.X, p.Y, 1, 1) {
+		if c.Covers(p.X, p.Y) {
+			b, ok := c.Board()
+			return &place{S: c.S, Board: b, HasBoard: ok, Town: true}, true
+		}
 	}
 	return nil, false
 }
 
 // villageInstance is the instance of the interiors that belongs to a
 // village (never 0, the default instance).
-func (e *Explore) villageInstance(s *infra.Site) uint64 {
+func (e *Explore) villageInstance(s *place) uint64 {
 	return wildHash(e.w.Seed, 0x766c67, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) | 1 // "vlg"
 }
 
 // villagePick picks one of n for a village and a purpose, the same every
 // time.
-func (e *Explore) villagePick(s *infra.Site, what int64, n int) int {
+func (e *Explore) villagePick(s *place, what int64, n int) int {
 	return int(wildHash(e.w.Seed, what, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) % uint64(n))
 }
 
-func (e *Explore) villageInnName(s *infra.Site) string {
+func (e *Explore) villageInnName(s *place) string {
 	return "the " + innFirst[e.villagePick(s, 1, len(innFirst))] + " " + innSecond[e.villagePick(s, 2, len(innSecond))]
 }
 
-func (e *Explore) villageShopName(s *infra.Site) string { return e.infra.Name(s.S) + " Stores" }
+func (e *Explore) villageShopName(s *place) string {
+	if s.Town {
+		return e.infra.Name(s.S) + " Market"
+	}
+	return e.infra.Name(s.S) + " Stores"
+}
 
 // villageBump handles walking into a village inn's or shop's door (going
 // in), their signposts and the notice board; it reports whether it did.
@@ -70,7 +92,7 @@ func (e *Explore) villageBump(p world.Pos) bool {
 		return false
 	}
 	switch id {
-	case "village_inn", "village_shop":
+	case "village_inn", "village_shop", "town_inn", "town_shop":
 		e.enterVillage(p, id)
 	case "village_inn_sign":
 		if s, ok := e.villageAt(p); ok {
@@ -94,10 +116,8 @@ func (e *Explore) enterVillage(door world.Pos, id string) {
 	if !ok {
 		return
 	}
-	m := villageInnMap
-	if id == "village_shop" {
-		m = villageShopMap
-	}
+	m := map[string]world.MapID{"village_inn": villageInnMap, "village_shop": villageShopMap,
+		"town_inn": cityInnMap, "town_shop": cityShopMap}[id]
 	sp, ok := e.w.Spawn(m, "entrance")
 	if !ok {
 		return
@@ -144,7 +164,9 @@ func (e *Explore) updateKeepers() {
 	}
 	clear(e.npcs[len(kept):])
 	e.npcs = kept
-	if have || here.Instance == 0 || (here.Template != villageInnMap && here.Template != villageShopMap) || !e.hasBack {
+	isInn := here.Template == villageInnMap || here.Template == cityInnMap
+	isShop := here.Template == villageShopMap || here.Template == cityShopMap
+	if have || here.Instance == 0 || !(isInn || isShop) || !e.hasBack {
 		return
 	}
 	s, ok := e.villageAt(e.back)
@@ -155,16 +177,19 @@ func (e *Explore) updateKeepers() {
 	if !ok {
 		return
 	}
-	name := keeperNames[e.villagePick(s, 3+boolInt(here.Template == villageShopMap), len(keeperNames))]
+	name := keeperNames[e.villagePick(s, 3+boolInt(isShop), len(keeperNames))]
 	id := fmt.Sprintf("keeper_%s_%d", here.Template, here.Instance)
 	n := &NPC{Dialog: id, active: true, keeper: true}
 	n.Name = id
-	n.Sprite = entity.Sprite{Sheet: "tinydungeon", Index: keeperLook[e.villagePick(s, 5+boolInt(here.Template == villageShopMap), len(keeperLook))]}
+	n.Sprite = entity.Sprite{Sheet: "tinydungeon", Index: keeperLook[e.villagePick(s, 5+boolInt(isShop), len(keeperLook))]}
+	if s.Town {
+		n.Sprite = urbanPerson(e.villagePick(s, 7+boolInt(isShop), 6))
+	}
 	at := sp.Pos
 	at.Map = here
 	n.Place(at, sp.Facing)
 	e.npcs = append(e.npcs, n)
-	if here.Template == villageInnMap {
+	if isInn {
 		e.dialogs[id] = e.innDialog(s, name)
 	} else {
 		shop := fmt.Sprintf("village_%d", here.Instance)
@@ -184,7 +209,7 @@ func boolInt(b bool) int64 {
 }
 
 // innDialog is a village inn keeper's: a bed for the night.
-func (e *Explore) innDialog(s *infra.Site, name string) *dialog.Dialog {
+func (e *Explore) innDialog(s *place, name string) *dialog.Dialog {
 	cost := fmt.Sprint(villageInnCost)
 	return &dialog.Dialog{ID: "village_inn", Start: "main", Nodes: map[string]*dialog.Node{
 		"main": {Speaker: name, Lines: []string{fmt.Sprintf("Welcome to %s. A bed's %s coins, and you'll not find a softer one this side of %s.",
@@ -200,7 +225,7 @@ func (e *Explore) innDialog(s *infra.Site, name string) *dialog.Dialog {
 
 // villageShop is what a village shop sells: the healing things, and in
 // some villages an antidote, smelling salts or a vest.
-func (e *Explore) villageShop(s *infra.Site) story.Shop {
+func (e *Explore) villageShop(s *place) story.Shop {
 	sells := []string{"honey_cake", "herb_tonic"}
 	for k, it := range []string{"antidote", "smelling_salts", "leather_vest"} {
 		if e.villagePick(s, 10+int64(k), 2) == 0 {
@@ -224,7 +249,7 @@ func (e *Explore) villageTalk(ctx *Context, p world.Pos) bool {
 		return false
 	}
 	switch id {
-	case "village_inn", "village_shop":
+	case "village_inn", "village_shop", "town_inn", "town_shop":
 		e.enterVillage(p, id)
 	case "notice_board":
 		e.noticeBoard(ctx, p)

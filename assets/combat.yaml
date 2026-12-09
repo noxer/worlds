@@ -51,6 +51,11 @@ combatants:
   # Far out in the wild (more than 9 km from Brookhaven): raiders.
   raider:        {hp: 18, move: 4, ap: 3, init: 5, guard: 1, abilities: [strike, shove], xp: 12, coins: 6}
   raider_archer: {hp: 12, move: 4, ap: 3, init: 6, abilities: [shot], xp: 10, coins: 5}
+  # Named beasts, hunted for bounties from notice boards (one each, made
+  # when the job is taken), by how far out they are.
+  dread_bat:   {hp: 30, move: 6, ap: 3, init: 9, abilities: [bite, spit], xp: 25, coins: 15, drops: [batwing_cloak], boss: true}
+  broodmother: {hp: 50, move: 4, ap: 3, init: 6, guard: 1, abilities: [fang, web], xp: 45, coins: 30, drops: [silk_vest], boss: true}
+  ogre:        {hp: 80, move: 3, ap: 3, init: 4, guard: 2, abilities: [claw, sweep], xp: 80, coins: 60, drops: [ogre_hide], boss: true}
   lake_horror: {hp: 75, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 

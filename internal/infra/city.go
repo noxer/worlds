@@ -1,6 +1,7 @@
 package infra
 
 import (
+	"sort"
 	"sync"
 
 	"github.com/noxer/worlds/internal/geom"
@@ -82,6 +83,78 @@ type CityPlan struct {
 
 	mu  sync.Mutex
 	sbs map[[2]int64]*superblock
+
+	centreOnce sync.Once
+	roles      map[[2]int64]string // the inn and the shop, by top-left tile
+	board      Point               // the notice board on the square or plaza
+	hasBoard   bool
+}
+
+// centre works out the buildings of the square or plaza: the two
+// buildings whose doors are nearest its middle are the inn and the shop,
+// and the notice board stands on it, a row below its top edge.
+func (c *CityPlan) centre() {
+	c.centreOnce.Do(func() {
+		c.roles = map[[2]int64]string{}
+		i, j, _, _ := c.grid(c.S.X, c.S.Y)
+		sb := c.sb(i, j)
+		x0, y0 := c.ox+i*c.A+arterial, c.oy+j*c.A+arterial
+		S := c.A - arterial
+		mx, my := x0+S/2, y0+S/2
+		if sb.style == sbStation || sb.style == sbSquare {
+			top := int64(3)
+			if sb.style == sbStation {
+				top = 11
+			}
+			bx, by := geom.Mod(x0+S/2+2, c.in.w), geom.Mod(y0+top+1, c.in.h)
+			if t := c.At(bx, by); t.Kind == CPaved && t.Deco == DNone && c.At(bx, by-1).Kind == CPaved {
+				c.board, c.hasBoard = Point{bx, by}, true
+			}
+		} else {
+			// The centre fell outside the plan (water, a hand-made place):
+			// the board on the nearest open plaza or lawn, clear all round.
+			free := func(x, y int64) bool {
+				t := c.At(x, y)
+				return (t.Kind == CPaved || t.Kind == CGrass) && t.Deco == DNone
+			}
+		search:
+			for r := int64(1); r < 3*c.A; r++ {
+				for k := -r; k <= r; k++ {
+					for _, o := range [][2]int64{{k, -r}, {k, r}, {-r, k}, {r, k}} {
+						x, y := geom.Mod(c.S.X+o[0], c.in.w), geom.Mod(c.S.Y+o[1], c.in.h)
+						if free(x, y) && free(x, y-1) && free(x-1, y) && free(x+1, y) && free(x, y+1) {
+							c.board, c.hasBoard = Point{x, y}, true
+							break search
+						}
+					}
+				}
+			}
+		}
+		var cands []Building
+		for _, b := range c.buildings(x0-2*c.A, y0-2*c.A, S+4*c.A, S+4*c.A) {
+			if pf := c.in.prefabs[b.Prefab]; pf.Kind == "building" && pf.Style != "station" {
+				cands = append(cands, b)
+			}
+		}
+		dist := func(b Building) int64 {
+			d := c.in.Door(b)
+			dx, dy := c.in.delta(mx, my, d.X, d.Y)
+			return dx*dx + dy*dy
+		}
+		sort.SliceStable(cands, func(a, b int) bool { return dist(cands[a]) < dist(cands[b]) })
+		for k, role := range []string{RoleInn, RoleShop} {
+			if k < len(cands) {
+				c.roles[[2]int64{cands[k].X, cands[k].Y}] = role
+			}
+		}
+	})
+}
+
+// Board returns the notice board on the square or plaza (the post; the
+// board is in the tile above), if there is one.
+func (c *CityPlan) Board() (Point, bool) {
+	c.centre()
+	return c.board, c.hasBoard
 }
 
 type superblock struct {
@@ -706,8 +779,17 @@ func (c *CityPlan) railFree(sb *superblock, x, y, w, h int64) bool {
 }
 
 // Buildings returns the buildings of the city with a tile in the
-// rectangle (x, y, w, h).
+// rectangle (x, y, w, h), the inn and the shop with their roles.
 func (c *CityPlan) Buildings(x, y, w, h int64) []Building {
+	c.centre()
+	bs := c.buildings(x, y, w, h)
+	for k := range bs {
+		bs[k].Role = c.roles[[2]int64{bs[k].X, bs[k].Y}]
+	}
+	return bs
+}
+
+func (c *CityPlan) buildings(x, y, w, h int64) []Building {
 	i0, j0, _, _ := c.grid(x, y)
 	i1, j1, _, _ := c.grid(x+w-1, y+h-1)
 	var out []Building

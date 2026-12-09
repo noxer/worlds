@@ -124,3 +124,69 @@ func TestVillageShop(t *testing.T) {
 		t.Errorf("shop %+v", shop.shop)
 	}
 }
+
+// TestTownInn: a generated town (Glenminster) has an inn and a shop by its
+// square, with city-style interiors, and a notice board whose deliveries
+// go by bus.
+func TestTownInn(t *testing.T) {
+	h := newBattleHarness(t)
+	var town infra.Settlement
+	for _, s := range h.e.infra.Near(1048575, 193770, 20000, infra.Town) {
+		if h.e.infra.Name(s) == "Glenminster" {
+			town = s
+		}
+	}
+	if town.Fixed != "" || town.ID.Tier != infra.Town {
+		t.Fatalf("no generated town Glenminster: %+v", town)
+	}
+	var plan *infra.CityPlan
+	for _, c := range h.e.infra.CitiesIn(town.X, town.Y, 1, 1) {
+		plan = c
+	}
+	if plan == nil {
+		t.Fatal("no plan")
+	}
+	roles := map[string]world.Pos{}
+	for _, b := range plan.Buildings(town.X-200, town.Y-200, 400, 400) {
+		if b.Role != "" {
+			d := h.e.infra.Door(b)
+			roles[b.Role] = world.Pos{Map: world.Main, X: d.X, Y: d.Y}
+		}
+	}
+	door, ok := roles[infra.RoleInn]
+	if !ok || len(roles) != 2 {
+		t.Fatalf("roles %v", roles)
+	}
+	if id, _ := h.w.Bump(door); id != "town_inn" {
+		t.Fatalf("the inn's door: %q", id)
+	}
+	step, _ := h.w.Neighbor(door, world.Down)
+	h.e.party.PlaceAll(step, world.Up)
+	h.tick(input.Frame{})
+	h.walk(input.Up)
+	h.runUntil("going in", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == cityInnMap })
+	h.tick(input.Frame{})
+	keeper := false
+	for _, n := range h.e.npcs {
+		if n.keeper && n.Sprite.Sheet == "rpgurban" {
+			keeper = true
+		}
+	}
+	if !keeper {
+		t.Fatal("no town keeper")
+	}
+	// The board on the square.
+	b, ok := plan.Board()
+	if !ok {
+		t.Fatal("no notice board")
+	}
+	bp := world.Pos{Map: world.Main, X: b.X, Y: b.Y}
+	if id, _ := h.w.Bump(bp); id != "notice_board" {
+		t.Fatalf("board bump %q", id)
+	}
+	pl, _ := h.e.villageAt(bp)
+	jobs := h.e.jobsOffered(pl)
+	if len(jobs) < 2 || jobs[1].Kind != jobDeliver || !strings.Contains(jobs[1].Text, "by bus") {
+		t.Errorf("jobs %+v", jobs)
+	}
+}

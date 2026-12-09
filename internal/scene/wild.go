@@ -162,6 +162,11 @@ func (e *Explore) updateWild() {
 	kept := e.npcs[:0]
 	placed := map[string]bool{}
 	for _, n := range e.npcs {
+		if n.local {
+			if dx, dy, _ := e.w.Delta(l.Pos, n.Pos); !l.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > wildDrop {
+				continue
+			}
+		}
 		if n.wild != "" && n != e.pendingBattle {
 			far := !l.Pos.Map.IsMain()
 			if !far {
@@ -180,6 +185,15 @@ func (e *Explore) updateWild() {
 	if !l.Pos.Map.IsMain() {
 		return
 	}
+	// The guards of the camps and ruins near the party.
+	for _, p := range e.nearPOIs(l.Pos, wildReach) {
+		if g, ok := e.poiGroup(p); ok && !placed[g.key] {
+			if _, beaten := e.wildBeaten[g.key]; !beaten {
+				e.placeGroup(g)
+				placed[g.key] = true
+			}
+		}
+	}
 	// Near: the cells round the party.
 	c0x, c0y := geom.FloorDiv(l.Pos.X-wildReach, wildCell), geom.FloorDiv(l.Pos.Y-wildReach, wildCell)
 	c1x, c1y := geom.FloorDiv(l.Pos.X+wildReach, wildCell), geom.FloorDiv(l.Pos.Y+wildReach, wildCell)
@@ -196,14 +210,61 @@ func (e *Explore) updateWild() {
 			if max(geom.Abs(dx), geom.Abs(dy)) > wildReach {
 				continue
 			}
-			for k, kind := range g.kinds {
-				n := &NPC{enemy: kind, active: true, wild: g.key}
-				n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
-				n.Sprite = wildSprites[kind]
-				n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
-				e.npcs = append(e.npcs, n)
-			}
+			e.placeGroup(g)
 		}
+	}
+}
+
+// placeGroup puts a group's enemies on the map.
+func (e *Explore) placeGroup(g wildGroup) {
+	for k, kind := range g.kinds {
+		n := &NPC{enemy: kind, active: true, wild: g.key}
+		n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
+		n.Sprite = wildSprites[kind]
+		n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
+		n.home = g.spots[k]
+		n.wait = int(wildHash(e.w.Seed, int64(k), 7) % wanderPause)
+		e.npcs = append(e.npcs, n)
+	}
+}
+
+// Wandering: the members of a group mill about, a step now and then,
+// within wanderRadius tiles of their spots.
+const (
+	wanderRadius = 3
+	wanderTicks  = 24  // a step: slower than the party walks
+	wanderPause  = 150 // ticks between steps, up to
+)
+
+// updateWander moves the wild groups' members about.
+func (e *Explore) updateWander() {
+	now := e.clock.Ticks()
+	for i, n := range e.npcs {
+		if n.wild == "" || !n.active || n.defeated {
+			continue
+		}
+		if n.Moving() {
+			n.Update()
+			continue
+		}
+		if n.wait > 0 {
+			n.wait--
+			continue
+		}
+		h := wildHash(e.w.Seed, now, int64(i))
+		n.wait = wanderPause/3 + int(h%wanderPause)
+		d := world.Dirs[(h>>16)%4]
+		q, ok := e.w.Neighbor(n.Pos, d)
+		if !ok {
+			continue
+		}
+		dx, dy, _ := e.w.Delta(n.home, q)
+		if max(geom.Abs(dx), geom.Abs(dy)) > wanderRadius || e.w.Solid(q) || e.w.Terrain(q) != world.Land ||
+			e.npcAt(q) != nil || e.party.Occupies(q) || e.w.WarpAt(q) != nil {
+			n.Facing = d // looks that way instead
+			continue
+		}
+		n.BeginStep(d, q, wanderTicks)
 	}
 }
 

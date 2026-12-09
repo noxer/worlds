@@ -119,3 +119,50 @@ func TestWildGroups(t *testing.T) {
 		t.Fatal("the group stays when the party is far")
 	}
 }
+
+// TestWildWander: a group's members move about, within a few tiles of
+// their spots, on open land.
+func TestWildWander(t *testing.T) {
+	h := newBattleHarness(t)
+	var g wildGroup
+	c0x, c0y := geom.FloorDiv(h.e.home.X, wildCell), geom.FloorDiv(h.e.home.Y, wildCell)
+	for k := int64(0); k < 400 && g.key == ""; k++ {
+		if gg, ok := h.e.wildAt(geom.Mod(c0x+20+k%20, h.w.W/wildCell), geom.Mod(c0y+k/20, h.w.H/wildCell)); ok {
+			g = gg
+		}
+	}
+	if g.key == "" {
+		t.Fatal("no group found")
+	}
+	// The party far enough off not to be seen, near enough to keep it.
+	at, _ := h.w.Offset(g.spots[0], 0, -30)
+	h.e.party.PlaceAll(at, world.Down)
+	h.e.updateWild()
+	var members []*NPC
+	for _, n := range h.e.npcs {
+		if n.wild == g.key {
+			members = append(members, n)
+		}
+	}
+	if len(members) == 0 {
+		t.Fatal("not placed")
+	}
+	moved := false
+	for k := 0; k < 600; k++ {
+		h.e.updateWander()
+		h.e.clock.Tick()
+		for _, n := range members {
+			dx, dy, _ := h.w.Delta(n.home, n.Pos)
+			if max(geom.Abs(dx), geom.Abs(dy)) > wanderRadius {
+				t.Fatalf("%s wandered %d,%d from its spot", n.Name, dx, dy)
+			}
+			if h.w.Solid(n.Pos) || h.w.Terrain(n.Pos) != world.Land {
+				t.Fatalf("%s on %v", n.Name, n.Pos)
+			}
+			moved = moved || n.Pos != n.home
+		}
+	}
+	if !moved {
+		t.Error("nobody moved in ten seconds")
+	}
+}

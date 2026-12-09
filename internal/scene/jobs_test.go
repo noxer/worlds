@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/noxer/worlds/internal/input"
+	"github.com/noxer/worlds/internal/sim"
 	"github.com/noxer/worlds/internal/world"
 )
 
@@ -13,12 +14,13 @@ import (
 // is paid for the parcel on arrival; jobs survive saving.
 func TestJobs(t *testing.T) {
 	h := newBattleHarness(t)
-	s := h.marbridge()
-	if !s.HasBoard {
+	site := h.marbridge()
+	if !site.HasBoard {
 		t.Fatal("Marbridge has no notice board")
 	}
+	s, _ := h.e.villageAt(world.Pos{Map: world.Main, X: site.Board.X, Y: site.Board.Y})
 	offered := h.e.jobsOffered(s)
-	if len(offered) != 2 || offered[0].Kind != jobClear || offered[1].Kind != jobDeliver {
+	if len(offered) < 2 || offered[0].Kind != jobClear || offered[1].Kind != jobDeliver {
 		t.Fatalf("offered %+v", offered)
 	}
 	if again := h.e.jobsOffered(s); again[0].ID != offered[0].ID || again[0].Target != offered[0].Target {
@@ -103,5 +105,83 @@ func (h *harness) speakAt(p world.Pos, pick string) {
 	}
 	if pick != "\\x00" {
 		h.t.Fatalf("never offered %q", pick)
+	}
+}
+
+// TestFetchAndBounty: a fetch's bundle lies at its camp or ruin and is
+// claimed back at the board; a bounty's beast is out there under its name,
+// and once beaten its bounty is paid.
+func TestFetchAndBounty(t *testing.T) {
+	h := newBattleHarness(t)
+	site := h.marbridge()
+	board := world.Pos{Map: world.Main, X: site.Board.X, Y: site.Board.Y}
+	s, _ := h.e.villageAt(board)
+	var fetch, beast job
+	for day := 1; day < 40 && (fetch.ID == "" || beast.ID == ""); day++ {
+		h.e.clock = sim.NewClock(int64(day), 9, 0)
+		for _, j := range h.e.jobsOffered(s) {
+			switch {
+			case j.Kind == jobFetch && fetch.ID == "":
+				fetch = j
+			case j.Kind == jobBeast && beast.ID == "":
+				beast = j
+			}
+		}
+	}
+	if fetch.ID == "" || beast.ID == "" {
+		t.Fatalf("no fetch or no bounty in 40 days: %+v %+v", fetch, beast)
+	}
+	h.e.takeJob(fetch)
+	h.e.takeJob(beast)
+
+	// The fetch: the bundle at the place.
+	h.e.party.PlaceAll(world.Pos{Map: world.Main, X: fetch.TX, Y: fetch.TY + 8}, world.Up)
+	h.e.updateWild()
+	h.e.updatePOIs()
+	h.e.jobThings()
+	pk := h.e.pickupByKey("job/" + fetch.ID)
+	if pk == nil {
+		t.Fatal("no bundle at the place")
+	}
+	h.e.take(pk)
+	if !h.e.jobs[0].Done || h.e.story.Count(fetch.Item) != 1 {
+		t.Fatalf("after taking the bundle: %+v", h.e.jobs[0])
+	}
+
+	// The bounty: the beast, under its name.
+	h.e.party.PlaceAll(world.Pos{Map: world.Main, X: beast.TX, Y: beast.TY + 12}, world.Up)
+	h.e.updateWild()
+	h.e.jobThings()
+	var b *NPC
+	for _, n := range h.e.npcs {
+		if n.wild == beast.Target {
+			b = n
+		}
+	}
+	if b == nil || b.title != beast.BeastName || b.enemy != beast.Beast {
+		t.Fatalf("the beast: %+v", b)
+	}
+	at, _ := h.standNear(b.Pos, 3)
+	h.e.party.PlaceAll(at, world.Down)
+	fight := newBattle(h.e, b)
+	if fight == nil || h.combatant(fight, beast.BeastName) == nil {
+		t.Fatal("the fight doesn't know the beast's name")
+	}
+	h.e.camLock = nil
+	b.defeated, b.active = true, false
+	h.e.wildBeat(b)
+	if !h.e.jobs[1].Done {
+		t.Fatal("the hunt isn't done")
+	}
+
+	// Both claimed at the board.
+	coins := h.e.story.Count("coin")
+	below, _ := h.w.Neighbor(board, world.Down)
+	for range 2 {
+		h.e.party.PlaceAll(below, world.Up)
+		h.speakAt(board, "Claim the pay")
+	}
+	if len(h.e.jobs) != 0 || h.e.story.Count("coin") != coins+fetch.Coins+beast.Coins || h.e.story.Count(fetch.Item) != 0 {
+		t.Fatalf("after claiming: %d jobs, %d coins (had %d)", len(h.e.jobs), h.e.story.Count("coin"), coins)
 	}
 }

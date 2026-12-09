@@ -28,6 +28,8 @@ for bottom, top in ((259, 232), (260, 233), (340, 313), (341, 314)):
     add(bottom, "above", "int", top)     # tall trees: the crown goes in the tile above
 add(191, "above", "int", 164)            # street lamp: post and single lantern
 add(333, "solid", "bool", True)          # a board (the station's timetable)
+for i in (273, 274, 275, 276, 277, 300, 301, 302, 303, 304, 381, 384, 250, 280, 326, 353):
+    add(i, "solid", "bool", True)        # indoors: crates, a bench, a counter, a bin, stairs
 add(165, "light", "float", 3.5)
 add(165, "light_color", "color", "#fffff0d0")
 add(164, "light", "float", 3.0)

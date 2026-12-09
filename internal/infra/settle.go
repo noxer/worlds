@@ -199,6 +199,7 @@ type Infra struct {
 	sites    map[ID]*Site
 	piers    map[ID]Pier
 	cities   map[ID]*CityPlan
+	pois     map[ID]*POILayout
 	ferry    map[edgeKey][]Point
 	buses    map[edgeKey]*BusRoute
 	airports map[ID]Airport
@@ -251,6 +252,7 @@ func New(cfg Config) (*Infra, error) {
 		sites:    map[ID]*Site{},
 		piers:    map[ID]Pier{},
 		cities:   map[ID]*CityPlan{},
+		pois:     map[ID]*POILayout{},
 		ways:     map[edgeKey]*Way{},
 		cells:    map[ID]cellResult{},
 		routes:   map[edgeKey]*Route{},

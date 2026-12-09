@@ -148,7 +148,11 @@ func newBattle(e *Explore, n *NPC) *Battle {
 			}
 			continue
 		}
-		c := e.combat.Combatant(m.enemy, strings.ToUpper(m.enemy[:1])+m.enemy[1:], combat.Enemy)
+		name := strings.ToUpper(m.enemy[:1]) + m.enemy[1:]
+		if m.title != "" {
+			name = m.title
+		}
+		c := e.combat.Combatant(m.enemy, name, combat.Enemy)
 		c.Pos = m.Pos
 		taken[m.Pos] = true
 		cs = append(cs, c)

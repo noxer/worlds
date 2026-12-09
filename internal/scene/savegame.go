@@ -152,7 +152,7 @@ func (e *Explore) Restore(st save.State) error {
 	e.wildBeaten = maps.Clone(st.Wild)
 	kept := e.npcs[:0] // the wild groups are placed afresh
 	for _, n := range e.npcs {
-		if n.wild == "" && !n.keeper {
+		if n.wild == "" && !n.keeper && !n.local {
 			kept = append(kept, n)
 		}
 	}
