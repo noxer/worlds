@@ -53,7 +53,7 @@ func TestVillageInn(t *testing.T) {
 	h.tick(input.Frame{})
 	var keeper *NPC
 	for _, n := range h.e.npcs {
-		if n.keeper && n.Pos.Map == inside {
+		if n.keeper && strings.HasPrefix(n.Name, "keeper_") && n.Pos.Map == inside {
 			keeper = n
 		}
 	}
@@ -111,7 +111,7 @@ func TestVillageShop(t *testing.T) {
 	h.tick(input.Frame{})
 	var keeper *NPC
 	for _, n := range h.e.npcs {
-		if n.keeper {
+		if n.keeper && strings.HasPrefix(n.Name, "keeper_") {
 			keeper = n
 		}
 	}
