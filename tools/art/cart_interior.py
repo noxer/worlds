@@ -9,7 +9,7 @@ row, to the right). The horse walks ahead, the carrier on his bench."""
 import json, sys
 out = sys.argv[1]
 W, H = 13, 7
-WORLDS, DUNGEON = 1, 177
+WORLDS, DUNGEON = 1, 257
 DECK, OPEN, BENCH, TAILBOARD = 96, 97, 98, 99
 N, E, S, Wd = 1, 2, 4, 8
 RAIL = {m: 100 + k for k, m in enumerate((N, E, S, Wd, N | Wd, N | E, S | Wd, S | E))}

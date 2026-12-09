@@ -419,9 +419,11 @@ func (e *Explore) jobThings() {
 	}
 }
 
-// beastSprites are the named beasts' looks.
+// beastSprites are the named beasts' looks, drawn for the worlds sheet.
 var beastSprites = map[string]entity.Sprite{
-	"dread_bat": spriteOf(120), "broodmother": spriteOf(122), "ogre": spriteOf(109),
+	"dread_bat":   {Sheet: "worlds", Index: 183},
+	"broodmother": {Sheet: "worlds", Index: 184},
+	"ogre":        {Sheet: "worlds", Index: 185},
 }
 
 // jobPicked marks a fetch done when its bundle is taken.

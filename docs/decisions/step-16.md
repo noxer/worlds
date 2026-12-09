@@ -20,3 +20,27 @@ You were away, so these are my calls, each with its reason.
 - **Giving up a job:** jobs in the journal (menu, Quests) can be given up
   with a second press. A parcel or a fetched bundle goes with the job,
   and it isn't offered again that day.
+
+## New art
+
+- **The worlds sheet grew from 11 rows to 16** (256 tiles), so there's room
+  for later art without shuffling again. Maps that list the worlds sheet
+  before the dungeon sheet (the six vehicle interiors and the mine) were
+  regenerated with the dungeon sheet at firstgid 257; their scripts
+  reproduce the maps, so only tile numbers changed. Maps that list worlds
+  last were untouched.
+- **Drawn in the sheet's style** (dark outline, flat colours):
+  - **a campfire**, two frames that flicker and give light at night,
+    replacing the plain log pile in the middle of a bandit camp (the logs
+    now lie beside it);
+  - **a tent** of its own for camps, in place of Tiny Battle's hut, which
+    didn't match the grass;
+  - **rubble and a broken column** for ruins: columns at the corners, and
+    rubble where some wall stones fell. The ways in stay open;
+  - **the cave's water**: dark and slow, in place of the bright lake
+    water in the Drowned Hollow. Still deep water, so not walkable;
+  - **the three bounty beasts**: the dread bat (purple, red eyes), the
+    broodmother (a big spider with a red mark) and the ogre (green, tusks,
+    a club). They used to borrow the bat and spider sprites.
+- **Not done:** fight backgrounds and portraits. The tiles are what the
+  player sees most, so they came first.

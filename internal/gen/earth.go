@@ -36,6 +36,7 @@ type Earth struct {
 	sign       world.Tile            // a signpost: beside a village inn's or shop's door
 	townTile   func(int) world.Tile  // a Tiny Town tile by index
 	hut        world.Tile            // a camp's tent (Tiny Battle's hut)
+	poiNamed   map[string]world.Tile // worlds tiles for marks, by name
 	prefabs    []*world.Prefab       // by the index of infra.Building.Prefab
 	lamp       [2]world.Tile         // lamp post and lantern (the tile above)
 	busStop    [2]world.Tile         // bus stop post and sign (the tile above)
@@ -112,6 +113,12 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 	e.sign = town(83)
 	e.townTile = town
 	e.hut, _ = info.Tilesets.Tile("tinybattle", 5)
+	e.poiNamed = map[string]world.Tile{}
+	for _, n := range []string{"campfire", "tent", "rubble", "column"} {
+		if t, err2 := info.Tilesets.Named("worlds", n); err2 == nil {
+			e.poiNamed[n] = t
+		}
+	}
 	if err != nil {
 		return nil, fmt.Errorf("earth: %w", err)
 	}
@@ -658,14 +665,16 @@ func (e *Earth) buildings(b *world.ChunkBuilder, r *region) {
 
 // poiTiles are the tiles of points of interest's marks: the ground (Tiny
 // Town index, -1: leave it), the deco (Tiny Town index; -2: Tiny Battle's
-// hut; -1: none) and whether it is solid.
+// hut; -3: the worlds tile named like the mark; -1: none) and whether it
+// is solid.
 var poiTiles = map[string]struct {
 	ground, deco int
 	solid        bool
 }{
+	"campfire": {25, -3, true}, "rubble": {-1, -3, true}, "column": {-1, -3, true},
 	"field": {25, -1, false}, "crop": {25, 17, false}, "clearing": {25, -1, false},
 	"fence_l": {-1, 80, true}, "fence": {-1, 81, true}, "fence_r": {-1, 82, true},
-	"tent": {25, -2, true}, "logs": {25, 106, true}, "barrel": {-1, 107, true},
+	"tent": {25, -3, true}, "logs": {25, 106, true}, "barrel": {-1, 107, true},
 	"wall":   {-1, 126, true},
 	"floor_": {109, -1, false}, "floor_n": {97, -1, false}, "floor_s": {121, -1, false},
 	"floor_e": {110, -1, false}, "floor_w": {108, -1, false}, "floor_ne": {98, -1, false},
@@ -694,6 +703,10 @@ func (e *Earth) poi(b *world.ChunkBuilder, p *infra.POILayout) {
 			b.Set(world.LayerDeco, x, y, e.townTile(t.deco))
 		case t.deco == -2 && !e.hut.Empty():
 			b.Set(world.LayerDeco, x, y, e.hut)
+		case t.deco == -3 && !e.poiNamed[m.What].Empty():
+			b.Set(world.LayerDeco, x, y, e.poiNamed[m.What])
+		case t.deco == -3 && m.What == "tent" && !e.hut.Empty():
+			b.Set(world.LayerDeco, x, y, e.hut) // an older worlds sheet
 		default:
 			var none world.Tile
 			b.Set(world.LayerDeco, x, y, none) // no tree

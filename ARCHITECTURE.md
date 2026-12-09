@@ -1402,6 +1402,15 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       chapter); Hilde gets her copper.
 
    Step 15 is done. Decisions: `docs/decisions/step-15.md`.
+16. **Done.** Polish: Run in fights (not from a boss), the sound setting
+   kept (`save.SettingsSlot`), jobs given up from the journal, abilities on
+   the Gear page; the worlds sheet grown to 256 tiles (the dungeon sheet's
+   firstgid in the interiors and the mine is now 257) with a campfire
+   (animated, a light), a tent, rubble, a broken column, the cave's dark
+   water (animated, deep) and the three bounty beasts. POI marks name
+   worlds tiles (`deco: -3`). Decisions: `docs/decisions/step-16.md`.
+17. Generated caves: cave mouths in the country leading to small generated
+   dungeons.
 
 ## Asset delivery
 

@@ -147,7 +147,8 @@ func (in *Infra) layoutPOI(s Settlement) *POILayout {
 		mark(-3, -1, "tent")
 		mark(3, -1, "tent")
 		mark(0, 3, "tent")
-		mark(0, 0, "logs")
+		mark(0, 0, "campfire")
+		mark(1, 0, "logs")
 		if q := at(0, -3); ok(q) {
 			p.Chest, p.HasChest = q, true
 		}
@@ -175,14 +176,18 @@ func (in *Infra) layoutPOI(s Settlement) *POILayout {
 			}
 		}
 		for _, d := range [][2]int64{{-n - 1, -n - 1}, {n + 1, -n - 1}, {-n - 1, n + 1}, {n + 1, n + 1}} {
-			mark(d[0], d[1], "wall")
+			mark(d[0], d[1], "column")
 		}
 		// The old walls round the flagstones, broken in places, and never
 		// in the middle of a side: the ways in.
 		for k := int64(-n); k <= n; k++ {
-			for _, d := range [][2]int64{{k, -n - 1}, {k, n + 1}, {-n - 1, k}, {n + 1, k}} {
+			for i, d := range [][2]int64{{k, -n - 1}, {k, n + 1}, {-n - 1, k}, {n + 1, k}} {
 				if k != 0 && r.intn(3) > 0 {
-					mark(d[0], d[1], "wall")
+					if (k+int64(i)+n)%4 == 0 {
+						mark(d[0], d[1], "rubble") // where the wall fell
+					} else {
+						mark(d[0], d[1], "wall")
+					}
 				}
 			}
 		}
