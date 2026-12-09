@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 8,
+ "nextobjectid": 9,
  "properties": [
   {
    "name": "title",
@@ -1585,6 +1585,30 @@
     {
      "id": 7,
      "name": "chest_1",
+     "type": "pickup",
+     "x": 128,
+     "y": 224,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "item",
+       "type": "string",
+       "value": "fathers_pick"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Half under the stones by the water: a miner's pick, the name BRANN burnt into the haft."
+      }
+     ],
+     "gid": 266
+    },
+    {
+     "id": 8,
+     "name": "chest_2",
      "type": "pickup",
      "x": 256,
      "y": 224,

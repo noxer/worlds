@@ -51,6 +51,7 @@ type NPC struct {
 	local    bool         // a point of interest's person, there while the party is near (see pois.go)
 	home     world.Pos    // a wild group member's spot, which it wanders round
 	title    string       // an enemy's own name in a fight (a named beast's)
+	hideIf   string       // a story flag that sends it away (a recruit who joined)
 	path     []nav.Move
 	wait     int
 }
@@ -191,7 +192,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 				return nil, fmt.Errorf("%v: npc %q must be a tile object", o.Pos, o.Name)
 			}
 			facing, _ := world.ParseDir(o.Props.String("facing"))
-			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true}
+			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true, hideIf: o.Props.String("hide_if")}
 			n.Name = o.Name
 			n.Sprite = entity.Sprite{Sheet: e.w.Tilesets().Get(o.Tile.Set()).Name, Index: o.Tile.Index()}
 			n.Place(o.Pos, facing)
@@ -392,6 +393,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.updateJobs()
 	}
 	e.updateKeepers()
+	e.updateHidden()
 	e.updateWander()
 	e.updateMusic()
 	if arrived || e.clock.Ticks()%20 == 0 {

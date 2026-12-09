@@ -194,8 +194,9 @@ build("cave", [
     "####....~~~~~~~~~~~~~......###",
     "#####.....~~~~~~~~~~....:..###",
     "######.s........M.........####",
-    "########.......:C.......######",
+    "########C......:C.......######",
     "##############################",
 ], "The Drowned Hollow",
     warps=[("mine_2", "breach")], wiring={},
-    chests={"chest_1": ("miners_lamp", "A miner's pack, dropped in a hurry. A brass lamp inside, still with oil in it.")})
+    chests={"chest_1": ("fathers_pick", "Half under the stones by the water: a miner's pick, the name BRANN burnt into the haft."),
+            "chest_2": ("miners_lamp", "A miner's pack, dropped in a hurry. A brass lamp inside, still with oil in it.")})

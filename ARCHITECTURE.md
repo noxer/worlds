@@ -1393,8 +1393,9 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    0. **done:** abilities learned at levels 3 and 6 (`learn:`), and
       abilities used on one's own side (`ally`, `heal`): Cleave, Rally,
       Volley, Pinning shot, Mend, Lunge, Shield bash;
-   1. a recruit: Wil, Tobin's nephew, joins once the Deep is safe, with a
-      small quest of his own;
+   1. **done:** a recruit: Wil, Tobin's nephew, joins once the Deep is safe
+      (the dialog action `join <name>`, `scene/recruits.go`), at the
+      party's level; his quest: his father's pick by the cave's lake;
    2. a story thread: what the lake horror's pearl is, and where it points.
 
 ## Asset delivery

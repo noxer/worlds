@@ -32,3 +32,28 @@ You were away for this step, so these are my calls, each with its reason.
   - The lake horror's HP went to 110.
   - Now the playthrough reaches the boss at level 5 and finishes it with
     about 60% HP. The four-spider fight costs about a quarter.
+
+## 15.1: Wil joins
+
+- **Who:** Wil, Tobin's nephew, the miner who was on the bottom level
+  when they broke into the cave and ran. He was already in the story
+  (Tobin's lamp errand), so he is the natural recruit.
+  - Before the Deep is safe he stands by the Copper Kettle's door, ashamed.
+  - After it, he asks to come along: "I'd like to stop being afraid of
+    the dark."
+- **Joining is generic:** a dialog action `join <name>`, with a roster of
+  who can join (`scene/recruits.go`).
+  - A recruit joins at the leader's level (the same XP), so they aren't
+    a burden.
+  - Their NPC leaves through the property `hide_if` (a story flag).
+  - The party is now five; it can be six.
+- **What Wil fights with:** strike, throw and shove. At level 3 he learns
+  Lantern flash, a stun at 1–2 tiles; at level 6, Rockfall, an area hit
+  at 2–4 tiles. He's a second support beside Cato.
+- **His quest, "Brann's pick":** his father's pick lies by the lake in the
+  Drowned Hollow, a second chest beside the lamp's.
+  - It's a weapon only Wil can use (power 2).
+  - The quest is done when the party has it. If you found it earlier, his
+    quest completes as soon as he joins.
+- **Saves:** they keep him; loading an older save without him takes him
+  out of the party again.

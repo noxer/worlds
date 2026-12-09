@@ -30,6 +30,15 @@
       done: [flag crate_back]
   effects: [give coin 20]
 
+- id: wil_pick
+  name: Brann's pick
+  start: [flag wil_joined]
+  stages:
+    - id: find
+      text: Wil left his father's pick by the lake in the Drowned Hollow when he fled. Find it.
+      done: [item fathers_pick]
+  effects: []
+
 - id: greyfell_deep
   name: The Greyfell Deep
   start: [flag deep_job]

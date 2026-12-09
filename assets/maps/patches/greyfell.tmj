@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 33,
+ "nextobjectid": 34,
  "properties": [
   {
    "name": "surround",
@@ -3771,6 +3771,35 @@
     },
     {
      "id": 32,
+     "name": "wil",
+     "type": "npc",
+     "x": 160,
+     "y": 144,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "dialog",
+       "type": "string",
+       "value": "wil"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "down"
+      },
+      {
+       "name": "hide_if",
+       "type": "string",
+       "value": "wil_joined"
+      }
+     ],
+     "gid": 243
+    },
+    {
+     "id": 33,
      "name": "pip",
      "type": "npc",
      "x": 304,
