@@ -78,3 +78,13 @@ Below are the calls I made within those, with the reason for each.
 - **The art is improvised from Tiny Town and Tiny Battle,** with no
   campfire. A small set of camp and ruin tiles (tents, a fire, rubble,
   columns) would lift them.
+
+## 13.2: wandering
+
+- **Wild groups, and the guards of camps and ruins, mill about:** now and
+  then (every one to three seconds) a member steps one tile, never more
+  than 3 tiles from its spot. A step it can't take turns it to face that
+  way instead.
+- **They still fight only on sight,** like before. Moving round makes
+  them harder to sneak past: their line of sight changes as they turn.
+- **They don't chase the party yet,** as you asked: just a few tiles.

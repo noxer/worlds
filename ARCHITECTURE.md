@@ -1378,7 +1378,8 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       strongbox) and ruins (flagstones in broken walls, guards, a chest);
       the guards come back after a day like wild groups, the chests are
       taken once; both tougher farther out (`scene/pois.go`);
-   2. wild groups that wander a few tiles round their spot;
+   2. **done:** wild groups and the guards of camps and ruins wander, a
+      step every one to three seconds, within 3 tiles of their spots;
    3. more jobs: fetch something from a camp or a ruin, and hunt a named
       beast (one tough, unique enemy with its own drop, for a bounty).
 

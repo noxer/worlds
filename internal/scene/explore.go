@@ -49,6 +49,7 @@ type NPC struct {
 	wild     string       // a group in the wild: its cell (see wild.go)
 	keeper   bool         // a generated inn's or shop's keeper (see villages.go)
 	local    bool         // a point of interest's person, there while the party is near (see pois.go)
+	home     world.Pos    // a wild group member's spot, which it wanders round
 	path     []nav.Move
 	wait     int
 }
@@ -389,6 +390,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.updateJobs()
 	}
 	e.updateKeepers()
+	e.updateWander()
 	e.updateMusic()
 	if arrived || e.clock.Ticks()%20 == 0 {
 		e.lookOut()

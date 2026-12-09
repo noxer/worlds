@@ -222,7 +222,49 @@ func (e *Explore) placeGroup(g wildGroup) {
 		n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
 		n.Sprite = wildSprites[kind]
 		n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
+		n.home = g.spots[k]
+		n.wait = int(wildHash(e.w.Seed, int64(k), 7) % wanderPause)
 		e.npcs = append(e.npcs, n)
+	}
+}
+
+// Wandering: the members of a group mill about, a step now and then,
+// within wanderRadius tiles of their spots.
+const (
+	wanderRadius = 3
+	wanderTicks  = 24  // a step: slower than the party walks
+	wanderPause  = 150 // ticks between steps, up to
+)
+
+// updateWander moves the wild groups' members about.
+func (e *Explore) updateWander() {
+	now := e.clock.Ticks()
+	for i, n := range e.npcs {
+		if n.wild == "" || !n.active || n.defeated {
+			continue
+		}
+		if n.Moving() {
+			n.Update()
+			continue
+		}
+		if n.wait > 0 {
+			n.wait--
+			continue
+		}
+		h := wildHash(e.w.Seed, now, int64(i))
+		n.wait = wanderPause/3 + int(h%wanderPause)
+		d := world.Dirs[(h>>16)%4]
+		q, ok := e.w.Neighbor(n.Pos, d)
+		if !ok {
+			continue
+		}
+		dx, dy, _ := e.w.Delta(n.home, q)
+		if max(geom.Abs(dx), geom.Abs(dy)) > wanderRadius || e.w.Solid(q) || e.w.Terrain(q) != world.Land ||
+			e.npcAt(q) != nil || e.party.Occupies(q) || e.w.WarpAt(q) != nil {
+			n.Facing = d // looks that way instead
+			continue
+		}
+		n.BeginStep(d, q, wanderTicks)
 	}
 }
 
