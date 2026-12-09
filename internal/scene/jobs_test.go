@@ -13,10 +13,11 @@ import (
 // is paid for the parcel on arrival; jobs survive saving.
 func TestJobs(t *testing.T) {
 	h := newBattleHarness(t)
-	s := h.marbridge()
-	if !s.HasBoard {
+	site := h.marbridge()
+	if !site.HasBoard {
 		t.Fatal("Marbridge has no notice board")
 	}
+	s, _ := h.e.villageAt(world.Pos{Map: world.Main, X: site.Board.X, Y: site.Board.Y})
 	offered := h.e.jobsOffered(s)
 	if len(offered) != 2 || offered[0].Kind != jobClear || offered[1].Kind != jobDeliver {
 		t.Fatalf("offered %+v", offered)

@@ -1366,10 +1366,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Steps 11 and 12 are done. Decisions: `docs/decisions/step-11.md`,
    `docs/decisions/step-12.md`.
 13. The rest of the generated world.
-   0. towns and cities: the buildings nearest the square (towns) or the
-      station plaza (cities) are an inn and a shop, with interiors of
-      their own in the RPG Urban style; a notice board on the square or
-      plaza, whose deliveries go further (by bus or train) and pay more;
+   0. **done:** towns and cities: the buildings nearest the square or the
+      station plaza are an inn and a shop (`CityPlan.centre`), with
+      interiors in the RPG Urban style (`tools/art/city_interiors.py`) and
+      keepers like the city crowd; a notice board on the square or plaza
+      (or near the centre, where that fell on water), whose deliveries go
+      by bus or train;
    1. points of interest drawn: farms (a farmhouse, fields, a farmer),
       bandit camps (tents, a fire, bandits, a chest) and ruins (old
       stones, a guarded chest);

@@ -46,7 +46,7 @@ type job struct {
 }
 
 // jobsOffered are the jobs a village's board offers today.
-func (e *Explore) jobsOffered(s *infra.Site) []job {
+func (e *Explore) jobsOffered(s *place) []job {
 	day := e.clock.Day()
 	vk := fmt.Sprintf("%d,%d", s.S.ID.CX, s.S.ID.CY)
 	name := e.infra.Name(s.S)
@@ -79,9 +79,17 @@ func (e *Explore) jobsOffered(s *infra.Site) []job {
 			Text:  fmt.Sprintf("Wanted: someone to deal with the %s %s of %s.", groupWord(g.kinds), e.compass(s.S.X, s.S.Y, sp.X, sp.Y), name),
 			Coins: 2*coins + 6, XP: xp + 4})
 	}
-	// A parcel for a neighbour.
+	// A parcel for a neighbour: on the footpaths from a village; by bus
+	// from a town, by train from a city, further and for more.
+	net, how := infra.Path, ""
+	if s.Town {
+		net, how = infra.Road, " by bus"
+		if len(e.infra.Edges(infra.Rail, s.S)) > 0 {
+			net, how = infra.Rail, " by train"
+		}
+	}
 	var dests []infra.Settlement
-	for _, edge := range e.infra.Edges(infra.Path, s.S) {
+	for _, edge := range e.infra.Edges(net, s.S) {
 		o := edge.B
 		if o.ID == s.S.ID {
 			o = edge.A
@@ -95,7 +103,7 @@ func (e *Explore) jobsOffered(s *infra.Site) []job {
 		dist := geom.Isqrt(dx*dx + dy*dy)
 		out = append(out, job{ID: fmt.Sprintf("%s:%d:1", vk, day), Kind: jobDeliver, From: name, FromX: board.X, FromY: board.Y,
 			Target: e.infra.Name(o), TX: o.X, TY: o.Y, Radius: o.Radius,
-			Text:  fmt.Sprintf("A parcel to go to %s, %s. Pay on delivery.", e.infra.Name(o), e.compass(s.S.X, s.S.Y, o.X, o.Y)),
+			Text:  fmt.Sprintf("A parcel to go to %s, %s%s. Pay on delivery.", e.infra.Name(o), e.compass(s.S.X, s.S.Y, o.X, o.Y), how),
 			Coins: 5 + int(dist/150), XP: 4 + int(dist/300)})
 	}
 	return out

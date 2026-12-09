@@ -571,6 +571,20 @@ func (e *Earth) cityTiles(b *world.ChunkBuilder, r *region) {
 	cx, cy := b.CX*world.ChunkSize, b.CY*world.ChunkSize
 	for _, c := range r.cities {
 		e.place(b, c.Buildings(cx, cy, world.ChunkSize, world.ChunkSize))
+		// The notice board on the square or plaza.
+		if pt, ok := c.Board(); ok && !e.departures[0].Empty() {
+			for k, l := range []int{world.LayerDeco, world.LayerOverhead} {
+				lx, ly := geom.WrapDelta(cx, pt.X, b.W()), geom.WrapDelta(cy, pt.Y-int64(k), b.H())
+				if lx < 0 || ly < 0 || lx >= world.ChunkSize || ly >= world.ChunkSize {
+					continue
+				}
+				b.Set(l, int(lx), int(ly), e.departures[k])
+				if k == 0 {
+					b.Block(int(lx), int(ly))
+					b.Bump(int(lx), int(ly), "notice_board")
+				}
+			}
+		}
 	}
 }
 
@@ -667,14 +681,18 @@ func (e *Earth) place(b *world.ChunkBuilder, bs []infra.Building) {
 				}
 				d := o.Props.String("bump")
 				if o.Type == "door" && bd.Role != "" {
-					d = "village_" + bd.Role // the inn's or the shop's: the way in
+					// The inn's or the shop's: the way in.
+					d = "village_" + bd.Role
+					if p.Props.String("kind") == "building" {
+						d = "town_" + bd.Role
+					}
 				}
 				if d != "" {
 					b.Bump(lx, ly, d)
 				}
 			}
 			// The inn and the shop have a signpost beside the front step.
-			if bd.Role != "" && !e.sign.Empty() {
+			if bd.Role != "" && !e.sign.Empty() && p.Props.String("kind") == "house" {
 				var doorX int64
 				for _, o := range p.Objects {
 					if o.Type == "door" {

@@ -76,10 +76,14 @@ type Site struct {
 }
 
 // Door returns the tile of a house's door (in the row above its front
-// step).
+// step) or a city building's (in its bottom row, onto the sidewalk).
 func (in *Infra) Door(b Building) Point {
 	pf := in.prefabs[b.Prefab]
-	return Point{geom.Mod(b.X+pf.DoorX, in.w), geom.Mod(b.Y+pf.H-2, in.h)}
+	row := pf.H - 2
+	if pf.Kind == "building" {
+		row = pf.H - 1
+	}
+	return Point{geom.Mod(b.X+pf.DoorX, in.w), geom.Mod(b.Y+row, in.h)}
 }
 
 // At returns the kind of tile (x, y), relative to the grid's corner.
