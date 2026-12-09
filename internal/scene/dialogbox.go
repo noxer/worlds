@@ -119,9 +119,11 @@ func (d *DialogBox) Update(ctx *Context) {
 	if cs := d.choices(); len(cs) > 0 {
 		if in.Pressed(input.Up) {
 			d.cursor = (d.cursor + len(cs) - 1) % len(cs)
+			ctx.Play("move")
 		}
 		if in.Pressed(input.Down) {
 			d.cursor = (d.cursor + 1) % len(cs)
+			ctx.Play("move")
 		}
 		if p, ok := in.Tap(); ok {
 			for i, r := range d.choiceRects()[1:] {
@@ -138,6 +140,7 @@ func (d *DialogBox) Update(ctx *Context) {
 		return
 	}
 	if in.Pressed(input.Confirm) || in.Pressed(input.Cancel) || tapped(in) {
+		ctx.Play("talk")
 		if !d.lastPage() {
 			d.pageIdx++
 			d.page = d.pages[d.pageIdx]
@@ -150,6 +153,7 @@ func (d *DialogBox) Update(ctx *Context) {
 }
 
 func (d *DialogBox) choose(ctx *Context) {
+	ctx.Play("ok")
 	d.r.Choose(d.cursor)
 	d.after(ctx)
 }

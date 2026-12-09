@@ -1335,6 +1335,36 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    floors with a boss, new combat tricks, a quest that joins the two
    villages, and danger in the open country. Decisions:
    `docs/decisions/step-10.md`.
+11. Sound and music, all made by code (no recorded assets):
+   0. **done:** a synthesizer (package `synth`): oscillators, envelopes,
+      noise, pitch slides; sound effects as data; songs as patterns of
+      notes, played as an endless stream computed as it plays; tested
+      without an audio device;
+   1. **done:** sound effects (package `sound` wraps Ebitengine's audio;
+      the scene calls a `Sounds` interface, silent in tests): steps,
+      doors, levers, crates, locks, chests, coins, menus and dialogs, the
+      cart's hooves; in fights hits, shoves, poison, stuns, healing,
+      falls; jingles for victory, defeat, levels and quest news;
+   2. **done:** music: village, country, mine, fight and boss, chosen by
+      where the party is (detail maps: property "music"; bosses:
+      `boss: true`), faded over a second; Sound in the menu. Decisions:
+      `docs/decisions/step-11.md`.
+12. Life in the generated world: the generated villages and towns get
+   something to do.
+   0. **done:** an inn and a shop in each generated village (the two
+      houses nearest the square, with signposts; infra's `Building.Role`):
+      their doors lead into interiors shared by all villages
+      (`village_inn`, `village_shop`), each village its own instance;
+      keepers, inn names and stock made from the seed (`scene/villages.go`);
+      a defeat ends at the village inn last slept at (saved);
+   1. **done:** a notice board on each generated village's square with two
+      jobs a day from the seed: clear a wild group 100–600 m away (claimed
+      at the board), or carry a parcel to a neighbouring place (paid on
+      arrival); coins and XP (`scene/jobs.go`);
+   2. **done:** at most three jobs at once, listed in the journal, saved.
+
+   Steps 11 and 12 are done. Decisions: `docs/decisions/step-11.md`,
+   `docs/decisions/step-12.md`.
 
 ## Asset delivery
 

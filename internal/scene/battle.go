@@ -184,6 +184,12 @@ func newBattle(e *Explore, n *NPC) *Battle {
 	}
 	e.notice = nil
 	b.log = "A fight!"
+	e.tune("fight")
+	for _, c := range cs {
+		if c.Team == combat.Enemy && e.combat.Combatants[c.Kind].Boss {
+			e.tune("boss")
+		}
+	}
 	b.startTurn()
 	return b
 }
@@ -364,6 +370,16 @@ func (b *Battle) show(r combat.Result) {
 	}
 	b.log = b.f.String(r)
 	switch {
+	case r.Healed > 0 || r.Cured:
+		b.e.sfx("heal")
+	case r.Pushed:
+		b.e.sfx("shove")
+	case r.Damage >= 6:
+		b.e.sfx("hard")
+	case r.Damage > 0 || len(r.Others) > 0:
+		b.e.sfx("hit")
+	}
+	switch {
 	case r.Healed > 0:
 		b.popups = append(b.popups, battlePopup{fmt.Sprintf("+%d", r.Healed), t.Pos, popupTicks, battleHPOwn})
 	case r.Cured:
@@ -379,6 +395,14 @@ func (b *Battle) show(r combat.Result) {
 			b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", x.Damage), at, popupTicks, gfx.ColorAccent})
 		case x.Stunned:
 			b.popups = append(b.popups, battlePopup{"stunned", at, popupTicks, gfx.ColorPaper})
+		}
+		switch {
+		case x.Downed:
+			b.e.sfx("down")
+		case x.Stunned:
+			b.e.sfx("stun")
+		case x.Poisoned:
+			b.e.sfx("poison")
 		}
 		if x.Downed {
 			b.fell(x.Target)
@@ -403,6 +427,9 @@ func (b *Battle) showNotes() bool {
 		b.log = n.Text
 		if n.Damage > 0 {
 			b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", n.Damage), c.Pos, popupTicks, battlePoison})
+			b.e.sfx("poison")
+		} else {
+			b.e.sfx("stun")
 		}
 		if n.Downed {
 			b.fell(n.Who)
@@ -553,6 +580,8 @@ func (b *Battle) Update(ctx *Context) {
 		if !b.done {
 			b.done = true
 			b.log = map[combat.Outcome]string{combat.Victory: "Victory!", combat.Defeat: "Defeated..."}[o]
+			b.e.tune("")
+			b.e.sfx(map[combat.Outcome]string{combat.Victory: "victory", combat.Defeat: "defeat"}[o])
 			b.pause = battlePause
 			return
 		}

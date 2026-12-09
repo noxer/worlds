@@ -20,6 +20,8 @@ type Scene interface {
 // Context gives scenes access to shared services.
 type Context struct {
 	Input *input.State
+	// Sounds plays effects and music; nil: silence.
+	Sounds Sounds
 	// Size of the logical screen in pixels.
 	W, H int
 
@@ -60,6 +62,9 @@ func NewStack(in *input.State, root Scene) *Stack {
 func (s *Stack) SetSize(w, h int) { s.ctx.W, s.ctx.H = w, h }
 
 // Update updates the top scene.
+// SetSounds sets what the scenes play their sounds with.
+func (s *Stack) SetSounds(snd Sounds) { s.ctx.Sounds = snd }
+
 func (s *Stack) Update() {
 	if n := len(s.scenes); n > 0 {
 		s.scenes[n-1].Update(&s.ctx)
@@ -70,5 +75,18 @@ func (s *Stack) Update() {
 func (s *Stack) Draw(dst *ebiten.Image) {
 	for _, sc := range s.scenes {
 		sc.Draw(dst)
+	}
+}
+
+// Sounds plays sound effects and music by name (package sound).
+type Sounds interface {
+	Play(name string)
+	Music(name string)
+}
+
+// Play plays a sound effect, if there is sound.
+func (c *Context) Play(name string) {
+	if c.Sounds != nil {
+		c.Sounds.Play(name)
 	}
 }

@@ -17,6 +17,11 @@
    "name": "title",
    "type": "string",
    "value": "The Drowned Hollow"
+  },
+  {
+   "name": "music",
+   "type": "string",
+   "value": "mine"
   }
  ],
  "tilesets": [

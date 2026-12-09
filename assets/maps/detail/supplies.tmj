@@ -12,6 +12,7 @@
  "tileheight": 16,
  "nextlayerid": 5,
  "nextobjectid": 4,
+ "properties": [],
  "tilesets": [
   {
    "firstgid": 1,

@@ -33,6 +33,7 @@ type Earth struct {
 	dirt       [16]world.Tile        // dirt path tiles by grass edges (see dirtTile)
 	dirtInner  [4]world.Tile         // dirt with grass in one corner: nw, ne, se, sw
 	cobble     world.Tile            // road
+	sign       world.Tile            // a signpost: beside a village inn's or shop's door
 	prefabs    []*world.Prefab       // by the index of infra.Building.Prefab
 	lamp       [2]world.Tile         // lamp post and lantern (the tile above)
 	busStop    [2]world.Tile         // bus stop post and sign (the tile above)
@@ -106,6 +107,7 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 	}
 	e.dirtInner = [4]world.Tile{town(39), town(40), town(41), town(42)}
 	e.cobble = town(43)
+	e.sign = town(83)
 	if err != nil {
 		return nil, fmt.Errorf("earth: %w", err)
 	}
@@ -607,6 +609,17 @@ func (e *Earth) buildings(b *world.ChunkBuilder, r *region) {
 	}
 	for _, s := range r.sites {
 		e.place(b, s.Buildings)
+		// The notice board on the square (see the scene's jobs).
+		if s.HasBoard && !e.departures[0].Empty() {
+			if lx, ly, ok := local(s.Board.X, s.Board.Y); ok {
+				b.Set(world.LayerDeco, lx, ly, e.departures[0])
+				b.Block(lx, ly)
+				b.Bump(lx, ly, "notice_board")
+			}
+			if lx, ly, ok := local(s.Board.X, s.Board.Y-1); ok {
+				b.Set(world.LayerOverhead, lx, ly, e.departures[1])
+			}
+		}
 		if e.lamp[0].Empty() {
 			continue
 		}
@@ -652,8 +665,30 @@ func (e *Earth) place(b *world.ChunkBuilder, bs []infra.Building) {
 				if o.Props.Bool("solid") {
 					b.Block(lx, ly)
 				}
-				if d := o.Props.String("bump"); d != "" {
+				d := o.Props.String("bump")
+				if o.Type == "door" && bd.Role != "" {
+					d = "village_" + bd.Role // the inn's or the shop's: the way in
+				}
+				if d != "" {
 					b.Bump(lx, ly, d)
+				}
+			}
+			// The inn and the shop have a signpost beside the front step.
+			if bd.Role != "" && !e.sign.Empty() {
+				var doorX int64
+				for _, o := range p.Objects {
+					if o.Type == "door" {
+						doorX = o.Pos.X
+					}
+				}
+				sx := doorX + 1
+				if sx >= p.W {
+					sx = doorX - 1
+				}
+				if lx, ly, ok := local(bd.X+sx, bd.Y+p.H-1); ok {
+					b.Set(world.LayerDeco, lx, ly, e.sign)
+					b.Block(lx, ly)
+					b.Bump(lx, ly, "village_"+bd.Role+"_sign")
 				}
 			}
 		}

@@ -1,6 +1,8 @@
 package infra
 
 import (
+	"sort"
+
 	"github.com/noxer/worlds/internal/geom"
 )
 
@@ -48,9 +50,16 @@ const (
 
 // Building is a placed prefab.
 type Building struct {
-	Prefab int   // index into Config.Prefabs
-	X, Y   int64 // top-left tile, normalised
+	Prefab int    // index into Config.Prefabs
+	X, Y   int64  // top-left tile, normalised
+	Role   string // a village's "inn" or "shop" (houses); "" for a home
 }
+
+// Roles of houses in a village: the two nearest the square.
+const (
+	RoleInn  = "inn"
+	RoleShop = "shop"
+)
 
 // Site is a village's layout.
 type Site struct {
@@ -60,6 +69,17 @@ type Site struct {
 	Cells     []SiteCell
 	Buildings []Building
 	Lamps     []Point // lamp posts (the bottom tile; the lantern is above)
+	// Board is the notice board on the square (the post; the board is
+	// above), if HasBoard.
+	Board    Point
+	HasBoard bool
+}
+
+// Door returns the tile of a house's door (in the row above its front
+// step).
+func (in *Infra) Door(b Building) Point {
+	pf := in.prefabs[b.Prefab]
+	return Point{geom.Mod(b.X+pf.DoorX, in.w), geom.Mod(b.Y+pf.H-2, in.h)}
 }
 
 // At returns the kind of tile (x, y), relative to the grid's corner.
@@ -199,6 +219,18 @@ func (in *Infra) layout(s Settlement) *Site {
 			site.Buildings = append(site.Buildings, Building{Prefab: well, X: x, Y: y})
 		}
 	}
+	// The notice board: on the square, off its middle cross (where the
+	// ways come in).
+	for _, c := range [][2]int64{{2, -2}, {-2, -2}, {2, 2}, {-2, 2}} {
+		i, j := R+c[0], R+c[1]
+		if *at(i, j) == Square && *at(i, j-1) == Square {
+			// It stays a square cell (cobbles under it); it is inside the
+			// square, where no footpath ends.
+			x, y := pos(i, j)
+			site.Board, site.HasBoard = Point{x, y}, true
+			break
+		}
+	}
 	for _, c := range [4][2]int64{{-sq, -sq}, {sq, -sq}, {-sq, sq}, {sq, sq}} {
 		i, j := R+c[0], R+c[1]
 		// The lantern sits on the overhead layer above the post.
@@ -325,7 +357,31 @@ func (in *Infra) layout(s Settlement) *Site {
 		site.Buildings = append(site.Buildings, Building{Prefab: pi, X: x, Y: y})
 		placed++
 	}
+	in.giveRoles(site)
 	return site
+}
+
+// giveRoles makes the two houses whose doors are nearest the square the
+// village's inn and shop, if it has at least three houses (someone has to
+// live there).
+func (in *Infra) giveRoles(site *Site) {
+	var houses []int
+	for k, b := range site.Buildings {
+		if in.prefabs[b.Prefab].Kind == "house" {
+			houses = append(houses, k)
+		}
+	}
+	if len(houses) < 3 {
+		return
+	}
+	dist := func(k int) int64 {
+		d := in.Door(site.Buildings[k])
+		dx, dy := in.delta(site.S.X, site.S.Y, d.X, d.Y)
+		return dx*dx + dy*dy
+	}
+	sort.SliceStable(houses, func(a, b int) bool { return dist(houses[a]) < dist(houses[b]) })
+	site.Buildings[houses[0]].Role = RoleInn
+	site.Buildings[houses[1]].Role = RoleShop
 }
 
 // fits reports whether all cells of a rectangle of the grid are of the

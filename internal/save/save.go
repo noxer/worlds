@@ -58,6 +58,17 @@ type State struct {
 	Gear map[string]map[string]string `json:"gear,omitempty"`
 	// Inn is the inn (its detail map) the party last slept at.
 	Inn string `json:"inn,omitempty"`
+	// InnInstance and InnBack: a generated village's inn, and the way out
+	// of it (main-map x, y).
+	InnInstance uint64    `json:"inn_instance,omitempty"`
+	InnBack     *[2]int64 `json:"inn_back,omitempty"`
+	// Back is where the way out of a generated interior leads (main-map
+	// x, y), while the party is in one.
+	Back *[2]int64 `json:"back,omitempty"`
+	// Jobs are the jobs from notice boards in hand, as the game keeps
+	// them; JobsDone the ids of those finished lately.
+	Jobs     json.RawMessage `json:"jobs,omitempty"`
+	JobsDone []string        `json:"jobs_done,omitempty"`
 	// Wild is the groups in the wild beaten (by cell) and when, until
 	// they are back.
 	Wild map[string]int64 `json:"wild,omitempty"`

@@ -1,0 +1,126 @@
+package scene
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/noxer/worlds/internal/infra"
+	"github.com/noxer/worlds/internal/input"
+	"github.com/noxer/worlds/internal/world"
+)
+
+// marbridge returns the generated village east of Brookhaven's layout.
+func (h *harness) marbridge() *infra.Site {
+	h.t.Helper()
+	for _, s := range h.e.infra.SitesIn(2802, 193995, 1, 1) {
+		return s
+	}
+	h.t.Fatal("no village at Marbridge")
+	return nil
+}
+
+// doorOf returns the door of a village's house with a role.
+func (h *harness) doorOf(s *infra.Site, role string) world.Pos {
+	h.t.Helper()
+	for _, b := range s.Buildings {
+		if b.Role == role {
+			d := h.e.infra.Door(b)
+			return world.Pos{Map: world.Main, X: d.X, Y: d.Y}
+		}
+	}
+	h.t.Fatalf("no %s", role)
+	return world.Pos{}
+}
+
+// TestVillageInn: a generated village's inn: in at its door, a keeper with
+// a bed for the night, waking there, and out of the same door.
+func TestVillageInn(t *testing.T) {
+	h := newBattleHarness(t)
+	s := h.marbridge()
+	door := h.doorOf(s, infra.RoleInn)
+	step, _ := h.w.Neighbor(door, world.Down)
+	h.e.party.PlaceAll(step, world.Up)
+	h.tick(input.Frame{})
+	h.walk(input.Up)
+	h.runUntil("going in", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == villageInnMap })
+	inside := h.leader().Pos.Map
+	if inside.Instance == 0 {
+		t.Fatal("in the default instance")
+	}
+	h.tick(input.Frame{})
+	var keeper *NPC
+	for _, n := range h.e.npcs {
+		if n.keeper && n.Pos.Map == inside {
+			keeper = n
+		}
+	}
+	if keeper == nil {
+		t.Fatal("no keeper")
+	}
+	h.e.story.Give("coin", 9)
+	h.e.setHP("Ari", 3)
+	h.speakWith(keeper.Name, "A bed for the night")
+	h.runUntil("waking up", 300, func() bool { return h.e.fade == 0 && h.e.warp == nil })
+	if h.e.story.Count("coin") != 4 || h.e.hurt() {
+		t.Fatalf("after the night: %d coins, wounds %v", h.e.story.Count("coin"), h.e.wounds)
+	}
+	if h.leader().Pos.Map != inside {
+		t.Fatalf("woke on %v, want %v", h.leader().Pos.Map, inside)
+	}
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Morning") {
+		t.Errorf("morning notice %+v", h.e.notice)
+	}
+	// Out of the way back: at the inn's front step.
+	exit := world.Pos{Map: inside, X: 4, Y: 7}
+	h.e.party.PlaceAll(exit, world.Down)
+	h.walk(input.Down)
+	h.runUntil("going out", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+	if h.leader().Pos != step {
+		t.Fatalf("out at %v, want the front step %v", h.leader().Pos, step)
+	}
+	// A defeat now ends in that inn.
+	if inn := h.e.lastInn(); inn != inside || !strings.HasPrefix(h.e.innName(inn), "the ") {
+		t.Errorf("last inn %v (%q)", inn, h.e.innName(inn))
+	}
+	// Saved and loaded, still so.
+	st, err := h.e.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.e.inn, h.e.innInst, h.e.hasInnBack = "", 0, false
+	if err := h.e.Restore(st); err != nil {
+		t.Fatal(err)
+	}
+	if h.e.lastInn() != inside {
+		t.Errorf("after loading the last inn is %v", h.e.lastInn())
+	}
+}
+
+// TestVillageShop: a generated village's shop sells the healing things.
+func TestVillageShop(t *testing.T) {
+	h := newBattleHarness(t)
+	s := h.marbridge()
+	door := h.doorOf(s, infra.RoleShop)
+	step, _ := h.w.Neighbor(door, world.Down)
+	h.e.party.PlaceAll(step, world.Up)
+	h.press(input.Confirm) // facing the door
+	h.runUntil("going in", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == villageShopMap })
+	h.tick(input.Frame{})
+	var keeper *NPC
+	for _, n := range h.e.npcs {
+		if n.keeper {
+			keeper = n
+		}
+	}
+	if keeper == nil {
+		t.Fatal("no keeper")
+	}
+	h.speakWith(keeper.Name, "Let's trade")
+	shop, ok := h.top().(*Shop)
+	if !ok {
+		t.Fatalf("no shop (top: %T)", h.top())
+	}
+	if !strings.HasSuffix(shop.shop.Name, "Stores") || len(shop.shop.Sells) < 2 {
+		t.Errorf("shop %+v", shop.shop)
+	}
+}

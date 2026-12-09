@@ -364,6 +364,9 @@ func (e *Explore) updateRide() {
 		x, y := geom.Mod(int64(vx), e.w.W), geom.Mod(int64(vy), e.w.H)
 		e.w.Prefetch(world.Pos{Map: world.Main, X: x, Y: y}, world.Right, st.Moving)
 	}
+	if r.line.Kind == transit.Cart && st.Moving && e.clock.Ticks()%24 == 0 {
+		e.sfx("hoof")
+	}
 	arrived := !st.Moving && st.AtA != r.toB
 	if arrived && !r.arrived {
 		e.say("Now arriving at " + e.infra.Name(r.to) + ".")

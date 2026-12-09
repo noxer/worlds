@@ -86,8 +86,10 @@ func (s *Shop) buy(id string) {
 	it := s.e.items[id]
 	if !s.e.story.Take("coin", it.Price) {
 		s.msg = "You can't afford that."
+		s.e.sfx("refuse")
 		return
 	}
+	s.e.sfx("coin")
 	s.e.story.Give(id, 1)
 	s.msg = "Bought: " + it.Name + "."
 }
@@ -98,6 +100,7 @@ func (s *Shop) sell(id string) {
 		return
 	}
 	s.e.story.Give("coin", it.SellPrice())
+	s.e.sfx("coin")
 	s.msg = fmt.Sprintf("Sold: %s, for %d coins.", it.Name, it.SellPrice())
 	if rs := s.rows(); s.cursor >= len(rs) || rs[s.cursor].off || rs[s.cursor].do == nil {
 		s.cursor = max(0, s.cursor-1)
@@ -139,10 +142,12 @@ func (s *Shop) Update(ctx *Context) {
 	in := ctx.Input
 	rs := s.rows()
 	if in.Pressed(input.Cancel) || in.Pressed(input.Menu) {
+		ctx.Play("back")
 		ctx.Pop()
 		return
 	}
 	step := func(d int) {
+		ctx.Play("move")
 		for range rs {
 			s.cursor = (s.cursor + d + len(rs)) % len(rs)
 			if !rs[s.cursor].off {

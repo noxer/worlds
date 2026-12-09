@@ -294,6 +294,7 @@ func TestVillageTiles(t *testing.T) {
 		}
 	}
 	houses := 0
+	roles := map[string]int{}
 	for _, b := range site.Buildings {
 		pf := w.Prefabs()[b.Prefab]
 		for _, o := range pf.Objects {
@@ -306,8 +307,23 @@ func TestVillageTiles(t *testing.T) {
 			if !w.Solid(door) {
 				t.Errorf("%s at %v: the door is not solid", pf.Name, door)
 			}
-			if id, ok := w.Bump(door); !ok || id != "house_locked" {
-				t.Errorf("%s at %v: door bump %q", pf.Name, door, id)
+			want := "house_locked"
+			if b.Role != "" {
+				want = "village_" + b.Role // the inn's and the shop's open
+				roles[b.Role]++
+				sign := false
+				for _, dx := range []int64{-1, 1} {
+					q, _ := w.Offset(door, dx, 1)
+					if id, ok := w.Bump(q); ok && id == "village_"+b.Role+"_sign" {
+						sign = true
+					}
+				}
+				if !sign {
+					t.Errorf("the %s at %v has no signpost", b.Role, door)
+				}
+			}
+			if id, ok := w.Bump(door); !ok || id != want {
+				t.Errorf("%s at %v: door bump %q, want %q", pf.Name, door, id, want)
 			}
 			step, _ := w.Neighbor(door, world.Down)
 			if !reach[step] {
@@ -317,6 +333,14 @@ func TestVillageTiles(t *testing.T) {
 	}
 	if houses < 4 {
 		t.Errorf("only %d houses", houses)
+	}
+	if roles["inn"] != 1 || roles["shop"] != 1 {
+		t.Errorf("roles %v, want an inn and a shop", roles)
+	}
+	if !site.HasBoard {
+		t.Error("no notice board")
+	} else if id, ok := w.Bump(world.Pos{Map: world.Main, X: site.Board.X, Y: site.Board.Y}); !ok || id != "notice_board" {
+		t.Errorf("the notice board's bump: %q", id)
 	}
 }
 

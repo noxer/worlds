@@ -47,6 +47,24 @@ func (e *Explore) reward(kinds []string) string {
 	if coins > 0 {
 		e.story.Give("coin", coins)
 	}
+	e.rewardXP(xp)
+	var got []string
+	if xp > 0 {
+		got = append(got, fmt.Sprintf("%d XP", xp))
+	}
+	if coins > 0 {
+		got = append(got, fmt.Sprintf("%d coins", coins))
+	}
+	got = append(got, found...)
+	if len(got) == 0 {
+		return ""
+	}
+	return strings.Join(got, ", ")
+}
+
+// rewardXP gives every member experience, with a banner for each level
+// gained.
+func (e *Explore) rewardXP(xp int) {
 	for _, m := range e.party.Members {
 		before := e.member(m.Name)
 		was := e.level(m.Name)
@@ -70,18 +88,7 @@ func (e *Explore) reward(kinds []string) string {
 				text = capitalize(strings.Join(gains, ", ")) + "."
 			}
 			e.toasts = append(e.toasts, toast{fmt.Sprintf("%s reaches level %d", m.Name, now), text})
+			e.sfx("fanfare")
 		}
 	}
-	var got []string
-	if xp > 0 {
-		got = append(got, fmt.Sprintf("%d XP", xp))
-	}
-	if coins > 0 {
-		got = append(got, fmt.Sprintf("%d coins", coins))
-	}
-	got = append(got, found...)
-	if len(got) == 0 {
-		return ""
-	}
-	return strings.Join(got, ", ")
 }

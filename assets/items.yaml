@@ -67,6 +67,9 @@ pale_pearl:
   name: Pale pearl
   text: From the lake horror's maw, big as a thumb and faintly glowing. A jeweller would pay well.
   price: 60
+parcel:
+  name: Parcel
+  text: Wrapped in brown paper and string, with a name and a place on it. Someone is waiting for it.
 mine_key:
   name: Hale's key
   text: A heavy iron key on a leather thong. It opens the door of the Greyfell Deep.

@@ -47,12 +47,19 @@ for y, row in enumerate(plan):
         deco.append({"h": DUNGEON + SHELF, "c": DUNGEON + TABLE, "r": DUNGEON + BARREL, "s": DUNGEON + STOOL}.get(c, 0) if y > 1 else 0)
         if y > 1 and c == "t":
             deco[-1] = DUNGEON + TABLE
-obj(KEEPER, "npc", 5, 4, [("dialog", "string", KEEPER), ("facing", "string", "down")], DUNGEON + SPRITE)
+if KEEPER == "-":  # a generated place's: the game puts a keeper here
+    obj("keeper", "spawn", 5, 4, [("facing", "string", "down")])
+else:
+    obj(KEEPER, "npc", 5, 4, [("dialog", "string", KEEPER), ("facing", "string", "down")], DUNGEON + SPRITE)
 obj("entrance", "spawn", 4, 7, [("facing", "string", "up")])
-obj("exit", "warp", 4, 8, [("to_map", "string", "main"), ("to_spawn", "string", DOOR)])
+if DOOR == "-":  # a generated place's: back out of the door the party came in by
+    obj("exit", "way_back", 4, 8)
+else:
+    obj("exit", "warp", 4, 8, [("to_map", "string", "main"), ("to_spawn", "string", DOOR)])
 m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
      "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
      "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,
+     "properties": [{"name": "generated", "type": "bool", "value": True}] if DOOR == "-" else [],
      "tilesets": [{"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"}],
      "layers": [
          {"id": 1, "name": "ground", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
