@@ -201,3 +201,70 @@ func TestGreyfellDeepQuest(t *testing.T) {
 		t.Fatalf("Tobin: lamps %d, tonics %d", h.e.story.Count("miners_lamp"), h.e.story.Count("herb_tonic"))
 	}
 }
+
+// TestWilJoins: once the Deep is safe, Wil joins at the party's level;
+// his NPC goes; his father's pick by the lake finishes his quest; the save
+// keeps him, and an older save leaves him out.
+func TestWilJoins(t *testing.T) {
+	c, err := content.Load(assets.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newBattleHarness(t)
+	h.e.quests = c.Quests
+	h.e.xp = map[string]int{"Ari": 60, "Bryn": 60, "Cato": 60, "Dagny": 60}
+	old, err := h.e.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.setTime(10, 0)
+	sq, _ := h.w.Spawn(world.MainMap, "start_greyfell")
+	h.e.party.PlaceAll(sq.Pos, world.Down)
+	h.tick(input.Frame{})
+	h.speakWith("wil") // not yet: no choice to join
+	if len(h.e.party.Members) != 4 {
+		t.Fatal("Wil joined before the Deep was safe")
+	}
+	h.e.story.SetFlag("deep_done", true)
+	h.speakWith("wil", "Come with us")
+	if len(h.e.party.Members) != 5 || h.e.party.Members[4].Name != "Wil" || h.e.level("Wil") != h.e.level("Ari") {
+		t.Fatalf("party %d, Wil level %d", len(h.e.party.Members), h.e.level("Wil"))
+	}
+	h.tick(input.Frame{})
+	if h.e.hasNPC("wil") && h.e.npcAt(h.npc("wil").Pos) != nil {
+		t.Error("Wil's NPC still stands in Greyfell")
+	}
+	if c := h.e.member("Wil"); c.MaxHP < 13 || len(c.Abilities) < 3 {
+		t.Errorf("Wil in a fight: %+v", c)
+	}
+	// His father's pick.
+	h.e.updateQuests()
+	for _, pk := range h.e.pickups {
+		if pk.item == "fathers_pick" {
+			h.e.take(pk)
+		}
+	}
+	if !h.e.story.Flag("quest.wil_pick.done") {
+		t.Error("finding the pick doesn't finish Wil's quest")
+	}
+	if !h.e.wear("Wil", "weapon", "fathers_pick") || h.e.wear("Ari", "weapon", "fathers_pick") {
+		t.Error("the pick is Wil's alone")
+	}
+	// Saved with him, and an older save without him.
+	st, err := h.e.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := h.e.Restore(old); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.e.party.Members) != 4 {
+		t.Fatalf("an older save keeps Wil: %d members", len(h.e.party.Members))
+	}
+	if err := h.e.Restore(st); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.e.party.Members) != 5 || h.e.worn("Wil", "weapon") != "fathers_pick" {
+		t.Fatalf("after loading: %d members, Wil wields %q", len(h.e.party.Members), h.e.worn("Wil", "weapon"))
+	}
+}

@@ -192,7 +192,8 @@ func (e *Explore) camp() {
 }
 
 // dialogActions carries out the actions a story dialog asked for (see
-// converse): "rest" (a night at the inn), "shop <id>" (opens a shop).
+// converse): "rest" (a night at the inn), "shop <id>" (opens a shop),
+// "join <name>" (someone joins the party, see recruits.go).
 func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
 		switch {
@@ -203,6 +204,8 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 				inn = world.Detail(innMap)
 			}
 			e.sleepAtInn(inn, "")
+		case strings.HasPrefix(a, "join "):
+			e.recruit(strings.TrimPrefix(a, "join "))
 		case strings.HasPrefix(a, "shop "):
 			if sh, ok := e.shops[strings.TrimPrefix(a, "shop ")]; ok {
 				ctx.Push(NewShop(e, sh))

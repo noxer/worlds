@@ -380,8 +380,13 @@ func (f *Fight) canUseFrom(c *Combatant, from world.Pos, id AbilityID, target wo
 		return ErrNoAP
 	}
 	t := f.At(target)
-	if t == nil || t == c {
+	switch {
+	case t == nil:
 		return ErrNoTarget
+	case ab.Ally && t.Team != c.Team, !ab.Ally && t.Team == c.Team:
+		return ErrNoTarget
+	case ab.Ally && ab.Area == 0 && t.HP >= t.MaxHP:
+		return ErrFit
 	}
 	if d := f.Distance(from, target); d < ab.Range[0] || d > ab.Range[1] {
 		return ErrRange
@@ -402,12 +407,12 @@ func (c *Combatant) knows(id AbilityID) bool {
 }
 
 // Targets returns the tiles the active combatant can use an ability on
-// from where it stands: standing opponents in range (and in sight).
+// from where it stands: standing opponents in range (and in sight), or
+// friends for an ability used on its own side.
 func (f *Fight) Targets(id AbilityID) []world.Pos {
-	c := f.Active()
 	var out []world.Pos
 	for _, t := range f.cs {
-		if !t.Down && t.Team != c.Team && f.CanUse(id, t.Pos) == nil {
+		if !t.Down && f.CanUse(id, t.Pos) == nil {
 			out = append(out, t.Pos)
 		}
 	}
@@ -422,6 +427,25 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 	c, t, ab := f.Active(), f.At(target), f.rules.Abilities[id]
 	c.APLeft -= ab.AP
 	res := Result{Actor: c.ID, Target: t.ID, Ability: id}
+	if ab.Ally {
+		// Healing, on the target and its side round it.
+		heal := func(o *Combatant) int {
+			h := ab.Heal[0]
+			if ab.Heal[1] > ab.Heal[0] {
+				h += f.rng.IntN(ab.Heal[1] - ab.Heal[0] + 1)
+			}
+			before := o.HP
+			o.HP = min(o.MaxHP, o.HP+h)
+			return o.HP - before
+		}
+		res.Healed = heal(t)
+		for _, o := range f.cs {
+			if ab.Area > 0 && o != t && !o.Down && o.Team == t.Team && f.Distance(o.Pos, t.Pos) <= ab.Area {
+				res.Others = append(res.Others, Result{Actor: c.ID, Target: o.ID, Ability: id, Healed: heal(o)})
+			}
+		}
+		return res, nil
+	}
 	dmg := ab.Damage[0]
 	if ab.Damage[1] > ab.Damage[0] {
 		dmg += f.rng.IntN(ab.Damage[1] - ab.Damage[0] + 1)
@@ -607,6 +631,9 @@ func sign(v int64) int64 {
 // hitText describes what a hit did to its target (", 3 damage, poisoned").
 func hitText(r Result) string {
 	s := ""
+	if r.Healed > 0 {
+		s += fmt.Sprintf(", %d HP back", r.Healed)
+	}
 	switch {
 	case r.Pushed:
 		s += ", pushed back"
@@ -642,6 +669,9 @@ func (f *Fight) String(r Result) string {
 		return s + "."
 	}
 	s := fmt.Sprintf("%s: %s on %s", a.Name, ab.Name, t.Name)
+	if t == a {
+		s = fmt.Sprintf("%s: %s", a.Name, ab.Name)
+	}
 	s += hitText(r)
 	for _, o := range r.Others {
 		s += "; " + f.cs[o.Target].Name + hitText(o)

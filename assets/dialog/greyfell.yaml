@@ -113,6 +113,7 @@ tobin:
   start: main
   starts:
     - {if: [item miners_lamp], node: lamp}
+    - {if: [flag deep_done, "!flag pearl_lead"], node: pearl}
     - {if: [flag deep_done], node: after}
   nodes:
     main:
@@ -131,6 +132,13 @@ tobin:
       speaker: Tobin
       lines:
         - A lake under the hill, and a monster in it. Grandfather, you old liar. You were right.
+    pearl:
+      speaker: Tobin
+      lines:
+        - A lake under the hill, and a monster in it. Grandfather, you old liar. You were right.
+        - "He said something else, too: that the lake things carry a pearl that glows, and that they don't belong to our hills at all. They come from somewhere far off, down the old waterways."
+        - "If you want to know more, there's a woman who sits in the inn at Marbridge, east of Brookhaven. Ysolde. Collects old stories like other folk collect spoons."
+      effects: [set pearl_lead]
 
 brannock:
   start: main
@@ -178,3 +186,29 @@ carrier:
       lines:
         - Jory, carrier. Brookhaven to Greyfell and back, all day long if the horse agrees. Passengers ride free; the post pays my keep.
         - I used to bring Greyfell's copper up to the smiths in Brookhaven. Not since the mine shut. Hilde's been on at me about it.
+
+wil:
+  start: main
+  starts:
+    - {if: [flag deep_done], node: after}
+  nodes:
+    main:
+      speaker: Wil
+      lines:
+        - "I was on the bottom level when we broke through. I heard it before I saw it: clicking, all round, in the dark."
+        - I ran. Left my lamp, left my father's pick. Uncle Tobin says I did right. It doesn't feel right.
+    after:
+      speaker: Wil
+      lines:
+        - You went down there. You killed it. And here I am, jumping at shadows by the inn door.
+        - Take me with you. I know rock, and I know dark places. I'd like to stop being afraid of them.
+      choices:
+        - text: Come with us, Wil.
+          effects: [set wil_joined]
+          do: join Wil
+          next: joined
+        - text: Not yet.
+    joined:
+      speaker: Wil
+      lines:
+        - "Right. Right! First, though: my father's pick is still down by that lake. I'd like it back."

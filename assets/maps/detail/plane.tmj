@@ -25,7 +25,7 @@
    "source": "../../tilesets/worlds.tsj"
   },
   {
-   "firstgid": 177,
+   "firstgid": 257,
    "source": "../../tilesets/tinydungeon.tsj"
   }
  ],
@@ -1134,7 +1134,7 @@
        "value": "left"
       }
      ],
-     "gid": 275
+     "gid": 355
     },
     {
      "id": 41,
@@ -1158,7 +1158,7 @@
        "value": "up"
       }
      ],
-     "gid": 264
+     "gid": 344
     }
    ]
   }

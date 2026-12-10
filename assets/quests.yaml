@@ -30,6 +30,27 @@
       done: [flag crate_back]
   effects: [give coin 20]
 
+- id: pale_pearl
+  name: The pale pearl
+  start: [flag pearl_lead]
+  stages:
+    - id: ysolde
+      text: Tobin says the lake horror did not belong to our hills. Ask Ysolde at the inn in Marbridge, east of Brookhaven, about it.
+      done: [flag ysolde_seen]
+    - id: draymoor
+      text: "Ysolde says tide-pearls come from the drowned archive under Draymoor, a city far to the south-east, past the sea. Something is driving the deep things inland. (The story goes on from here in a later chapter.)"
+      done: [flag draymoor_archive]
+  effects: []
+
+- id: wil_pick
+  name: Brann's pick
+  start: [flag wil_joined]
+  stages:
+    - id: find
+      text: Wil left his father's pick by the lake in the Drowned Hollow when he fled. Find it.
+      done: [item fathers_pick]
+  effects: []
+
 - id: greyfell_deep
   name: The Greyfell Deep
   start: [flag deep_job]

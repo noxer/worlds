@@ -44,6 +44,18 @@ type place struct {
 	Town     bool // a town or city (a city plan), not a village
 }
 
+// visitor is a story character who sits in a generated place's inn: the
+// place by its name, and the NPC.
+type visitor struct {
+	place, name, dialog string
+	sprite              int // a Tiny Dungeon character
+}
+
+// visitors are the story's people in generated places.
+var visitors = []visitor{
+	{place: "Marbridge", name: "ysolde", dialog: "ysolde", sprite: 84},
+}
+
 // villageAt returns the generated village, town or city tile p is in.
 func (e *Explore) villageAt(p world.Pos) (*place, bool) {
 	if e.infra == nil || !p.Map.IsMain() {
@@ -104,6 +116,8 @@ func (e *Explore) villageBump(p world.Pos) bool {
 		}
 	case "notice_board":
 		e.say("A notice board. Press to read it.")
+	case "cave_mouth":
+		e.enterCave(p)
 	default:
 		return false
 	}
@@ -190,6 +204,7 @@ func (e *Explore) updateKeepers() {
 	n.Place(at, sp.Facing)
 	e.npcs = append(e.npcs, n)
 	if isInn {
+		e.addVisitors(here, s)
 		e.dialogs[id] = e.innDialog(s, name)
 	} else {
 		shop := fmt.Sprintf("village_%d", here.Instance)
@@ -257,4 +272,24 @@ func (e *Explore) villageTalk(ctx *Context, p world.Pos) bool {
 		return false
 	}
 	return true
+}
+
+// addVisitors seats the story's people in the inn the party came into.
+func (e *Explore) addVisitors(here world.MapRef, s *place) {
+	sp, ok := e.w.Spawn(here.Template, "guest")
+	if !ok {
+		return
+	}
+	for _, v := range visitors {
+		if v.place != e.infra.Name(s.S) {
+			continue
+		}
+		n := &NPC{Dialog: v.dialog, active: true, keeper: true}
+		n.Name = v.name
+		n.Sprite = spriteOf(v.sprite)
+		at := sp.Pos
+		at.Map = here
+		n.Place(at, sp.Facing)
+		e.npcs = append(e.npcs, n)
+	}
 }

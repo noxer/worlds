@@ -106,6 +106,7 @@ func (e *Explore) Restore(st save.State) error {
 	if st.Facing < 0 || st.Facing > 3 {
 		return fmt.Errorf("bad facing %d", st.Facing)
 	}
+	e.restoreRecruits(st.Party)
 	// The party in the saved order (members not in the save keep their
 	// place behind).
 	order := map[string]int{}

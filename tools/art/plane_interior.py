@@ -8,7 +8,7 @@ until landing); the "train window" tiles along both sides show the view
 import json, sys
 out = sys.argv[1]
 W, H = 18, 6
-WORLDS, DUNGEON = 1, 177
+WORLDS, DUNGEON = 1, 257
 FLOOR, WALL, WINDOW, SEAT, DOOR = 53, 54, 55, 56, 57
 ground = [FLOOR] * (W * H)
 def put(x, y, t): ground[y * W + x] = t

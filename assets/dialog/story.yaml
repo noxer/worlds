@@ -1,0 +1,24 @@
+# The story thread after the Greyfell Deep (step 15.2).
+
+ysolde:
+  start: main
+  starts:
+    - {if: [flag pearl_lead, "!flag ysolde_seen"], node: pearl}
+    - {if: [flag ysolde_seen], node: after}
+  nodes:
+    main:
+      speaker: Ysolde
+      lines:
+        - Ysolde, collector of old stories. Sit, if you have one worth the telling. Most don't.
+    pearl:
+      speaker: Ysolde
+      lines:
+        - Tobin sent you? About the thing in the Greyfell lake? Then you've seen its pearl, or heard of it.
+        - A tide-pearl. They grow only in salt water, in the dark, under a great weight of sea. That creature was far from home, and something drove it up the old waterways to our hills.
+        - "The oldest record of tide-pearls is in the drowned archive under Draymoor, a great city far to the south-east, past the sea. Fifty days' walk, or a few hours by train."
+        - If something is driving the deep things inland, the answer is in Draymoor. I would go myself, if my knees were forty years younger.
+      effects: [set ysolde_seen]
+    after:
+      speaker: Ysolde
+      lines:
+        - Draymoor, south-east, past the sea. The trains run from the cities. Mind the drowned archive; it is drowned for a reason.

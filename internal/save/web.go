@@ -19,7 +19,12 @@ func DefaultStore() (Store, error) {
 	return Browser{}, nil
 }
 
-func key(slot int) string { return fmt.Sprintf("worlds.save%d", slot+1) }
+func key(slot int) string {
+	if slot == SettingsSlot {
+		return "worlds.settings"
+	}
+	return fmt.Sprintf("worlds.save%d", slot+1)
+}
 
 // Load implements Store.
 func (Browser) Load(slot int) (data []byte, err error) {

@@ -13,6 +13,7 @@ import (
 	"github.com/noxer/worlds/internal/combat"
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/entity"
+	"github.com/noxer/worlds/internal/gen"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/gfx"
 	"github.com/noxer/worlds/internal/infra"
@@ -51,6 +52,7 @@ type NPC struct {
 	local    bool         // a point of interest's person, there while the party is near (see pois.go)
 	home     world.Pos    // a wild group member's spot, which it wanders round
 	title    string       // an enemy's own name in a fight (a named beast's)
+	hideIf   string       // a story flag that sends it away (a recruit who joined)
 	path     []nav.Move
 	wait     int
 }
@@ -103,9 +105,12 @@ type Explore struct {
 	hasInnBack    bool
 	wildBeaten    map[string]int64   // wild groups beaten, by cell: when (see wild.go)
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
-	jobs          []job              // jobs in hand (see jobs.go)
-	jobsDone      map[string]bool    // jobs finished, by id, lately
-	back          world.Pos          // where the way out of a generated interior leads
+	cave          *gen.CavePlan      // the plan of the cave last in (see caves.go)
+	caveRef       world.MapRef
+	jobs          []job           // jobs in hand (see jobs.go)
+	jobsDone      map[string]bool // jobs finished, by id, lately
+	calm          int             // ticks left in which no enemy picks a fight (after running away)
+	back          world.Pos       // where the way out of a generated interior leads
 	hasBack       bool
 	pickups       []*pickup             // things to take (see pickup.go)
 	items         map[string]story.Item // the kinds of items, by id
@@ -191,7 +196,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 				return nil, fmt.Errorf("%v: npc %q must be a tile object", o.Pos, o.Name)
 			}
 			facing, _ := world.ParseDir(o.Props.String("facing"))
-			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true}
+			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true, hideIf: o.Props.String("hide_if")}
 			n.Name = o.Name
 			n.Sprite = entity.Sprite{Sheet: e.w.Tilesets().Get(o.Tile.Set()).Name, Index: o.Tile.Index()}
 			n.Place(o.Pos, facing)
@@ -391,7 +396,12 @@ func (e *Explore) Update(ctx *Context) {
 		e.jobThings()
 		e.updateJobs()
 	}
+	if e.calm > 0 {
+		e.calm--
+	}
 	e.updateKeepers()
+	e.updateCave()
+	e.updateHidden()
 	e.updateWander()
 	e.updateMusic()
 	if arrived || e.clock.Ticks()%20 == 0 {
@@ -559,6 +569,10 @@ func (e *Explore) cancelPath() {
 	e.path, e.hasGoal, e.interact = nil, false, nil
 }
 
+// tallBoards are the bump ids of objects two tiles tall, drawn above
+// their post.
+var tallBoards = map[string]bool{"notice_board": true, "station": true, "airport": true, "bus_stop": true}
+
 // tapAt converts a tap to a tile on the current region and walks there.
 func (e *Explore) tapAt(p image.Point) {
 	m := e.party.Leader().Pos.Map
@@ -566,6 +580,15 @@ func (e *Explore) tapAt(p image.Point) {
 	target, ok := e.w.Normalize(world.Pos{Map: m, X: tx, Y: ty})
 	if !ok {
 		return
+	}
+	// A tall board (a notice board, a timetable) is drawn a tile above its
+	// post: tapping the board means the post.
+	if below, ok := e.w.Neighbor(target, world.Down); ok {
+		if _, here := e.w.Bump(target); !here {
+			if id, ok := e.w.Bump(below); ok && tallBoards[id] {
+				target = below
+			}
+		}
 	}
 	if l := e.party.Leader(); target == l.Pos && !l.Moving() {
 		// Tapping the leader gets on or off the bikes.

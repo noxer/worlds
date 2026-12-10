@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"runtime"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -20,16 +21,17 @@ import (
 // Load and, on desktop, Quit. The world stands still while
 // it is open. Save and Load list the slots with where and when.
 type Menu struct {
-	e      *Explore
-	store  save.Store
-	cursor int
-	page   menuPage
-	slots  []*save.State // the slot list, read when a slot page opens
-	using  string        // menuUse: the id of the item
-	who    string        // menuGearSlot, menuGearPick: the member
-	slot   string        // menuGearPick: the slot
-	msg    string        // a message under the menu (an error)
-	w, h   int
+	e       *Explore
+	store   save.Store
+	cursor  int
+	page    menuPage
+	slots   []*save.State // the slot list, read when a slot page opens
+	using   string        // menuUse: the id of the item
+	confirm int           // menuQuests: the job (k+1) to give up on the next press
+	who     string        // menuGearSlot, menuGearPick: the member
+	slot    string        // menuGearPick: the slot
+	msg     string        // a message under the menu (an error)
+	w, h    int
 }
 
 type menuPage int
@@ -71,7 +73,18 @@ func (m *Menu) items() []menuItem {
 		}
 		names, texts := m.e.jobEntries()
 		for i := range names {
-			out = append(out, menuItem{text: names[i], about: texts[i]})
+			k := i
+			out = append(out, menuItem{text: names[i], about: texts[i] + " (Press to give it up.)", do: func(m *Menu, ctx *Context) {
+				if m.confirm != k+1 {
+					m.confirm = k + 1
+					m.msg = "Press again to give this job up."
+					return
+				}
+				m.confirm = 0
+				m.e.giveUpJob(k)
+				m.open(menuQuests)
+				m.msg = "Job given up."
+			}})
 		}
 		if len(out) == 0 {
 			out = append(out, menuItem{text: "- none yet -", off: true})
@@ -124,7 +137,11 @@ func (m *Menu) items() []menuItem {
 		for _, mem := range m.e.party.Members {
 			name := mem.Name
 			c := m.e.member(name)
-			out = append(out, menuItem{text: name, about: fmt.Sprintf("Power %d, guard %d, max HP %d.", c.Power, c.Guard, c.MaxHP),
+			var abs []string
+			for _, id := range c.Abilities {
+				abs = append(abs, m.e.combat.Abilities[id].Name)
+			}
+			out = append(out, menuItem{text: name, about: fmt.Sprintf("Power %d, guard %d, max HP %d. %s.", c.Power, c.Guard, c.MaxHP, strings.Join(abs, ", ")),
 				do: func(m *Menu, ctx *Context) { m.open(menuGearSlot); m.who = name }})
 		}
 		return append(out, menuItem{text: "Back", do: func(m *Menu, ctx *Context) { m.open(menuMain) }})
@@ -207,7 +224,10 @@ func (m *Menu) soundItem() menuItem {
 		return menuItem{text: "Sound: none", off: true}
 	}
 	text := map[bool]string{true: "Sound: on", false: "Sound: off"}[sw.On()]
-	return menuItem{text: text, about: "Music and sound effects.", do: func(m *Menu, ctx *Context) { sw.SetOn(!sw.On()) }}
+	return menuItem{text: text, about: "Music and sound effects.", do: func(m *Menu, ctx *Context) {
+		sw.SetOn(!sw.On())
+		_ = save.SaveSettings(m.store, save.Settings{SoundOff: !sw.On()}) // remembered for next time
+	}}
 }
 
 // open switches to a page.

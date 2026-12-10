@@ -183,6 +183,36 @@ func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool)
 	return job{}, false
 }
 
+// jobShort says what a job is in a few words, for the board's choices.
+func (e *Explore) jobShort(j job) string {
+	switch j.Kind {
+	case jobClear:
+		if g, ok := e.wildByKey(j.Target); ok {
+			return "Deal with the " + groupWord(g.kinds)
+		}
+		return "Deal with the creatures"
+	case jobDeliver:
+		return "Take the parcel to " + j.Target
+	case jobFetch:
+		if j.Item == "old_relic" {
+			return "Fetch the relic"
+		}
+		return "Fetch the stolen goods"
+	case jobBeast:
+		return "Hunt " + j.BeastName
+	}
+	return "A job"
+}
+
+// wildByKey returns the group of a cell key ("<cx>,<cy>").
+func (e *Explore) wildByKey(key string) (wildGroup, bool) {
+	var cx, cy int64
+	if _, err := fmt.Sscanf(key, "%d,%d", &cx, &cy); err != nil {
+		return wildGroup{}, false
+	}
+	return e.wildAt(cx, cy)
+}
+
 // groupWord names a wild group for a notice.
 func groupWord(kinds []string) string {
 	words := map[string]string{"slime": "slimes", "wisp": "wisps", "bandit": "bandits", "bandit_archer": "bandits",
@@ -239,7 +269,7 @@ func (e *Explore) noticeBoard(ctx *Context, p world.Pos) {
 			lines[len(lines)-1] += " (Taken.)"
 		case len(e.jobs) >= maxJobs:
 		default:
-			choices = append(choices, dialog.Choice{Text: fmt.Sprintf("Take job %d (%d coins, %d XP)", k+1, j.Coins, j.XP), Do: fmt.Sprintf("take %d", k)})
+			choices = append(choices, dialog.Choice{Text: fmt.Sprintf("%s (%d coins, %d XP)", e.jobShort(j), j.Coins, j.XP), Do: fmt.Sprintf("take %d", k)})
 		}
 	}
 	if len(lines) == 0 {
@@ -277,7 +307,7 @@ func (e *Explore) takeJob(j job) {
 	}
 	j.TakenTicks = e.clock.Ticks()
 	e.jobs = append(e.jobs, j)
-	text := "Job taken."
+	text := "Job taken: " + e.jobShort(j) + "."
 	if j.Kind == jobDeliver {
 		e.story.Give(parcelItem, 1)
 		text = "Job taken. Received: a parcel for " + j.Target + "."
@@ -389,9 +419,11 @@ func (e *Explore) jobThings() {
 	}
 }
 
-// beastSprites are the named beasts' looks.
+// beastSprites are the named beasts' looks, drawn for the worlds sheet.
 var beastSprites = map[string]entity.Sprite{
-	"dread_bat": spriteOf(120), "broodmother": spriteOf(122), "ogre": spriteOf(109),
+	"dread_bat":   {Sheet: "worlds", Index: 183},
+	"broodmother": {Sheet: "worlds", Index: 184},
+	"ogre":        {Sheet: "worlds", Index: 185},
 }
 
 // jobPicked marks a fetch done when its bundle is taken.
@@ -452,4 +484,24 @@ func (e *Explore) jobEntries() (names, texts []string) {
 		}
 	}
 	return names, texts
+}
+
+// giveUpJob drops a job in hand (its parcel or bundle goes with it); it
+// isn't offered again that day.
+func (e *Explore) giveUpJob(k int) {
+	if k < 0 || k >= len(e.jobs) {
+		return
+	}
+	j := e.jobs[k]
+	e.jobs = append(e.jobs[:k], e.jobs[k+1:]...)
+	if e.jobsDone == nil {
+		e.jobsDone = map[string]bool{}
+	}
+	e.jobsDone[j.ID] = true
+	switch j.Kind {
+	case jobDeliver:
+		e.story.Take(parcelItem, 1)
+	case jobFetch:
+		e.story.Take(j.Item, 1)
+	}
 }

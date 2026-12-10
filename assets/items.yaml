@@ -82,6 +82,10 @@ ogre_hide:
   text: A slab of ogre skin worn as a coat. It stinks, and nothing gets through it. Too heavy for Bryn.
   equip: {slot: armour, guard: 3, hp: 4, who: [Ari, Cato, Dagny]}
   price: 110
+fathers_pick:
+  name: Brann's pick
+  text: A miner's pick with a name burnt into the haft. Wil's father's. Only Wil can swing it right.
+  equip: {slot: weapon, power: 2, who: [Wil]}
 stolen_goods:
   name: Stolen goods
   text: A bundle taken back from bandits. Its owner is waiting at a notice board.

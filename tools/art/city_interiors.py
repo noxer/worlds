@@ -70,7 +70,7 @@ build("city_inn", [
 ], furniture,
     [{"name": "inn", "type": "string", "value": "the inn"},
      {"name": "morning", "type": "string", "value": "Morning. You come down the stairs to the smell of coffee."}],
-    {"keeper": (4, 4, "down"), "entrance": (5, 7, "up"), "bed": (9, 3, "down")})
+    {"keeper": (4, 4, "down"), "entrance": (5, 7, "up"), "bed": (9, 3, "down"), "guest": (9, 6, "left")})
 
 # The shop: crates of goods along the walls, the keeper at the end of the
 # counter.

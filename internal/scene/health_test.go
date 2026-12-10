@@ -350,3 +350,63 @@ func TestLastInn(t *testing.T) {
 		t.Errorf("after the defeat the party is at %v, want the Kettle", h.leader().Pos)
 	}
 }
+
+// TestRun: Run ends a fight with the wounds kept and the enemies left
+// standing; no enemy picks a fight for a few seconds; a boss won't let go.
+func TestRun(t *testing.T) {
+	h := newBattleHarness(t)
+	b := h.meadowBattle()
+	h.settle(b)
+	ari := h.combatant(b, "Ari")
+	ari.HP = 4
+	bryn := h.combatant(b, "Bryn")
+	bryn.HP, bryn.Down = 0, true
+	run := -1
+	for i, a := range b.actions() {
+		if a.run {
+			run = i
+		}
+	}
+	if run < 0 {
+		t.Fatal("no Run on the bar")
+	}
+	for k := 0; k < 10 && b.action != run; k++ {
+		h.press(input.Menu)
+	}
+	h.press(input.Confirm)
+	if h.top() != Scene(h.e) {
+		t.Fatalf("still fighting: %T", h.top())
+	}
+	if cur, _ := h.e.hp("Ari"); cur != 4 {
+		t.Errorf("Ari has %d HP after running, want 4", cur)
+	}
+	if cur, _ := h.e.hp("Bryn"); cur != 1 {
+		t.Errorf("Bryn has %d HP after running, want 1", cur)
+	}
+	for _, n := range h.enemies() {
+		if !n.active {
+			t.Errorf("%s is gone after the party ran", n.Name)
+		}
+	}
+	for k := 0; k < 60; k++ {
+		h.tick(input.Frame{})
+		if h.top() != Scene(h.e) {
+			t.Fatal("attacked again at once")
+		}
+	}
+	// The lake horror doesn't let go.
+	var boss *NPC
+	for _, n := range h.e.npcs {
+		if n.enemy == "lake_horror" {
+			boss = n
+		}
+	}
+	at, _ := h.standNear(boss.Pos, 3)
+	h.e.party.PlaceAll(at, world.Down)
+	bb := newBattle(h.e, boss)
+	h.stack.scenes = append(h.stack.scenes, bb)
+	bb.flee(&h.stack.ctx)
+	if h.top() != Scene(bb) {
+		t.Fatal("ran from the lake horror")
+	}
+}

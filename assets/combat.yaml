@@ -15,6 +15,16 @@ abilities:
   shove:  {name: Shove, ap: 1, range: [1, 1], push: 1, damage: [2, 2]}
   thrust: {name: Thrust, ap: 2, range: [1, 2], sight: true, damage: [3, 4]}
   throw:  {name: Throw, ap: 2, range: [2, 4], sight: true, damage: [2, 3]}
+  # Learned as the party grows (see learn below).
+  cleave: {name: Cleave, ap: 3, range: [1, 1], damage: [3, 4], area: 1}
+  rally:  {name: Rally, ap: 3, range: [0, 0], ally: true, heal: [2, 3], area: 2}
+  volley: {name: Volley, ap: 3, range: [2, 6], sight: true, damage: [2, 3], area: 1}
+  pin:    {name: Pinning shot, ap: 3, range: [2, 5], sight: true, damage: [2, 3], stun: true}
+  mend:   {name: Mend, ap: 3, range: [0, 1], ally: true, heal: [3, 5]}
+  lunge:  {name: Lunge, ap: 3, range: [1, 3], sight: true, damage: [4, 6]}
+  bash:   {name: Shield bash, ap: 3, range: [1, 1], damage: [2, 3], stun: true}
+  flash:    {name: Lantern flash, ap: 2, range: [1, 2], sight: true, damage: [0, 0], stun: true}
+  rockfall: {name: Rockfall, ap: 3, range: [2, 4], sight: true, damage: [3, 5], area: 1}
   # The Greyfell Deep's creatures.
   bite:   {name: Bite, ap: 2, range: [1, 1], damage: [2, 4]}
   gnaw:   {name: Filthy bite, ap: 2, range: [1, 1], damage: [3, 4], poison: 3}
@@ -27,17 +37,20 @@ abilities:
 # hp: health; move: tiles per turn; ap: action points per turn; init:
 # initiative (higher goes first). Party members: growth: what each level
 # past the first adds (hp; power, a point of damage on every hit, comes
-# every second level by itself). Enemies: xp and coins: what beating one is
+# every second level by itself); learn: abilities learned at a level. Enemies: xp and coins: what beating one is
 # worth (every member gets the whole XP of a fight won).
 #
 # The party has a role each: Ari holds the line (strike, shove, throw),
 # Bryn shoots from afar, Cato reaches over a friend with a spear (thrust),
 # Dagny is the sturdiest and throws when she can't get close.
 combatants:
-  Ari:   {hp: 14, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}}
-  Bryn:  {hp: 10, move: 5, ap: 3, init: 7, abilities: [shot, shove], growth: {hp: 1}}
-  Cato:  {hp: 12, move: 5, ap: 3, init: 5, abilities: [thrust, shove], growth: {hp: 2}}
-  Dagny: {hp: 16, move: 4, ap: 3, init: 3, abilities: [strike, throw, shove], growth: {hp: 3}}
+  Ari:   {hp: 14, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}, learn: {3: [cleave], 6: [rally]}}
+  Bryn:  {hp: 10, move: 5, ap: 3, init: 7, abilities: [shot, shove], growth: {hp: 1}, learn: {3: [volley], 6: [pin]}}
+  Cato:  {hp: 12, move: 5, ap: 3, init: 5, abilities: [thrust, shove], growth: {hp: 2}, learn: {3: [mend], 6: [lunge]}}
+  # Wil, Tobin's nephew from Greyfell, joins once the Deep is safe: a
+  # miner, quick with a lamp and a loose rock.
+  Wil:   {hp: 13, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}, learn: {3: [flash], 6: [rockfall]}}
+  Dagny: {hp: 16, move: 4, ap: 3, init: 3, abilities: [strike, throw, shove], growth: {hp: 3}, learn: {3: [bash], 6: [cleave]}}
   slime: {hp: 8, move: 3, ap: 2, init: 2, abilities: [strike], xp: 3, coins: 1}
   wisp:  {hp: 6, move: 4, ap: 2, init: 8, abilities: [shot], xp: 4, coins: 2}
   bandit:        {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike, shove], xp: 6, coins: 4}
@@ -56,7 +69,7 @@ combatants:
   dread_bat:   {hp: 30, move: 6, ap: 3, init: 9, abilities: [bite, spit], xp: 25, coins: 15, drops: [batwing_cloak], boss: true}
   broodmother: {hp: 50, move: 4, ap: 3, init: 6, guard: 1, abilities: [fang, web], xp: 45, coins: 30, drops: [silk_vest], boss: true}
   ogre:        {hp: 80, move: 3, ap: 3, init: 4, guard: 2, abilities: [claw, sweep], xp: 80, coins: 60, drops: [ogre_hide], boss: true}
-  lake_horror: {hp: 75, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
+  lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 
 default: {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike, shove]}

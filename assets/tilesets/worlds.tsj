@@ -5,11 +5,11 @@
  "name": "worlds",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 176,
+ "tilecount": 256,
  "columns": 16,
  "image": "../tiles/worlds.png",
  "imagewidth": 256,
- "imageheight": 176,
+ "imageheight": 256,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -1810,6 +1810,186 @@
      "name": "name",
      "type": "string",
      "value": "ballast"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 176,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "campfire"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 2.5
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 176,
+     "duration": 160
+    },
+    {
+     "tileid": 177,
+     "duration": 160
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "rubble"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "column"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cave water"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "deep"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 180,
+     "duration": 700
+    },
+    {
+     "tileid": 181,
+     "duration": 700
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "deep"
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tent"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "dread bat"
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "broodmother"
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ogre"
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "crag"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cave_mouth"
     },
     {
      "name": "solid",

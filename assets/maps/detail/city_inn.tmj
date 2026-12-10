@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 5,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "generated",
@@ -479,6 +479,24 @@
        "name": "facing",
        "type": "string",
        "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "name": "guest",
+     "type": "spawn",
+     "x": 144,
+     "y": 96,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
       }
      ]
     }

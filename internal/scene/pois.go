@@ -166,6 +166,9 @@ func (e *Explore) addFarmer(p *infra.POILayout) {
 		if q.Kind == infra.POIRuin {
 			warn = "Keep clear of the old ruin " + e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y) + " of here. Things move in it at night."
 		}
+		if q.Kind == infra.POICave && len(q.Marks) > 0 && warn == "Quiet round here, mostly. Long may it last." {
+			warn = "There's a cave in the crags " + e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y) + " of here. Something lives in it, and there's talk of a chest at the back."
+		}
 	}
 	gift := "farm." + key
 	e.dialogs[id] = &dialog.Dialog{ID: id, Start: "main", Nodes: map[string]*dialog.Node{

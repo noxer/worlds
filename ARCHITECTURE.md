@@ -1386,6 +1386,36 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       three jobs a board a day.
 
    Step 13 is done. Decisions: `docs/decisions/step-13.md`.
+14. **Done.** A playthrough: the game played in the browser as a player
+   would, and `TestPlaythrough`, the whole story played by the rules; fixes
+   for what turned up (`docs/decisions/step-14.md`).
+15. The party and the story.
+   0. **done:** abilities learned at levels 3 and 6 (`learn:`), and
+      abilities used on one's own side (`ally`, `heal`): Cleave, Rally,
+      Volley, Pinning shot, Mend, Lunge, Shield bash;
+   1. **done:** a recruit: Wil, Tobin's nephew, joins once the Deep is safe
+      (the dialog action `join <name>`, `scene/recruits.go`), at the
+      party's level; his quest: his father's pick by the cave's lake;
+   2. **done:** a story thread: Tobin points to Ysolde (a "visitor" in
+      Marbridge's inn), who names the pearl a tide-pearl and points to the
+      drowned archive under Draymoor, a city 48 km south-east (the next
+      chapter); Hilde gets her copper.
+
+   Step 15 is done. Decisions: `docs/decisions/step-15.md`.
+16. **Done.** Polish: Run in fights (not from a boss), the sound setting
+   kept (`save.SettingsSlot`), jobs given up from the journal, abilities on
+   the Gear page; the worlds sheet grown to 256 tiles (the dungeon sheet's
+   firstgid in the interiors and the mine is now 257) with a campfire
+   (animated, a light), a tent, rubble, a broken column, the cave's dark
+   water (animated, deep) and the three bounty beasts. POI marks name
+   worlds tiles (`deco: -3`). Decisions: `docs/decisions/step-16.md`.
+17. **Done.** Generated caves: a fourth kind of point of interest, a cave
+   mouth in a crag (one in ten); behind it a cave grown for it
+   (`gen.Cave`: cellular automaton, joined to the entrance, pools and
+   fallen rock that never cut a way off), carved into its own instance of
+   the template `wild_cave` (`World.Carve`); three wild groups and a chest
+   at the far end, by distance from the start (`scene/caves.go`).
+   Decisions: `docs/decisions/step-17.md`.
 
 ## Asset delivery
 

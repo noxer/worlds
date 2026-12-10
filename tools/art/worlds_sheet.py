@@ -51,7 +51,7 @@ from PIL import Image, ImageDraw
 battle, out, tsj = sys.argv[1], sys.argv[2], sys.argv[3]
 src = Image.open(battle).convert("RGBA")
 def tile(i): return src.crop((i%18*16, i//18*16, i%18*16+16, i//18*16+16))
-sheet = Image.new("RGBA", (16*16, 16*11), (0, 0, 0, 0))
+sheet = Image.new("RGBA", (16*16, 16*16), (0, 0, 0, 0))
 INK = (43, 29, 35, 255)
 def bike(ox, frame, accent, deck=False):
     d = ImageDraw.Draw(sheet)
@@ -742,6 +742,118 @@ sheet.alpha_composite(cs.crop((0, 0, 16, 16)), at_tile(173))    # 173 cart back 
 cn = ce.rotate(90, expand=True)
 sheet.alpha_composite(cn.crop((0, 0, 16, 16)), at_tile(174))    # 174 cart front n
 sheet.alpha_composite(cn.crop((0, 16, 16, 32)), at_tile(175))   # 175 cart back n
+
+# --- the country: camps, ruins, the cave's lake, beasts -------------------------
+EMBER, FLAME, FLAME_HI, ASH = (196, 72, 40, 255), (240, 136, 40, 255), (255, 216, 96, 255), (90, 84, 80, 255)
+STONE, STONE_HI, STONE_SH = (150, 150, 162, 255), (190, 190, 200, 255), (104, 104, 118, 255)
+def campfire(frame):
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for a, b in (((2, 11), (13, 14)), ((3, 14), (12, 11))):   # two crossed logs
+        d.line((a, b), fill=INK, width=3)
+        d.line((a, b), fill=WOOD, width=1)
+    for x, y in ((1, 12), (14, 12), (4, 15), (11, 15)):     # stones round it
+        d.rectangle((x - 1, y - 1, x, y), fill=STONE_SH)
+    sway = (0, 1)[frame]
+    d.polygon(((5, 12), (8 + sway, 2 + frame), (11, 12)), fill=EMBER)   # the flames
+    d.polygon(((6, 12), (8 - sway, 5), (10, 12)), fill=FLAME)
+    d.polygon(((7, 12), (8 + sway, 8), (9, 12)), fill=FLAME_HI)
+    return t
+def rubble():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for x0, y0, x1, y1 in ((1, 8, 7, 14), (6, 5, 13, 12), (9, 10, 15, 15), (3, 3, 8, 8)):
+        d.rectangle((x0, y0, x1, y1), fill=INK)
+        d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=STONE)
+        d.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=STONE_HI)
+    return t
+def column():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rectangle((3, 12, 12, 15), fill=INK)                 # the base
+    d.rectangle((4, 13, 11, 14), fill=STONE_SH)
+    d.polygon(((5, 12), (5, 3), (7, 1), (9, 4), (11, 2), (11, 12)), fill=INK)   # broken shaft
+    d.polygon(((6, 12), (6, 4), (7, 3), (9, 5), (10, 4), (10, 12)), fill=STONE)
+    d.line((7, 5, 7, 11), fill=STONE_HI)
+    return t
+def cave_water(frame):
+    t = Image.new("RGBA", (16, 16), (24, 42, 68, 255))
+    d = ImageDraw.Draw(t)
+    for x, y in ((2, 4), (9, 10), (12, 3), (5, 13)):
+        x = (x + frame) % 15
+        d.line((x, y, x + 2, y), fill=(52, 82, 118, 255))
+    return t
+def tent():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.polygon(((1, 14), (8, 2), (15, 14)), fill=INK)
+    d.polygon(((2, 13), (8, 4), (14, 13)), fill=CANVAS)
+    d.polygon(((8, 4), (14, 13), (8, 13)), fill=CANVAS_SH)
+    d.polygon(((6, 13), (8, 8), (10, 13)), fill=(60, 48, 40, 255))   # the flap, open
+    d.line((8, 1, 8, 3), fill=INK)                                    # the pole's tip
+    return t
+def dread_bat():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.polygon(((0, 6), (5, 4), (7, 7), (9, 7), (11, 4), (15, 6), (13, 11), (10, 9), (8, 12), (6, 9), (3, 11)), fill=INK)
+    d.polygon(((1, 7), (5, 5), (7, 8), (9, 8), (11, 5), (14, 7), (12, 10), (10, 8), (8, 11), (6, 8), (4, 10)), fill=(84, 52, 96, 255))
+    d.point((7, 8), fill=(255, 80, 60, 255))                          # red eyes
+    d.point((9, 8), fill=(255, 80, 60, 255))
+    return t
+def broodmother():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for k, (x, y) in enumerate(((1, 4), (0, 9), (2, 14), (15, 4), (16, 9), (14, 14))):   # legs
+        d.line((8, 9, x, y), fill=INK, width=2)
+    d.ellipse((3, 5, 13, 15), fill=INK)                               # the body
+    d.ellipse((4, 6, 12, 14), fill=(72, 60, 52, 255))
+    d.ellipse((5, 1, 11, 7), fill=INK)                                # the head
+    d.ellipse((6, 2, 10, 6), fill=(96, 80, 70, 255))
+    d.line((6, 10, 10, 10), fill=(200, 40, 40, 255))                  # the mark on its back
+    d.line((8, 8, 8, 12), fill=(200, 40, 40, 255))
+    for x in (7, 9):
+        d.point((x, 4), fill=(255, 220, 90, 255))
+    return t
+def ogre():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((2, 5, 13, 15), radius=3, fill=INK)          # the bulk
+    d.rounded_rectangle((3, 6, 12, 14), radius=2, fill=(122, 140, 70, 255))
+    d.rectangle((4, 11, 11, 14), fill=(120, 84, 52, 255))            # hide kilt
+    d.rounded_rectangle((4, 0, 11, 7), radius=2, fill=INK)           # the head
+    d.rounded_rectangle((5, 1, 10, 6), radius=2, fill=(140, 160, 84, 255))
+    d.point((6, 3), fill=INK)
+    d.point((9, 3), fill=INK)
+    d.line((6, 5, 9, 5), fill=INK)
+    d.point((6, 6), fill=(240, 236, 220, 255))                       # tusks
+    d.point((9, 6), fill=(240, 236, 220, 255))
+    d.rectangle((13, 4, 15, 13), fill=INK)                           # the club
+    d.rectangle((14, 5, 14, 12), fill=WOOD)
+    return t
+ROCK, ROCK_HI, ROCK_SH = (128, 120, 112, 255), (164, 156, 144, 255), (92, 86, 80, 255)
+def crag():
+    """A rocky outcrop, filling its tile but for rounded corners."""
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((0, 1, 15, 15), radius=4, fill=INK)
+    d.rounded_rectangle((1, 2, 14, 14), radius=3, fill=ROCK)
+    d.line((3, 4, 8, 3), fill=ROCK_HI)
+    d.line((9, 7, 13, 6), fill=ROCK_HI)
+    d.line((2, 10, 6, 9), fill=ROCK_HI)
+    d.line((4, 12, 9, 13), fill=ROCK_SH)
+    d.line((10, 10, 12, 12), fill=ROCK_SH)
+    return t
+def cave_mouth():
+    t = crag()
+    d = ImageDraw.Draw(t)
+    d.pieslice((3, 4, 12, 20), 180, 360, fill=INK)      # the dark arch
+    d.rectangle((3, 12, 12, 15), fill=INK)
+    d.pieslice((4, 5, 11, 19), 180, 360, fill=(14, 12, 18, 255))
+    d.rectangle((4, 12, 11, 15), fill=(14, 12, 18, 255))
+    return t
+for k, img in enumerate((campfire(0), campfire(1), rubble(), column(), cave_water(0), cave_water(1), tent(),
+                         dread_bat(), broodmother(), ogre(), crag(), cave_mouth())):
+    sheet.alpha_composite(img, at_tile(176 + k))
 sheet.save(out)
 
 def prop(name, typ, value):
@@ -785,9 +897,22 @@ for k, name in enumerate(["lever off", "lever on", "plate", "plate down", "block
     tiles.append({"id": 162 + k, "properties": [prop("name", "string", name)]})
 tiles += [{"id": 64 + m, "properties": [prop("name", "string", f"fence {m}"), prop("solid", "bool", True)]} for m in range(16)]
 tiles.append({"id": 80, "properties": [prop("name", "string", "ballast"), prop("solid", "bool", True)]})  # no walking on the line in towns
+tiles.append({"id": 176, "properties": [prop("name", "string", "campfire"), prop("solid", "bool", True), prop("light", "float", 2.5)],
+              "animation": [{"tileid": 176, "duration": 160}, {"tileid": 177, "duration": 160}]})
+tiles.append({"id": 177, "properties": [prop("solid", "bool", True)]})
+tiles.append({"id": 178, "properties": [prop("name", "string", "rubble"), prop("solid", "bool", True)]})
+tiles.append({"id": 179, "properties": [prop("name", "string", "column"), prop("solid", "bool", True)]})
+tiles.append({"id": 180, "properties": [prop("name", "string", "cave water"), prop("terrain", "string", "deep")],
+              "animation": [{"tileid": 180, "duration": 700}, {"tileid": 181, "duration": 700}]})
+tiles.append({"id": 181, "properties": [prop("terrain", "string", "deep")]})
+tiles.append({"id": 182, "properties": [prop("name", "string", "tent"), prop("solid", "bool", True)]})
+for k, name in enumerate(("dread bat", "broodmother", "ogre")):
+    tiles.append({"id": 183 + k, "properties": [prop("name", "string", name)]})
+tiles.append({"id": 186, "properties": [prop("name", "string", "crag"), prop("solid", "bool", True)]})
+tiles.append({"id": 187, "properties": [prop("name", "string", "cave_mouth"), prop("solid", "bool", True)]})
 ts = {"type": "tileset", "version": "1.10", "tiledversion": "1.11.0", "name": "worlds",
-      "tilewidth": 16, "tileheight": 16, "tilecount": 176, "columns": 16,
-      "image": "../tiles/worlds.png", "imagewidth": 256, "imageheight": 176,
+      "tilewidth": 16, "tileheight": 16, "tilecount": 256, "columns": 16,
+      "image": "../tiles/worlds.png", "imagewidth": 256, "imageheight": 256,
       "margin": 0, "spacing": 0, "tiles": tiles}
 with open(tsj, "w") as f:
     f.write(json.dumps(ts, indent=1) + "\n")

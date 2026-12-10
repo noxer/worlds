@@ -193,7 +193,8 @@ func itoa(i int) string {
 
 // debugTravel jumps (through the usual fade) to the plaza of the nearest
 // generated village, then town, then city, then the end of the nearest
-// ferry pier, the nearest bus stop, the nearest airport, then back home:
+// ferry pier, the nearest bus stop, the nearest airport, the nearest cave
+// mouth, then back home:
 // a quick way to
 // look at places that are hours apart on foot.
 func (e *Explore) debugTravel() {
@@ -256,6 +257,21 @@ func (e *Explore) debugTravel() {
 		if a, ok := e.airportNear(from); ok {
 			b := a.Board()
 			dest, facing, found = world.Pos{Map: world.Main, X: b.X, Y: b.Y + 1}, world.Up, true
+		}
+	}
+	if !found && e.travel == len(tiers)+3 {
+		// Then the nearest cave mouth, in front of it.
+		e.travel++
+		best := int64(-1)
+		for _, p := range e.infra.POIsIn(from.X-6000, from.Y-6000, 12000, 12000) {
+			if p.Kind != infra.POICave || len(p.Marks) == 0 {
+				continue
+			}
+			dx, dy, _ := e.w.Delta(from, world.Pos{Map: world.Main, X: p.S.X, Y: p.S.Y})
+			if d := dx*dx + dy*dy; best < 0 || d < best {
+				best = d
+				dest, facing, found = world.Pos{Map: world.Main, X: p.S.X, Y: p.S.Y + 1}, world.Up, true
+			}
 		}
 	}
 	if !found {

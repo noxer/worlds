@@ -65,6 +65,8 @@ type patch struct {
 type template struct {
 	src    *sourceMap
 	chunks map[[2]int64]*Chunk
+	carved map[uint64]map[[2]int64]*Chunk // instances with tiles of their own (see Carve)
+	order  []uint64                       // carved instances, oldest first
 }
 
 type warpKey struct {
@@ -194,6 +196,9 @@ func (w *World) chunk(p Pos) (c *Chunk, lx, ly int) {
 		t := w.templates[p.Map.Template]
 		if t == nil {
 			return nil, 0, 0
+		}
+		if cs := t.carved[p.Map.Instance]; cs != nil && p.Map.Instance != 0 {
+			return cs[key], lx, ly
 		}
 		return t.chunks[key], lx, ly
 	}

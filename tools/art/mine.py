@@ -19,10 +19,11 @@ count along the plan (lever_1, lever_2, ...)."""
 import json, os, random, sys
 
 outdir = sys.argv[1]
-WORLDS, DUNGEON, WATER = 1, 177, 321   # worlds has 176 tiles; tinydungeon 132
+WORLDS, DUNGEON, WATER = 1, 257, 401   # worlds has 256 tiles; tinydungeon 132
 ROCK, FACE, RUBBLE, FLOOR, FLOOR2, STONES = 0, 12, 24, 48, 49, 42
 TUNNEL = 168          # worlds "door open": a dark opening
 DEEP = 92             # water.tsj "deep"
+CAVE_WATER = 180      # worlds "cave water": dark, slow, animated
 LEVER, PLATE, BLOCK, DOOR = 162, 164, 166, 167
 N, E, S, Wd = 1, 2, 4, 8
 SPRITES = {"b": 120, "s": 122, "t": 124, "M": 123}
@@ -56,7 +57,7 @@ def build(name, plan, title, warps, wiring, locks=None, chests=None, facing="dow
             elif c == "=":
                 g = DUNGEON + FACE
             elif c == "~":
-                g = WATER + DEEP
+                g = WORLDS + CAVE_WATER
             elif c == "%":
                 d = DUNGEON + RUBBLE
             elif c == ":":
@@ -194,8 +195,9 @@ build("cave", [
     "####....~~~~~~~~~~~~~......###",
     "#####.....~~~~~~~~~~....:..###",
     "######.s........M.........####",
-    "########.......:C.......######",
+    "########C......:C.......######",
     "##############################",
 ], "The Drowned Hollow",
     warps=[("mine_2", "breach")], wiring={},
-    chests={"chest_1": ("miners_lamp", "A miner's pack, dropped in a hurry. A brass lamp inside, still with oil in it.")})
+    chests={"chest_1": ("fathers_pick", "Half under the stones by the water: a miner's pick, the name BRANN burnt into the haft."),
+            "chest_2": ("miners_lamp", "A miner's pack, dropped in a hurry. A brass lamp inside, still with oil in it.")})

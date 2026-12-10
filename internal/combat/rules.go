@@ -28,6 +28,10 @@ type Ability struct {
 	// Area: the hit also lands on the target's side within that many
 	// steps of the target (each rolls its own damage).
 	Area int `yaml:"area"`
+	// Ally: it is used on the user's own side (range 0: on oneself), and
+	// Heal is what it gives back (least and most).
+	Ally bool   `yaml:"ally"`
+	Heal [2]int `yaml:"heal"`
 }
 
 // Stats are a combatant's numbers.
@@ -50,6 +54,8 @@ type Stats struct {
 	Growth struct {
 		HP int `yaml:"hp"`
 	} `yaml:"growth"`
+	// Learn: the abilities a party member learns at a level.
+	Learn map[int][]AbilityID `yaml:"learn"`
 }
 
 // XPFor returns the experience a level takes in all: none for level 1,
@@ -76,6 +82,10 @@ func (r *Rules) AtLevel(c Combatant, level int) Combatant {
 	c.MaxHP += (level - 1) * s.Growth.HP
 	c.HP = c.MaxHP
 	c.Power += level / 2
+	c.Abilities = append([]AbilityID(nil), c.Abilities...)
+	for l := 2; l <= level; l++ {
+		c.Abilities = append(c.Abilities, s.Learn[l]...)
+	}
 	return c
 }
 
@@ -99,12 +109,14 @@ func LoadRules(data []byte) (*Rules, error) {
 			return nil, fmt.Errorf("combat rules: ability %q has no name", id)
 		case a.AP < 1:
 			return nil, fmt.Errorf("combat rules: ability %q costs %d action points", id, a.AP)
-		case a.Range[0] < 1 || a.Range[1] < a.Range[0]:
+		case a.Range[0] < 0 || (a.Range[0] < 1 && !a.Ally) || a.Range[1] < a.Range[0]:
 			return nil, fmt.Errorf("combat rules: ability %q has range %v", id, a.Range)
 		case a.Damage[0] < 0 || a.Damage[1] < a.Damage[0]:
 			return nil, fmt.Errorf("combat rules: ability %q has damage %v", id, a.Damage)
 		case a.Poison < 0 || a.Area < 0:
 			return nil, fmt.Errorf("combat rules: ability %q has poison %d, area %d", id, a.Poison, a.Area)
+		case a.Heal[0] < 0 || a.Heal[1] < a.Heal[0] || (a.Ally && a.Heal[1] == 0):
+			return nil, fmt.Errorf("combat rules: ability %q has heal %v", id, a.Heal)
 		}
 	}
 	check := func(name string, s Stats) error {
@@ -114,7 +126,11 @@ func LoadRules(data []byte) (*Rules, error) {
 		if s.HP < 1 || s.Move < 0 || s.AP < 1 {
 			return fmt.Errorf("combat rules: %s has hp %d, move %d, ap %d", name, s.HP, s.Move, s.AP)
 		}
-		for _, id := range s.Abilities {
+		ids := append([]AbilityID(nil), s.Abilities...)
+		for _, l := range s.Learn {
+			ids = append(ids, l...)
+		}
+		for _, id := range ids {
 			if _, ok := r.Abilities[id]; !ok {
 				return fmt.Errorf("combat rules: %s has unknown ability %q", name, id)
 			}
