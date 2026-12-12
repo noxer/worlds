@@ -1416,7 +1416,8 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    the template `wild_cave` (`World.Carve`); three wild groups and a chest
    at the far end, by distance from the start (`scene/caves.go`).
    Decisions: `docs/decisions/step-17.md`.
-18. Draymoor: the drowned archive (the pale pearl's chapter).
+18. **Done.** Draymoor: the drowned archive (the pale pearl's chapter).
+   Decisions: `docs/decisions/step-18.md`.
    0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
       pieces; at high water a basin's walkways are deep and its pits
       shallow (swum across), at low water the walkways are dry (crates,
