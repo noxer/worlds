@@ -65,8 +65,7 @@ lakeshell_mail:
   price: 80
 pale_pearl:
   name: Pale pearl
-  text: From the lake horror's maw, big as a thumb and faintly glowing. A jeweller would pay well.
-  price: 60
+  text: From the lake horror's maw, big as a thumb and faintly glowing. Too strange a thing to sell.
 batwing_cloak:
   name: Batwing cloak
   text: Stitched from the wings of a dread bat. Lighter than it looks, and it turns a blade. Anyone can wear it.
@@ -101,6 +100,22 @@ mine_key:
 deep_key:
   name: Shaft gate key
   text: Rusted, but it turns. It opens the iron gate before the shaft to the lower level.
+archive_key:
+  name: Archive key
+  text: Maren's key to the old archive of Draymoor, long as a hand, green with age.
+vault_key:
+  name: Vault key
+  text: A heavy key stamped with a wave. It opens the way down to the archive's vault.
+tidesteel_blade:
+  name: Tidesteel blade
+  text: An archivist's sword, forged of a steel that never rusts. Anyone can wield it.
+  equip: {slot: weapon, power: 3}
+  price: 120
+warden_scale:
+  name: Warden's scale mail
+  text: Scales from the warden of the deep, blue-black and cold to the touch. Anyone can wear it.
+  equip: {slot: armour, guard: 2, hp: 10}
+  price: 140
 miners_lamp:
   name: Miner's lamp
   text: A brass lamp from a miner's pack, left in the Drowned Hollow. Someone will want it back.

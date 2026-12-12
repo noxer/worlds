@@ -52,13 +52,15 @@ const (
 type Building struct {
 	Prefab int    // index into Config.Prefabs
 	X, Y   int64  // top-left tile, normalised
-	Role   string // a village's "inn" or "shop" (houses); "" for a home
+	Role   string // a village's or city's "inn" or "shop", a city's "archive"; "" for a home
 }
 
-// Roles of houses in a village: the two nearest the square.
+// Roles of houses in a village (the two nearest the square) and of
+// buildings in a city (the three nearest its centre).
 const (
-	RoleInn  = "inn"
-	RoleShop = "shop"
+	RoleInn     = "inn"
+	RoleShop    = "shop"
+	RoleArchive = "archive" // cities only: the old archive
 )
 
 // Site is a village's layout.

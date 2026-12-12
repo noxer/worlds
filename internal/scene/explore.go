@@ -105,7 +105,11 @@ type Explore struct {
 	hasInnBack    bool
 	wildBeaten    map[string]int64   // wild groups beaten, by cell: when (see wild.go)
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
-	cave          *gen.CavePlan      // the plan of the cave last in (see caves.go)
+	basins        map[string]*basin  // water levels (see basins.go)
+	ward          world.Object       // the sea-ward (see archive.go)
+	hasWard       bool
+	sluices       []*sluice
+	cave          *gen.CavePlan // the plan of the cave last in (see caves.go)
 	caveRef       world.MapRef
 	jobs          []job           // jobs in hand (see jobs.go)
 	jobsDone      map[string]bool // jobs finished, by id, lately
@@ -184,6 +188,12 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 	}
 	var cartStops []world.Pos
 	for _, o := range e.w.Objects() {
+		if ok, err := e.addWater(o); ok {
+			if err != nil {
+				return nil, err
+			}
+			continue
+		}
 		if ok, err := e.addPiece(o); ok {
 			if err != nil {
 				return nil, err
@@ -216,6 +226,8 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 				}
 			}
 			e.npcs = append(e.npcs, n)
+		case "ward":
+			e.ward, e.hasWard = o, true
 		case "sign":
 			e.signs[o.Pos] = o.Props.String("dialog")
 		case "cart_stop":
@@ -244,6 +256,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		}
 	}
 	if err := e.addCartStops(cartStops); err != nil {
+		return nil, err
+	}
+	if err := e.wireWater(); err != nil {
 		return nil, err
 	}
 	if err := e.wirePuzzles(); err != nil {
@@ -639,7 +654,7 @@ func (e *Explore) canArrive(p world.Pos) bool {
 func (e *Explore) tryGoTo(target world.Pos) bool {
 	leader := e.party.Leader()
 	_, isSign := e.signs[target]
-	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil {
+	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) {
 		isSign = true // tapping a lever or a pickup walks up to it and uses it
 	}
 	if _, ok := e.w.Bump(target); ok {
@@ -735,6 +750,14 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 	}
 	if l := e.pieceAt(p, pzLock); l != nil {
 		e.tryLock(l)
+		return
+	}
+	if s := e.sluiceAt(p); s != nil {
+		e.turnSluice(s)
+		return
+	}
+	if e.isWard(p) {
+		e.touchWard()
 		return
 	}
 	if pk := e.pickupAt(p); pk != nil {

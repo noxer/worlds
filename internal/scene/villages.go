@@ -54,6 +54,7 @@ type visitor struct {
 // visitors are the story's people in generated places.
 var visitors = []visitor{
 	{place: "Marbridge", name: "ysolde", dialog: "ysolde", sprite: 84},
+	{place: "Draymoor", name: "maren", dialog: "maren", sprite: 100},
 }
 
 // villageAt returns the generated village, town or city tile p is in.
@@ -118,6 +119,8 @@ func (e *Explore) villageBump(p world.Pos) bool {
 		e.say("A notice board. Press to read it.")
 	case "cave_mouth":
 		e.enterCave(p)
+	case "town_archive":
+		e.enterArchive(p)
 	default:
 		return false
 	}
@@ -158,7 +161,7 @@ func (e *Explore) leaveVillage() {
 
 // isWayBack reports whether p is the way out of a generated interior.
 func (e *Explore) isWayBack(p world.Pos) bool {
-	return p.Map.Instance != 0 && e.waysBack[world.Pos{Map: world.Detail(p.Map.Template), X: p.X, Y: p.Y}]
+	return e.waysBack[world.Pos{Map: world.Detail(p.Map.Template), X: p.X, Y: p.Y}]
 }
 
 // updateKeepers puts the keeper into the generated interior the party is

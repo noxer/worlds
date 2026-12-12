@@ -33,6 +33,14 @@ abilities:
   claw:   {name: Claw, ap: 2, range: [1, 1], damage: [6, 8]}
   sweep:  {name: Tail sweep, ap: 3, range: [1, 1], damage: [4, 6], area: 1}
   spit:   {name: Lake spit, ap: 2, range: [2, 5], sight: true, damage: [3, 4], stun: true}
+  # The drowned archive's deep things.
+  pinch:  {name: Pinch, ap: 2, range: [1, 1], damage: [4, 6]}
+  lash:   {name: Lash, ap: 2, range: [1, 2], sight: true, damage: [3, 5]}
+  chill:  {name: Drowned touch, ap: 2, range: [1, 1], damage: [3, 5], poison: 2}
+  ink:    {name: Ink cloud, ap: 3, range: [2, 4], sight: true, damage: [1, 2], stun: true, area: 1}
+  crush:  {name: Crush, ap: 2, range: [1, 1], damage: [7, 9]}
+  tide:   {name: Tide, ap: 3, range: [1, 3], sight: true, damage: [4, 6], area: 1}
+  undertow: {name: Undertow, ap: 2, range: [2, 4], sight: true, damage: [3, 4], push: 2}
 
 # hp: health; move: tiles per turn; ap: action points per turn; init:
 # initiative (higher goes first). Party members: growth: what each level
@@ -69,6 +77,14 @@ combatants:
   dread_bat:   {hp: 30, move: 6, ap: 3, init: 9, abilities: [bite, spit], xp: 25, coins: 15, drops: [batwing_cloak], boss: true}
   broodmother: {hp: 50, move: 4, ap: 3, init: 6, guard: 1, abilities: [fang, web], xp: 45, coins: 30, drops: [silk_vest], boss: true}
   ogre:        {hp: 80, move: 3, ap: 3, init: 4, guard: 2, abilities: [claw, sweep], xp: 80, coins: 60, drops: [ogre_hide], boss: true}
+  # The drowned archive under Draymoor: silt crabs (hard shells), brine
+  # eels (quick, reach over a friend), drowned clerks (a cold touch, and
+  # ink that blinds), and the warden of the deep on the broken sea-ward.
+  silt_crab:     {hp: 22, move: 3, ap: 3, init: 4, guard: 2, abilities: [pinch, shove], xp: 14, coins: 4}
+  brine_eel:     {hp: 16, move: 5, ap: 3, init: 8, abilities: [lash], xp: 12, coins: 3}
+  drowned_clerk: {hp: 18, move: 4, ap: 3, init: 5, abilities: [chill, ink], xp: 14, coins: 6}
+  warden:        {hp: 170, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [crush, tide, undertow], xp: 150, coins: 90,
+                  drops: [warden_scale]}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 

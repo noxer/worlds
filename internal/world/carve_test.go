@@ -48,3 +48,25 @@ func TestCarve(t *testing.T) {
 		t.Error("the default instance carved")
 	}
 }
+
+// TestSetTile: a detail map's tile changes while the game runs, with its
+// passability; the main map's don't.
+func TestSetTile(t *testing.T) {
+	w := worldtest.Load(t, spec())
+	floor := w.Tile(pos("hut", 1, 1), world.LayerGround)
+	wall := w.Tile(pos("hut", 0, 0), world.LayerGround)
+	v := w.Version()
+	w.SetTile(pos("hut", 1, 1), world.LayerGround, wall)
+	if !w.Solid(pos("hut", 1, 1)) || w.Version() == v {
+		t.Error("the tile didn't change")
+	}
+	w.SetTile(pos("hut", 1, 1), world.LayerGround, floor)
+	if w.Solid(pos("hut", 1, 1)) {
+		t.Error("the tile didn't change back")
+	}
+	before := w.Tile(pos("main", 62, 11), world.LayerGround)
+	w.SetTile(pos("main", 62, 11), world.LayerGround, wall)
+	if w.Tile(pos("main", 62, 11), world.LayerGround) != before {
+		t.Error("the main map changed")
+	}
+}

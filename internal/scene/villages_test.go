@@ -157,7 +157,7 @@ func TestTownInn(t *testing.T) {
 		}
 	}
 	door, ok := roles[infra.RoleInn]
-	if !ok || len(roles) != 2 {
+	if !ok || len(roles) != 3 {
 		t.Fatalf("roles %v", roles)
 	}
 	if id, _ := h.w.Bump(door); id != "town_inn" {

@@ -257,7 +257,8 @@ func (e *Explore) wedged(b *piece) bool {
 	}
 	floor := func(p world.Pos) bool {
 		// The block's own tile is solid only because of the block.
-		return (p == b.pos || !e.w.Solid(p)) && e.w.Terrain(p) == world.Land && e.w.WarpAt(p) == nil
+		// A flooded walkway will be floor again when let down.
+		return (p == b.pos || !e.w.Solid(p) && e.w.Terrain(p) == world.Land || e.isWalkway(p)) && e.w.WarpAt(p) == nil
 	}
 	seen := map[world.Pos]bool{b.pos: true}
 	queue := []world.Pos{b.pos}
@@ -295,6 +296,8 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 		e.say("The door is shut fast. There's no keyhole.")
 	case e.pieceAt(p, pzLock) != nil:
 		e.say("Locked. Press to try it.")
+	case e.sluiceAt(p) != nil:
+		e.say("A sluice wheel. Press to turn it.")
 	case e.pickupAt(p) != nil:
 		e.say("Press to take a look.")
 	default:
@@ -308,6 +311,18 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 func (e *Explore) puzzleDrawables(m world.MapRef, alpha float64) []drawable {
 	cx, cy := e.cameraAt(alpha)
 	var out []drawable
+	for _, s := range e.sluices {
+		if s.pos.Map != m {
+			continue
+		}
+		x, y := e.screenAt(m, float64(s.pos.X*tile), float64(s.pos.Y*tile), cx, cy)
+		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+			continue
+		}
+		if img, ok := e.vehicleTile(map[bool]string{false: "sluice", true: "sluice turned"}[s.basin.drained]); ok {
+			out = append(out, drawable{img: img, x: x, y: y})
+		}
+	}
 	for _, p := range e.puzzle.all {
 		if p.pos.Map != m {
 			continue

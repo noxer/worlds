@@ -22,3 +22,72 @@ ysolde:
       speaker: Ysolde
       lines:
         - Draymoor, south-east, past the sea. The trains run from the cities. Mind the drowned archive; it is drowned for a reason.
+
+# Maren, the last archivist of Draymoor, sits in its inn (a visitor, see
+# scene/villages.go). She has the archive's key, and gives it to those who
+# come about the pearl.
+maren:
+  start: main
+  starts:
+    - {if: [flag ward_mended, "!flag pearl_told"], node: mended}
+    - {if: [flag pearl_told], node: after}
+    - {if: [flag draymoor_archive], node: waiting}
+    - {if: [flag ysolde_seen], node: pearl}
+  nodes:
+    main:
+      speaker: Maren
+      lines:
+        - Maren. I kept the city's archive, before the sea came up into it. Forty years ago now. Nobody asks about it any more.
+    pearl:
+      speaker: Maren
+      lines:
+        - Ysolde sent you? Then you've a tide-pearl, or you'd not have come so far.
+        - "Under the archive is the sea-ward: a ring of old stone that keeps the deep things in the deep. Its heart was a tide-pearl. When the archive flooded, the ward cracked, and the pearl was lost."
+        - Since then they've been creeping inland, up every river and drain. Your lake was only the start of it.
+        - Put a pearl back in its heart and the ward may hold again. The water comes and goes down there; the old sluice wheels still turn, if you've the arms for them.
+        - Here. The key to the archive, the old building by the market. Mind the warden; it never left its post.
+      effects: [set draymoor_archive, give archive_key 1]
+    waiting:
+      speaker: Maren
+      lines:
+        - The archive is the old building by the market. Below the stacks, the reading rooms; below them, the vault and the ward. Turn the wheels, and mind the water.
+    mended:
+      speaker: Maren
+      lines:
+        - "I felt it. The whole city did, I think: like a held breath let go. The ward holds."
+        - Forty years I waited for someone to go down there. Thank you. The archive is yours to read, now, whenever you like.
+      effects: [set pearl_told]
+    after:
+      speaker: Maren
+      lines:
+        - The water in the stacks is going down, a finger a week. Come back in a year and we'll read the old books together.
+
+# The archive's notes, on lecterns.
+archive_note_stacks:
+  start: main
+  nodes:
+    main:
+      speaker: A water-stained notice
+      lines:
+        - "STACKS, LOWER FLOOR. In flood, the sluice wheel lets the water down. Turn it back before you cross the channel: the pits are too deep to climb, but not to swim."
+archive_note_reading:
+  start: main
+  nodes:
+    main:
+      speaker: A clerk's daybook
+      lines:
+        - "Third day of the flood. The vault key is in my strongbox in the east pool; I could not reach it before the water rose. If anyone reads this, the east wheel lets the pool down."
+archive_note_ward:
+  start: main
+  nodes:
+    main:
+      speaker: An open book
+      lines:
+        - "...and the ward was raised by the first archivists, its heart a tide-pearl, so that the deep things should keep to the deep. While the pearl sits in the ring, the sea forgets the land."
+archive_note_vault:
+  start: main
+  nodes:
+    main:
+      speaker: The last page of a ledger
+      lines:
+        - "The ward has cracked and the pearl is gone into the dark. The warden will not let us near. We are sealing the vault. Gods keep Draymoor."

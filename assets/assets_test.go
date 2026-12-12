@@ -1,6 +1,7 @@
 package assets_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/noxer/worlds/assets"
@@ -71,6 +72,9 @@ func TestReachability(t *testing.T) {
 	for _, id := range w.Templates() {
 		if w.TemplateProps(id).String("vehicle") != "" || w.TemplateProps(id).Bool("generated") {
 			continue // vehicle interiors are reached by boarding, generated villages' by their doors
+		}
+		if strings.HasPrefix(string(id), "archive_") {
+			continue // by Draymoor's archive door, and through its water (scene's TestArchive)
 		}
 		g := firstWalkable(t, w, world.Pos{Map: world.Detail(id)}, 64)
 		if inGreyfell[id] {

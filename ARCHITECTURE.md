@@ -1416,6 +1416,20 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    the template `wild_cave` (`World.Carve`); three wild groups and a chest
    at the far end, by distance from the start (`scene/caves.go`).
    Decisions: `docs/decisions/step-17.md`.
+18. Draymoor: the drowned archive (the pale pearl's chapter).
+   0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
+      pieces; at high water a basin's walkways are deep and its pits
+      shallow (swum across), at low water the walkways are dry (crates,
+      plates) and the pits solid; `World.SetTile` for the change;
+   1. Draymoor: every city has an archive (a third role, after the inn and
+      the shop); Draymoor's opens with the key of Maren, the last
+      archivist, a visitor in its inn;
+   2. the archive's art (walls, flagstones, shelves, water, wheels, the
+      sea-ward, the deep things) and three hand-made levels: the stacks,
+      the reading rooms, the vault (`tools/art/archive.py`);
+   3. the deep things (new enemies), the warden (the boss) on the broken
+      sea-ward, mended with the tide-pearl; the quest's end with Maren;
+      a tune of its own.
 
 ## Asset delivery
 
