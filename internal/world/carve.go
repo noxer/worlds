@@ -58,3 +58,27 @@ func (w *World) Carved(m MapRef) bool {
 	t := w.templates[m.Template]
 	return t != nil && m.Instance != 0 && t.carved[m.Instance] != nil
 }
+
+// SetTile changes a tile of a detail map while the game runs (a basin
+// flooding): of the instance's own tiles if it is carved, otherwise of
+// the template, and so of every instance not carved. Main-map tiles and
+// positions outside the map are left alone.
+func (w *World) SetTile(p Pos, layer int, tile Tile) {
+	p, ok := w.Normalize(p)
+	if !ok || p.Map.IsMain() {
+		return
+	}
+	c, lx, ly := w.chunk(p)
+	if c == nil {
+		return
+	}
+	i := ly*ChunkSize + lx
+	if c.layers[layer][i] == tile {
+		return
+	}
+	c.layers[layer][i] = tile
+	ts := w.tilesets
+	c.solid[i] = ts.Solid(c.layers[LayerGround][i]) || ts.Solid(c.layers[LayerDeco][i]) || c.blocked[i]
+	c.terrain[i] = ts.Terrain(c.layers[LayerGround][i])
+	w.version++
+}

@@ -854,6 +854,206 @@ def cave_mouth():
 for k, img in enumerate((campfire(0), campfire(1), rubble(), column(), cave_water(0), cave_water(1), tent(),
                          dread_bat(), broodmother(), ogre(), crag(), cave_mouth())):
     sheet.alpha_composite(img, at_tile(176 + k))
+
+# --- the drowned archive ----------------------------------------------------------
+SLATE, SLATE_HI, SLATE_SH = (70, 78, 96, 255), (98, 108, 128, 255), (48, 54, 70, 255)
+FLAG, FLAG_HI, FLAG_SH = (132, 140, 150, 255), (158, 166, 174, 255), (104, 110, 122, 255)
+SEA, SEA_HI, SEA_DEEP, SEA_DEEP_HI = (72, 150, 158, 255), (126, 196, 196, 255), (30, 74, 92, 255), (60, 112, 128, 255)
+def a_wall():
+    t = Image.new("RGBA", (16, 16), SLATE_SH)
+    d = ImageDraw.Draw(t)
+    for x, y in ((3, 4), (10, 2), (6, 11), (13, 9)):
+        d.point((x, y), fill=SLATE)
+    return t
+def a_face():
+    t = Image.new("RGBA", (16, 16), SLATE)
+    d = ImageDraw.Draw(t)
+    for y in (0, 5, 10, 15):
+        d.line((0, y, 15, y), fill=SLATE_SH)
+    for row, y in enumerate((0, 5, 10)):
+        for x in ((4, 12) if row % 2 == 0 else (0, 8)):
+            d.line((x, y, x, y + 5), fill=SLATE_SH)
+        d.line((1, y + 1, 14, y + 1), fill=SLATE_HI)
+    d.line((0, 15, 15, 15), fill=INK)
+    return t
+def a_floor(cracked=False):
+    t = Image.new("RGBA", (16, 16), FLAG)
+    d = ImageDraw.Draw(t)
+    d.line((0, 0, 15, 0), fill=FLAG_SH)
+    d.line((0, 0, 0, 15), fill=FLAG_SH)
+    d.line((0, 8, 15, 8), fill=FLAG_SH)
+    d.line((8, 0, 8, 8), fill=FLAG_SH)
+    d.line((4, 8, 4, 15), fill=FLAG_SH)
+    d.line((1, 1, 7, 1), fill=FLAG_HI)
+    d.line((9, 1, 15, 1), fill=FLAG_HI)
+    d.line((5, 9, 15, 9), fill=FLAG_HI)
+    if cracked:
+        d.line((10, 10, 12, 13), fill=FLAG_SH)
+        d.line((12, 13, 15, 14), fill=FLAG_SH)
+        d.line((2, 3, 5, 6), fill=FLAG_SH)
+    return t
+def wet_floor():
+    t = a_floor()
+    d = ImageDraw.Draw(t)
+    d.rectangle((0, 0, 15, 15), outline=(64, 112, 108, 255))       # the waterline's mark
+    d.ellipse((2, 3, 7, 6), fill=SEA)
+    d.ellipse((9, 10, 14, 13), fill=SEA)
+    d.point((4, 4), fill=SEA_HI)
+    d.point((11, 11), fill=SEA_HI)
+    return t
+def dry_pit():
+    t = Image.new("RGBA", (16, 16), (52, 46, 44, 255))
+    d = ImageDraw.Draw(t)
+    d.rectangle((0, 0, 15, 2), fill=(30, 26, 28, 255))               # the far wall's shadow
+    for x, y in ((3, 7), (9, 5), (12, 11), (5, 12)):
+        d.line((x, y, x + 2, y), fill=(84, 76, 66, 255))              # silt
+    return t
+def a_water(deep, frame):
+    t = Image.new("RGBA", (16, 16), SEA_DEEP if deep else SEA)
+    d = ImageDraw.Draw(t)
+    hi = SEA_DEEP_HI if deep else SEA_HI
+    for x, y in ((1, 3), (8, 7), (11, 2), (4, 12), (12, 13)):
+        x = (x + 2 * frame) % 14
+        d.line((x, y, x + 2, y), fill=hi)
+    return t
+BOOKS = [(170, 60, 56, 255), (64, 104, 160, 255), (196, 168, 80, 255), (84, 136, 84, 255), (140, 84, 140, 255)]
+def shelf():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rectangle((0, 0, 15, 15), fill=INK)
+    d.rectangle((1, 1, 14, 14), fill=WOOD_SH)
+    for row, y in enumerate((2, 9)):
+        x = 2
+        k = row
+        while x < 14:
+            w = 1 + (k * 7 + x) % 2
+            d.rectangle((x, y, min(13, x + w - 1), y + 4), fill=BOOKS[k % len(BOOKS)])
+            x += w + (1 if (k + x) % 3 == 0 else 0)
+            k += 1
+        d.line((1, y + 5, 14, y + 5), fill=WOOD)
+    return t
+def fallen_books():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for k, (x, y, w, h) in enumerate(((1, 9, 6, 3), (6, 11, 7, 3), (3, 5, 5, 3), (9, 6, 5, 3), (5, 2, 6, 3))):
+        d.rectangle((x - 1, y - 1, x + w, y + h), fill=INK)
+        d.rectangle((x, y, x + w - 1, y + h - 1), fill=BOOKS[k % len(BOOKS)])
+        d.line((x, y, x + w - 1, y), fill=(236, 226, 196, 255))
+    return t
+def lectern():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rectangle((6, 8, 9, 15), fill=INK)
+    d.rectangle((7, 8, 8, 14), fill=WOOD)
+    d.polygon(((1, 7), (14, 3), (15, 8), (2, 11)), fill=INK)
+    d.polygon(((2, 7), (13, 4), (14, 7), (3, 10)), fill=(236, 226, 196, 255))   # an open book
+    d.line((8, 5, 9, 9), fill=(160, 150, 130, 255))
+    return t
+def pages():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for x, y in ((2, 3), (9, 6), (4, 10)):
+        d.polygon(((x, y), (x + 5, y - 1), (x + 6, y + 3), (x + 1, y + 4)), fill=(236, 226, 196, 255))
+        d.line((x + 1, y + 1, x + 4, y + 1), fill=(150, 140, 120, 255))
+    return t
+def sluice(turned):
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rectangle((6, 9, 9, 15), fill=INK)                               # the post
+    d.rectangle((7, 10, 8, 15), fill=SLATE_HI)
+    d.ellipse((1, 1, 14, 14), outline=INK, width=2)                    # the wheel
+    d.ellipse((2, 2, 13, 13), outline=(176, 96, 52, 255))
+    import math
+    a0 = math.pi / 8 if turned else 0
+    for k in range(4):
+        a = a0 + k * math.pi / 4
+        dx, dy = round(6 * math.cos(a)), round(6 * math.sin(a))
+        d.line((7.5 - dx, 7.5 - dy, 7.5 + dx, 7.5 + dy), fill=(176, 96, 52, 255))
+    d.ellipse((6, 6, 9, 9), fill=INK)
+    return t
+def ward(lit):
+    """The sea-ward: a ring of carved stone, 32x32, cracked and dark, or
+    whole and glowing with the tide-pearl at its heart."""
+    t = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.ellipse((1, 3, 30, 31), fill=INK)
+    d.ellipse((2, 4, 29, 30), fill=SLATE)
+    d.ellipse((7, 9, 24, 25), fill=INK)
+    glow = (150, 230, 220, 255) if lit else (28, 30, 40, 255)
+    d.ellipse((8, 10, 23, 24), fill=glow)
+    for k in range(8):                                                  # carved marks
+        import math
+        a = k * math.pi / 4
+        x, y = 15.5 + 11.5 * math.cos(a), 17 + 11 * math.sin(a)
+        d.point((round(x), round(y)), fill=(150, 230, 220, 255) if lit else SLATE_HI)
+    if lit:
+        d.ellipse((13, 14, 18, 19), fill=(240, 236, 220, 255))          # the pearl
+    else:
+        d.line((16, 4, 13, 12), fill=INK, width=2)                      # the crack
+        d.line((13, 12, 17, 18), fill=INK, width=1)
+        d.line((24, 22, 29, 26), fill=INK, width=2)
+    return t
+def silt_crab():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for x in (2, 4, 11, 13):
+        d.line((x, 10, x + (1 if x > 8 else -1), 14), fill=INK, width=2)
+    d.ellipse((2, 6, 13, 13), fill=INK)
+    d.ellipse((3, 7, 12, 12), fill=(176, 120, 96, 255))
+    d.ellipse((0, 2, 5, 7), fill=INK)                                   # claws
+    d.ellipse((10, 2, 15, 7), fill=INK)
+    d.ellipse((1, 3, 4, 6), fill=(196, 140, 110, 255))
+    d.ellipse((11, 3, 14, 6), fill=(196, 140, 110, 255))
+    d.point((6, 8), fill=INK)
+    d.point((9, 8), fill=INK)
+    return t
+def brine_eel():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    pts = [(2, 14), (4, 10), (8, 11), (11, 7), (9, 3), (5, 3)]
+    d.line(pts, fill=INK, width=5)
+    d.line(pts, fill=(70, 130, 110, 255), width=3)
+    d.ellipse((2, 1, 8, 6), fill=INK)
+    d.ellipse((3, 2, 7, 5), fill=(90, 160, 130, 255))
+    d.point((4, 3), fill=(255, 230, 120, 255))
+    return t
+def drowned_clerk():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.polygon(((4, 15), (3, 7), (8, 4), (13, 7), (12, 15), (10, 13), (8, 15), (6, 13)), fill=INK)
+    d.polygon(((5, 14), (4, 8), (8, 5), (12, 8), (11, 14), (10, 12), (8, 14), (6, 12)), fill=(120, 170, 170, 200))
+    d.ellipse((5, 1, 11, 7), fill=INK)
+    d.ellipse((6, 2, 10, 6), fill=(170, 210, 200, 255))
+    d.point((7, 4), fill=INK)
+    d.point((9, 4), fill=INK)
+    d.rectangle((9, 9, 13, 12), fill=(236, 226, 196, 255))              # a sodden ledger
+    return t
+def warden():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    for x0 in (1, 4, 11, 14):                                           # tentacles
+        d.line((x0, 15, 8, 9), fill=INK, width=2)
+    d.ellipse((2, 1, 14, 12), fill=INK)
+    d.ellipse((3, 2, 13, 11), fill=(40, 96, 112, 255))
+    d.ellipse((5, 4, 11, 9), fill=(150, 230, 220, 255))                 # one great eye
+    d.ellipse((7, 5, 9, 8), fill=INK)
+    for x in (3, 13):
+        d.point((x, 6), fill=(150, 230, 220, 255))
+    return t
+archive = [a_wall(), a_face(), a_floor(), a_floor(True), wet_floor(), dry_pit(),
+           a_water(False, 0), a_water(False, 1), a_water(True, 0), a_water(True, 1),
+           shelf(), fallen_books(), lectern(), pages(), sluice(False), sluice(True)]
+for k, img in enumerate(archive):
+    sheet.alpha_composite(img, at_tile(188 + k))                        # 188..203
+for k, lit in enumerate((False, True)):                                 # 204..207, 220..223 / 208..211 ...
+    w = ward(lit)
+    base = 204 + 2 * k
+    sheet.alpha_composite(w.crop((0, 0, 16, 16)), at_tile(base))
+    sheet.alpha_composite(w.crop((16, 0, 32, 16)), at_tile(base + 1))
+    sheet.alpha_composite(w.crop((0, 16, 16, 32)), at_tile(base + 16))
+    sheet.alpha_composite(w.crop((16, 16, 32, 32)), at_tile(base + 17))
+for k, img in enumerate((silt_crab(), brine_eel(), drowned_clerk(), warden())):
+    sheet.alpha_composite(img, at_tile(208 + k))                        # 208..211
 sheet.save(out)
 
 def prop(name, typ, value):
@@ -910,6 +1110,32 @@ for k, name in enumerate(("dread bat", "broodmother", "ogre")):
     tiles.append({"id": 183 + k, "properties": [prop("name", "string", name)]})
 tiles.append({"id": 186, "properties": [prop("name", "string", "crag"), prop("solid", "bool", True)]})
 tiles.append({"id": 187, "properties": [prop("name", "string", "cave_mouth"), prop("solid", "bool", True)]})
+for tid, name, extra in ((188, "archive wall", [prop("solid", "bool", True)]),
+                         (189, "archive face", [prop("solid", "bool", True)]),
+                         (190, "archive floor", []), (191, "archive floor cracked", []),
+                         (192, "wet floor", []), (193, "dry pit", [prop("solid", "bool", True)]),
+                         (198, "bookshelf", [prop("solid", "bool", True)]),
+                         (199, "fallen books", [prop("solid", "bool", True)]),
+                         (200, "lectern", [prop("solid", "bool", True)]), (201, "pages", []),
+                         (202, "sluice", [prop("solid", "bool", True)]),
+                         (203, "sluice turned", [prop("solid", "bool", True)]),
+                         (208, "silt crab", []), (209, "brine eel", []), (210, "drowned clerk", []), (211, "warden", [])):
+    tiles.append({"id": tid, "properties": [prop("name", "string", name)] + extra})
+tiles.append({"id": 194, "properties": [prop("name", "string", "archive shallows"), prop("terrain", "string", "shallow")],
+              "animation": [{"tileid": 194, "duration": 600}, {"tileid": 195, "duration": 600}]})
+tiles.append({"id": 195, "properties": [prop("terrain", "string", "shallow")]})
+tiles.append({"id": 196, "properties": [prop("name", "string", "archive deep"), prop("terrain", "string", "deep")],
+              "animation": [{"tileid": 196, "duration": 800}, {"tileid": 197, "duration": 800}]})
+tiles.append({"id": 197, "properties": [prop("terrain", "string", "deep")]})
+for k, state in enumerate(("broken", "mended")):
+    base = 204 + 2 * k
+    for i, part in enumerate((base, base + 1, base + 16, base + 17)):
+        props = [prop("solid", "bool", True)]
+        if i == 0:
+            props.append(prop("name", "string", "ward " + state))
+        if state == "mended":
+            props.append(prop("light", "float", 2.0))
+        tiles.append({"id": part, "properties": props})
 ts = {"type": "tileset", "version": "1.10", "tiledversion": "1.11.0", "name": "worlds",
       "tilewidth": 16, "tileheight": 16, "tilecount": 256, "columns": 16,
       "image": "../tiles/worlds.png", "imagewidth": 256, "imageheight": 256,

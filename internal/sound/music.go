@@ -84,6 +84,11 @@ var mineChords = []chord{
 	ch("A1", "A3", "C4", "E4"), ch("A1", "A3", "C4", "E4"), ch("F1", "F3", "A3", "C4"), ch("E1", "E3", "G#3", "B3"),
 }
 
+var archiveChords = []chord{
+	ch("D2", "D4", "F4", "A4"), ch("C2", "C4", "E4", "G4"), ch("G1", "B3", "D4", "G4"), ch("A1", "C4", "E4", "A4"),
+	ch("D2", "D4", "F4", "A4"), ch("A#1", "A#3", "D4", "F4"), ch("G1", "B3", "D4", "G4"), ch("A1", "C#4", "E4", "A4"),
+}
+
 var fightChords = []chord{
 	ch("D2", "D4", "F4", "A4"), ch("A#1", "D4", "F4", "A#4"), ch("C2", "E4", "G4", "C5"), ch("A1", "E4", "A4", "C#5"),
 }
@@ -141,6 +146,26 @@ var songs = map[string]synth.Song{
 			". . . . . . . . A5 . . . . . . .",
 			". . . . . . . . . . . . . . . .",
 			". . . . C6 . . . . . . . . . . .")},
+	}},
+	// The drowned archive: slow and watery, in D dorian; ripples over a
+	// held bass, a lonely tune.
+	"archive": {BPM: 66, StepsPerBeat: 4, Voices: []synth.Voice{
+		{Wave: synth.Sine, Volume: 0.15, Pan: -0.2, Env: lead, Notes: bars(
+			"A4 - - - - - D5 - - - E5 - F5 - - -",
+			"E5 - - - - - - - C5 - - - - - . .",
+			"D5 - - - B4 - - - - - G4 - - - . .",
+			"A4 - - - - - - - - - - - . . . .",
+			"F5 - - - E5 - D5 - - - A4 - - - - -",
+			"A#4 - - - - - D5 - F5 - - - - - . .",
+			"G5 - - - F5 - E5 - D5 - - - B4 - - -",
+			"C#5 - - - - - - - - - - - . . . .")},
+		{Wave: synth.Triangle, Volume: 0.05, Pan: 0.35, Env: pluck, Notes: arp(archiveChords, 0, 1, 2, 1, 2, 1, -1, -1, 0, 1, 2, 3, -1, -1, -1, -1)},
+		{Wave: synth.Triangle, Volume: 0.2, Env: drones, Notes: bass(archiveChords, "o - - - - - - - 8 - - - - - - -")},
+		{Wave: synth.Sine, Volume: 0.05, Pan: 0.55, Env: drip, Notes: bars(
+			". . . . . . . . . . . . D6 . . .",
+			". . . . . . A5 . . . . . . . . .",
+			". . . . . . . . . . . . . . . .",
+			". . F6 . . . . . . . . . . . . .")},
 	}},
 	// Fights: driving, in D minor.
 	"fight": {BPM: 148, StepsPerBeat: 4, Voices: []synth.Voice{

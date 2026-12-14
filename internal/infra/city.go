@@ -142,7 +142,7 @@ func (c *CityPlan) centre() {
 			return dx*dx + dy*dy
 		}
 		sort.SliceStable(cands, func(a, b int) bool { return dist(cands[a]) < dist(cands[b]) })
-		for k, role := range []string{RoleInn, RoleShop} {
+		for k, role := range []string{RoleInn, RoleShop, RoleArchive} {
 			if k < len(cands) {
 				c.roles[[2]int64{cands[k].X, cands[k].Y}] = role
 			}

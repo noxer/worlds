@@ -1997,6 +1997,386 @@
      "value": true
     }
    ]
+  },
+  {
+   "id": 188,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive wall"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive face"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive floor"
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive floor cracked"
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wet floor"
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "dry pit"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "bookshelf"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fallen books"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "lectern"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pages"
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sluice"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sluice turned"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "silt crab"
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "brine eel"
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "drowned clerk"
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "warden"
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive shallows"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "shallow"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 194,
+     "duration": 600
+    },
+    {
+     "tileid": 195,
+     "duration": 600
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "shallow"
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive deep"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "deep"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 196,
+     "duration": 800
+    },
+    {
+     "tileid": 197,
+     "duration": 800
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "deep"
+    }
+   ]
+  },
+  {
+   "id": 204,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ward broken"
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ward mended"
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 2.0
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 2.0
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 2.0
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 2.0
+    }
+   ]
   }
  ]
 }

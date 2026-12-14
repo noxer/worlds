@@ -28,6 +28,15 @@ func TestBalance(t *testing.T) {
 	geared := map[string][]string{"Ari": {"iron_sword", "leather_vest"}, "Bryn": {"yew_bow"}, "Cato": {"ash_spear", "leather_vest"}, "Dagny": {"iron_sword", "mail_shirt"}}
 	setups := []setup{{"L2 plain", 2, plain}, {"L3 plain", 3, plain}, {"L4 plain", 4, plain}, {"L5 plain", 5, plain}, {"L3 geared", 3, geared}, {"L4 geared", 4, geared}, {"L5 geared", 5, geared}}
 	maps := []world.MapID{"mine_1", "mine_2", "cave"}
+	if os.Getenv("BALANCE") == "archive" { // the drowned archive, later on
+		late := map[string][]string{"Ari": {"iron_sword", "lakeshell_mail"}, "Bryn": {"yew_bow", "leather_vest"},
+			"Cato": {"ash_spear", "mail_shirt"}, "Dagny": {"iron_sword", "mail_shirt"}}
+		setups = []setup{{"L5 geared", 5, geared}, {"L6 geared", 6, geared}, {"L6 late", 6, late}, {"L7 late", 7, late}, {"L8 late", 8, late}}
+		maps = []world.MapID{"archive_1", "archive_2", "archive_3"}
+	}
+	if m := os.Getenv("BALANCE_MAP"); m != "" {
+		maps = []world.MapID{world.MapID(m)}
+	}
 	for _, m := range maps {
 		h := newBattleHarness(t)
 		// The groups: each enemy and those a fight with it would gather.

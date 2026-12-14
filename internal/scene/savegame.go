@@ -125,6 +125,8 @@ func (e *Explore) Restore(st save.State) error {
 	}
 	e.story.Restore(st.Flags, st.Items)
 	e.applyDefeated()
+	e.restoreWater()
+	e.wardLook(e.story.Flag(wardMended))
 	e.restorePuzzles(st.Blocks)
 	e.wounds = maps.Clone(st.Wounds)
 	e.xp = maps.Clone(st.XP)
