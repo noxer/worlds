@@ -1054,6 +1054,35 @@ for k, lit in enumerate((False, True)):                                 # 204..2
     sheet.alpha_composite(w.crop((16, 16, 32, 32)), at_tile(base + 17))
 for k, img in enumerate((silt_crab(), brine_eel(), drowned_clerk(), warden())):
     sheet.alpha_composite(img, at_tile(208 + k))                        # 208..211
+
+# --- signs over a city's inn, shop and archive doors ---------------------------------
+def plaque(icon):
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.line((4, 0, 4, 3), fill=INK)                                      # the chains
+    d.line((11, 0, 11, 3), fill=INK)
+    d.rectangle((1, 3, 14, 14), fill=INK)
+    d.rectangle((2, 4, 13, 13), fill=WOOD)
+    d.line((2, 4, 13, 4), fill=WOOD_HI)
+    if icon == "inn":                                                   # a bed
+        d.rectangle((4, 9, 11, 11), fill=(236, 226, 196, 255))
+        d.rectangle((4, 7, 6, 9), fill=(236, 226, 196, 255))
+        d.rectangle((7, 8, 11, 9), fill=(170, 60, 56, 255))
+        d.line((3, 7, 3, 12), fill=INK)
+        d.line((12, 10, 12, 12), fill=INK)
+    elif icon == "shop":                                                # a coin
+        d.ellipse((4, 5, 11, 12), fill=INK)
+        d.ellipse((5, 6, 10, 11), fill=(232, 196, 72, 255))
+        d.line((7, 7, 7, 10), fill=(176, 132, 40, 255))
+    else:                                                               # an open book
+        d.polygon(((3, 6), (7, 7), (7, 12), (3, 11)), fill=(236, 226, 196, 255))
+        d.polygon(((8, 7), (12, 6), (12, 11), (8, 12)), fill=(236, 226, 196, 255))
+        d.line((7, 7, 7, 12), fill=INK)
+        d.line((4, 8, 6, 8), fill=(150, 140, 120, 255))
+        d.line((9, 8, 11, 8), fill=(150, 140, 120, 255))
+    return t
+for k, icon in enumerate(("inn", "shop", "archive")):
+    sheet.alpha_composite(plaque(icon), at_tile(212 + k))               # 212..214
 sheet.save(out)
 
 def prop(name, typ, value):
@@ -1127,6 +1156,8 @@ tiles.append({"id": 195, "properties": [prop("terrain", "string", "shallow")]})
 tiles.append({"id": 196, "properties": [prop("name", "string", "archive deep"), prop("terrain", "string", "deep")],
               "animation": [{"tileid": 196, "duration": 800}, {"tileid": 197, "duration": 800}]})
 tiles.append({"id": 197, "properties": [prop("terrain", "string", "deep")]})
+for k, role in enumerate(("inn", "shop", "archive")):
+    tiles.append({"id": 212 + k, "properties": [prop("name", "string", role + " sign")]})
 for k, state in enumerate(("broken", "mended")):
     base = 204 + 2 * k
     for i, part in enumerate((base, base + 1, base + 16, base + 17)):

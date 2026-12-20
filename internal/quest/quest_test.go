@@ -84,7 +84,7 @@ func TestStagesStayDone(t *testing.T) {
 	st.SetFlag("asked", true)
 	st.Give("crate", 1)
 	ev := b.Update(st)
-	if len(ev) != 2 || ev[0].Kind != quest.Started || ev[1].Kind != quest.Advanced || ev[1].Stage.ID != "back" {
+	if len(ev) != 1 || ev[0].Kind != quest.Started || ev[0].Stage.ID != "back" {
 		t.Fatalf("with the crate already in hand: %+v", ev)
 	}
 	st.Take("crate", 1) // dropped it somewhere
@@ -118,5 +118,18 @@ func TestQuestsAreChecked(t *testing.T) {
 		if _, err := quest.Load([]byte(y), func(string) bool { return false }); err == nil {
 			t.Errorf("%s: loaded", name)
 		}
+	}
+}
+
+// TestStartedPartlyDone: a quest that starts with stages already done is
+// one piece of news, at the stage to do.
+func TestStartedPartlyDone(t *testing.T) {
+	b, st := load(t), story.New()
+	st.SetFlag("beat_1", true)
+	st.SetFlag("beat_2", true)
+	st.SetFlag("job", true)
+	ev := b.Update(st)
+	if len(ev) != 1 || ev[0].Kind != quest.Started || ev[0].Stage.ID != "report" {
+		t.Fatalf("news %+v", ev)
 	}
 }

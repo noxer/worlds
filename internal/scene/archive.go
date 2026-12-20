@@ -1,6 +1,8 @@
 package scene
 
 import (
+	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/world"
 )
 
@@ -103,4 +105,59 @@ func (e *Explore) npcByName(name string) *NPC {
 		}
 	}
 	return nil
+}
+
+// debugChapter starts the archive's chapter, for trying it out: the story
+// up to Ysolde's lead, every member at level 6 in the gear they could have
+// by then, the pale pearl and some supplies; then a jump to the step
+// before Draymoor's inn.
+func (e *Explore) debugChapter() {
+	if e.infra == nil {
+		return
+	}
+	var inn world.Pos
+	found := false
+	for _, s := range e.infra.Near(e.home.X, e.home.Y, 80000, infra.City) {
+		if e.infra.Name(s) != archiveCity {
+			continue
+		}
+		for _, c := range e.infra.CitiesIn(s.X, s.Y, 1, 1) {
+			for _, b := range c.Buildings(s.X-300, s.Y-300, 600, 600) {
+				if b.Role == infra.RoleInn {
+					d := e.infra.Door(b)
+					inn, found = world.Pos{Map: world.Main, X: d.X, Y: d.Y + 1}, true
+				}
+			}
+		}
+	}
+	if !found {
+		return
+	}
+	for _, f := range []string{"deep_done", "pearl_lead", "ysolde_seen"} {
+		e.story.SetFlag(f, true)
+	}
+	if e.story.Count(tidePearl) == 0 {
+		e.story.Give(tidePearl, 1)
+	}
+	e.story.Give("herb_tonic", 4)
+	e.story.Give("antidote", 2)
+	e.story.Give("coin", 150)
+	gear := map[string][]string{"Ari": {"iron_sword", "lakeshell_mail"}, "Bryn": {"yew_bow", "leather_vest"},
+		"Cato": {"ash_spear", "mail_shirt"}, "Dagny": {"iron_sword", "mail_shirt"}, "Wil": {"fathers_pick", "leather_vest"}}
+	if e.xp == nil {
+		e.xp = map[string]int{}
+	}
+	for _, m := range e.party.Members {
+		e.xp[m.Name] = max(e.xp[m.Name], combat.XPFor(6))
+		for _, it := range gear[m.Name] {
+			if e.worn(m.Name, e.items[it].Equip.Slot) == "" {
+				e.story.Give(it, 1)
+				e.wear(m.Name, e.items[it].Equip.Slot, it)
+			}
+		}
+	}
+	e.wounds = nil
+	e.warp = &world.Warp{To: inn, Facing: world.Up, HasFacing: true}
+	e.fade = fadeTicks
+	e.say("The drowned archive's chapter: level 6, the pale pearl in your pack. Maren is in the inn.")
 }

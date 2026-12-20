@@ -245,3 +245,31 @@ func TestArchive(t *testing.T) {
 			h.e.story.Flag("quest.pale_pearl.done"), h.e.story.Count("coin"), coins)
 	}
 }
+
+// TestDebugChapter: with the overlay on, J starts the archive's chapter
+// before Draymoor's inn, at level 6 with the pearl; Maren gives the key.
+func TestDebugChapter(t *testing.T) {
+	h := newBattleHarness(t)
+	h.press(input.Debug)
+	h.press(input.DebugChapter)
+	h.runUntil("the jump", 300, func() bool { return h.e.fade == 0 && h.e.warp == nil })
+	innStep, _ := h.w.Neighbor(h.draymoorDoor(infra.RoleInn), world.Down)
+	if h.leader().Pos != innStep {
+		t.Fatalf("at %v, want %v", h.leader().Pos, innStep)
+	}
+	for _, m := range h.e.party.Members {
+		if h.e.level(m.Name) < 6 || h.e.worn(m.Name, "armour") == "" {
+			t.Errorf("%s at level %d wearing %q", m.Name, h.e.level(m.Name), h.e.worn(m.Name, "armour"))
+		}
+	}
+	if h.e.story.Count(tidePearl) != 1 {
+		t.Fatal("no pearl")
+	}
+	h.walk(input.Up)
+	h.runUntil("into the inn", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == cityInnMap })
+	h.tick(input.Frame{})
+	h.speakWith("maren")
+	if h.e.story.Count(archiveKey) != 1 {
+		t.Fatal("no key from Maren")
+	}
+}

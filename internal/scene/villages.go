@@ -269,6 +269,10 @@ func (e *Explore) villageTalk(ctx *Context, p world.Pos) bool {
 	switch id {
 	case "village_inn", "village_shop", "town_inn", "town_shop":
 		e.enterVillage(p, id)
+	case "town_archive":
+		e.enterArchive(p)
+	case "cave_mouth":
+		e.enterCave(p)
 	case "notice_board":
 		e.noticeBoard(ctx, p)
 	default:

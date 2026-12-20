@@ -153,7 +153,7 @@ func newBattle(e *Explore, n *NPC) *Battle {
 			}
 			continue
 		}
-		name := strings.ToUpper(m.enemy[:1]) + m.enemy[1:]
+		name := strings.ReplaceAll(strings.ToUpper(m.enemy[:1])+m.enemy[1:], "_", " ")
 		if m.title != "" {
 			name = m.title
 		}
@@ -191,6 +191,7 @@ func newBattle(e *Explore, n *NPC) *Battle {
 	if mid, ok := e.w.Offset(n.Pos, sx/int64(len(cs)), sy/int64(len(cs))); ok {
 		e.camLock = &mid
 	}
+	e.camBottom = 0
 	e.notice = nil
 	b.log = "A fight!"
 	e.tune("fight")
@@ -378,6 +379,27 @@ func (b *Battle) startTurn() {
 	b.action, b.items = 0, false
 	if c.Team == combat.Party {
 		b.cursor = c.Pos
+	}
+	b.recentre()
+}
+
+// recentre puts the camera on the middle of everyone still standing, so a
+// foe left behind as the fight moves comes back into view.
+func (b *Battle) recentre() {
+	from := b.f.Active().Pos
+	var sx, sy, n int64
+	for _, c := range b.f.Combatants() {
+		if c.HP <= 0 {
+			continue
+		}
+		dx, dy, _ := b.e.w.Delta(from, c.Pos)
+		sx, sy, n = sx+dx, sy+dy, n+1
+	}
+	if n == 0 {
+		return
+	}
+	if mid, ok := b.e.w.Offset(from, sx/n, sy/n); ok {
+		b.e.camLock = &mid
 	}
 }
 
@@ -600,6 +622,11 @@ func (b *Battle) Update(ctx *Context) {
 	b.ctx = ctx
 	in := ctx.Input
 	b.w, b.h = ctx.W, ctx.H
+	if bar, _ := b.barRects(); b.f.Outcome() == combat.Ongoing {
+		// Whole tiles, so the map stays on the grid; it only grows during a
+		// fight, so the view doesn't jump from turn to turn.
+		b.e.camBottom = max(b.e.camBottom, int64((bar.Dy()+tile-1)/tile*tile))
+	}
 	b.e.updateCamera(ctx)
 	// Show what is going on: walkers walk, damage floats up, pauses pass.
 	for _, a := range b.actors {
@@ -865,10 +892,17 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 	}
 	// What happened, at the top.
 	if b.log != "" {
-		w := gfx.TextWidth(b.log) + 2*boxPad
-		r := image.Rect(boxMargin, boxMargin, boxMargin+w, boxMargin+gfx.LineHeight+6)
+		// Wrapped to the screen (several hits make a long line).
+		lines := gfx.Wrap(b.log, b.w-2*boxMargin-2*boxPad)
+		w := 0
+		for _, l := range lines {
+			w = max(w, gfx.TextWidth(l))
+		}
+		r := image.Rect(boxMargin, boxMargin, boxMargin+w+2*boxPad, boxMargin+len(lines)*gfx.LineHeight+6)
 		gfx.Box(dst, r)
-		gfx.Text(dst, b.log, r.Min.X+boxPad, r.Min.Y+2, gfx.ColorInk)
+		for i, l := range lines {
+			gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+2+i*gfx.LineHeight, gfx.ColorInk)
+		}
 	}
 	// The bar: whose turn, with their numbers; on the party's turns, the
 	// actions.
