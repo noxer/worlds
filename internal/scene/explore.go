@@ -128,6 +128,7 @@ type Explore struct {
 	pendingBattle *NPC       // an enemy that starts a fight on the next tick
 	camLock       *world.Pos // the camera stays on this tile (a fight) instead of the leader
 	camBottom     int64      // pixels at the bottom of the screen a fight's bar covers
+	camTop        int64      // and at the top, its log
 	restoreRiding bool       // ride on after the fade (a loaded game)
 	lastMain      world.Pos  // the party's last place outside (for the world map)
 	saves         save.Store
@@ -658,7 +659,8 @@ func (e *Explore) canArrive(p world.Pos) bool {
 func (e *Explore) tryGoTo(target world.Pos) bool {
 	leader := e.party.Leader()
 	_, isSign := e.signs[target]
-	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) {
+	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) ||
+		e.pieceAt(target, pzLock) != nil {
 		isSign = true // tapping a lever or a pickup walks up to it and uses it
 	}
 	if _, ok := e.w.Bump(target); ok {
@@ -818,17 +820,18 @@ func (e *Explore) updateCamera(ctx *Context) {
 	e.viewW, e.viewH = int64(ctx.W), int64(ctx.H)
 	l := e.party.Leader()
 	x, y := e.pixel(l)
-	below := int64(0) // a fight's bar: what is under it can't be seen
+	above, below := int64(0), int64(0) // a fight's log and bar: what is under them can't be seen
 	if c := e.camLock; c != nil {
 		x, y = c.X*tile, c.Y*tile
-		below = e.camBottom
+		above, below = e.camTop, e.camBottom
 	}
 	e.camX = x + tile/2 - int64(ctx.W)/2
-	e.camY = y + tile/2 - (int64(ctx.H)-below)/2
+	e.camY = y + tile/2 - (int64(ctx.H)-below-above)/2 - above
 	if w, h, wraps := e.w.Size(l.Pos.Map); !wraps {
-		h += below / tile // the camera may look past the bottom edge, so nothing is left under the bar
+		// The camera may look past the edges, so nothing is left under
+		// the log or the bar.
 		e.camX = clampCam(e.camX, w*tile, int64(ctx.W))
-		e.camY = clampCam(e.camY, h*tile, int64(ctx.H))
+		e.camY = clampCam(e.camY+above, h*tile+above+below, int64(ctx.H)) - above
 	}
 }
 
@@ -860,17 +863,18 @@ func (e *Explore) pixelAt(a *entity.Actor, alpha float64, riding bool) (x, y flo
 func (e *Explore) cameraAt(alpha float64) (cx, cy float64) {
 	l := e.party.Leader()
 	x, y, _ := e.pixelAt(l, alpha, true) // the camera ignores the hop
-	below := int64(0)
+	above, below := int64(0), int64(0)
 	if c := e.camLock; c != nil {
 		x, y = float64(c.X*tile), float64(c.Y*tile)
-		below = e.camBottom
+		above, below = e.camTop, e.camBottom
 	}
 	cx = x + tile/2 - float64(e.viewW)/2
-	cy = y + tile/2 - float64(e.viewH-below)/2
+	cy = y + tile/2 - float64(e.viewH-below-above)/2 - float64(above)
 	if w, h, wraps := e.w.Size(l.Pos.Map); !wraps {
-		h += below / tile
 		cx = float64(clampCam(int64(math.Floor(cx)), w*tile, e.viewW)) + clampFrac(cx, w*tile, e.viewW)
-		cy = float64(clampCam(int64(math.Floor(cy)), h*tile, e.viewH)) + clampFrac(cy, h*tile, e.viewH)
+		ch := h*tile + above + below
+		cy += float64(above)
+		cy = float64(clampCam(int64(math.Floor(cy)), ch, e.viewH)) + clampFrac(cy, ch, e.viewH) - float64(above)
 	}
 	return cx, cy
 }

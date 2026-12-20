@@ -1418,6 +1418,11 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Decisions: `docs/decisions/step-17.md`.
 18. **Done.** Draymoor: the drowned archive (the pale pearl's chapter).
    Decisions: `docs/decisions/step-18.md`.
+19. **Done.** The archive played in the browser: a debug start (J with the
+   overlay: the chapter's start, the archive's door, down a level, or the
+   AI fighting for the party), and fixes for what turned up (the camera in
+   fights, signs on city doors, locks drawn and tappable, and more).
+   Decisions: `docs/decisions/step-19.md`.
    0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
       pieces; at high water a basin's walkways are deep and its pits
       shallow (swum across), at low water the walkways are dry (crates,

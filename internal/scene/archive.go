@@ -110,29 +110,49 @@ func (e *Explore) npcByName(name string) *NPC {
 // debugChapter starts the archive's chapter, for trying it out: the story
 // up to Ysolde's lead, every member at level 6 in the gear they could have
 // by then, the pale pearl and some supplies; then a jump to the step
-// before Draymoor's inn.
+// before Draymoor's inn. Once Maren has given the key, it goes in at the
+// archive's door; in the archive, down a level.
 func (e *Explore) debugChapter() {
+	// In the archive: down a level, puzzles or not.
+	here := e.party.Leader().Pos.Map.Template
+	if next, ok := map[world.MapID]world.MapID{"archive_1": "archive_2", "archive_2": "archive_3"}[here]; ok {
+		if sp, ok := e.w.Spawn(next, "arrival"); ok {
+			e.warp = &world.Warp{To: sp.Pos, Facing: sp.Facing, HasFacing: sp.HasFacing}
+			e.fade = fadeTicks
+		}
+		return
+	}
 	if e.infra == nil {
 		return
 	}
-	var inn world.Pos
-	found := false
-	for _, s := range e.infra.Near(e.home.X, e.home.Y, 80000, infra.City) {
-		if e.infra.Name(s) != archiveCity {
-			continue
-		}
-		for _, c := range e.infra.CitiesIn(s.X, s.Y, 1, 1) {
-			for _, b := range c.Buildings(s.X-300, s.Y-300, 600, 600) {
-				if b.Role == infra.RoleInn {
-					d := e.infra.Door(b)
-					inn, found = world.Pos{Map: world.Main, X: d.X, Y: d.Y + 1}, true
+	door := func(role string) (world.Pos, bool) {
+		for _, s := range e.infra.Near(e.home.X, e.home.Y, 80000, infra.City) {
+			if e.infra.Name(s) != archiveCity {
+				continue
+			}
+			for _, c := range e.infra.CitiesIn(s.X, s.Y, 1, 1) {
+				for _, b := range c.Buildings(s.X-300, s.Y-300, 600, 600) {
+					if b.Role == role {
+						d := e.infra.Door(b)
+						return world.Pos{Map: world.Main, X: d.X, Y: d.Y}, true
+					}
 				}
 			}
 		}
+		return world.Pos{}, false
 	}
+	// With Maren's key: in at the archive's door.
+	if e.story.Count(archiveKey) > 0 {
+		if d, ok := door(infra.RoleArchive); ok {
+			e.enterArchive(d)
+		}
+		return
+	}
+	d, found := door(infra.RoleInn)
 	if !found {
 		return
 	}
+	inn := world.Pos{Map: world.Main, X: d.X, Y: d.Y + 1}
 	for _, f := range []string{"deep_done", "pearl_lead", "ysolde_seen"} {
 		e.story.SetFlag(f, true)
 	}

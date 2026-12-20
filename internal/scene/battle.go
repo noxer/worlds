@@ -95,6 +95,7 @@ type Battle struct {
 	rules  *combat.Rules
 	actors []*entity.Actor // by combatant ID
 	foes   []*NPC          // by combatant ID; nil for the party's members
+	auto   bool            // the AI plays the party's turns too (debug: J)
 
 	cursor world.Pos
 	action int  // index into actions(): what Confirm does
@@ -191,7 +192,7 @@ func newBattle(e *Explore, n *NPC) *Battle {
 	if mid, ok := e.w.Offset(n.Pos, sx/int64(len(cs)), sy/int64(len(cs))); ok {
 		e.camLock = &mid
 	}
-	e.camBottom = 0
+	e.camBottom, e.camTop = 0, 0
 	e.notice = nil
 	b.log = "A fight!"
 	e.tune("fight")
@@ -383,22 +384,20 @@ func (b *Battle) startTurn() {
 	b.recentre()
 }
 
-// recentre puts the camera on the middle of everyone still standing, so a
-// foe left behind as the fight moves comes back into view.
+// recentre puts the camera on the middle of everyone still standing (of
+// the box round them, so a crowd on one side doesn't push the others out
+// of view), so a foe left behind as the fight moves comes back into view.
 func (b *Battle) recentre() {
 	from := b.f.Active().Pos
-	var sx, sy, n int64
+	var x0, y0, x1, y1 int64
 	for _, c := range b.f.Combatants() {
 		if c.HP <= 0 {
 			continue
 		}
 		dx, dy, _ := b.e.w.Delta(from, c.Pos)
-		sx, sy, n = sx+dx, sy+dy, n+1
+		x0, y0, x1, y1 = min(x0, dx), min(y0, dy), max(x1, dx), max(y1, dy)
 	}
-	if n == 0 {
-		return
-	}
-	if mid, ok := b.e.w.Offset(from, sx/n, sy/n); ok {
+	if mid, ok := b.e.w.Offset(from, geom.FloorDiv(x0+x1, 2), geom.FloorDiv(y0+y1, 2)); ok {
 		b.e.camLock = &mid
 	}
 }
@@ -623,9 +622,10 @@ func (b *Battle) Update(ctx *Context) {
 	in := ctx.Input
 	b.w, b.h = ctx.W, ctx.H
 	if bar, _ := b.barRects(); b.f.Outcome() == combat.Ongoing {
-		// Whole tiles, so the map stays on the grid; it only grows during a
-		// fight, so the view doesn't jump from turn to turn.
-		b.e.camBottom = max(b.e.camBottom, int64((bar.Dy()+tile-1)/tile*tile))
+		// It only grows during a fight, so the view doesn't jump from turn
+		// to turn.
+		b.e.camBottom = max(b.e.camBottom, int64(bar.Dy()))
+		b.e.camTop = boxMargin + gfx.LineHeight + 6 // the log, one line of it
 	}
 	b.e.updateCamera(ctx)
 	// Show what is going on: walkers walk, damage floats up, pauses pass.
@@ -667,8 +667,15 @@ func (b *Battle) Update(ctx *Context) {
 		return
 	}
 	c := b.f.Active()
-	if c.Team == combat.Enemy {
-		b.enemyTurn()
+	if in.Pressed(input.Debug) { // the overlay works in fights too
+		b.e.debug = !b.e.debug
+		debugOverlay = b.e.debug
+	}
+	if debugOverlay && in.Pressed(input.DebugChapter) {
+		b.auto = !b.auto // for trying things out: the AI fights for the party
+	}
+	if c.Team == combat.Enemy || b.auto {
+		b.enemyTurn() // the AI's move, whoever's turn it is
 		return
 	}
 	if b.f.Spent() {
