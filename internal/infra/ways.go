@@ -230,7 +230,7 @@ func (in *Infra) mayCross(e Edge, x, y, w, h int64, yl *yielder) bool {
 		m := max(16, (geom.Abs(gx)+geom.Abs(gy))/3) * g
 		return hit(min(0, dx)-m, min(0, dy)-m, max(0, dx)+m, max(0, dy)+m)
 	}
-	coarse, _, ok := in.search(e, a, b, g*coarseFactor, yl)
+	coarse, ok := in.coarseSearch(e, a, b, g, yl)
 	if !ok {
 		return false
 	}

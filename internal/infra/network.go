@@ -4,6 +4,7 @@ import (
 	"container/heap"
 	"fmt"
 	"slices"
+	"sync"
 
 	"github.com/noxer/worlds/internal/geom"
 )
@@ -174,6 +175,62 @@ type Route struct {
 	Cost   int64
 }
 
+// routeCache holds the routes found, by edge: an Infra's own, or one shared
+// by Infras of the same world (Config.Share).
+type routeCache struct {
+	mu     sync.Mutex
+	m      map[edgeKey]*Route
+	coarse map[coarseKey]coarseRoute // long routes' coarse searches
+}
+
+// coarseKey is a coarse search: an edge, its ends and the grid.
+type coarseKey struct {
+	e    edgeKey
+	a, b Point
+	g    int64
+}
+
+type coarseRoute struct {
+	cells [][2]int64
+	ok    bool
+}
+
+// coarseSearch is search on a grid coarseFactor times coarser, for the
+// corridor of a long route; cached, since both finding the route and
+// deciding which blocks it may cross need it.
+func (in *Infra) coarseSearch(e Edge, a, b Point, g int64, y *yielder) ([][2]int64, bool) {
+	k := coarseKey{e.key(), a, b, g}
+	rc := in.routes
+	rc.mu.Lock()
+	c, ok := rc.coarse[k]
+	rc.mu.Unlock()
+	if ok {
+		return c.cells, c.ok
+	}
+	cells, _, found := in.search(e, a, b, g*coarseFactor, y)
+	rc.mu.Lock()
+	if len(rc.coarse) >= routeCacheLimit {
+		clear(rc.coarse)
+	}
+	rc.coarse[k] = coarseRoute{cells, found}
+	rc.mu.Unlock()
+	return cells, found
+}
+
+// sharedRoutes are the shared route caches, by what their routes follow
+// from.
+var sharedRoutes sync.Map // string -> *routeCache
+
+func newRouteCache(cfg Config) *routeCache {
+	fresh := &routeCache{m: map[edgeKey]*Route{}, coarse: map[coarseKey]coarseRoute{}}
+	if !cfg.Share {
+		return fresh
+	}
+	key := fmt.Sprintf("%d %dx%d %v %v", cfg.Seed, cfg.W, cfg.H, cfg.Fixed, cfg.Avoid)
+	rc, _ := sharedRoutes.LoadOrStore(key, fresh)
+	return rc.(*routeCache)
+}
+
 // routeCacheLimit bounds the route cache (routes are large).
 const routeCacheLimit = 8192
 
@@ -185,20 +242,21 @@ func (in *Infra) Route(e Edge) *Route { return in.routeWith(e, nil) }
 
 func (in *Infra) routeWith(e Edge, y *yielder) *Route {
 	k := e.key()
-	in.mu.Lock()
-	r, ok := in.routes[k]
-	in.mu.Unlock()
+	rc := in.routes
+	rc.mu.Lock()
+	r, ok := rc.m[k]
+	rc.mu.Unlock()
 	if !ok {
 		r = in.route(e, y)
 		if r == nil {
 			r = noRoute
 		}
-		in.mu.Lock()
-		if len(in.routes) >= routeCacheLimit {
-			clear(in.routes)
+		rc.mu.Lock()
+		if len(rc.m) >= routeCacheLimit {
+			clear(rc.m)
 		}
-		in.routes[k] = r
-		in.mu.Unlock()
+		rc.m[k] = r
+		rc.mu.Unlock()
 	}
 	if r == noRoute {
 		return nil
@@ -411,7 +469,7 @@ func (in *Infra) search(e Edge, a, b Point, g int64, y *yielder) ([][2]int64, in
 	cols, rows := maxX-minX+1, maxY-minY+1
 	var allowed []bool
 	if max(geom.Abs(gx), geom.Abs(gy)) > coarseFrom {
-		coarse, _, ok := in.search(e, a, b, g*coarseFactor, y)
+		coarse, ok := in.coarseSearch(e, a, b, g, y)
 		if !ok {
 			return nil, 0, false
 		}

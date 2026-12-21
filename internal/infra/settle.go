@@ -175,6 +175,11 @@ type Config struct {
 	// Prefabs are the pieces village layouts place (Building.Prefab
 	// indexes this list).
 	Prefabs []PrefabSpec
+	// Share lets Infras made with the same seed, size and hand-made places
+	// share their routes, which take the longest to find: tests build the
+	// same world many times over. Only for a Relief that follows from the
+	// seed alone (the generator's).
+	Share bool
 }
 
 // Infra answers questions about settlements and networks. It is safe for
@@ -193,7 +198,7 @@ type Infra struct {
 
 	mu       sync.Mutex
 	cells    map[ID]cellResult
-	routes   map[edgeKey]*Route
+	routes   *routeCache
 	blocks   map[[2]int64][]*Way
 	ways     map[edgeKey]*Way
 	sites    map[ID]*Site
@@ -255,7 +260,7 @@ func New(cfg Config) (*Infra, error) {
 		pois:     map[ID]*POILayout{},
 		ways:     map[edgeKey]*Way{},
 		cells:    map[ID]cellResult{},
-		routes:   map[edgeKey]*Route{},
+		routes:   newRouteCache(cfg),
 		blocks:   map[[2]int64][]*Way{},
 		ferry:    map[edgeKey][]Point{},
 		buses:    map[edgeKey]*BusRoute{},
