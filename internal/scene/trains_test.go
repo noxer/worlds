@@ -13,7 +13,7 @@ import (
 // station and the tile beside it (east) to stand on.
 func stationDoor(t *testing.T, in *infra.Infra) (infra.Settlement, world.Pos, world.Pos) {
 	t.Helper()
-	for _, s := range in.Near(0, 193770, 140000, infra.City) {
+	for _, s := range in.Near(startX, startY, 140000, infra.City) {
 		if len(in.Edges(infra.Rail, s)) == 0 {
 			continue
 		}

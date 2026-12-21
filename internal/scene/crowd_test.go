@@ -22,7 +22,7 @@ func (h *harness) ambient() []*NPC {
 // cityPlaza returns a free tile on the plaza of a real city.
 func cityPlaza(t *testing.T, in *infra.Infra) world.Pos {
 	t.Helper()
-	for _, s := range in.Near(0, 193770, 140000, infra.City) {
+	for _, s := range in.Near(startX, startY, 140000, infra.City) {
 		return world.Pos{Map: world.Main, X: s.X, Y: s.Y + 10}
 	}
 	t.Fatal("no city")

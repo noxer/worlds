@@ -13,7 +13,7 @@ import (
 // busStop returns a bus route near the start and the stop at its A end.
 func busStop(t *testing.T, in *infra.Infra) (*infra.BusRoute, infra.BusStop) {
 	t.Helper()
-	for _, s := range in.Near(0, 193770, 60000, infra.Town) {
+	for _, s := range in.Near(startX, startY, 60000, infra.Town) {
 		for _, e := range in.Edges(infra.Road, s) {
 			if r := in.BusRoute(e); r != nil {
 				return r, r.A

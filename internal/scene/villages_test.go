@@ -109,7 +109,7 @@ func TestVillageShop(t *testing.T) {
 func TestTownInn(t *testing.T) {
 	h := newBattleHarness(t)
 	var town infra.Settlement
-	for _, s := range h.e.infra.Near(1048575, 193770, 20000, infra.Town) {
+	for _, s := range h.e.infra.Near(startX, startY, 20000, infra.Town) {
 		if h.e.infra.Name(s) == "Glenminster" {
 			town = s
 		}

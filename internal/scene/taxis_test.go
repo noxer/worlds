@@ -13,7 +13,7 @@ import (
 // taxiRank returns a bus stop near the start with a taxi rank.
 func taxiRank(t *testing.T, in *infra.Infra) infra.BusStop {
 	t.Helper()
-	for _, s := range in.Near(0, 193770, 60000, infra.Town) {
+	for _, s := range in.Near(startX, startY, 60000, infra.Town) {
 		for _, e := range in.Edges(infra.Road, s) {
 			if r := in.BusRoute(e); r != nil {
 				for _, st := range []infra.BusStop{r.A, r.B} {

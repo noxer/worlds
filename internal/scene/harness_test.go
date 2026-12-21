@@ -538,6 +538,11 @@ func (h *harness) setClock(hour, minute int) {
 
 // ---- Places.
 
+// startX, startY: where a new game starts, Brookhaven's square (the spawn
+// world.yaml names as the start; TestStartIsBrookhaven keeps them in step).
+// Generated places are found round about it.
+const startX, startY = 1048570, 193771
+
 // spawnPos looks up a spawn point of the shipped content.
 func (h *harness) spawnPos(name string) world.Pos {
 	h.t.Helper()
@@ -551,7 +556,7 @@ func (h *harness) spawnPos(name string) world.Pos {
 // poiNear finds a point of interest of a kind near Brookhaven.
 func (h *harness) poiNear(kind string) *infra.POILayout {
 	h.t.Helper()
-	for _, p := range h.e.infra.POIsIn(1048575-4000, 193770-4000, 8000, 8000) {
+	for _, p := range h.e.infra.POIsIn(startX-4000, startY-4000, 8000, 8000) {
 		switch {
 		case p.Kind != kind:
 		case kind == infra.POIFarm && len(p.Spots) > 0, kind == infra.POICave && len(p.Marks) > 0,
@@ -566,10 +571,12 @@ func (h *harness) poiNear(kind string) *infra.POILayout {
 // marbridge returns the generated village east of Brookhaven's layout.
 func (h *harness) marbridge() *infra.Site {
 	h.t.Helper()
-	for _, s := range h.e.infra.SitesIn(2802, 193995, 1, 1) {
-		return s
+	for _, s := range h.e.infra.SitesIn(startX-6000, startY-6000, 12000, 12000) {
+		if h.e.infra.Name(s.S) == "Marbridge" {
+			return s
+		}
 	}
-	h.t.Fatal("no village at Marbridge")
+	h.t.Fatal("no village called Marbridge near the start")
 	return nil
 }
 
@@ -594,4 +601,12 @@ func (h *harness) draymoorDoor(role string) world.Pos {
 		h.t.Fatalf("no %s in %s", role, archiveCity)
 	}
 	return d
+}
+
+// TestStartIsBrookhaven: startX, startY are where a new game starts.
+func TestStartIsBrookhaven(t *testing.T) {
+	h := newHarness(t)
+	if h.e.home.X != startX || h.e.home.Y != startY {
+		t.Fatalf("the start is %v, the tests think (%d, %d)", h.e.home, startX, startY)
+	}
 }

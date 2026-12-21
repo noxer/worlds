@@ -1073,24 +1073,38 @@ inventory, quest journal, world map, save/load.
   so when the party leaves a map, its crates not resting on a plate go
   back to where they started. Planned: keys, shoving crates in a fight.
 
-## Packages (target)
+## Packages
 
 ```
 cmd/worlds/          entry point
+cmd/worldmap/        renders the generated world to images (a debugging aid)
 assets/              embedded content: tiles, tilesets, patches, detail maps,
-                     dialogs, quests; content validation test
+                     prefabs, dialogs, quests, items, shops, combat rules;
+                     content validation test
 internal/
-  geom/              int64 wrap maths
-  content/           loads world.yaml, the world and dialogs (no Ebitengine)
-  world/             main map, detail maps, chunk storage and cache,
-                     terrain, warps (static and dynamic), anchors
-  tiled/             Tiled loading (maps, tilesets, Wang sets, .world)
-  gen/               generation levels, biome generators, autotiler, noise
-  nav/               local A*, chunk portal graph, warp graph
-  entity/            actors, party, vehicles
+  geom/              int64 wrap maths, the SplitMix64 hash
+  content/           loads world.yaml, the world, dialogs and the rest of
+                     the content (no Ebitengine)
+  world/             main map, detail maps, chunk storage, cache and
+                     streaming, terrain, warps, carved and changed tiles
+    worldtest/       small worlds for tests
+  gen/               the Earth generator, autotiler, noise, generated caves
+  infra/             settlements, roads and paths, village and city
+                     layouts, points of interest, ports, airports
+  transit/           train, bus, ferry and flight timetables and runs
+  nav/               local A*, coarse far planning, step costs
+  entity/            actors, party
   sim/               world clock, schedules, abstract positions
-  dialog/ quest/ script/ combat/ save/
-  input/ gfx/ scene/ game/ platform/
+  story/             flags, items and their wording (conditions, effects)
+  dialog/ quest/     dialogs and the quest book
+  combat/            the rules of fights, and the AI
+  save/              save slots and settings (desktop and browser)
+  synth/ sound/      the synthesiser (effects and songs) and the player
+  input/ gfx/        input actions, taps; sprite sheets and text
+  scene/             the scenes: exploring, fights, dialogs, menus, shops
+  game/              wires it all together for Ebitengine
+tools/art/           Python generators for tile sheets and hand-designed
+                     maps (regen.py runs them all; tmj.py is shared)
 ```
 
 ## Platforms and screen
