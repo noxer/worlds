@@ -1439,6 +1439,19 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Decisions: `docs/decisions/step-17.md`.
 18. **Done.** Draymoor: the drowned archive (the pale pearl's chapter).
    Decisions: `docs/decisions/step-18.md`.
+   0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
+      pieces; at high water a basin's walkways are deep and its pits
+      shallow (swum across), at low water the walkways are dry (crates,
+      plates) and the pits solid; `World.SetTile` for the change;
+   1. Draymoor: every city has an archive (a third role, after the inn and
+      the shop); Draymoor's opens with the key of Maren, the last
+      archivist, a visitor in its inn;
+   2. the archive's art (walls, flagstones, shelves, water, wheels, the
+      sea-ward, the deep things) and three hand-made levels: the stacks,
+      the reading rooms, the vault (`tools/art/archive.py`);
+   3. the deep things (new enemies), the warden (the boss) on the broken
+      sea-ward, mended with the tide-pearl; the quest's end with Maren;
+      a tune of its own.
 19. **Done.** The archive played in the browser: a debug start (J with the
    overlay: the chapter's start, the archive's door, down a level, or the
    AI fighting for the party), and fixes for what turned up (the camera in
@@ -1458,19 +1471,10 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       with tidal puzzles; the Tidecallers (new enemies), High Caller
       Morwen (the boss) at a second ward they are breaking; the quest
       "The Tidecallers", from Maren once the first ward is mended.
-   0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
-      pieces; at high water a basin's walkways are deep and its pits
-      shallow (swum across), at low water the walkways are dry (crates,
-      plates) and the pits solid; `World.SetTile` for the change;
-   1. Draymoor: every city has an archive (a third role, after the inn and
-      the shop); Draymoor's opens with the key of Maren, the last
-      archivist, a visitor in its inn;
-   2. the archive's art (walls, flagstones, shelves, water, wheels, the
-      sea-ward, the deep things) and three hand-made levels: the stacks,
-      the reading rooms, the vault (`tools/art/archive.py`);
-   3. the deep things (new enemies), the warden (the boss) on the broken
-      sea-ward, mended with the tide-pearl; the quest's end with Maren;
-      a tune of its own.
+21. **Done.** Technical debt: faster loading, road searches and tests;
+   CI checks formatting, staticcheck, the map tools' output and races; one
+   shared map writer for the Python tools; the scene's duplicates merged.
+   Notes and what's left: `docs/decisions/step-21.md`.
 
 ## Asset delivery
 
