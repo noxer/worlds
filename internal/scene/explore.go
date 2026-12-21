@@ -11,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/gen"
@@ -151,6 +152,10 @@ type Explore struct {
 	lightImg           *ebiten.Image             // light map, see light.go
 	glows              map[float64]*ebiten.Image // glow images by radius
 	debug              bool
+
+	wild     content.Wild                   // see ExploreConfig
+	villages content.Villages               // see ExploreConfig
+	presets  map[string]content.DebugPreset // see ExploreConfig
 }
 
 // ExploreConfig holds everything the exploration scene needs.
@@ -168,6 +173,10 @@ type ExploreConfig struct {
 	Shops   map[string]story.Shop // the shops, by id
 	Sounds  Sounds                // effects and music; nil: silence
 	Quests  quest.Book            // the quests
+
+	Wild     content.Wild                   // the open country's enemies and loot (needed with Infra)
+	Villages content.Villages               // the generated places' people and shops (needed with Infra)
+	Presets  map[string]content.DebugPreset // the debug keys' chapter starts
 }
 
 // NewExplore creates the exploration scene and spawns NPCs from all maps.
@@ -189,10 +198,17 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		quests:  cfg.Quests,
 		crowd:   newCrowd(),
 
+		wild:     cfg.Wild,
+		villages: cfg.Villages,
+		presets:  cfg.Presets,
+
 		vehicleState: newVehicleState(),
 		visited:      map[infra.ID]infra.Settlement{},
 		signs:        map[world.Pos]string{},
 		bumps:        map[world.Pos]string{},
+	}
+	if e.infra != nil && (len(e.wild.Tiers) == 0 || len(e.villages.KeeperNames) == 0) {
+		return nil, fmt.Errorf("generated places need the wild's and the villages' content")
 	}
 	var cartStops []world.Pos
 	for _, o := range e.w.Objects() {

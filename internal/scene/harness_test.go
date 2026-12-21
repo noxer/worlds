@@ -72,7 +72,8 @@ func newBattleHarness(t *testing.T) *harness {
 		}
 	}
 	e, err := NewExplore(ExploreConfig{World: c.World, Sheets: gfx.NewSheets(assets.FS), Dialogs: c.Dialogs,
-		Party: party, Start: c.Start, Infra: c.Infra, Combat: c.Combat, Items: c.Items, Shops: c.Shops, Quests: c.Quests})
+		Party: party, Start: c.Start, Infra: c.Infra, Combat: c.Combat, Items: c.Items, Shops: c.Shops, Quests: c.Quests,
+		Wild: c.Wild, Villages: c.Villages, Presets: c.Debug})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +94,7 @@ func newCrowdHarness(t *testing.T) (*harness, *infra.Infra) {
 	}
 	party := entity.NewParty(&entity.Actor{Name: "leader"})
 	e, err := NewExplore(ExploreConfig{World: c.World, Sheets: gfx.NewSheets(assets.FS), Dialogs: c.Dialogs,
-		Party: party, Start: c.Start, Infra: c.Infra})
+		Party: party, Start: c.Start, Infra: c.Infra, Wild: c.Wild, Villages: c.Villages})
 	if err != nil {
 		t.Fatal(err)
 	}

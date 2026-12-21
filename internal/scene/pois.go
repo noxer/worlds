@@ -2,8 +2,8 @@ package scene
 
 import (
 	"fmt"
+	"strings"
 
-	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/infra"
@@ -25,13 +25,13 @@ func poiKey(p *infra.POILayout) string { return fmt.Sprintf("poi:%d,%d", p.S.ID.
 
 // poiGroup is the guards of a camp or ruin, as a wild group.
 func (e *Explore) poiGroup(p *infra.POILayout) (wildGroup, bool) {
-	t := wildTiers[e.poiTier(p.S.X, p.S.Y)]
+	t := e.wild.Tiers[e.poiTier(p.S.X, p.S.Y)]
 	var kinds []string
 	switch p.Kind {
 	case infra.POICamp:
-		kinds = t.campGuards
+		kinds = t.Camp.Guards
 	case infra.POIRuin:
-		kinds = t.ruinGuards
+		kinds = t.Ruin.Guards
 	default:
 		return wildGroup{}, false
 	}
@@ -93,50 +93,45 @@ func (e *Explore) pickupByKey(key string) *pickup {
 
 // addPOIChest puts a camp's or ruin's chest down (unless taken before).
 func (e *Explore) addPOIChest(p *infra.POILayout) {
-	t := wildTiers[e.poiTier(p.S.X, p.S.Y)]
-	loot, text := t.campLoot, "The bandits' strongbox, forced open by you."
+	t := e.wild.Tiers[e.poiTier(p.S.X, p.S.Y)]
+	loot, text := t.Camp.Loot, "The bandits' strongbox, forced open by you."
 	if p.Kind == infra.POIRuin {
-		loot, text = t.ruinLoot, "An old chest under the fallen stones, its lock rusted through."
+		loot, text = t.Ruin.Loot, "An old chest under the fallen stones, its lock rusted through."
 	}
 	e.addLoot(&pickup{key: poiKey(p), pos: world.Pos{Map: world.Main, X: p.Chest.X, Y: p.Chest.Y},
-		item: loot.item, count: 1, coins: loot.coins, text: text}, e.tiles.chest)
+		item: loot.Item, count: 1, coins: loot.Coins, text: text}, e.tiles.chest)
 }
 
 // addFarmer puts a farm's farmer by the farmhouse.
 func (e *Explore) addFarmer(p *infra.POILayout) {
 	key := poiKey(p)
 	h := seedHash(e.w.Seed, 0x666172, p.S.ID.CX, p.S.ID.CY) // "far"
-	name := keeperNames[h%uint64(len(keeperNames))]
+	v := &e.villages
+	name := v.KeeperNames[h%uint64(len(v.KeeperNames))]
 	id := "farmer_" + key
 	n := &NPC{Dialog: id, active: true, local: true}
 	n.Name = id
-	look := []int{85, 88, 98, 99, 100}
-	n.Sprite = spriteOf(look[(h>>8)%uint64(len(look))])
+	n.Sprite = spriteOf(v.FarmerLooks[(h>>8)%uint64(len(v.FarmerLooks))])
 	n.Place(world.Pos{Map: world.Main, X: p.Spots[0].X, Y: p.Spots[0].Y}, world.Down)
 	e.npcs = append(e.npcs, n)
 	// What the farmer says: the farm, the danger round about, and food.
-	warn := "Quiet round here, mostly. Long may it last."
+	warn := v.Warnings.Quiet
+	dir := func(w string, q *infra.POILayout) string {
+		return strings.ReplaceAll(w, "{dir}", e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y))
+	}
 	for _, q := range e.nearPOIs(n.Pos, 1500) {
 		if q.Kind == infra.POICamp {
-			warn = "Mind the bandits, though. They've a camp " + e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y) + " of here."
+			warn = dir(v.Warnings.Camp, q)
 			break
 		}
 		if q.Kind == infra.POIRuin {
-			warn = "Keep clear of the old ruin " + e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y) + " of here. Things move in it at night."
+			warn = dir(v.Warnings.Ruin, q)
 		}
-		if q.Kind == infra.POICave && len(q.Marks) > 0 && warn == "Quiet round here, mostly. Long may it last." {
-			warn = "There's a cave in the crags " + e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y) + " of here. Something lives in it, and there's talk of a chest at the back."
+		if q.Kind == infra.POICave && len(q.Marks) > 0 && warn == v.Warnings.Quiet {
+			warn = dir(v.Warnings.Cave, q)
 		}
 	}
-	gift := "farm." + key
-	e.dialogs[id] = &dialog.Dialog{ID: id, Start: "main", Nodes: map[string]*dialog.Node{
-		"main": {Speaker: name, Lines: []string{"Good day to you! This is my farm, such as it is.", warn},
-			Choices: []dialog.Choice{
-				{Text: "Could you spare some food?", If: []string{"!flag " + gift}, Effects: []string{"set " + gift, "give honey_cake 2"}, Next: "gift"},
-				{Text: "Good day."},
-			}},
-		"gift": {Speaker: name, Lines: []string{"Here, two of my honey cakes. Fresh this morning."}},
-	}}
+	e.dialogs[id] = e.villageDialog("farmer", id, "{name}", name, "{warning}", warn, "{gift}", "farm."+key)
 }
 
 // spriteOf is a Tiny Dungeon character.

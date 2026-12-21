@@ -75,11 +75,24 @@ listed at the end.
 - **The `Explore` struct** has about 75 fields. It wants splitting into
   parts (movement, camera, interiors, water, progress, UI), as
   `vehicleState` already is.
-- **Content written in Go** belongs in assets:
-  - the tier table (enemies, loot, sprites);
-  - visitors, keeper names, shop stock and prices;
-  - the debug presets;
-  - generated dialogs (the farmer's, the keepers').
+- **Content written in Go** is in assets now, loaded and checked by
+  package content and handed to the scene in `ExploreConfig`:
+  - `wild.yaml`: the tier table (wild groups, the guards and chests of
+    camps, ruins and caves, the named beasts), every kind's sprite (the
+    beasts' too) and the beasts' names. Unknown kinds, sprites, sheets
+    and items are load errors.
+  - `villages.yaml`: keeper and inn names, looks, the inn's price, shop
+    names and stock, the visitors, the farmers' warnings, and the
+    keepers' and farmers' dialogs. These are ordinary dialogs with
+    `{placeholders}` the scene fills in (`dialog.Expand`); they are
+    checked at load, filled in with sample values.
+  - `debug.yaml`: the chapter starts.
+
+  The picks from the seed are unchanged, and so is everything the game
+  makes from them. Left in Go: the wording of the inn and shop signs, the
+  chests' texts and the crowd's looks, which are short and tied to the
+  code that uses them, and the city keepers' urban looks (picked by
+  index from a function).
 - **Test speed:** content is still loaded once per test, though that is
   now cheap. `TestDebugTravel` (5 s) spends its time finding a ferry
   harbour and free tiles.

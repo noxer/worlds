@@ -2,6 +2,7 @@ package scene
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/infra"
@@ -23,16 +24,11 @@ const (
 	villageShopMap world.MapID = "village_shop"
 	cityInnMap     world.MapID = "city_inn" // towns' and cities'
 	cityShopMap    world.MapID = "city_shop"
-	villageInnCost             = 5 // coins a night
 )
 
-var (
-	keeperNames = []string{"Alda", "Bertram", "Cora", "Dunstan", "Edda", "Fenwick", "Gilda", "Hob", "Ilse", "Jasper",
-		"Kerra", "Lorn", "Mabel", "Ned", "Orla", "Piet", "Quill", "Rosa", "Sten", "Tilda", "Ulf", "Vera", "Wynn", "Yorick"}
-	innFirst   = []string{"Golden", "Sleepy", "Crooked", "Merry", "Red", "Old", "Laughing", "Silver", "Wandering", "Drowsy", "Painted", "Lucky"}
-	innSecond  = []string{"Goose", "Lantern", "Badger", "Kettle", "Plough", "Stag", "Barrel", "Hare", "Anchor", "Fiddle", "Owl", "Pony"}
-	keeperLook = []int{84, 85, 86, 88, 98, 99, 100, 110, 112}
-)
+// The keepers' and the inns' names, the keepers' looks, the shops' stock,
+// the story's visitors and the keepers' and farmers' dialogs are in
+// assets/villages.yaml (e.villages).
 
 // place is a generated village, town or city with an inn, a shop and a
 // notice board.
@@ -41,20 +37,6 @@ type place struct {
 	Board    infra.Point // the notice board, if HasBoard
 	HasBoard bool
 	Town     bool // a town or city (a city plan), not a village
-}
-
-// visitor is a story character who sits in a generated place's inn: the
-// place by its name, and the NPC.
-type visitor struct {
-	place, name, dialog string
-	sprite              int // a Tiny Dungeon character
-}
-
-// visitors are the story's people in generated places.
-var visitors = []visitor{
-	{place: "Marbridge", name: "ysolde", dialog: "ysolde", sprite: 84},
-	{place: "Draymoor", name: "maren", dialog: "maren", sprite: 100},
-	{place: "Draymoor", name: "fenn", dialog: "fenn", sprite: 98},
 }
 
 // villageAt returns the generated village, town or city tile p is in.
@@ -87,14 +69,24 @@ func (e *Explore) villagePick(s *place, what int64, n int) int {
 }
 
 func (e *Explore) villageInnName(s *place) string {
-	return "the " + innFirst[e.villagePick(s, 1, len(innFirst))] + " " + innSecond[e.villagePick(s, 2, len(innSecond))]
+	first, second := e.villages.InnNames.First, e.villages.InnNames.Second
+	return "the " + first[e.villagePick(s, 1, len(first))] + " " + second[e.villagePick(s, 2, len(second))]
 }
 
 func (e *Explore) villageShopName(s *place) string {
+	name := e.villages.ShopNames.Village
 	if s.Town {
-		return e.infra.Name(s.S) + " Market"
+		name = e.villages.ShopNames.Town
 	}
-	return e.infra.Name(s.S) + " Stores"
+	return strings.ReplaceAll(name, "{place}", e.infra.Name(s.S))
+}
+
+// villageDialog is one of the generated dialogs of villages.yaml, filled
+// in (oldnew: placeholders and their values, as for strings.NewReplacer).
+func (e *Explore) villageDialog(tmpl, id string, oldnew ...string) *dialog.Dialog {
+	d := e.villages.Dialogs[tmpl].Expand(strings.NewReplacer(oldnew...))
+	d.ID = id
+	return d
 }
 
 // villageObject is what walking into (bump) and pressing confirm at (talk,
@@ -196,11 +188,13 @@ func (e *Explore) updateKeepers() {
 	if !ok {
 		return
 	}
-	name := keeperNames[e.villagePick(s, 3+boolInt(isShop), len(keeperNames))]
+	names := e.villages.KeeperNames
+	name := names[e.villagePick(s, 3+boolInt(isShop), len(names))]
 	id := fmt.Sprintf("keeper_%s_%d", here.Template, here.Instance)
 	n := &NPC{Dialog: id, active: true, keeper: true}
 	n.Name = id
-	n.Sprite = spriteOf(keeperLook[e.villagePick(s, 5+boolInt(isShop), len(keeperLook))])
+	looks := e.villages.KeeperLooks
+	n.Sprite = spriteOf(looks[e.villagePick(s, 5+boolInt(isShop), len(looks))])
 	if s.Town {
 		n.Sprite = urbanPerson(e.villagePick(s, 7+boolInt(isShop), 6))
 	}
@@ -214,10 +208,7 @@ func (e *Explore) updateKeepers() {
 	} else {
 		shop := fmt.Sprintf("village_%d", here.Instance)
 		e.shops[shop] = e.villageShop(s)
-		e.dialogs[id] = &dialog.Dialog{ID: id, Start: "main", Nodes: map[string]*dialog.Node{
-			"main": {Speaker: name, Lines: []string{fmt.Sprintf("Welcome to %s. Have a look round.", e.villageShopName(s))},
-				Choices: []dialog.Choice{{Text: "Let's trade.", Do: "shop " + shop}, {Text: "Just looking."}}},
-		}}
+		e.dialogs[id] = e.villageDialog("shop", id, "{name}", name, "{shop}", e.villageShopName(s), "{shop_id}", shop)
 	}
 }
 
@@ -230,24 +221,15 @@ func boolInt(b bool) int64 {
 
 // innDialog is a village inn keeper's: a bed for the night.
 func (e *Explore) innDialog(s *place, name string) *dialog.Dialog {
-	cost := fmt.Sprint(villageInnCost)
-	return &dialog.Dialog{ID: "village_inn", Start: "main", Nodes: map[string]*dialog.Node{
-		"main": {Speaker: name, Lines: []string{fmt.Sprintf("Welcome to %s. A bed's %s coins, and you'll not find a softer one this side of %s.",
-			e.villageInnName(s), cost, e.infra.Name(s.S))},
-			Choices: []dialog.Choice{
-				{Text: "A bed for the night, please. (" + cost + " coins)", If: []string{"item coin " + cost}, Effects: []string{"take coin " + cost}, Do: "rest"},
-				{Text: "We can't afford it.", If: []string{"!item coin " + cost}, Next: "broke"},
-				{Text: "Not tonight."},
-			}},
-		"broke": {Speaker: name, Lines: []string{"Then I can't help you. Come back with coins."}},
-	}}
+	return e.villageDialog("inn", "village_inn", "{name}", name, "{inn}", e.villageInnName(s),
+		"{cost}", fmt.Sprint(e.villages.InnCost), "{place}", e.infra.Name(s.S))
 }
 
-// villageShop is what a village shop sells: the healing things, and in
-// some villages an antidote, smelling salts or a vest.
+// villageShop is what a village shop sells: the things every shop has,
+// and in some villages some others.
 func (e *Explore) villageShop(s *place) story.Shop {
-	sells := []string{"honey_cake", "herb_tonic"}
-	for k, it := range []string{"antidote", "smelling_salts", "leather_vest"} {
+	sells := append([]string{}, e.villages.Stock.Always...)
+	for k, it := range e.villages.Stock.Sometimes {
 		if e.villagePick(s, 10+int64(k), 2) == 0 {
 			sells = append(sells, it)
 		}
@@ -279,14 +261,14 @@ func (e *Explore) addVisitors(here world.MapRef, s *place) {
 		return
 	}
 	k := 0
-	for _, v := range visitors {
-		if v.place != e.infra.Name(s.S) {
+	for _, v := range e.villages.Visitors {
+		if v.Place != e.infra.Name(s.S) {
 			continue
 		}
 		k++
-		n := &NPC{Dialog: v.dialog, active: true, keeper: true}
-		n.Name = v.name
-		n.Sprite = spriteOf(v.sprite)
+		n := &NPC{Dialog: v.Dialog, active: true, keeper: true}
+		n.Name = v.Name
+		n.Sprite = spriteOf(v.Sprite)
 		at := sp.Pos
 		at.Map = here
 		at.Y -= int64(k - 1) // a second visitor sits a seat further up

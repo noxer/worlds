@@ -2,9 +2,9 @@ package scene
 
 import (
 	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/infra"
-	"github.com/noxer/worlds/internal/story"
 	"github.com/noxer/worlds/internal/world"
 )
 
@@ -183,58 +183,27 @@ func (e *Explore) ferryHarbourNear(p world.Pos) (infra.Settlement, infra.Pier, b
 	return bs, bp, best >= 0
 }
 
-// debugPreset is where a debug chapter start puts the party: the story
-// flags set, the things given, everyone's level and gear.
-type debugPreset struct {
-	flags []string
-	give  []story.Change
-	level int
-	gear  map[string][]string // by member
-	// swap: put the gear on over whatever is worn; otherwise only into
-	// empty slots.
-	swap bool
-}
-
-var (
-	// The archive's chapter: up to Ysolde's lead, at level 6 in the gear
-	// the party could have by then.
-	archivePreset = debugPreset{
-		flags: []string{"deep_done", "pearl_lead", "ysolde_seen"},
-		give:  []story.Change{{Item: "herb_tonic", N: 4}, {Item: "antidote", N: 2}, {Item: "coin", N: 150}},
-		level: 6,
-		gear: map[string][]string{"Ari": {"iron_sword", "lakeshell_mail"}, "Bryn": {"yew_bow", "leather_vest"},
-			"Cato": {"ash_spear", "mail_shirt"}, "Dagny": {"iron_sword", "mail_shirt"}, "Wil": {"fathers_pick", "leather_vest"}},
-	}
-	// The Tidecallers' chapter: the archive's done (the ward mended, the
-	// pearl used), at level 9 in what the archive gave.
-	tidecallersPreset = debugPreset{
-		flags: []string{"deep_done", "pearl_lead", "ysolde_seen", "draymoor_archive", archiveOpen, wardMended,
-			"pearl_told", "tide_lead"},
-		give:  []story.Change{{Item: "herb_tonic", N: 4}, {Item: "antidote", N: 2}, {Item: "coin", N: 200}},
-		level: 9,
-		gear: map[string][]string{"Ari": {"tidesteel_blade", "warden_scale"}, "Bryn": {"yew_bow", "leather_vest"},
-			"Cato": {"ash_spear", "mail_shirt"}, "Dagny": {"iron_sword", "lakeshell_mail"}, "Wil": {"fathers_pick", "leather_vest"}},
-		swap: true,
-	}
-)
+// The chapter starts (where a debug chapter start puts the party: the
+// story flags set, the things given, everyone's level and gear) are in
+// assets/debug.yaml (e.presets): "archive" and "tidecallers".
 
 // applyPreset sets the story, levels and gear of a preset, and heals
 // everyone.
-func (e *Explore) applyPreset(p debugPreset) {
-	for _, f := range p.flags {
+func (e *Explore) applyPreset(p content.DebugPreset) {
+	for _, f := range p.Flags {
 		e.story.SetFlag(f, true)
 	}
-	for _, c := range p.give {
-		e.story.Give(c.Item, c.N)
+	for it, n := range p.Give {
+		e.story.Give(it, n)
 	}
 	if e.xp == nil {
 		e.xp = map[string]int{}
 	}
 	for _, m := range e.party.Members {
-		e.xp[m.Name] = max(e.xp[m.Name], combat.XPFor(p.level))
-		for _, it := range p.gear[m.Name] {
+		e.xp[m.Name] = max(e.xp[m.Name], combat.XPFor(p.Level))
+		for _, it := range p.Gear[m.Name] {
 			slot := e.items[it].Equip.Slot
-			if worn := e.worn(m.Name, slot); worn == it || (!p.swap && worn != "") {
+			if worn := e.worn(m.Name, slot); worn == it || (!p.Swap && worn != "") {
 				continue
 			}
 			e.story.Give(it, 1)
@@ -244,8 +213,8 @@ func (e *Explore) applyPreset(p debugPreset) {
 	e.wounds = nil
 }
 
-// debugChapter starts the archive's chapter, for trying it out (see
-// archivePreset), with the pale pearl; then a jump to the step before
+// debugChapter starts the archive's chapter, for trying it out (the
+// "archive" preset), with the pale pearl; then a jump to the step before
 // Draymoor's inn. Once Maren has given the key, it goes in at the
 // archive's door; in Draymoor's inn, it starts the Tidecallers' chapter;
 // in the archive or the Gullet, it goes down a level.
@@ -281,17 +250,25 @@ func (e *Explore) debugChapter() {
 	if !found {
 		return
 	}
+	p, ok := e.presets["archive"]
+	if !ok {
+		return
+	}
 	if e.story.Count(tidePearl) == 0 {
 		e.story.Give(tidePearl, 1)
 	}
-	e.applyPreset(archivePreset)
+	e.applyPreset(p)
 	e.warpTo(mainPos(d.X, d.Y+1), world.Up, true)
 	e.say("The drowned archive's chapter: level 6, the pale pearl in your pack. Maren is in the inn.")
 }
 
-// debugTidecallers starts the Tidecallers' chapter (see
-// tidecallersPreset), and takes Fenn's boat to Saltmere.
+// debugTidecallers starts the Tidecallers' chapter (the "tidecallers"
+// preset), and takes Fenn's boat to Saltmere.
 func (e *Explore) debugTidecallers() {
-	e.applyPreset(tidecallersPreset)
+	p, ok := e.presets["tidecallers"]
+	if !ok {
+		return
+	}
+	e.applyPreset(p)
 	e.passage([]string{string(saltmereMap), "quay"})
 }

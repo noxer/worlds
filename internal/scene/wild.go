@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/sim"
@@ -17,7 +16,9 @@ import (
 // and some cells hold a group, on a spot chosen by the seed. What kind of
 // group depends on how far it is from where the game starts: slimes and
 // wisps near Brookhaven, bandits further out, then the creatures of the
-// deep places, then raiders. A group exists as NPCs only while the party is
+// deep places, then raiders (the tiers of assets/wild.yaml, which also
+// hold the guards and loot of the points of interest, the caves and the
+// named beasts; see pois.go, caves.go, jobs.go). A group exists as NPCs only while the party is
 // near; one beaten comes back after a day (its cell is remembered, and
 // saved, until then). They stand their ground and fight whoever comes in
 // sight, like the hand-placed enemies.
@@ -27,74 +28,17 @@ const (
 	wildChance = 4                                      // one cell in this many has a group
 	wildReach  = 40                                     // tiles: groups this close to the party are placed
 	wildDrop   = 72                                     // tiles: groups further than this are taken away
-	wildSafe   = 300                                    // tiles: no groups this close to the start
 	wildBack   = sim.MinutesPerDay * sim.TicksPerMinute // ticks until a beaten group is back
 )
 
-// wildTier is what the country holds from a distance from the start: the
-// wild groups, and the guards and loot of the points of interest, the
-// caves and the named beasts (see pois.go, caves.go, jobs.go). All of a
-// tier's content is in one place, so no table can fall short.
-type wildTier struct {
-	from  int64      // tiles from the start
-	kinds [][]string // the groups it may hold
-
-	campGuards, ruinGuards []string
-	campLoot, ruinLoot     tierLoot
-	caveKinds              [][]string // a cave's groups
-	caveLoot               tierLoot   // a cave's chest
-	beast, beastWhat       string     // a named beast's kind, and the words for it
-}
-
-// tierLoot is what a chest holds.
-type tierLoot struct {
-	coins int
-	item  string
-}
-
-var wildTiers = []wildTier{
-	{
-		from: wildSafe, kinds: [][]string{{"slime"}, {"slime", "slime"}, {"wisp"}, {"slime", "wisp"}},
-		campGuards: []string{"bandit", "bandit"}, ruinGuards: []string{"wisp", "wisp"},
-		campLoot: tierLoot{12, "herb_tonic"}, ruinLoot: tierLoot{15, "smelling_salts"},
-		caveKinds: [][]string{{"bat", "bat"}, {"tunnel_rat", "bat"}, {"slime", "slime"}},
-		caveLoot:  tierLoot{25, "smelling_salts"},
-		beast:     "dread_bat", beastWhat: "a dread bat",
-	},
-	{
-		from: 1500, kinds: [][]string{{"bandit", "bandit"}, {"bandit", "bandit_archer"}, {"wisp", "wisp", "slime"}},
-		campGuards: []string{"bandit", "bandit", "bandit_archer"}, ruinGuards: []string{"cave_spider", "wisp"},
-		campLoot: tierLoot{20, "herb_tonic"}, ruinLoot: tierLoot{25, "smelling_salts"},
-		caveKinds: [][]string{{"tunnel_rat", "tunnel_rat", "bat"}, {"cave_spider", "bat"}, {"bat", "bat", "bat"}},
-		caveLoot:  tierLoot{40, "leather_vest"},
-		beast:     "dread_bat", beastWhat: "a dread bat",
-	},
-	{
-		from: 4000, kinds: [][]string{{"cave_spider", "cave_spider"}, {"tunnel_rat", "tunnel_rat", "bat"}, {"bandit", "bandit", "bandit_archer"}},
-		campGuards: []string{"bandit", "bandit", "bandit_archer"}, ruinGuards: []string{"cave_spider", "cave_spider", "bat"},
-		campLoot: tierLoot{30, "antidote"}, ruinLoot: tierLoot{40, "leather_vest"},
-		caveKinds: [][]string{{"cave_spider", "cave_spider", "bat"}, {"cave_spider", "tunnel_rat", "tunnel_rat"}},
-		caveLoot:  tierLoot{60, "mail_shirt"},
-		beast:     "broodmother", beastWhat: "a broodmother spider",
-	},
-	{
-		from: 9000, kinds: [][]string{{"raider", "raider", "raider_archer"}, {"raider", "cave_spider", "cave_spider"}, {"raider", "raider", "raider"}},
-		campGuards: []string{"raider", "raider", "raider_archer"}, ruinGuards: []string{"raider", "cave_spider", "cave_spider"},
-		campLoot: tierLoot{45, "smelling_salts"}, ruinLoot: tierLoot{60, "mail_shirt"},
-		caveKinds: [][]string{{"cave_spider", "cave_spider", "cave_spider"}, {"raider", "cave_spider", "cave_spider"}},
-		caveLoot:  tierLoot{90, "mail_shirt"},
-		beast:     "ogre", beastWhat: "an ogre",
-	},
-}
-
 // tierAt is the wild tier at (x, y), by its distance from the start: the
-// farthest it is past, or -1 nearer than wildSafe.
+// farthest it is past, or -1 nearer than the first.
 func (e *Explore) tierAt(x, y int64) int {
 	dx, dy := geom.WrapDelta(e.home.X, x, e.w.W), geom.WrapDelta(e.home.Y, y, e.w.H)
 	d := geom.Isqrt(dx*dx + dy*dy)
 	tier := -1
-	for i, t := range wildTiers {
-		if d >= t.from {
+	for i, t := range e.wild.Tiers {
+		if d >= t.From {
 			tier = i
 		}
 	}
@@ -103,21 +47,8 @@ func (e *Explore) tierAt(x, y int64) int {
 
 // poiTier is the tier of the places that are there however near the start
 // (points of interest, caves, beasts): as tierAt, but the first nearer
-// than wildSafe.
+// than the first tier.
 func (e *Explore) poiTier(x, y int64) int { return max(e.tierAt(x, y), 0) }
-
-// wildSprites are the enemies' looks.
-var wildSprites = map[string]entity.Sprite{
-	"slime":         {Sheet: "tinydungeon", Index: 108},
-	"wisp":          {Sheet: "tinydungeon", Index: 121},
-	"bandit":        {Sheet: "tinydungeon", Index: 111},
-	"bandit_archer": {Sheet: "tinydungeon", Index: 86},
-	"bat":           {Sheet: "tinydungeon", Index: 120},
-	"tunnel_rat":    {Sheet: "tinydungeon", Index: 124},
-	"cave_spider":   {Sheet: "tinydungeon", Index: 122},
-	"raider":        {Sheet: "tinybattle", Index: 160},
-	"raider_archer": {Sheet: "tinybattle", Index: 161},
-}
 
 // wildGroup is a group's place in the world.
 type wildGroup struct {
@@ -146,7 +77,8 @@ func (e *Explore) wildAt(cx, cy int64) (wildGroup, bool) {
 	if tier < 0 {
 		return wildGroup{}, false
 	}
-	kinds := wildTiers[tier].kinds[(h>>8)%uint64(len(wildTiers[tier].kinds))]
+	groups := e.wild.Tiers[tier].Groups
+	kinds := groups[(h>>8)%uint64(len(groups))]
 	for k := int64(0); k < 6; k++ {
 		hk := seedHash(e.w.Seed, cx, cy, k)
 		x := geom.Mod(cx*wildCell+8+int64(hk%(wildCell-16)), e.w.W)
@@ -267,7 +199,7 @@ func (e *Explore) placeGroup(g wildGroup) {
 	for k, kind := range g.kinds {
 		n := &NPC{enemy: kind, active: true, wild: g.key}
 		n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
-		n.Sprite = wildSprites[kind]
+		n.Sprite = e.wild.Sprites[kind]
 		n.Place(g.spots[k], world.Dirs[seedHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
 		n.home = g.spots[k]
 		n.wait = int(seedHash(e.w.Seed, int64(k), 7) % wanderPause)

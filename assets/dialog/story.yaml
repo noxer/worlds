@@ -24,7 +24,7 @@ ysolde:
         - Draymoor, south-east, past the sea. The trains run from the cities. Mind the drowned archive; it is drowned for a reason.
 
 # Maren, the last archivist of Draymoor, sits in its inn (a visitor, see
-# scene/villages.go). She has the archive's key, and gives it to those who
+# villages.yaml). She has the archive's key, and gives it to those who
 # come about the pearl.
 maren:
   start: main
