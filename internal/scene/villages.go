@@ -98,33 +98,48 @@ func (e *Explore) villageShopName(s *place) string {
 	return e.infra.Name(s.S) + " Stores"
 }
 
-// villageBump handles walking into a village inn's or shop's door (going
-// in), their signposts and the notice board; it reports whether it did.
+// villageObject is what walking into (bump) and pressing confirm at (talk,
+// on the main map only) a generated object does, by its bump id; nil:
+// nothing (talk then falls through to the object's dialog, if any).
+type villageObject struct {
+	bump func(e *Explore, p world.Pos, id string)
+	talk func(e *Explore, ctx *Context, p world.Pos, id string)
+}
+
+var villageObjects = func() map[string]villageObject {
+	door := villageObject{
+		bump: func(e *Explore, p world.Pos, id string) { e.enterVillage(p, id) },
+		talk: func(e *Explore, _ *Context, p world.Pos, id string) { e.enterVillage(p, id) },
+	}
+	return map[string]villageObject{
+		"village_inn": door, "village_shop": door, "town_inn": door, "town_shop": door,
+		"village_inn_sign": {bump: func(e *Explore, p world.Pos, _ string) {
+			if s, ok := e.villageAt(p); ok {
+				e.say(capitalize(e.villageInnName(s)) + ". Beds for the night.")
+			}
+		}},
+		"village_shop_sign": {bump: func(e *Explore, p world.Pos, _ string) {
+			if s, ok := e.villageAt(p); ok {
+				e.say(e.villageShopName(s) + ". Supplies for the road.")
+			}
+		}},
+		"notice_board": {
+			bump: func(e *Explore, _ world.Pos, _ string) { e.say("A notice board. Press to read it.") },
+			talk: func(e *Explore, ctx *Context, p world.Pos, _ string) { e.noticeBoard(ctx, p) },
+		},
+		"cave_mouth":   {bump: func(e *Explore, p world.Pos, _ string) { e.enterCave(p) }},
+		"town_archive": {bump: func(e *Explore, p world.Pos, _ string) { e.enterArchive(p) }},
+	}
+}()
+
+// villageBump handles walking into a generated object (see
+// villageObjects); it reports whether it did.
 func (e *Explore) villageBump(p world.Pos) bool {
 	id, ok := e.w.Bump(p)
-	if !ok {
+	if !ok || villageObjects[id].bump == nil {
 		return false
 	}
-	switch id {
-	case "village_inn", "village_shop", "town_inn", "town_shop":
-		e.enterVillage(p, id)
-	case "village_inn_sign":
-		if s, ok := e.villageAt(p); ok {
-			e.say(capitalize(e.villageInnName(s)) + ". Beds for the night.")
-		}
-	case "village_shop_sign":
-		if s, ok := e.villageAt(p); ok {
-			e.say(e.villageShopName(s) + ". Supplies for the road.")
-		}
-	case "notice_board":
-		e.say("A notice board. Press to read it.")
-	case "cave_mouth":
-		e.enterCave(p)
-	case "town_archive":
-		e.enterArchive(p)
-	default:
-		return false
-	}
+	villageObjects[id].bump(e, p, id)
 	return true
 }
 
@@ -252,25 +267,14 @@ func (e *Explore) villageShop(s *place) story.Shop {
 	return story.Shop{Name: e.villageShopName(s), Sells: ok}
 }
 
-// villageTalk handles confirm at a village inn's or shop's door (going in)
-// and at the notice board; it reports whether it did.
+// villageTalk handles confirm at a generated object (see villageObjects);
+// it reports whether it did.
 func (e *Explore) villageTalk(ctx *Context, p world.Pos) bool {
 	id, ok := e.w.Bump(p)
-	if !ok || !p.Map.IsMain() {
+	if !ok || !p.Map.IsMain() || villageObjects[id].talk == nil {
 		return false
 	}
-	switch id {
-	case "village_inn", "village_shop", "town_inn", "town_shop":
-		e.enterVillage(p, id)
-	case "town_archive":
-		e.enterArchive(p)
-	case "cave_mouth":
-		e.enterCave(p)
-	case "notice_board":
-		e.noticeBoard(ctx, p)
-	default:
-		return false
-	}
+	villageObjects[id].talk(e, ctx, p, id)
 	return true
 }
 
