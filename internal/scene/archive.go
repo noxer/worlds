@@ -76,10 +76,11 @@ func (e *Explore) wardLook(mended bool) {
 // touchWard: the party at the sea-ward. With the warden beaten and the
 // tide-pearl, it is mended.
 func (e *Explore) touchWard() {
+	warden := e.npcByName(wardBossName)
 	switch {
 	case e.story.Flag(wardMended):
 		e.say("The sea-ward hums softly, the pearl bright at its heart.")
-	case e.npcByName(wardBossName) != nil && !e.npcByName(wardBossName).defeated:
+	case warden != nil && !warden.defeated:
 		e.sfx("refuse")
 		e.say("The warden won't let you near.")
 	case e.story.Count(tidePearl) == 0:
@@ -92,16 +93,6 @@ func (e *Explore) touchWard() {
 		e.sfx("unlock")
 		e.say("You set the pale pearl into the hollow. The crack in the stone closes like a healing wound, and the ward begins to glow. Far above, the sea draws back.")
 	}
-}
-
-// npcByName returns the NPC called name, if any.
-func (e *Explore) npcByName(name string) *NPC {
-	for _, n := range e.npcs {
-		if n.Name == name {
-			return n
-		}
-	}
-	return nil
 }
 
 // debugChapter starts the archive's chapter, for trying it out: the story

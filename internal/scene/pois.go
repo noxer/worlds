@@ -107,14 +107,7 @@ func (e *Explore) updatePOIs() {
 	}
 }
 
-func (e *Explore) hasNPC(name string) bool {
-	for _, n := range e.npcs {
-		if n.Name == name {
-			return true
-		}
-	}
-	return false
-}
+func (e *Explore) hasNPC(name string) bool { return e.npcByName(name) != nil }
 
 func (e *Explore) pickupByKey(key string) *pickup {
 	for _, p := range e.pickups {

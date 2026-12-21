@@ -298,6 +298,29 @@ func (e *Explore) npcAt(p world.Pos) *NPC {
 	return nil
 }
 
+// npcByName returns the NPC called name, if any.
+func (e *Explore) npcByName(name string) *NPC {
+	for _, n := range e.npcs {
+		if n.Name == name {
+			return n
+		}
+	}
+	return nil
+}
+
+// removeNPCs takes away the NPCs drop says to, keeping the others in
+// order.
+func (e *Explore) removeNPCs(drop func(*NPC) bool) {
+	kept := e.npcs[:0]
+	for _, n := range e.npcs {
+		if !drop(n) {
+			kept = append(kept, n)
+		}
+	}
+	clear(e.npcs[len(kept):]) // let the dropped go
+	e.npcs = kept
+}
+
 func (e *Explore) blocked(p world.Pos) bool {
 	if _, ok := e.vehicleAt(p); ok {
 		return true

@@ -63,19 +63,18 @@ func (e *Explore) updateCrowd() {
 	c := &e.crowd
 	c.tick++
 	// Gone: left behind, or the party is indoors.
-	kept := e.npcs[:0]
 	count := 0
-	for _, n := range e.npcs {
-		if n.ambient {
-			dx, dy, _ := e.w.Delta(l.Pos, n.Pos)
-			if !l.Pos.Map.IsMain() || !n.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > crowdGone {
-				continue
-			}
-			count++
+	e.removeNPCs(func(n *NPC) bool {
+		if !n.ambient {
+			return false
 		}
-		kept = append(kept, n)
-	}
-	e.npcs = kept
+		dx, dy, _ := e.w.Delta(l.Pos, n.Pos)
+		if !l.Pos.Map.IsMain() || !n.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > crowdGone {
+			return true
+		}
+		count++
+		return false
+	})
 	if !l.Pos.Map.IsMain() {
 		return
 	}

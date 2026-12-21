@@ -153,13 +153,8 @@ func (e *Explore) Restore(st save.State) error {
 		e.back = world.Pos{Map: world.Main, X: st.Back[0], Y: st.Back[1]}
 	}
 	e.wildBeaten = maps.Clone(st.Wild)
-	kept := e.npcs[:0] // the wild groups are placed afresh
-	for _, n := range e.npcs {
-		if n.wild == "" && !n.keeper && !n.local {
-			kept = append(kept, n)
-		}
-	}
-	e.npcs = kept
+	// The wild groups, keepers and locals are placed afresh.
+	e.removeNPCs(func(n *NPC) bool { return n.wild != "" || n.keeper || n.local })
 	e.restorePickups()
 	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
 	e.nearLines, e.ranks = nil, nil

@@ -176,19 +176,14 @@ func (e *Explore) isWayBack(p world.Pos) bool {
 // in, and takes those of others away.
 func (e *Explore) updateKeepers() {
 	here := e.party.Leader().Pos.Map
-	kept := e.npcs[:0]
 	have := false
-	for _, n := range e.npcs {
-		if n.keeper {
-			if n.Pos.Map != here {
-				continue
-			}
-			have = true
+	e.removeNPCs(func(n *NPC) bool {
+		if !n.keeper {
+			return false
 		}
-		kept = append(kept, n)
-	}
-	clear(e.npcs[len(kept):])
-	e.npcs = kept
+		have = have || n.Pos.Map == here
+		return n.Pos.Map != here
+	})
 	isInn := here.Template == villageInnMap || here.Template == cityInnMap
 	isShop := here.Template == villageShopMap || here.Template == cityShopMap
 	if have || here.Instance == 0 || !(isInn || isShop) || !e.hasBack {

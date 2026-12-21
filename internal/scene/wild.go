@@ -154,12 +154,11 @@ func (e *Explore) updateWild() {
 	}
 	l := e.party.Leader()
 	// Away: beaten, or far from the party.
-	kept := e.npcs[:0]
 	placed := map[string]bool{}
-	for _, n := range e.npcs {
+	e.removeNPCs(func(n *NPC) bool {
 		if n.local {
 			if dx, dy, _ := e.w.Delta(l.Pos, n.Pos); !l.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > wildDrop {
-				continue
+				return true
 			}
 		}
 		if n.wild != "" && n != e.pendingBattle {
@@ -169,14 +168,12 @@ func (e *Explore) updateWild() {
 				far = max(geom.Abs(dx), geom.Abs(dy)) > wildDrop
 			}
 			if n.defeated || far {
-				continue
+				return true
 			}
 			placed[n.wild] = true
 		}
-		kept = append(kept, n)
-	}
-	clear(e.npcs[len(kept):])
-	e.npcs = kept
+		return false
+	})
 	if !l.Pos.Map.IsMain() {
 		e.caveGroupsHere(placed)
 		return
