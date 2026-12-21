@@ -70,11 +70,24 @@ listed at the end.
   a value with itself.
 - **ARCHITECTURE.md** lists the packages there are.
 
+## The scene's parts
+
+The `Explore` struct had about 75 fields in one list. They are now in
+parts, embedded the way `vehicleState` already was, so code reads them as
+before:
+
+- **`kit`:** what the scene is made of (the world, sheets, dialogs, rules,
+  items, shops, quests, sounds, tiles), fixed once it is made;
+- **`progress`:** what a save holds beside the party and the clock;
+- **`walkState`**, **`camera`** and **`layers`:** walking, the view, and
+  the images the world is drawn in;
+- **`waterState`** and **`interiors`:** basins, sluices, tides and the
+  ward; generated interiors' ways out and the cave last in;
+- **`moment`:** banners, notices, a fight about to start. Loading a game
+  clears it in one go.
+
 ## Left for later
 
-- **The `Explore` struct** has about 75 fields. It wants splitting into
-  parts (movement, camera, interiors, water, progress, UI), as
-  `vehicleState` already is.
 - **Content written in Go** belongs in assets:
   - the tier table (enemies, loot, sprites);
   - visitors, keeper names, shop stock and prices;
