@@ -21,19 +21,6 @@ const (
 	caveGroups, caveSize             = 3, 3
 )
 
-var (
-	caveKinds = [][][]string{
-		{{"bat", "bat"}, {"tunnel_rat", "bat"}, {"slime", "slime"}},
-		{{"tunnel_rat", "tunnel_rat", "bat"}, {"cave_spider", "bat"}, {"bat", "bat", "bat"}},
-		{{"cave_spider", "cave_spider", "bat"}, {"cave_spider", "tunnel_rat", "tunnel_rat"}},
-		{{"cave_spider", "cave_spider", "cave_spider"}, {"raider", "cave_spider", "cave_spider"}},
-	}
-	caveLoot = []struct {
-		coins int
-		item  string
-	}{{25, "smelling_salts"}, {40, "leather_vest"}, {60, "mail_shirt"}, {90, "mail_shirt"}}
-)
-
 // caveInstance is the instance of wild_cave behind a cave mouth (never 0).
 func (e *Explore) caveInstance(p *infra.POILayout) uint64 {
 	return seedHash(e.w.Seed, 0x636176, p.S.ID.CX, p.S.ID.CY) | 1 // "cav"
@@ -91,7 +78,7 @@ func (e *Explore) updateCave() {
 	if e.pickupByKey(key) != nil {
 		return
 	}
-	loot := caveLoot[e.caveTier()]
+	loot := wildTiers[e.caveTier()].caveLoot
 	e.addLoot(&pickup{key: key, pos: world.Pos{Map: here, X: int64(plan.Chest.X), Y: int64(plan.Chest.Y)},
 		item: loot.item, count: 1, coins: loot.coins, text: "A chest at the back of the cave, left by someone who never came back for it."}, chestTile)
 }
@@ -138,7 +125,7 @@ func (e *Explore) caveGroupsHere(placed map[string]bool) {
 		return
 	}
 	plan := e.cavePlan(here)
-	kinds := caveKinds[e.caveTier()]
+	kinds := wildTiers[e.caveTier()].caveKinds
 	for i, spots := range plan.Groups {
 		key := fmt.Sprintf("cave:%d:%d", here.Instance, i)
 		if placed[key] {

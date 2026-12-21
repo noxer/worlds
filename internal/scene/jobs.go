@@ -149,12 +149,6 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 		Coins: 15 + 10*t, XP: 12 + 10*t}, true
 }
 
-// Named beasts, by how far out (the wild tiers): their kind and the words
-// for them.
-var beasts = []struct{ kind, what string }{
-	{"dread_bat", "a dread bat"}, {"dread_bat", "a dread bat"}, {"broodmother", "a broodmother spider"}, {"ogre", "an ogre"},
-}
-
 var (
 	beastFirst = []string{"Grizzle", "Old Mott", "Blackmaw", "Skrat", "Bonecrack", "Nettle", "Gorm", "Widow Vex", "Hollow Tom", "Mirefang"}
 	beastTitle = []string{"the Gnawer", "the Terror of the Hills", "the Hungry", "One-Eye", "the Old", "the Shadow", "the Bone-Pile", "the Unbidden"}
@@ -172,12 +166,12 @@ func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool)
 		if !ok {
 			continue
 		}
-		b := beasts[e.poiTier(x, y)]
+		b := wildTiers[e.poiTier(x, y)]
 		name := beastFirst[hk%uint64(len(beastFirst))] + " " + beastTitle[(hk>>8)%uint64(len(beastTitle))]
-		st := e.combat.Combatants[b.kind]
+		st := e.combat.Combatants[b.beast]
 		return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
-			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.kind, BeastName: name,
-			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.what, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
+			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.beast, BeastName: name,
+			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.beastWhat, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
 			Coins: 2*st.Coins + 20, XP: st.XP/2 + 10}, true
 	}
 	return job{}, false

@@ -23,42 +23,15 @@ const poiReach = 40 // tiles: points of interest this close are filled in
 // poiKey names a point of interest.
 func poiKey(p *infra.POILayout) string { return fmt.Sprintf("poi:%d,%d", p.S.ID.CX, p.S.ID.CY) }
 
-// poiTier is how tough a place is, by its distance from the start (the
-// wild groups' tiers, 0 nearest).
-func (e *Explore) poiTier(x, y int64) int {
-	dx, dy := geom.WrapDelta(e.home.X, x, e.w.W), geom.WrapDelta(e.home.Y, y, e.w.H)
-	d := geom.Isqrt(dx*dx + dy*dy)
-	t := 0
-	for i, tr := range wildTiers {
-		if d >= tr.from {
-			t = i
-		}
-	}
-	return t
-}
-
-var (
-	campGuards = [][]string{{"bandit", "bandit"}, {"bandit", "bandit", "bandit_archer"}, {"bandit", "bandit", "bandit_archer"}, {"raider", "raider", "raider_archer"}}
-	ruinGuards = [][]string{{"wisp", "wisp"}, {"cave_spider", "wisp"}, {"cave_spider", "cave_spider", "bat"}, {"raider", "cave_spider", "cave_spider"}}
-	campLoot   = []struct {
-		coins int
-		item  string
-	}{{12, "herb_tonic"}, {20, "herb_tonic"}, {30, "antidote"}, {45, "smelling_salts"}}
-	ruinLoot = []struct {
-		coins int
-		item  string
-	}{{15, "smelling_salts"}, {25, "smelling_salts"}, {40, "leather_vest"}, {60, "mail_shirt"}}
-)
-
 // poiGroup is the guards of a camp or ruin, as a wild group.
 func (e *Explore) poiGroup(p *infra.POILayout) (wildGroup, bool) {
-	t := e.poiTier(p.S.X, p.S.Y)
+	t := wildTiers[e.poiTier(p.S.X, p.S.Y)]
 	var kinds []string
 	switch p.Kind {
 	case infra.POICamp:
-		kinds = campGuards[t]
+		kinds = t.campGuards
 	case infra.POIRuin:
-		kinds = ruinGuards[t]
+		kinds = t.ruinGuards
 	default:
 		return wildGroup{}, false
 	}
@@ -120,10 +93,10 @@ func (e *Explore) pickupByKey(key string) *pickup {
 
 // addPOIChest puts a camp's or ruin's chest down (unless taken before).
 func (e *Explore) addPOIChest(p *infra.POILayout) {
-	t := e.poiTier(p.S.X, p.S.Y)
-	loot, text := campLoot[t], "The bandits' strongbox, forced open by you."
+	t := wildTiers[e.poiTier(p.S.X, p.S.Y)]
+	loot, text := t.campLoot, "The bandits' strongbox, forced open by you."
 	if p.Kind == infra.POIRuin {
-		loot, text = ruinLoot[t], "An old chest under the fallen stones, its lock rusted through."
+		loot, text = t.ruinLoot, "An old chest under the fallen stones, its lock rusted through."
 	}
 	e.addLoot(&pickup{key: poiKey(p), pos: world.Pos{Map: world.Main, X: p.Chest.X, Y: p.Chest.Y},
 		item: loot.item, count: 1, coins: loot.coins, text: text}, chestTile)

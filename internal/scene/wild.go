@@ -31,18 +31,80 @@ const (
 	wildBack   = sim.MinutesPerDay * sim.TicksPerMinute // ticks until a beaten group is back
 )
 
-// wildTier is the kinds of group found from a distance from the start.
+// wildTier is what the country holds from a distance from the start: the
+// wild groups, and the guards and loot of the points of interest, the
+// caves and the named beasts (see pois.go, caves.go, jobs.go). All of a
+// tier's content is in one place, so no table can fall short.
 type wildTier struct {
 	from  int64      // tiles from the start
 	kinds [][]string // the groups it may hold
+
+	campGuards, ruinGuards []string
+	campLoot, ruinLoot     tierLoot
+	caveKinds              [][]string // a cave's groups
+	caveLoot               tierLoot   // a cave's chest
+	beast, beastWhat       string     // a named beast's kind, and the words for it
+}
+
+// tierLoot is what a chest holds.
+type tierLoot struct {
+	coins int
+	item  string
 }
 
 var wildTiers = []wildTier{
-	{wildSafe, [][]string{{"slime"}, {"slime", "slime"}, {"wisp"}, {"slime", "wisp"}}},
-	{1500, [][]string{{"bandit", "bandit"}, {"bandit", "bandit_archer"}, {"wisp", "wisp", "slime"}}},
-	{4000, [][]string{{"cave_spider", "cave_spider"}, {"tunnel_rat", "tunnel_rat", "bat"}, {"bandit", "bandit", "bandit_archer"}}},
-	{9000, [][]string{{"raider", "raider", "raider_archer"}, {"raider", "cave_spider", "cave_spider"}, {"raider", "raider", "raider"}}},
+	{
+		from: wildSafe, kinds: [][]string{{"slime"}, {"slime", "slime"}, {"wisp"}, {"slime", "wisp"}},
+		campGuards: []string{"bandit", "bandit"}, ruinGuards: []string{"wisp", "wisp"},
+		campLoot: tierLoot{12, "herb_tonic"}, ruinLoot: tierLoot{15, "smelling_salts"},
+		caveKinds: [][]string{{"bat", "bat"}, {"tunnel_rat", "bat"}, {"slime", "slime"}},
+		caveLoot:  tierLoot{25, "smelling_salts"},
+		beast:     "dread_bat", beastWhat: "a dread bat",
+	},
+	{
+		from: 1500, kinds: [][]string{{"bandit", "bandit"}, {"bandit", "bandit_archer"}, {"wisp", "wisp", "slime"}},
+		campGuards: []string{"bandit", "bandit", "bandit_archer"}, ruinGuards: []string{"cave_spider", "wisp"},
+		campLoot: tierLoot{20, "herb_tonic"}, ruinLoot: tierLoot{25, "smelling_salts"},
+		caveKinds: [][]string{{"tunnel_rat", "tunnel_rat", "bat"}, {"cave_spider", "bat"}, {"bat", "bat", "bat"}},
+		caveLoot:  tierLoot{40, "leather_vest"},
+		beast:     "dread_bat", beastWhat: "a dread bat",
+	},
+	{
+		from: 4000, kinds: [][]string{{"cave_spider", "cave_spider"}, {"tunnel_rat", "tunnel_rat", "bat"}, {"bandit", "bandit", "bandit_archer"}},
+		campGuards: []string{"bandit", "bandit", "bandit_archer"}, ruinGuards: []string{"cave_spider", "cave_spider", "bat"},
+		campLoot: tierLoot{30, "antidote"}, ruinLoot: tierLoot{40, "leather_vest"},
+		caveKinds: [][]string{{"cave_spider", "cave_spider", "bat"}, {"cave_spider", "tunnel_rat", "tunnel_rat"}},
+		caveLoot:  tierLoot{60, "mail_shirt"},
+		beast:     "broodmother", beastWhat: "a broodmother spider",
+	},
+	{
+		from: 9000, kinds: [][]string{{"raider", "raider", "raider_archer"}, {"raider", "cave_spider", "cave_spider"}, {"raider", "raider", "raider"}},
+		campGuards: []string{"raider", "raider", "raider_archer"}, ruinGuards: []string{"raider", "cave_spider", "cave_spider"},
+		campLoot: tierLoot{45, "smelling_salts"}, ruinLoot: tierLoot{60, "mail_shirt"},
+		caveKinds: [][]string{{"cave_spider", "cave_spider", "cave_spider"}, {"raider", "cave_spider", "cave_spider"}},
+		caveLoot:  tierLoot{90, "mail_shirt"},
+		beast:     "ogre", beastWhat: "an ogre",
+	},
 }
+
+// tierAt is the wild tier at (x, y), by its distance from the start: the
+// farthest it is past, or -1 nearer than wildSafe.
+func (e *Explore) tierAt(x, y int64) int {
+	dx, dy := geom.WrapDelta(e.home.X, x, e.w.W), geom.WrapDelta(e.home.Y, y, e.w.H)
+	d := geom.Isqrt(dx*dx + dy*dy)
+	tier := -1
+	for i, t := range wildTiers {
+		if d >= t.from {
+			tier = i
+		}
+	}
+	return tier
+}
+
+// poiTier is the tier of the places that are there however near the start
+// (points of interest, caves, beasts): as tierAt, but the first nearer
+// than wildSafe.
+func (e *Explore) poiTier(x, y int64) int { return max(e.tierAt(x, y), 0) }
 
 // wildSprites are the enemies' looks.
 var wildSprites = map[string]entity.Sprite{
@@ -80,15 +142,7 @@ func (e *Explore) wildAt(cx, cy int64) (wildGroup, bool) {
 		return wildGroup{}, false
 	}
 	// Its tier, by the distance of the cell's middle from the start.
-	mx, my := cx*wildCell+wildCell/2, cy*wildCell+wildCell/2
-	dx, dy := geom.WrapDelta(e.home.X, mx, e.w.W), geom.WrapDelta(e.home.Y, my, e.w.H)
-	d := geom.Isqrt(dx*dx + dy*dy)
-	tier := -1
-	for i, t := range wildTiers {
-		if d >= t.from {
-			tier = i
-		}
-	}
+	tier := e.tierAt(cx*wildCell+wildCell/2, cy*wildCell+wildCell/2)
 	if tier < 0 {
 		return wildGroup{}, false
 	}
