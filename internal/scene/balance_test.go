@@ -34,6 +34,12 @@ func TestBalance(t *testing.T) {
 		setups = []setup{{"L5 geared", 5, geared}, {"L6 geared", 6, geared}, {"L6 late", 6, late}, {"L7 late", 7, late}, {"L8 late", 8, late}}
 		maps = []world.MapID{"archive_1", "archive_2", "archive_3"}
 	}
+	if os.Getenv("BALANCE") == "gullet" { // the Gullet, after the archive
+		after := map[string][]string{"Ari": {"tidesteel_blade", "warden_scale"}, "Bryn": {"yew_bow", "leather_vest"},
+			"Cato": {"ash_spear", "mail_shirt"}, "Dagny": {"iron_sword", "lakeshell_mail"}}
+		setups = []setup{{"L7 after", 7, after}, {"L8 after", 8, after}, {"L9 after", 9, after}, {"L10 after", 10, after}}
+		maps = []world.MapID{"gullet_1", "gullet_2"}
+	}
 	if m := os.Getenv("BALANCE_MAP"); m != "" {
 		maps = []world.MapID{world.MapID(m)}
 	}
@@ -77,9 +83,17 @@ func TestBalance(t *testing.T) {
 							h.e.wear(mem.Name, slot, it)
 						}
 					}
+					// The lead: a boss if there is one (so the party stands
+					// on its side of any water).
+					first := g[0]
+					for _, n := range g {
+						if h.e.combat.Combatants[n.enemy].Boss {
+							first = n
+						}
+					}
 					var lead *NPC
 					for _, n := range h.e.npcs {
-						if n.Name == g[0].Name {
+						if n.Name == first.Name {
 							lead = n
 						}
 					}

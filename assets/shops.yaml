@@ -10,3 +10,6 @@ forge:
 supplies:
   name: Greyfell Supplies
   sells: [honey_cake, herb_tonic, antidote, smelling_salts, leather_vest]
+saltmere:
+  name: Wenna's Chandlery
+  sells: [honey_cake, herb_tonic, antidote, smelling_salts, mail_shirt]

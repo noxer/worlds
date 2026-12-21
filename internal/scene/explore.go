@@ -107,6 +107,7 @@ type Explore struct {
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
 	basins        map[string]*basin  // water levels (see basins.go)
 	ward          world.Object       // the sea-ward (see archive.go)
+	tideStones    map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
 	hasWard       bool
 	sluices       []*sluice
 	cave          *gen.CavePlan // the plan of the cave last in (see caves.go)
@@ -230,6 +231,12 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			e.npcs = append(e.npcs, n)
 		case "ward":
 			e.ward, e.hasWard = o, true
+		case "tide_stone":
+			if e.tideStones == nil {
+				e.tideStones = map[world.Pos]bool{}
+			}
+			e.tideStones[o.Pos] = true
+			e.w.SetBlocked(o.Pos, true)
 		case "sign":
 			e.signs[o.Pos] = o.Props.String("dialog")
 		case "cart_stop":
@@ -412,6 +419,7 @@ func (e *Explore) Update(ctx *Context) {
 	leader := e.party.Leader()
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
+		e.updateTides()
 		e.updatePOIs()
 		e.jobThings()
 		e.updateJobs()
@@ -432,6 +440,14 @@ func (e *Explore) Update(ctx *Context) {
 	}
 	e.tickToasts()
 	if arrived {
+		if wp := e.w.WarpAt(leader.Pos); wp != nil && e.w.Terrain(wp.To) == world.Deep {
+			// The way out is under the sea (the Gullet's mouth at high
+			// tide): not until it turns.
+			e.cancelPath()
+			e.sfx("refuse")
+			e.say("The way out is under the sea. " + e.tideTextAt(wp.To))
+			return
+		}
 		if wp := e.w.WarpAt(leader.Pos); wp != nil {
 			if e.hasGoal && leader.Pos == e.goal {
 				// The door was where the party was going: through it, the
@@ -660,7 +676,7 @@ func (e *Explore) tryGoTo(target world.Pos) bool {
 	leader := e.party.Leader()
 	_, isSign := e.signs[target]
 	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) ||
-		e.pieceAt(target, pzLock) != nil {
+		e.pieceAt(target, pzLock) != nil || e.tideStones[target] {
 		isSign = true // tapping a lever or a pickup walks up to it and uses it
 	}
 	if _, ok := e.w.Bump(target); ok {
@@ -764,6 +780,10 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 	}
 	if e.isWard(p) {
 		e.touchWard()
+		return
+	}
+	if e.tideStones[p] {
+		e.tideStoneTalk(ctx)
 		return
 	}
 	if pk := e.pickupAt(p); pk != nil {

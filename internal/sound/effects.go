@@ -35,6 +35,8 @@ var effects = map[string]synth.Effect{
 	"stun":   {Wave: synth.Triangle, Freq: 1400, FreqEnd: 700, Env: synth.Envelope{Attack: 0.002, Decay: 0.1, Sustain: 0.3, Hold: 0.05, Release: 0.1}, Volume: 0.18, Repeat: 2, Gap: 0.06},
 	"heal":   {Wave: synth.Sine, Freq: 440, Env: synth.Envelope{Attack: 0.01, Decay: 0.1, Sustain: 0.5, Hold: 0.03, Release: 0.15}, Volume: 0.28, Repeat: 3, Gap: 0.06, Step: 1.19},
 	"down":   {Wave: synth.Square, Freq: 400, FreqEnd: 80, Duty: 0.4, Env: synth.Envelope{Attack: 0.005, Decay: 0.3, Sustain: 0.4, Hold: 0.05, Release: 0.15}, Volume: 0.15},
+	// Washed back by the tide: a wave breaking.
+	"splash": {Wave: synth.Noise, Freq: 400, FreqEnd: 2600, Env: synth.Envelope{Attack: 0.08, Decay: 0.3, Sustain: 0.3, Hold: 0.1, Release: 0.35}, Volume: 0.22, Smooth: 0.6},
 	// The cart's horse.
 	"hoof": {Wave: synth.Noise, Freq: 700, FreqEnd: 300, Env: synth.Envelope{Attack: 0.002, Decay: 0.035, Release: 0.01}, Volume: 0.16, Smooth: 0.5, Repeat: 1, Gap: 0.12, Step: 0.85},
 }

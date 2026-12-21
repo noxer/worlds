@@ -15,6 +15,8 @@ DOOR = sys.argv[3] if len(sys.argv) > 3 else "inn_door"
 TITLE = sys.argv[4] if len(sys.argv) > 4 else "the Sleeping Bee"
 MORNING = sys.argv[5] if len(sys.argv) > 5 else "Morning. Marta's knock wakes you; the room smells of bread."
 SPRITE = int(sys.argv[6]) if len(sys.argv) > 6 else 100
+# The map the door leads out to (a detail map's name; "main" by default).
+EXIT_MAP = sys.argv[7] if len(sys.argv) > 7 else "main"
 W, H = 10, 9
 DUNGEON = 1
 WALL, FACE, TORCH, FLOOR, STEP, TABLE, STOOL, BED, BARREL = 0, 40, 29, 48, 49, 72, 73, 54, 66
@@ -64,7 +66,7 @@ obj("bed", "spawn", 4, 3, [("facing", "string", "down")])
 if DOOR == "-":  # a generated place's: back out of the door the party came in by
     obj("exit", "way_back", 4, 8)
 else:
-    obj("exit", "warp", 4, 8, [("to_map", "string", "main"), ("to_spawn", "string", DOOR)])
+    obj("exit", "warp", 4, 8, [("to_map", "string", EXIT_MAP), ("to_spawn", "string", DOOR)])
 m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
      "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
      "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,

@@ -115,32 +115,26 @@ func (e *Explore) npcByName(name string) *NPC {
 func (e *Explore) debugChapter() {
 	// In the archive: down a level, puzzles or not.
 	here := e.party.Leader().Pos.Map.Template
-	if next, ok := map[world.MapID]world.MapID{"archive_1": "archive_2", "archive_2": "archive_3"}[here]; ok {
-		if sp, ok := e.w.Spawn(next, "arrival"); ok {
+	down := map[world.MapID][2]string{"archive_1": {"archive_2", "arrival"}, "archive_2": {"archive_3", "arrival"},
+		saltmereMap: {"gullet_1", "entrance"}, "gullet_1": {"gullet_2", "arrival"}}
+	if next, ok := down[here]; ok {
+		if sp, ok := e.w.Spawn(world.MapID(next[0]), next[1]); ok {
 			e.warp = &world.Warp{To: sp.Pos, Facing: sp.Facing, HasFacing: sp.HasFacing}
 			e.fade = fadeTicks
 		}
 		return
 	}
+	// In Draymoor's inn: the Tidecallers' chapter, by Fenn's boat.
+	if here == cityInnMap && e.hasBack {
+		if s, ok := e.villageAt(e.back); ok && e.infra.Name(s.S) == archiveCity {
+			e.debugTidecallers()
+			return
+		}
+	}
 	if e.infra == nil {
 		return
 	}
-	door := func(role string) (world.Pos, bool) {
-		for _, s := range e.infra.Near(e.home.X, e.home.Y, 80000, infra.City) {
-			if e.infra.Name(s) != archiveCity {
-				continue
-			}
-			for _, c := range e.infra.CitiesIn(s.X, s.Y, 1, 1) {
-				for _, b := range c.Buildings(s.X-300, s.Y-300, 600, 600) {
-					if b.Role == role {
-						d := e.infra.Door(b)
-						return world.Pos{Map: world.Main, X: d.X, Y: d.Y}, true
-					}
-				}
-			}
-		}
-		return world.Pos{}, false
-	}
+	door := e.draymoorDoor
 	// With Maren's key: in at the archive's door.
 	if e.story.Count(archiveKey) > 0 {
 		if d, ok := door(infra.RoleArchive); ok {
@@ -180,4 +174,34 @@ func (e *Explore) debugChapter() {
 	e.warp = &world.Warp{To: inn, Facing: world.Up, HasFacing: true}
 	e.fade = fadeTicks
 	e.say("The drowned archive's chapter: level 6, the pale pearl in your pack. Maren is in the inn.")
+}
+
+// debugTidecallers starts the Tidecallers' chapter: the archive's done
+// (the ward mended, the pearl used), everyone at level 9 in what the
+// archive gave, and Fenn's boat to Saltmere.
+func (e *Explore) debugTidecallers() {
+	for _, f := range []string{"deep_done", "pearl_lead", "ysolde_seen", "draymoor_archive", archiveOpen, wardMended,
+		"pearl_told", "tide_lead"} {
+		e.story.SetFlag(f, true)
+	}
+	e.story.Give("herb_tonic", 4)
+	e.story.Give("antidote", 2)
+	e.story.Give("coin", 200)
+	gear := map[string][]string{"Ari": {"tidesteel_blade", "warden_scale"}, "Bryn": {"yew_bow", "leather_vest"},
+		"Cato": {"ash_spear", "mail_shirt"}, "Dagny": {"iron_sword", "lakeshell_mail"}, "Wil": {"fathers_pick", "leather_vest"}}
+	if e.xp == nil {
+		e.xp = map[string]int{}
+	}
+	for _, m := range e.party.Members {
+		e.xp[m.Name] = max(e.xp[m.Name], combat.XPFor(9))
+		for _, it := range gear[m.Name] {
+			slot := e.items[it].Equip.Slot
+			if e.worn(m.Name, slot) != it {
+				e.story.Give(it, 1)
+				e.wear(m.Name, slot, it)
+			}
+		}
+	}
+	e.wounds = nil
+	e.passage([]string{string(saltmereMap), "quay"})
 }

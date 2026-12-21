@@ -33,8 +33,9 @@ const (
 	DebugTravel
 	// DebugChapter starts the drowned archive's chapter while the debug
 	// overlay is on: the party as it would be by then, before Draymoor's
-	// inn; with the archive's key, in at its door; in the archive, down a
-	// level; in a fight, the AI plays the
+	// inn; with the archive's key, in at its door; in the archive, Saltmere
+	// or the Gullet, down a level; in Draymoor's inn, the Tidecallers'
+	// chapter (Fenn's boat to Saltmere); in a fight, the AI plays the
 	// party's turns (or stops).
 	DebugChapter
 	// NumActions is the number of actions.

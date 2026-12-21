@@ -55,6 +55,7 @@ type visitor struct {
 var visitors = []visitor{
 	{place: "Marbridge", name: "ysolde", dialog: "ysolde", sprite: 84},
 	{place: "Draymoor", name: "maren", dialog: "maren", sprite: 100},
+	{place: "Draymoor", name: "fenn", dialog: "fenn", sprite: 98},
 }
 
 // villageAt returns the generated village, town or city tile p is in.
@@ -287,15 +288,18 @@ func (e *Explore) addVisitors(here world.MapRef, s *place) {
 	if !ok {
 		return
 	}
+	k := 0
 	for _, v := range visitors {
 		if v.place != e.infra.Name(s.S) {
 			continue
 		}
+		k++
 		n := &NPC{Dialog: v.dialog, active: true, keeper: true}
 		n.Name = v.name
 		n.Sprite = spriteOf(v.sprite)
 		at := sp.Pos
 		at.Map = here
+		at.Y -= int64(k - 1) // a second visitor sits a seat further up
 		n.Place(at, sp.Facing)
 		e.npcs = append(e.npcs, n)
 	}

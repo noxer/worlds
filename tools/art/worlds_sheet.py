@@ -1083,6 +1083,90 @@ def plaque(icon):
     return t
 for k, icon in enumerate(("inn", "shop", "archive")):
     sheet.alpha_composite(plaque(icon), at_tile(212 + k))               # 212..214
+
+# --- the coast: sand, the tidal flats, the sea; the Tidecallers ------------------------
+SAND, SAND_HI, SAND_SH = (230, 206, 150, 255), (244, 226, 180, 255), (204, 178, 122, 255)
+WET, WET_SH = (176, 156, 116, 255), (150, 132, 96, 255)
+SEA_LIGHT, SEA_LIGHT_HI, SEA_DARK, SEA_DARK_HI = (84, 168, 196, 255), (150, 210, 228, 255), (36, 92, 140, 255), (72, 132, 176, 255)
+def sand(shells=False):
+    t = Image.new("RGBA", (16, 16), SAND)
+    d = ImageDraw.Draw(t)
+    for x, y in ((2, 3), (9, 6), (13, 12), (5, 11), (11, 1)):
+        d.point((x, y), fill=SAND_SH)
+        d.point((x + 1, y), fill=SAND_HI)
+    if shells:
+        d.ellipse((4, 4, 7, 6), fill=(244, 236, 226, 255))
+        d.ellipse((10, 9, 12, 11), fill=(236, 170, 150, 255))
+    return t
+def wet_sand():
+    t = Image.new("RGBA", (16, 16), WET)
+    d = ImageDraw.Draw(t)
+    for y in (3, 8, 13):                                               # ripples
+        d.line((1, y, 6, y - 1), fill=WET_SH)
+        d.line((9, y + 1, 14, y), fill=WET_SH)
+    d.ellipse((10, 4, 13, 6), fill=SEA_LIGHT)                         # a puddle
+    return t
+def rock_pool():
+    t = Image.new("RGBA", (16, 16), WET)
+    d = ImageDraw.Draw(t)
+    for x0, y0, x1, y1 in ((0, 0, 7, 6), (8, 1, 15, 7), (1, 8, 8, 15), (9, 9, 15, 15)):
+        d.rounded_rectangle((x0, y0, x1, y1), radius=2, fill=INK)
+        d.rounded_rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), radius=2, fill=ROCK)
+        d.line((x0 + 2, y0 + 2, x1 - 2, y0 + 2), fill=ROCK_HI)
+    d.line((3, 6, 5, 9), fill=(70, 130, 60, 255), width=2)            # weed
+    d.line((12, 6, 11, 10), fill=(70, 130, 60, 255), width=2)
+    return t
+def sea(deep, frame):
+    t = Image.new("RGBA", (16, 16), SEA_DARK if deep else SEA_LIGHT)
+    d = ImageDraw.Draw(t)
+    hi = SEA_DARK_HI if deep else SEA_LIGHT_HI
+    for x, y in ((1, 2), (8, 6), (12, 11), (3, 12)):
+        x = (x + 3 * frame) % 13
+        d.line((x, y, x + 3, y), fill=hi)
+    return t
+def tide_stone():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((4, 1, 11, 15), radius=3, fill=INK)
+    d.rounded_rectangle((5, 2, 10, 14), radius=2, fill=STONE)
+    for y in (5, 9, 12):                                               # the tide marks
+        d.line((5, y, 10, y), fill=(52, 82, 118, 255))
+    d.line((6, 3, 9, 3), fill=STONE_HI)
+    return t
+def boat():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.polygon(((0, 6), (15, 6), (13, 12), (2, 12)), fill=INK)
+    d.polygon(((1, 7), (14, 7), (12, 11), (3, 11)), fill=WOOD)
+    d.line((1, 7, 14, 7), fill=WOOD_HI)
+    d.line((5, 7, 5, 11), fill=WOOD_SH)
+    d.line((10, 7, 10, 11), fill=WOOD_SH)
+    d.line((7, 2, 13, 8), fill=INK, width=1)                           # an oar
+    return t
+def cultist(robe, trim, staff=False, crown=False):
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.polygon(((3, 15), (5, 6), (11, 6), (13, 15)), fill=INK)           # robe
+    d.polygon(((4, 14), (6, 7), (10, 7), (12, 14)), fill=robe)
+    d.line((8, 8, 8, 14), fill=trim)
+    d.ellipse((4, 0, 11, 7), fill=INK)                                  # hood
+    d.ellipse((5, 1, 10, 6), fill=robe)
+    d.ellipse((6, 3, 9, 6), fill=(30, 26, 32, 255))                     # the face in shadow
+    d.point((7, 4), fill=(150, 230, 220, 255))
+    d.point((8, 4), fill=(150, 230, 220, 255))
+    if staff:
+        d.line((13, 1, 13, 15), fill=INK, width=2)
+        d.ellipse((11, 0, 15, 3), fill=(150, 230, 220, 255))
+    if crown:
+        d.polygon(((5, 1), (6, -1), (7, 1), (8, -1), (9, 1), (10, -1), (10, 2), (5, 2)), fill=(232, 196, 72, 255))
+    return t
+coast = [sand(), sand(True), wet_sand(), rock_pool(), sea(False, 0), sea(False, 1), sea(True, 0), sea(True, 1),
+         tide_stone(), boat(),
+         cultist((44, 86, 110, 255), (150, 230, 220, 255)),
+         cultist((30, 60, 80, 255), (232, 196, 72, 255), staff=True),
+         cultist((90, 40, 60, 255), (150, 230, 220, 255), staff=True, crown=True)]
+for k, img in enumerate(coast):
+    sheet.alpha_composite(img, at_tile(224 + k))                        # 224..236
 sheet.save(out)
 
 def prop(name, typ, value):
@@ -1156,6 +1240,17 @@ tiles.append({"id": 195, "properties": [prop("terrain", "string", "shallow")]})
 tiles.append({"id": 196, "properties": [prop("name", "string", "archive deep"), prop("terrain", "string", "deep")],
               "animation": [{"tileid": 196, "duration": 800}, {"tileid": 197, "duration": 800}]})
 tiles.append({"id": 197, "properties": [prop("terrain", "string", "deep")]})
+for tid, name, extra in ((224, "sand", []), (225, "sand shells", []), (226, "wet sand", []),
+                         (227, "rock pool", [prop("solid", "bool", True)]),
+                         (232, "tide stone", [prop("solid", "bool", True)]), (233, "boat", [prop("solid", "bool", True)]),
+                         (234, "tidecaller", []), (235, "tide adept", []), (236, "high caller", [])):
+    tiles.append({"id": tid, "properties": [prop("name", "string", name)] + extra})
+tiles.append({"id": 228, "properties": [prop("name", "string", "sea shallow"), prop("terrain", "string", "shallow")],
+              "animation": [{"tileid": 228, "duration": 650}, {"tileid": 229, "duration": 650}]})
+tiles.append({"id": 229, "properties": [prop("terrain", "string", "shallow")]})
+tiles.append({"id": 230, "properties": [prop("name", "string", "sea deep"), prop("terrain", "string", "deep")],
+              "animation": [{"tileid": 230, "duration": 800}, {"tileid": 231, "duration": 800}]})
+tiles.append({"id": 231, "properties": [prop("terrain", "string", "deep")]})
 for k, role in enumerate(("inn", "shop", "archive")):
     tiles.append({"id": 212 + k, "properties": [prop("name", "string", role + " sign")]})
 for k, state in enumerate(("broken", "mended")):

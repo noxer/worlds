@@ -71,3 +71,31 @@
       text: The thing in the lake is dead. Tell Hale the Deep is safe again.
       done: [flag deep_done]
   effects: [give coin 80]
+
+- id: tidecallers
+  name: The Tidecallers
+  start: [flag tide_lead]
+  stages:
+    - id: saltmere
+      text: "Maren found chisel marks on the ward: it was broken by hand, and an old ledger names the Tidecallers. Ask in Saltmere, a fishing town along the coast. Fenn, in Draymoor's inn, will row you there."
+      done: [flag ilse_met]
+    - id: gullet
+      text: "Ilse, Saltmere's harbourmaster, has seen boats with sea-green sails off the Gullet, the sea caves under the town. The Gullet can only be reached across the flats at low tide."
+      done: [flag defeated.gullet_2_high_caller_1]
+    - id: maren
+      text: Morwen, the high caller, is beaten, and the second ward is safe. Tell Maren in Draymoor's inn.
+      done: [flag tide_told]
+  effects: [give coin 150]
+
+- id: tam
+  name: Tam in the Gullet
+  start: [flag tam_missing]
+  stages:
+    - id: find
+      text: Bryony's son Tam went into the Gullet at low tide after crabs and never came back. Find him.
+      done: [flag tam_found]
+    - id: home
+      text: Tam is on his way home. Tell Bryony in Saltmere.
+      done: [flag tam_thanked]
+  effects: [give coin 40, give honey_cake 3]
+
