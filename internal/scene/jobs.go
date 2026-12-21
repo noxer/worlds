@@ -35,7 +35,7 @@ const (
 // job is an errand taken from a notice board.
 type job struct {
 	ID         string // "<village>:<day>:<k>", unique
-	Kind       string // jobClear or jobDeliver
+	Kind       string // jobClear, jobDeliver, jobFetch or jobBeast
 	From       string // the village's name
 	FromX      int64  // where its board is (to claim a clearing)
 	FromY      int64

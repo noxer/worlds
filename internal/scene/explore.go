@@ -86,10 +86,13 @@ type Explore struct {
 	turnWait int
 	riding   bool // the party rides bicycles and scooters
 	clock    sim.Clock
-	home     world.Pos    // where the game started (for debug travel)
-	travel   int          // the next debug travel destination
-	infra    *infra.Infra // for the crowd and vehicles; nil: neither
-	crowd    crowd
+	// home is where the game started: the wild tiers are measured from it,
+	// the party wakes there with no inn, taxis and debug travel go there,
+	// and Draymoor is looked for round it.
+	home   world.Pos
+	travel int          // the next debug travel destination
+	infra  *infra.Infra // for the crowd and vehicles; nil: neither
+	crowd  crowd
 
 	vehicleState // trains, ferries, buses, taxis, planes (see vehicles.go)
 
@@ -480,7 +483,7 @@ func (e *Explore) Update(ctx *Context) {
 			// tide): not until it turns.
 			e.cancelPath()
 			e.sfx("refuse")
-			e.say("The way out is under the sea. " + e.tideTextAt(wp.To))
+			e.say("The way out is under the sea. " + e.tideTextAt())
 			return
 		}
 		if wp := e.w.WarpAt(leader.Pos); wp != nil {
@@ -1069,7 +1072,7 @@ func (e *Explore) Draw(dst *ebiten.Image) {
 		drawButton(dst, cornerButton(dst.Bounds().Dx(), 0), iconMenu)
 	}
 	if e.fade != 0 {
-		a := float64(fadeTicks-abs(e.fade)) / fadeTicks
+		a := float64(fadeTicks-geom.Abs(e.fade)) / fadeTicks
 		if e.fade < 0 {
 			a = float64(-e.fade) / fadeTicks
 		}
@@ -1285,10 +1288,3 @@ var debugOverlay bool
 func DebugOverlay() bool { return debugOverlay }
 
 func ms(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }
-
-func abs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
-}

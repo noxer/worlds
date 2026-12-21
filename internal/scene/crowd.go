@@ -2,6 +2,7 @@ package scene
 
 import (
 	"math/rand/v2"
+	"strconv"
 
 	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
@@ -123,10 +124,10 @@ func (e *Explore) bringSomeone() {
 		n := &NPC{active: true, ambient: true}
 		if urban {
 			n.Sprite = urbanPerson(c.rng.IntN(6))
-			n.Dialog = "crowd_city_" + itoa(1+c.rng.IntN(cityLines))
+			n.Dialog = "crowd_city_" + strconv.Itoa(1+c.rng.IntN(cityLines))
 		} else {
-			n.Sprite = entity.Sprite{Sheet: "tinydungeon", Index: villagers[c.rng.IntN(len(villagers))]}
-			n.Dialog = "crowd_village_" + itoa(1+c.rng.IntN(villageLines))
+			n.Sprite = spriteOf(villagers[c.rng.IntN(len(villagers))])
+			n.Dialog = "crowd_village_" + strconv.Itoa(1+c.rng.IntN(villageLines))
 		}
 		if e.dialogs[n.Dialog] == nil {
 			n.Dialog = ""
@@ -180,11 +181,4 @@ func (e *Explore) stroll(n *NPC) {
 		}
 	}
 	n.wait = 30 // hemmed in: wait
-}
-
-func itoa(i int) string {
-	if i < 10 {
-		return string(rune('0' + i))
-	}
-	return itoa(i/10) + string(rune('0'+i%10))
 }

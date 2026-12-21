@@ -54,7 +54,7 @@ func Hash(seed uint64, vals ...int64) uint64 {
 }
 
 // Abs returns |v|.
-func Abs(v int64) int64 {
+func Abs[T ~int | ~int64](v T) T {
 	if v < 0 {
 		return -v
 	}

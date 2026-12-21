@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/noxer/worlds/internal/dialog"
-	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/story"
 	"github.com/noxer/worlds/internal/world"
@@ -201,7 +200,7 @@ func (e *Explore) updateKeepers() {
 	id := fmt.Sprintf("keeper_%s_%d", here.Template, here.Instance)
 	n := &NPC{Dialog: id, active: true, keeper: true}
 	n.Name = id
-	n.Sprite = entity.Sprite{Sheet: "tinydungeon", Index: keeperLook[e.villagePick(s, 5+boolInt(isShop), len(keeperLook))]}
+	n.Sprite = spriteOf(keeperLook[e.villagePick(s, 5+boolInt(isShop), len(keeperLook))])
 	if s.Town {
 		n.Sprite = urbanPerson(e.villagePick(s, 7+boolInt(isShop), 6))
 	}
