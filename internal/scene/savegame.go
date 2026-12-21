@@ -156,12 +156,23 @@ func (e *Explore) Restore(st save.State) error {
 	// The wild groups, keepers and locals are placed afresh.
 	e.removeNPCs(func(n *NPC) bool { return n.wild != "" || n.keeper || n.local })
 	e.restorePickups()
-	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
-	e.nearLines, e.ranks = nil, nil
-	e.path = nil
+	e.resetTransient()
 	e.restoreRiding = st.Riding
 	e.warpTo(p, world.Dir(st.Facing), true)
 	return nil
+}
+
+// resetTransient forgets what belongs to the moment rather than to the
+// game (a ride, a walk, a fight about to start, banners, the fight's
+// camera), before loading a game.
+func (e *Explore) resetTransient() {
+	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
+	e.nearLines, e.ranks = nil, nil
+	e.path = nil
+	e.pendingBattle, e.calm = nil, 0
+	e.toasts, e.toastAge = nil, 0
+	e.camLock, e.camTop, e.camBottom = nil, 0, 0
+	e.cave, e.caveRef = nil, world.MapRef{}
 }
 
 func rank(order map[string]int, name string) int {
