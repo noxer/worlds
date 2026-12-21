@@ -1,0 +1,90 @@
+# Step 21: technical debt
+
+Three surveys (the Go code, the Python map tools, the tests and CI) and
+staticcheck found what to pay down. Most of it is done; what's left is
+listed at the end.
+
+## Faster
+
+- **Loading the world** took 240 ms. A check that no warp starts or ends
+  on a solid tile generated the chunks under every warp, Greyfell's 3 km
+  off included, and so searched for roads. A hand-made patch's cell is now
+  judged from the patch's own tiles: 12 ms.
+- **Long roads' coarse searches are cached.** Deciding which blocks a road
+  may cross ran one for every block. Infras of the same world share their
+  route cache (only the generator's ask for it), so building the world
+  again doesn't search again.
+- **NPCs waiting for the party** replanned their way every half second,
+  and each failed plan searched far. They now wait while the party stands
+  where they are going, and wait longer after each failure.
+- **Together,** the scene tests went from 45 s to 8 s, gen from 16 s to
+  6 s and infra from 6 s to 3 s. The game streams chunks with fewer
+  searches too.
+- **Debug travel's cave-mouth stop** searches outwards instead of laying
+  out every place in a 12 km square.
+
+## Safer
+
+- **CI now runs:**
+  - `gofmt`, `go vet` and staticcheck (pinned);
+  - the tests;
+  - the race detector, only where there is concurrency (world, gen,
+    infra). The scene suite no longer runs twice;
+  - a check that tools/art still makes the committed maps and sheets;
+  - both builds, with the published web flags.
+- **CI settings:** CI runs on pull requests and on main, with a
+  concurrency group, a timeout and read-only permissions.
+- **Pages** deploys only after CI passed, and deploys the commit CI tested.
+- **`make check`** runs what CI runs. Also new: `make lint`, `race`,
+  `maps`, `check-maps` and `balance`.
+- **The timing test** for chunk generation skips under the race detector.
+
+## Tidier
+
+- **The map tools:**
+  - `tools/art/tmj.py` writes maps (skeleton, objects, tilesets) and looks
+    worlds.tsj tiles up by name. Seventeen scripts use it.
+  - `regen.py` runs every generator with its recorded arguments, and
+    `--check` compares the results with the committed files.
+  - Five maps are hand-made in Tiled, and listed as such.
+  - Every output is byte-for-byte what it was.
+- **The scene code:**
+  - one way through a door;
+  - one table for what generated doors and posts do;
+  - one SplitMix64 hash, in geom, with the same values as before;
+  - one helper for generated chests;
+  - one way to find and to remove NPCs;
+  - one off-screen check;
+  - the debug keys in debug.go, with the chapter starts as data;
+  - one table for each tier's content, so the tables can't drift apart;
+  - the scene's tiles looked up once, with missing ones an error at load;
+  - loading a game resets everything of the moment.
+- **The scene tests:**
+  - the shared helpers live in `harness_test.go`;
+  - the battle harness has the quests, so tests no longer load the
+    content twice;
+  - places near the start are found from one constant (checked against
+    the start spawn) and by name.
+- **staticcheck's findings** are fixed: unused code, deprecated
+  Ebitengine calls, a loop that only ever ran once, and a test comparing
+  a value with itself.
+- **ARCHITECTURE.md** lists the packages there are.
+
+## Left for later
+
+- **The `Explore` struct** has about 75 fields. It wants splitting into
+  parts (movement, camera, interiors, water, progress, UI), as
+  `vehicleState` already is.
+- **Content written in Go** belongs in assets:
+  - the tier table (enemies, loot, sprites);
+  - visitors, keeper names, shop stock and prices;
+  - the debug presets;
+  - generated dialogs (the farmer's, the keepers').
+- **Test speed:** content is still loaded once per test, though that is
+  now cheap. `TestDebugTravel` (5 s) spends its time finding a ferry
+  harbour and free tiles.
+- **worlds_sheet.py** places its tiles by hand-picked number. A registry
+  that draws and names each slot in one place would stop overlaps; the
+  sheet has 21 free slots left.
+- **Fenn sits beside Maren** in Draymoor's inn, not "a seat further up" as
+  the code says. It's cosmetic.
