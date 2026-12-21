@@ -132,16 +132,8 @@ func (e *Explore) addPOIChest(p *infra.POILayout) {
 	if p.Kind == infra.POIRuin {
 		loot, text = ruinLoot[t], "An old chest under the fallen stones, its lock rusted through."
 	}
-	img, err := e.w.Tilesets().Tile("tinydungeon", 89)
-	if err != nil {
-		return
-	}
-	pk := &pickup{key: poiKey(p), pos: world.Pos{Map: world.Main, X: p.Chest.X, Y: p.Chest.Y},
-		item: loot.item, count: 1, coins: loot.coins, text: text, img: img}
-	e.pickups = append(e.pickups, pk)
-	if !e.story.Flag(takenFlag(pk)) {
-		e.w.SetBlocked(pk.pos, true)
-	}
+	e.addLoot(&pickup{key: poiKey(p), pos: world.Pos{Map: world.Main, X: p.Chest.X, Y: p.Chest.Y},
+		item: loot.item, count: 1, coins: loot.coins, text: text}, chestTile)
 }
 
 // addFarmer puts a farm's farmer by the farmhouse.

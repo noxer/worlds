@@ -391,15 +391,7 @@ func (e *Explore) jobThings() {
 					if e.w.Solid(q) || e.w.Terrain(q) != world.Land || e.npcAt(q) != nil {
 						continue
 					}
-					img, err := e.w.Tilesets().Tile("tinydungeon", 91)
-					if err != nil {
-						break
-					}
-					pk := &pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for.", img: img}
-					e.pickups = append(e.pickups, pk)
-					if !e.story.Flag(takenFlag(pk)) {
-						e.w.SetBlocked(q, true)
-					}
+					e.addLoot(&pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for."}, bundleTile)
 					break
 				}
 			}
