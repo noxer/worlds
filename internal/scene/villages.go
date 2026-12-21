@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/noxer/worlds/internal/dialog"
-	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/story"
 	"github.com/noxer/worlds/internal/world"
@@ -78,13 +77,13 @@ func (e *Explore) villageAt(p world.Pos) (*place, bool) {
 // villageInstance is the instance of the interiors that belongs to a
 // village (never 0, the default instance).
 func (e *Explore) villageInstance(s *place) uint64 {
-	return wildHash(e.w.Seed, 0x766c67, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) | 1 // "vlg"
+	return seedHash(e.w.Seed, 0x766c67, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) | 1 // "vlg"
 }
 
 // villagePick picks one of n for a village and a purpose, the same every
 // time.
 func (e *Explore) villagePick(s *place, what int64, n int) int {
-	return int(wildHash(e.w.Seed, what, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) % uint64(n))
+	return int(seedHash(e.w.Seed, what, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) % uint64(n))
 }
 
 func (e *Explore) villageInnName(s *place) string {
@@ -98,33 +97,48 @@ func (e *Explore) villageShopName(s *place) string {
 	return e.infra.Name(s.S) + " Stores"
 }
 
-// villageBump handles walking into a village inn's or shop's door (going
-// in), their signposts and the notice board; it reports whether it did.
+// villageObject is what walking into (bump) and pressing confirm at (talk,
+// on the main map only) a generated object does, by its bump id; nil:
+// nothing (talk then falls through to the object's dialog, if any).
+type villageObject struct {
+	bump func(e *Explore, p world.Pos, id string)
+	talk func(e *Explore, ctx *Context, p world.Pos, id string)
+}
+
+var villageObjects = func() map[string]villageObject {
+	door := villageObject{
+		bump: func(e *Explore, p world.Pos, id string) { e.enterVillage(p, id) },
+		talk: func(e *Explore, _ *Context, p world.Pos, id string) { e.enterVillage(p, id) },
+	}
+	return map[string]villageObject{
+		"village_inn": door, "village_shop": door, "town_inn": door, "town_shop": door,
+		"village_inn_sign": {bump: func(e *Explore, p world.Pos, _ string) {
+			if s, ok := e.villageAt(p); ok {
+				e.say(capitalize(e.villageInnName(s)) + ". Beds for the night.")
+			}
+		}},
+		"village_shop_sign": {bump: func(e *Explore, p world.Pos, _ string) {
+			if s, ok := e.villageAt(p); ok {
+				e.say(e.villageShopName(s) + ". Supplies for the road.")
+			}
+		}},
+		"notice_board": {
+			bump: func(e *Explore, _ world.Pos, _ string) { e.say("A notice board. Press to read it.") },
+			talk: func(e *Explore, ctx *Context, p world.Pos, _ string) { e.noticeBoard(ctx, p) },
+		},
+		"cave_mouth":   {bump: func(e *Explore, p world.Pos, _ string) { e.enterCave(p) }},
+		"town_archive": {bump: func(e *Explore, p world.Pos, _ string) { e.enterArchive(p) }},
+	}
+}()
+
+// villageBump handles walking into a generated object (see
+// villageObjects); it reports whether it did.
 func (e *Explore) villageBump(p world.Pos) bool {
 	id, ok := e.w.Bump(p)
-	if !ok {
+	if !ok || villageObjects[id].bump == nil {
 		return false
 	}
-	switch id {
-	case "village_inn", "village_shop", "town_inn", "town_shop":
-		e.enterVillage(p, id)
-	case "village_inn_sign":
-		if s, ok := e.villageAt(p); ok {
-			e.say(capitalize(e.villageInnName(s)) + ". Beds for the night.")
-		}
-	case "village_shop_sign":
-		if s, ok := e.villageAt(p); ok {
-			e.say(e.villageShopName(s) + ". Supplies for the road.")
-		}
-	case "notice_board":
-		e.say("A notice board. Press to read it.")
-	case "cave_mouth":
-		e.enterCave(p)
-	case "town_archive":
-		e.enterArchive(p)
-	default:
-		return false
-	}
+	villageObjects[id].bump(e, p, id)
 	return true
 }
 
@@ -140,13 +154,7 @@ func (e *Explore) enterVillage(door world.Pos, id string) {
 	if !ok {
 		return
 	}
-	step, _ := e.w.Neighbor(door, world.Down)
-	e.back, e.hasBack = step, true
-	to := sp.Pos
-	to.Map.Instance = e.villageInstance(s)
-	e.warp = &world.Warp{To: to, Facing: sp.Facing, HasFacing: sp.HasFacing}
-	e.sfx("door")
-	e.fade = fadeTicks
+	e.enterFrom(door, sp, e.villageInstance(s))
 }
 
 // leaveVillage goes back out of the door the party came in by.
@@ -155,9 +163,7 @@ func (e *Explore) leaveVillage() {
 	if e.hasBack {
 		to = e.back
 	}
-	e.warp = &world.Warp{To: to, Facing: world.Down, HasFacing: true}
-	e.sfx("door")
-	e.fade = fadeTicks
+	e.goThrough(to, world.Down, true)
 }
 
 // isWayBack reports whether p is the way out of a generated interior.
@@ -169,19 +175,14 @@ func (e *Explore) isWayBack(p world.Pos) bool {
 // in, and takes those of others away.
 func (e *Explore) updateKeepers() {
 	here := e.party.Leader().Pos.Map
-	kept := e.npcs[:0]
 	have := false
-	for _, n := range e.npcs {
-		if n.keeper {
-			if n.Pos.Map != here {
-				continue
-			}
-			have = true
+	e.removeNPCs(func(n *NPC) bool {
+		if !n.keeper {
+			return false
 		}
-		kept = append(kept, n)
-	}
-	clear(e.npcs[len(kept):])
-	e.npcs = kept
+		have = have || n.Pos.Map == here
+		return n.Pos.Map != here
+	})
 	isInn := here.Template == villageInnMap || here.Template == cityInnMap
 	isShop := here.Template == villageShopMap || here.Template == cityShopMap
 	if have || here.Instance == 0 || !(isInn || isShop) || !e.hasBack {
@@ -199,7 +200,7 @@ func (e *Explore) updateKeepers() {
 	id := fmt.Sprintf("keeper_%s_%d", here.Template, here.Instance)
 	n := &NPC{Dialog: id, active: true, keeper: true}
 	n.Name = id
-	n.Sprite = entity.Sprite{Sheet: "tinydungeon", Index: keeperLook[e.villagePick(s, 5+boolInt(isShop), len(keeperLook))]}
+	n.Sprite = spriteOf(keeperLook[e.villagePick(s, 5+boolInt(isShop), len(keeperLook))])
 	if s.Town {
 		n.Sprite = urbanPerson(e.villagePick(s, 7+boolInt(isShop), 6))
 	}
@@ -260,25 +261,14 @@ func (e *Explore) villageShop(s *place) story.Shop {
 	return story.Shop{Name: e.villageShopName(s), Sells: ok}
 }
 
-// villageTalk handles confirm at a village inn's or shop's door (going in)
-// and at the notice board; it reports whether it did.
+// villageTalk handles confirm at a generated object (see villageObjects);
+// it reports whether it did.
 func (e *Explore) villageTalk(ctx *Context, p world.Pos) bool {
 	id, ok := e.w.Bump(p)
-	if !ok || !p.Map.IsMain() {
+	if !ok || !p.Map.IsMain() || villageObjects[id].talk == nil {
 		return false
 	}
-	switch id {
-	case "village_inn", "village_shop", "town_inn", "town_shop":
-		e.enterVillage(p, id)
-	case "town_archive":
-		e.enterArchive(p)
-	case "cave_mouth":
-		e.enterCave(p)
-	case "notice_board":
-		e.noticeBoard(ctx, p)
-	default:
-		return false
-	}
+	villageObjects[id].talk(e, ctx, p, id)
 	return true
 }
 

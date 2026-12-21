@@ -29,21 +29,82 @@ const (
 	wildDrop   = 72                                     // tiles: groups further than this are taken away
 	wildSafe   = 300                                    // tiles: no groups this close to the start
 	wildBack   = sim.MinutesPerDay * sim.TicksPerMinute // ticks until a beaten group is back
-	wildSalt   = 0x77696c64                             // "wild"
 )
 
-// wildTier is the kinds of group found from a distance from the start.
+// wildTier is what the country holds from a distance from the start: the
+// wild groups, and the guards and loot of the points of interest, the
+// caves and the named beasts (see pois.go, caves.go, jobs.go). All of a
+// tier's content is in one place, so no table can fall short.
 type wildTier struct {
 	from  int64      // tiles from the start
 	kinds [][]string // the groups it may hold
+
+	campGuards, ruinGuards []string
+	campLoot, ruinLoot     tierLoot
+	caveKinds              [][]string // a cave's groups
+	caveLoot               tierLoot   // a cave's chest
+	beast, beastWhat       string     // a named beast's kind, and the words for it
+}
+
+// tierLoot is what a chest holds.
+type tierLoot struct {
+	coins int
+	item  string
 }
 
 var wildTiers = []wildTier{
-	{wildSafe, [][]string{{"slime"}, {"slime", "slime"}, {"wisp"}, {"slime", "wisp"}}},
-	{1500, [][]string{{"bandit", "bandit"}, {"bandit", "bandit_archer"}, {"wisp", "wisp", "slime"}}},
-	{4000, [][]string{{"cave_spider", "cave_spider"}, {"tunnel_rat", "tunnel_rat", "bat"}, {"bandit", "bandit", "bandit_archer"}}},
-	{9000, [][]string{{"raider", "raider", "raider_archer"}, {"raider", "cave_spider", "cave_spider"}, {"raider", "raider", "raider"}}},
+	{
+		from: wildSafe, kinds: [][]string{{"slime"}, {"slime", "slime"}, {"wisp"}, {"slime", "wisp"}},
+		campGuards: []string{"bandit", "bandit"}, ruinGuards: []string{"wisp", "wisp"},
+		campLoot: tierLoot{12, "herb_tonic"}, ruinLoot: tierLoot{15, "smelling_salts"},
+		caveKinds: [][]string{{"bat", "bat"}, {"tunnel_rat", "bat"}, {"slime", "slime"}},
+		caveLoot:  tierLoot{25, "smelling_salts"},
+		beast:     "dread_bat", beastWhat: "a dread bat",
+	},
+	{
+		from: 1500, kinds: [][]string{{"bandit", "bandit"}, {"bandit", "bandit_archer"}, {"wisp", "wisp", "slime"}},
+		campGuards: []string{"bandit", "bandit", "bandit_archer"}, ruinGuards: []string{"cave_spider", "wisp"},
+		campLoot: tierLoot{20, "herb_tonic"}, ruinLoot: tierLoot{25, "smelling_salts"},
+		caveKinds: [][]string{{"tunnel_rat", "tunnel_rat", "bat"}, {"cave_spider", "bat"}, {"bat", "bat", "bat"}},
+		caveLoot:  tierLoot{40, "leather_vest"},
+		beast:     "dread_bat", beastWhat: "a dread bat",
+	},
+	{
+		from: 4000, kinds: [][]string{{"cave_spider", "cave_spider"}, {"tunnel_rat", "tunnel_rat", "bat"}, {"bandit", "bandit", "bandit_archer"}},
+		campGuards: []string{"bandit", "bandit", "bandit_archer"}, ruinGuards: []string{"cave_spider", "cave_spider", "bat"},
+		campLoot: tierLoot{30, "antidote"}, ruinLoot: tierLoot{40, "leather_vest"},
+		caveKinds: [][]string{{"cave_spider", "cave_spider", "bat"}, {"cave_spider", "tunnel_rat", "tunnel_rat"}},
+		caveLoot:  tierLoot{60, "mail_shirt"},
+		beast:     "broodmother", beastWhat: "a broodmother spider",
+	},
+	{
+		from: 9000, kinds: [][]string{{"raider", "raider", "raider_archer"}, {"raider", "cave_spider", "cave_spider"}, {"raider", "raider", "raider"}},
+		campGuards: []string{"raider", "raider", "raider_archer"}, ruinGuards: []string{"raider", "cave_spider", "cave_spider"},
+		campLoot: tierLoot{45, "smelling_salts"}, ruinLoot: tierLoot{60, "mail_shirt"},
+		caveKinds: [][]string{{"cave_spider", "cave_spider", "cave_spider"}, {"raider", "cave_spider", "cave_spider"}},
+		caveLoot:  tierLoot{90, "mail_shirt"},
+		beast:     "ogre", beastWhat: "an ogre",
+	},
 }
+
+// tierAt is the wild tier at (x, y), by its distance from the start: the
+// farthest it is past, or -1 nearer than wildSafe.
+func (e *Explore) tierAt(x, y int64) int {
+	dx, dy := geom.WrapDelta(e.home.X, x, e.w.W), geom.WrapDelta(e.home.Y, y, e.w.H)
+	d := geom.Isqrt(dx*dx + dy*dy)
+	tier := -1
+	for i, t := range wildTiers {
+		if d >= t.from {
+			tier = i
+		}
+	}
+	return tier
+}
+
+// poiTier is the tier of the places that are there however near the start
+// (points of interest, caves, beasts): as tierAt, but the first nearer
+// than wildSafe.
+func (e *Explore) poiTier(x, y int64) int { return max(e.tierAt(x, y), 0) }
 
 // wildSprites are the enemies' looks.
 var wildSprites = map[string]entity.Sprite{
@@ -65,41 +126,29 @@ type wildGroup struct {
 	kinds []string
 }
 
-// hash mixes the seed and values (splitmix64).
-func wildHash(seed uint64, vals ...int64) uint64 {
-	h := seed ^ 0x9e3779b97f4a7c15 ^ wildSalt
-	for _, v := range vals {
-		h ^= uint64(v)
-		h += 0x9e3779b97f4a7c15
-		h = (h ^ h>>30) * 0xbf58476d1ce4e5b9
-		h = (h ^ h>>27) * 0x94d049bb133111eb
-		h ^= h >> 31
-	}
-	return h
-}
+// seedSalt separates the scene's random choices from the terrain's and
+// infra's. It is "wild" because the wild groups were the first to use it;
+// the world and saved games depend on it, so it stays.
+const seedSalt = 0x77696c64 // "wild"
+
+// seedHash mixes a seed and values into 64 bits (geom.Hash, salted), for
+// the scene's own choices: wild groups, villages, caves, farmers and jobs.
+func seedHash(seed uint64, vals ...int64) uint64 { return geom.Hash(seed^seedSalt, vals...) }
 
 // wildAt returns the group of a cell, if it has one.
 func (e *Explore) wildAt(cx, cy int64) (wildGroup, bool) {
-	h := wildHash(e.w.Seed, cx, cy)
+	h := seedHash(e.w.Seed, cx, cy)
 	if h%wildChance != 0 {
 		return wildGroup{}, false
 	}
 	// Its tier, by the distance of the cell's middle from the start.
-	mx, my := cx*wildCell+wildCell/2, cy*wildCell+wildCell/2
-	dx, dy := geom.WrapDelta(e.home.X, mx, e.w.W), geom.WrapDelta(e.home.Y, my, e.w.H)
-	d := geom.Isqrt(dx*dx + dy*dy)
-	tier := -1
-	for i, t := range wildTiers {
-		if d >= t.from {
-			tier = i
-		}
-	}
+	tier := e.tierAt(cx*wildCell+wildCell/2, cy*wildCell+wildCell/2)
 	if tier < 0 {
 		return wildGroup{}, false
 	}
 	kinds := wildTiers[tier].kinds[(h>>8)%uint64(len(wildTiers[tier].kinds))]
 	for k := int64(0); k < 6; k++ {
-		hk := wildHash(e.w.Seed, cx, cy, k)
+		hk := seedHash(e.w.Seed, cx, cy, k)
 		x := geom.Mod(cx*wildCell+8+int64(hk%(wildCell-16)), e.w.W)
 		y := geom.Mod(cy*wildCell+8+int64((hk>>32)%(wildCell-16)), e.w.H)
 		if spots, ok := e.wildSpots(x, y, len(kinds)); ok {
@@ -159,12 +208,11 @@ func (e *Explore) updateWild() {
 	}
 	l := e.party.Leader()
 	// Away: beaten, or far from the party.
-	kept := e.npcs[:0]
 	placed := map[string]bool{}
-	for _, n := range e.npcs {
+	e.removeNPCs(func(n *NPC) bool {
 		if n.local {
 			if dx, dy, _ := e.w.Delta(l.Pos, n.Pos); !l.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > wildDrop {
-				continue
+				return true
 			}
 		}
 		if n.wild != "" && n != e.pendingBattle {
@@ -174,14 +222,12 @@ func (e *Explore) updateWild() {
 				far = max(geom.Abs(dx), geom.Abs(dy)) > wildDrop
 			}
 			if n.defeated || far {
-				continue
+				return true
 			}
 			placed[n.wild] = true
 		}
-		kept = append(kept, n)
-	}
-	clear(e.npcs[len(kept):])
-	e.npcs = kept
+		return false
+	})
 	if !l.Pos.Map.IsMain() {
 		e.caveGroupsHere(placed)
 		return
@@ -222,9 +268,9 @@ func (e *Explore) placeGroup(g wildGroup) {
 		n := &NPC{enemy: kind, active: true, wild: g.key}
 		n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
 		n.Sprite = wildSprites[kind]
-		n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
+		n.Place(g.spots[k], world.Dirs[seedHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
 		n.home = g.spots[k]
-		n.wait = int(wildHash(e.w.Seed, int64(k), 7) % wanderPause)
+		n.wait = int(seedHash(e.w.Seed, int64(k), 7) % wanderPause)
 		e.npcs = append(e.npcs, n)
 	}
 }
@@ -252,7 +298,7 @@ func (e *Explore) updateWander() {
 			n.wait--
 			continue
 		}
-		h := wildHash(e.w.Seed, now, int64(i))
+		h := seedHash(e.w.Seed, now, int64(i))
 		n.wait = wanderPause/3 + int(h%wanderPause)
 		d := world.Dirs[(h>>16)%4]
 		q, ok := e.w.Neighbor(n.Pos, d)

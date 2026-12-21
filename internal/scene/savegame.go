@@ -153,21 +153,26 @@ func (e *Explore) Restore(st save.State) error {
 		e.back = world.Pos{Map: world.Main, X: st.Back[0], Y: st.Back[1]}
 	}
 	e.wildBeaten = maps.Clone(st.Wild)
-	kept := e.npcs[:0] // the wild groups are placed afresh
-	for _, n := range e.npcs {
-		if n.wild == "" && !n.keeper && !n.local {
-			kept = append(kept, n)
-		}
-	}
-	e.npcs = kept
+	// The wild groups, keepers and locals are placed afresh.
+	e.removeNPCs(func(n *NPC) bool { return n.wild != "" || n.keeper || n.local })
 	e.restorePickups()
+	e.resetTransient()
+	e.restoreRiding = st.Riding
+	e.warpTo(p, world.Dir(st.Facing), true)
+	return nil
+}
+
+// resetTransient forgets what belongs to the moment rather than to the
+// game (a ride, a walk, a fight about to start, banners, the fight's
+// camera), before loading a game.
+func (e *Explore) resetTransient() {
 	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
 	e.nearLines, e.ranks = nil, nil
 	e.path = nil
-	e.restoreRiding = st.Riding
-	e.warp = &world.Warp{To: p, Facing: world.Dir(st.Facing), HasFacing: true}
-	e.fade = fadeTicks
-	return nil
+	e.pendingBattle, e.calm = nil, 0
+	e.toasts, e.toastAge = nil, 0
+	e.camLock, e.camTop, e.camBottom = nil, 0, 0
+	e.cave, e.caveRef = nil, world.MapRef{}
 }
 
 func rank(order map[string]int, name string) int {
@@ -187,8 +192,7 @@ func (e *Explore) placeName() string {
 		best := int64(-1)
 		name := ""
 		for _, s := range e.infra.Near(l.Pos.X, l.Pos.Y, 3000, infra.Village) {
-			dx, dy, _ := e.w.Delta(l.Pos, world.Pos{Map: world.Main, X: s.X, Y: s.Y})
-			if d := dx*dx + dy*dy; best < 0 || d < best {
+			if d := e.dist2(l.Pos, mainPos(s.X, s.Y)); best < 0 || d < best {
 				best, name = d, e.infra.Name(s)
 			}
 		}

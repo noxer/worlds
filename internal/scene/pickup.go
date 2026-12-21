@@ -49,6 +49,16 @@ func (e *Explore) addPickup(o world.Object) error {
 	return nil
 }
 
+// addLoot puts down a generated pickup (a chest's, a job's) with its
+// look (see sceneTiles), solid until taken.
+func (e *Explore) addLoot(pk *pickup, look world.Tile) {
+	pk.img = look
+	e.pickups = append(e.pickups, pk)
+	if !e.story.Flag(takenFlag(pk)) {
+		e.w.SetBlocked(pk.pos, true)
+	}
+}
+
 func takenFlag(p *pickup) string { return "taken." + p.key }
 
 // pickupAt returns the pickup still lying on p, if any.
@@ -102,7 +112,7 @@ func (e *Explore) pickupDrawables(m world.MapRef, alpha float64) []drawable {
 			continue
 		}
 		x, y := e.screenAt(m, float64(p.pos.X*tile), float64(p.pos.Y*tile), cx, cy)
-		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+		if e.offscreen(x, y) {
 			continue
 		}
 		img := e.sheets.Tile(sets.Get(p.img.Set()).Name, p.img.Index())

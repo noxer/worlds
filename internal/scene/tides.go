@@ -60,7 +60,7 @@ func (e *Explore) tideText() string {
 }
 
 // tideTextAt says when the tide goes out, for a place under it.
-func (e *Explore) tideTextAt(world.Pos) string {
+func (e *Explore) tideTextAt() string {
 	now := e.clock.Minutes()
 	return "The tide goes out at " + clockText(now+int64(tideTurns(now))) + "."
 }

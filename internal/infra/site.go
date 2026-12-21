@@ -205,7 +205,7 @@ func (in *Infra) layout(s Settlement) *Site {
 			}
 		}
 	}
-	r := &rng{s: hash(in.seed^salt, 0x73697465, int64(s.ID.Tier), s.ID.CX, s.ID.CY)} // "site"
+	r := &rng{s: geom.Hash(in.seed^salt, 0x73697465, int64(s.ID.Tier), s.ID.CX, s.ID.CY)} // "site"
 
 	// 3. The square at the centre: cobbles, the well, a lamp on each corner.
 	const sq = 3 // half size: 7x7

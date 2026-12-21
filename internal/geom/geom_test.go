@@ -51,3 +51,21 @@ func TestIsqrt(t *testing.T) {
 		}
 	}
 }
+
+func TestHash(t *testing.T) {
+	// The world and saved games depend on these values.
+	cases := []struct {
+		seed uint64
+		vals []int64
+		want uint64
+	}{
+		{0, nil, 0x9e3779b97f4a7c15},
+		{1, []int64{2, 3}, 0x941b88406d64f43d},
+		{0xdeadbeef, []int64{-5, 1 << 40}, 0x43e3cdc2e3e48b46},
+	}
+	for _, c := range cases {
+		if got := Hash(c.seed, c.vals...); got != c.want {
+			t.Errorf("Hash(%#x, %v) = %#x, want %#x", c.seed, c.vals, got, c.want)
+		}
+	}
+}

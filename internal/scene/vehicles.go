@@ -343,8 +343,7 @@ func (e *Explore) board(line *transit.Line, toB bool) {
 	}
 	e.ride = r
 	e.notice = nil
-	e.warp = &world.Warp{To: sp.Pos, Facing: sp.Facing, HasFacing: sp.HasFacing}
-	e.fade = fadeTicks
+	e.warpToSpawn(sp, 0)
 }
 
 // updateRide announces the stop and puts the party off at the end.
@@ -384,8 +383,7 @@ func (e *Explore) updateRide() {
 func (e *Explore) leaveVehicle(forced bool) {
 	r := e.ride
 	if r == nil {
-		e.warp = &world.Warp{To: e.home}
-		e.fade = fadeTicks
+		e.warpTo(e.home, 0, false)
 		return
 	}
 	st := r.line.At(float64(e.clock.Ticks()))
@@ -413,8 +411,7 @@ func (e *Explore) leaveVehicle(forced bool) {
 	if r.line.Kind == transit.Taxi {
 		e.lastTaxi = r.line // it stands there until it drives back
 	}
-	e.warp = &world.Warp{To: to, Facing: world.Down, HasFacing: true}
-	e.fade = fadeTicks
+	e.warpTo(to, world.Down, true)
 	if forced {
 		e.pendingNotice = vehicles[r.line.Kind].forced
 	}

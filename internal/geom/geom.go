@@ -38,8 +38,23 @@ func WrapDelta(a, b, n int64) int64 {
 	return d
 }
 
+// Hash mixes a seed and values into 64 well-distributed bits (the
+// SplitMix64 finaliser over each value). The world, the infrastructure and
+// saved games depend on its values: they must never change.
+func Hash(seed uint64, vals ...int64) uint64 {
+	h := seed ^ 0x9e3779b97f4a7c15
+	for _, v := range vals {
+		h ^= uint64(v)
+		h += 0x9e3779b97f4a7c15
+		h = (h ^ h>>30) * 0xbf58476d1ce4e5b9
+		h = (h ^ h>>27) * 0x94d049bb133111eb
+		h ^= h >> 31
+	}
+	return h
+}
+
 // Abs returns |v|.
-func Abs(v int64) int64 {
+func Abs[T ~int | ~int64](v T) T {
 	if v < 0 {
 		return -v
 	}

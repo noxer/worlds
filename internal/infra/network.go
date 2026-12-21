@@ -500,8 +500,8 @@ func (in *Infra) search(e Edge, a, b Point, g int64, y *yielder) ([][2]int64, in
 			// same: mostly by blocks of 16 cells (routes bend around
 			// them), a little per cell.
 			w := uint64(spec.wiggle)
-			v.wiggle = int64(hash(in.seed^salt, int64(e.Net), x/(16*g), y/(16*g))%(w+1) +
-				hash(in.seed^salt, int64(e.Net), x/g, y/g)%(w/3+1))
+			v.wiggle = int64(geom.Hash(in.seed^salt, int64(e.Net), x/(16*g), y/(16*g))%(w+1) +
+				geom.Hash(in.seed^salt, int64(e.Net), x/g, y/g)%(w/3+1))
 		}
 		samples[k] = v
 		return v

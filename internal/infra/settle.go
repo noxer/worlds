@@ -289,19 +289,6 @@ func New(cfg Config) (*Infra, error) {
 	return in, nil
 }
 
-// hash mixes the seed and values (splitmix64, as gen.Hash).
-func hash(seed uint64, vals ...int64) uint64 {
-	h := seed ^ 0x9e3779b97f4a7c15
-	for _, v := range vals {
-		h ^= uint64(v)
-		h += 0x9e3779b97f4a7c15
-		h = (h ^ h>>30) * 0xbf58476d1ce4e5b9
-		h = (h ^ h>>27) * 0x94d049bb133111eb
-		h ^= h >> 31
-	}
-	return h
-}
-
 // salt separates infra's random numbers from the terrain's.
 const salt = 0x696e667261 // "infra"
 
@@ -349,7 +336,7 @@ func (in *Infra) compute(id ID) (Settlement, bool) {
 	}
 	t := id.Tier
 	cell := tierCell[t]
-	h := hash(in.seed^salt, int64(t), id.CX, id.CY)
+	h := geom.Hash(in.seed^salt, int64(t), id.CX, id.CY)
 	if int64(h%100) >= tierChance[t] {
 		return Settlement{}, false
 	}
@@ -357,7 +344,7 @@ func (in *Infra) compute(id ID) (Settlement, bool) {
 	r := lo + int64(h>>8%uint64(hi-lo+1))
 	best, bestScore := Settlement{}, int64(-1)
 	for k := int64(0); k < candidates; k++ {
-		hk := hash(in.seed^salt, int64(t), id.CX, id.CY, k)
+		hk := geom.Hash(in.seed^salt, int64(t), id.CX, id.CY, k)
 		// Sites keep away from the cell border, so neighbouring
 		// settlements of a tier are at least 30% of a cell apart.
 		x := id.CX*cell + cell*15/100 + int64(hk%uint64(cell*70/100))

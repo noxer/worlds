@@ -344,7 +344,7 @@ func (c *CityPlan) newSuperblock(i, j int64) *superblock {
 	x0, y0 := c.ox+i*c.A, c.oy+j*c.A
 	dx, dy := in.delta(c.S.X, c.S.Y, x0+c.A/2, y0+c.A/2)
 	d2 := dx*dx + dy*dy
-	h := hash(in.seed^salt, 0x63697479, int64(c.S.ID.Tier), c.S.ID.CX, c.S.ID.CY, i, j) // "city"
+	h := geom.Hash(in.seed^salt, 0x63697479, int64(c.S.ID.Tier), c.S.ID.CX, c.S.ID.CY, i, j) // "city"
 	d := c.density(d2)
 	s.district = c.district(i, j)
 	parkOdds := map[uint8]uint64{dCore: 14, dGreen: 3, dIndustrial: 20}[s.district]
@@ -410,7 +410,7 @@ func (c *CityPlan) radiusTowards(dx, dy int64) int64 {
 	const sectors = 16
 	k, f := a*sectors/4096, a*sectors%4096
 	v := func(k int64) int64 {
-		return int64(hash(c.in.seed^salt, 0x65646765, c.S.ID.CX, c.S.ID.CY, geom.Mod(k, sectors)) % 23) // "edge"
+		return int64(geom.Hash(c.in.seed^salt, 0x65646765, c.S.ID.CX, c.S.ID.CY, geom.Mod(k, sectors)) % 23) // "edge"
 	}
 	n := v(k) + (v(k+1)-v(k))*f/4096 // 0..22
 	return c.S.Radius * (78 + n) / 100
@@ -424,7 +424,7 @@ func (c *CityPlan) district(i, j int64) uint8 {
 	var bestH uint64
 	for dj := int64(-1); dj <= 1; dj++ {
 		for di := int64(-1); di <= 1; di++ {
-			h := hash(c.in.seed^salt, 0x64697374, c.S.ID.CX, c.S.ID.CY, ci+di, cj+dj) // "dist"
+			h := geom.Hash(c.in.seed^salt, 0x64697374, c.S.ID.CX, c.S.ID.CY, ci+di, cj+dj) // "dist"
 			si, sj := (ci+di)*3+int64(h%3), (cj+dj)*3+int64(h>>8%3)
 			d := (i-si)*(i-si) + (j-sj)*(j-sj)
 			if bestD < 0 || d < bestD {
@@ -613,7 +613,7 @@ func (c *CityPlan) park(i, j, p, q, S int64) CityTile {
 		return t
 	}
 	t := CityTile{Kind: CGrass}
-	h := hash(c.in.seed^salt, 0x7061726b, c.S.ID.CX, c.S.ID.CY, i, j, p, q) // "park"
+	h := geom.Hash(c.in.seed^salt, 0x7061726b, c.S.ID.CX, c.S.ID.CY, i, j, p, q) // "park"
 	if h%7 == 0 && p > 0 && q > 0 && p < S-1 && q < S-1 {
 		t.Deco = DTree
 	}
@@ -717,7 +717,7 @@ func (c *CityPlan) block(i, j int64, sb *superblock, col, row, bu, bv, bw, bh in
 		yard.Kind = CParking // a parking strip along the back
 	case sb.p.parking && iv <= 1:
 		yard.Kind = CRoad
-	case sb.p.yardTrees && iv == 0 && hash(c.in.seed^salt, 0x79617264, c.S.ID.CX, c.S.ID.CY, i, j, col, row, iu)%5 == 0: // "yard"
+	case sb.p.yardTrees && iv == 0 && geom.Hash(c.in.seed^salt, 0x79617264, c.S.ID.CX, c.S.ID.CY, i, j, col, row, iu)%5 == 0: // "yard"
 		yard.Deco = DTree
 	}
 	return yard
@@ -733,7 +733,7 @@ func (c *CityPlan) plots(i, j int64, sb *superblock, col, row, iw, ih int64) []p
 		return ps
 	}
 	gap := sb.p.gap
-	r := &rng{s: hash(c.in.seed^salt, 0x706c6f74, c.S.ID.CX, c.S.ID.CY, i, j, col, row)} // "plot"
+	r := &rng{s: geom.Hash(c.in.seed^salt, 0x706c6f74, c.S.ID.CX, c.S.ID.CY, i, j, col, row)} // "plot"
 	// The block's corner relative to the superblock, for the rail check.
 	bx := arterial + sb.cols[col].at
 	by := arterial + sb.rows[row].at
