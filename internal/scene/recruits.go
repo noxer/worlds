@@ -2,6 +2,7 @@ package scene
 
 import (
 	"github.com/noxer/worlds/internal/entity"
+	"strings"
 )
 
 // Recruits: people who join the party along the way, by a dialog's action
@@ -47,7 +48,11 @@ func (e *Explore) join(name string, quiet bool) {
 func (e *Explore) updateHidden() {
 	for _, n := range e.npcs {
 		if n.hideIf != "" && n.schedule == nil {
-			n.active = !e.story.Flag(n.hideIf)
+			if f, ok := strings.CutPrefix(n.hideIf, "!"); ok {
+				n.active = e.story.Flag(f) // "!flag": only once it is set
+			} else {
+				n.active = !e.story.Flag(n.hideIf)
+			}
 		}
 	}
 }

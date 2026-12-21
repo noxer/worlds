@@ -31,22 +31,30 @@ const (
 	// bus stop, airport, cave mouth and home in turn while the debug overlay
 	// is on.
 	DebugTravel
+	// DebugChapter starts the drowned archive's chapter while the debug
+	// overlay is on: the party as it would be by then, before Draymoor's
+	// inn; with the archive's key, in at its door; in the archive, Saltmere
+	// or the Gullet, down a level; in Draymoor's inn, the Tidecallers'
+	// chapter (Fenn's boat to Saltmere); in a fight, the AI plays the
+	// party's turns (or stops).
+	DebugChapter
 	// NumActions is the number of actions.
 	NumActions
 )
 
 var keys = [NumActions][]ebiten.Key{
-	Up:          {ebiten.KeyArrowUp, ebiten.KeyW},
-	Down:        {ebiten.KeyArrowDown, ebiten.KeyS},
-	Left:        {ebiten.KeyArrowLeft, ebiten.KeyA},
-	Right:       {ebiten.KeyArrowRight, ebiten.KeyD},
-	Confirm:     {ebiten.KeySpace, ebiten.KeyEnter, ebiten.KeyE, ebiten.KeyZ},
-	Cancel:      {ebiten.KeyEscape, ebiten.KeyBackspace, ebiten.KeyX},
-	Menu:        {ebiten.KeyTab, ebiten.KeyM},
-	Ride:        {ebiten.KeyR},
-	Debug:       {ebiten.KeyF3, ebiten.KeyI, ebiten.KeyBackquote}, // I: browsers take F3, and ` is a dead key on some layouts
-	DebugTime:   {ebiten.KeyN},
-	DebugTravel: {ebiten.KeyT},
+	Up:           {ebiten.KeyArrowUp, ebiten.KeyW},
+	Down:         {ebiten.KeyArrowDown, ebiten.KeyS},
+	Left:         {ebiten.KeyArrowLeft, ebiten.KeyA},
+	Right:        {ebiten.KeyArrowRight, ebiten.KeyD},
+	Confirm:      {ebiten.KeySpace, ebiten.KeyEnter, ebiten.KeyE, ebiten.KeyZ},
+	Cancel:       {ebiten.KeyEscape, ebiten.KeyBackspace, ebiten.KeyX},
+	Menu:         {ebiten.KeyTab, ebiten.KeyM},
+	Ride:         {ebiten.KeyR},
+	Debug:        {ebiten.KeyF3, ebiten.KeyI, ebiten.KeyBackquote}, // I: browsers take F3, and ` is a dead key on some layouts
+	DebugTime:    {ebiten.KeyN},
+	DebugTravel:  {ebiten.KeyT},
+	DebugChapter: {ebiten.KeyJ},
 }
 
 var pads = [NumActions][]ebiten.StandardGamepadButton{

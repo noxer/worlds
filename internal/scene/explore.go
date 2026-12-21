@@ -107,6 +107,7 @@ type Explore struct {
 	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
 	basins        map[string]*basin  // water levels (see basins.go)
 	ward          world.Object       // the sea-ward (see archive.go)
+	tideStones    map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
 	hasWard       bool
 	sluices       []*sluice
 	cave          *gen.CavePlan // the plan of the cave last in (see caves.go)
@@ -127,6 +128,8 @@ type Explore struct {
 	combat        *combat.Rules
 	pendingBattle *NPC       // an enemy that starts a fight on the next tick
 	camLock       *world.Pos // the camera stays on this tile (a fight) instead of the leader
+	camBottom     int64      // pixels at the bottom of the screen a fight's bar covers
+	camTop        int64      // and at the top, its log
 	restoreRiding bool       // ride on after the fade (a loaded game)
 	lastMain      world.Pos  // the party's last place outside (for the world map)
 	saves         save.Store
@@ -228,6 +231,12 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			e.npcs = append(e.npcs, n)
 		case "ward":
 			e.ward, e.hasWard = o, true
+		case "tide_stone":
+			if e.tideStones == nil {
+				e.tideStones = map[world.Pos]bool{}
+			}
+			e.tideStones[o.Pos] = true
+			e.w.SetBlocked(o.Pos, true)
 		case "sign":
 			e.signs[o.Pos] = o.Props.String("dialog")
 		case "cart_stop":
@@ -363,6 +372,9 @@ func (e *Explore) Update(ctx *Context) {
 	if e.debug && in.Pressed(input.DebugTravel) && e.fade == 0 {
 		e.debugTravel()
 	}
+	if e.debug && in.Pressed(input.DebugChapter) && e.fade == 0 {
+		e.debugChapter()
+	}
 	if e.debug && in.Pressed(input.DebugTime) {
 		e.clock.Advance(60)
 	}
@@ -407,6 +419,7 @@ func (e *Explore) Update(ctx *Context) {
 	leader := e.party.Leader()
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
+		e.updateTides()
 		e.updatePOIs()
 		e.jobThings()
 		e.updateJobs()
@@ -427,6 +440,14 @@ func (e *Explore) Update(ctx *Context) {
 	}
 	e.tickToasts()
 	if arrived {
+		if wp := e.w.WarpAt(leader.Pos); wp != nil && e.w.Terrain(wp.To) == world.Deep {
+			// The way out is under the sea (the Gullet's mouth at high
+			// tide): not until it turns.
+			e.cancelPath()
+			e.sfx("refuse")
+			e.say("The way out is under the sea. " + e.tideTextAt(wp.To))
+			return
+		}
 		if wp := e.w.WarpAt(leader.Pos); wp != nil {
 			if e.hasGoal && leader.Pos == e.goal {
 				// The door was where the party was going: through it, the
@@ -654,7 +675,8 @@ func (e *Explore) canArrive(p world.Pos) bool {
 func (e *Explore) tryGoTo(target world.Pos) bool {
 	leader := e.party.Leader()
 	_, isSign := e.signs[target]
-	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) {
+	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) ||
+		e.pieceAt(target, pzLock) != nil || e.tideStones[target] {
 		isSign = true // tapping a lever or a pickup walks up to it and uses it
 	}
 	if _, ok := e.w.Bump(target); ok {
@@ -760,6 +782,10 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 		e.touchWard()
 		return
 	}
+	if e.tideStones[p] {
+		e.tideStoneTalk(ctx)
+		return
+	}
 	if pk := e.pickupAt(p); pk != nil {
 		e.take(pk)
 		return
@@ -814,14 +840,18 @@ func (e *Explore) updateCamera(ctx *Context) {
 	e.viewW, e.viewH = int64(ctx.W), int64(ctx.H)
 	l := e.party.Leader()
 	x, y := e.pixel(l)
+	above, below := int64(0), int64(0) // a fight's log and bar: what is under them can't be seen
 	if c := e.camLock; c != nil {
 		x, y = c.X*tile, c.Y*tile
+		above, below = e.camTop, e.camBottom
 	}
 	e.camX = x + tile/2 - int64(ctx.W)/2
-	e.camY = y + tile/2 - int64(ctx.H)/2
+	e.camY = y + tile/2 - (int64(ctx.H)-below-above)/2 - above
 	if w, h, wraps := e.w.Size(l.Pos.Map); !wraps {
+		// The camera may look past the edges, so nothing is left under
+		// the log or the bar.
 		e.camX = clampCam(e.camX, w*tile, int64(ctx.W))
-		e.camY = clampCam(e.camY, h*tile, int64(ctx.H))
+		e.camY = clampCam(e.camY+above, h*tile+above+below, int64(ctx.H)) - above
 	}
 }
 
@@ -853,14 +883,18 @@ func (e *Explore) pixelAt(a *entity.Actor, alpha float64, riding bool) (x, y flo
 func (e *Explore) cameraAt(alpha float64) (cx, cy float64) {
 	l := e.party.Leader()
 	x, y, _ := e.pixelAt(l, alpha, true) // the camera ignores the hop
+	above, below := int64(0), int64(0)
 	if c := e.camLock; c != nil {
 		x, y = float64(c.X*tile), float64(c.Y*tile)
+		above, below = e.camTop, e.camBottom
 	}
 	cx = x + tile/2 - float64(e.viewW)/2
-	cy = y + tile/2 - float64(e.viewH)/2
+	cy = y + tile/2 - float64(e.viewH-below-above)/2 - float64(above)
 	if w, h, wraps := e.w.Size(l.Pos.Map); !wraps {
 		cx = float64(clampCam(int64(math.Floor(cx)), w*tile, e.viewW)) + clampFrac(cx, w*tile, e.viewW)
-		cy = float64(clampCam(int64(math.Floor(cy)), h*tile, e.viewH)) + clampFrac(cy, h*tile, e.viewH)
+		ch := h*tile + above + below
+		cy += float64(above)
+		cy = float64(clampCam(int64(math.Floor(cy)), ch, e.viewH)) + clampFrac(cy, ch, e.viewH) - float64(above)
 	}
 	return cx, cy
 }

@@ -116,6 +116,16 @@ warden_scale:
   text: Scales from the warden of the deep, blue-black and cold to the touch. Anyone can wear it.
   equip: {slot: armour, guard: 2, hp: 10}
   price: 140
+riptide_spear:
+  name: Riptide spear
+  text: Sea-green steel that never rusts, with a barbed head. Cato's kind of weapon.
+  equip: {slot: weapon, power: 4, who: [Cato]}
+  price: 160
+callers_circlet:
+  name: Caller's circlet
+  text: Morwen's crown of gold and sea-glass. It hums faintly near water. Anyone can wear it, under a helm or hood.
+  equip: {slot: armour, guard: 1, hp: 14}
+  price: 150
 miners_lamp:
   name: Miner's lamp
   text: A brass lamp from a miner's pack, left in the Drowned Hollow. Someone will want it back.

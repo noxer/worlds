@@ -2269,6 +2269,211 @@
    ]
   },
   {
+   "id": 224,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sand"
+    }
+   ]
+  },
+  {
+   "id": 225,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sand shells"
+    }
+   ]
+  },
+  {
+   "id": 226,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wet sand"
+    }
+   ]
+  },
+  {
+   "id": 227,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "rock pool"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tide stone"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "boat"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tidecaller"
+    }
+   ]
+  },
+  {
+   "id": 235,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tide adept"
+    }
+   ]
+  },
+  {
+   "id": 236,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "high caller"
+    }
+   ]
+  },
+  {
+   "id": 228,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sea shallow"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "shallow"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 228,
+     "duration": 650
+    },
+    {
+     "tileid": 229,
+     "duration": 650
+    }
+   ]
+  },
+  {
+   "id": 229,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "shallow"
+    }
+   ]
+  },
+  {
+   "id": 230,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sea deep"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "deep"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 230,
+     "duration": 800
+    },
+    {
+     "tileid": 231,
+     "duration": 800
+    }
+   ]
+  },
+  {
+   "id": 231,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "value": "deep"
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "inn sign"
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "shop sign"
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "archive sign"
+    }
+   ]
+  },
+  {
    "id": 204,
    "properties": [
     {

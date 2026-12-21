@@ -95,6 +95,7 @@ type Battle struct {
 	rules  *combat.Rules
 	actors []*entity.Actor // by combatant ID
 	foes   []*NPC          // by combatant ID; nil for the party's members
+	auto   bool            // the AI plays the party's turns too (debug: J)
 
 	cursor world.Pos
 	action int  // index into actions(): what Confirm does
@@ -153,7 +154,7 @@ func newBattle(e *Explore, n *NPC) *Battle {
 			}
 			continue
 		}
-		name := strings.ToUpper(m.enemy[:1]) + m.enemy[1:]
+		name := strings.ReplaceAll(strings.ToUpper(m.enemy[:1])+m.enemy[1:], "_", " ")
 		if m.title != "" {
 			name = m.title
 		}
@@ -191,6 +192,7 @@ func newBattle(e *Explore, n *NPC) *Battle {
 	if mid, ok := e.w.Offset(n.Pos, sx/int64(len(cs)), sy/int64(len(cs))); ok {
 		e.camLock = &mid
 	}
+	e.camBottom, e.camTop = 0, 0
 	e.notice = nil
 	b.log = "A fight!"
 	e.tune("fight")
@@ -378,6 +380,25 @@ func (b *Battle) startTurn() {
 	b.action, b.items = 0, false
 	if c.Team == combat.Party {
 		b.cursor = c.Pos
+	}
+	b.recentre()
+}
+
+// recentre puts the camera on the middle of everyone still standing (of
+// the box round them, so a crowd on one side doesn't push the others out
+// of view), so a foe left behind as the fight moves comes back into view.
+func (b *Battle) recentre() {
+	from := b.f.Active().Pos
+	var x0, y0, x1, y1 int64
+	for _, c := range b.f.Combatants() {
+		if c.HP <= 0 {
+			continue
+		}
+		dx, dy, _ := b.e.w.Delta(from, c.Pos)
+		x0, y0, x1, y1 = min(x0, dx), min(y0, dy), max(x1, dx), max(y1, dy)
+	}
+	if mid, ok := b.e.w.Offset(from, geom.FloorDiv(x0+x1, 2), geom.FloorDiv(y0+y1, 2)); ok {
+		b.e.camLock = &mid
 	}
 }
 
@@ -600,6 +621,12 @@ func (b *Battle) Update(ctx *Context) {
 	b.ctx = ctx
 	in := ctx.Input
 	b.w, b.h = ctx.W, ctx.H
+	if bar, _ := b.barRects(); b.f.Outcome() == combat.Ongoing {
+		// It only grows during a fight, so the view doesn't jump from turn
+		// to turn.
+		b.e.camBottom = max(b.e.camBottom, int64(bar.Dy()))
+		b.e.camTop = boxMargin + gfx.LineHeight + 6 // the log, one line of it
+	}
 	b.e.updateCamera(ctx)
 	// Show what is going on: walkers walk, damage floats up, pauses pass.
 	for _, a := range b.actors {
@@ -640,8 +667,15 @@ func (b *Battle) Update(ctx *Context) {
 		return
 	}
 	c := b.f.Active()
-	if c.Team == combat.Enemy {
-		b.enemyTurn()
+	if in.Pressed(input.Debug) { // the overlay works in fights too
+		b.e.debug = !b.e.debug
+		debugOverlay = b.e.debug
+	}
+	if debugOverlay && in.Pressed(input.DebugChapter) {
+		b.auto = !b.auto // for trying things out: the AI fights for the party
+	}
+	if c.Team == combat.Enemy || b.auto {
+		b.enemyTurn() // the AI's move, whoever's turn it is
 		return
 	}
 	if b.f.Spent() {
@@ -865,10 +899,17 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 	}
 	// What happened, at the top.
 	if b.log != "" {
-		w := gfx.TextWidth(b.log) + 2*boxPad
-		r := image.Rect(boxMargin, boxMargin, boxMargin+w, boxMargin+gfx.LineHeight+6)
+		// Wrapped to the screen (several hits make a long line).
+		lines := gfx.Wrap(b.log, b.w-2*boxMargin-2*boxPad)
+		w := 0
+		for _, l := range lines {
+			w = max(w, gfx.TextWidth(l))
+		}
+		r := image.Rect(boxMargin, boxMargin, boxMargin+w+2*boxPad, boxMargin+len(lines)*gfx.LineHeight+6)
 		gfx.Box(dst, r)
-		gfx.Text(dst, b.log, r.Min.X+boxPad, r.Min.Y+2, gfx.ColorInk)
+		for i, l := range lines {
+			gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+2+i*gfx.LineHeight, gfx.ColorInk)
+		}
 	}
 	// The bar: whose turn, with their numbers; on the party's turns, the
 	// actions.

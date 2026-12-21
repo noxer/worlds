@@ -1418,6 +1418,25 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Decisions: `docs/decisions/step-17.md`.
 18. **Done.** Draymoor: the drowned archive (the pale pearl's chapter).
    Decisions: `docs/decisions/step-18.md`.
+19. **Done.** The archive played in the browser: a debug start (J with the
+   overlay: the chapter's start, the archive's door, down a level, or the
+   AI fighting for the party), and fixes for what turned up (the camera in
+   fights, signs on city doors, locks drawn and tappable, and more).
+   Decisions: `docs/decisions/step-19.md`.
+20. **Done.** The Tidecallers (the next chapter): the ward was cracked by
+   hand. Decisions: `docs/decisions/step-20.md`.
+   0. tides: "tide" rectangles whose water follows the clock (low tide
+      02:00–06:00 and 14:00–18:00), tidal sand dry at low tide and deep at
+      high, rock pools the other way round; the party caught by the
+      rising tide is washed back to the shore; waiting for the tide to
+      turn (the dialog action "wait_tide", and tide stones);
+   1. Saltmere, a fishing town on the cliffs (a hand-made outdoor detail
+      map, with its inn), reached by Fenn's boat from Draymoor (the
+      dialog action "go <map> <spawn>"); its people and an errand;
+   2. the Gullet: sea caves under Saltmere, open at low tide, two levels
+      with tidal puzzles; the Tidecallers (new enemies), High Caller
+      Morwen (the boss) at a second ward they are breaking; the quest
+      "The Tidecallers", from Maren once the first ward is mended.
    0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
       pieces; at high water a basin's walkways are deep and its pits
       shallow (swum across), at low water the walkways are dry (crates,

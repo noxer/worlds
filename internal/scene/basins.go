@@ -30,6 +30,8 @@ type basin struct {
 	key     string
 	walks   []world.Pos // walkways: dry at low water, deep at high
 	pits    []world.Pos // pits: solid at low water, shallow at high
+	look    basinTiles  // its tiles
+	tidal   bool        // the sea's: follows the tides (see tides.go)
 	drained bool
 }
 
@@ -46,24 +48,33 @@ type basinTiles struct {
 	walk, pit, deep, shallow world.Tile
 }
 
-func (e *Explore) basinLooks() (basinTiles, bool) {
+// basinKinds are the looks of basins by their low-water tiles: indoors
+// (the archive's wet floor and dry pits) and on the coast (tidal sand and
+// rock pools under the sea).
+var basinKinds = [][4]string{
+	{"wet floor", "dry pit", "archive deep", "archive shallows"},
+	{"wet sand", "rock pool", "sea deep", "sea shallow"},
+}
+
+func (e *Explore) basinLooks() ([]basinTiles, bool) {
 	ts := e.w.Tilesets()
-	var bt basinTiles
-	var err error
-	for _, n := range []struct {
-		t    *world.Tile
-		name string
-	}{{&bt.walk, "wet floor"}, {&bt.pit, "dry pit"}, {&bt.deep, "archive deep"}, {&bt.shallow, "archive shallows"}} {
-		if *n.t, err = ts.Named("worlds", n.name); err != nil {
-			return bt, false
+	var out []basinTiles
+	for _, k := range basinKinds {
+		var bt basinTiles
+		var err error
+		for i, t := range []*world.Tile{&bt.walk, &bt.pit, &bt.deep, &bt.shallow} {
+			if *t, err = ts.Named("worlds", k[i]); err != nil {
+				return nil, false
+			}
 		}
+		out = append(out, bt)
 	}
-	return bt, true
+	return out, true
 }
 
 // addWater reads a basin or a sluice object; false if o is neither.
 func (e *Explore) addWater(o world.Object) (bool, error) {
-	if o.Type != "basin" && o.Type != "sluice" {
+	if o.Type != "basin" && o.Type != "sluice" && o.Type != "tide" {
 		return false, nil
 	}
 	if o.Name == "" {
@@ -79,19 +90,22 @@ func (e *Explore) addWater(o world.Object) (bool, error) {
 		e.w.SetBlocked(o.Pos, true)
 		return true, nil
 	}
-	bt, ok := e.basinLooks()
+	looks, ok := e.basinLooks()
 	if !ok {
 		return true, fmt.Errorf("%v: basin %q: the tiles of basins are missing", o.Pos, o.Name)
 	}
-	b := &basin{key: prefix + o.Name}
+	b := &basin{key: prefix + o.Name, tidal: o.Type == "tide"}
 	for y := o.Pos.Y; y < o.Pos.Y+max(1, o.H); y++ {
 		for x := o.Pos.X; x < o.Pos.X+max(1, o.W); x++ {
 			p := world.Pos{Map: o.Pos.Map, X: x, Y: y}
-			switch e.w.Tile(p, world.LayerGround) {
-			case bt.walk:
-				b.walks = append(b.walks, p)
-			case bt.pit:
-				b.pits = append(b.pits, p)
+			t := e.w.Tile(p, world.LayerGround)
+			for _, bt := range looks {
+				switch t {
+				case bt.walk:
+					b.walks, b.look = append(b.walks, p), bt
+				case bt.pit:
+					b.pits, b.look = append(b.pits, p), bt
+				}
 			}
 		}
 	}
@@ -118,7 +132,7 @@ func (e *Explore) wireWater() error {
 		s.basin = b
 	}
 	for _, b := range e.basins {
-		e.setBasin(b, false)
+		e.setBasin(b, b.tidal && e.lowTide())
 	}
 	return nil
 }
@@ -127,10 +141,7 @@ func drainedFlag(b *basin) string { return "drained." + b.key }
 
 // setBasin lets a basin's water down (drained) or up.
 func (e *Explore) setBasin(b *basin, drained bool) {
-	bt, ok := e.basinLooks()
-	if !ok {
-		return
-	}
+	bt := b.look
 	b.drained = drained
 	walk, pit := bt.deep, bt.shallow
 	if drained {
@@ -203,6 +214,10 @@ func (e *Explore) restoreWater() {
 	sort.Strings(keys)
 	for _, k := range keys {
 		b := e.basins[k]
+		if b.tidal {
+			e.setBasin(b, e.lowTide())
+			continue
+		}
 		e.setBasin(b, e.story.Flag(drainedFlag(b)))
 	}
 }

@@ -1,0 +1,202 @@
+# Saltmere and the Gullet (the Tidecallers' chapter, step 20).
+
+# Fenn the boatman: in Draymoor's inn (a visitor, see scene/villages.go),
+# and at Saltmere's quay.
+fenn:
+  start: main
+  starts:
+    - {if: [flag tide_lead], node: lead}
+  nodes:
+    main:
+      speaker: Fenn
+      lines:
+        - Fenn. I row the coast, when the weather lets me and the fish don't. Mostly the fish don't.
+    lead:
+      speaker: Fenn
+      lines:
+        - Maren says you're for Saltmere? Two hours with a fair wind. My boat's at the quay below.
+      choices:
+        - text: Row us to Saltmere.
+          do: go saltmere quay
+          next: off
+        - text: Not yet.
+    off:
+      speaker: Fenn
+      lines:
+        - Mind your heads on the way down. And keep your hands in the boat; there's things in the water these days.
+fenn_saltmere:
+  start: main
+  nodes:
+    main:
+      speaker: Fenn
+      lines:
+        - Back to Draymoor? I'll be here, mending nets, whenever you want.
+      choices:
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: off
+        - text: Not yet.
+    off:
+      speaker: Fenn
+      lines:
+        - In you get, then.
+
+# Ilse, the harbourmaster: the tides and the Tidecallers.
+ilse:
+  start: main
+  starts:
+    - {if: [flag ilse_met], node: again}
+  nodes:
+    main:
+      speaker: Ilse
+      lines:
+        - Ilse, harbourmaster. Strangers off Fenn's boat? From Draymoor, by your boots.
+        - "Tidecallers? Hm. Three nights running there's been a boat with sea-green sails off the Gullet, the caves under the east cliff. Nobody fishes there, and nobody honest goes in."
+        - "You can only reach the Gullet across the flats when the tide's out: two to six, morning and afternoon. Get caught out there when it turns and the sea will have you back on the beach, if you're lucky."
+        - There's a tide stone on the beach, by the flats. Read it, and wait by it if you must.
+      effects: [set ilse_met]
+    again:
+      speaker: Ilse
+      lines:
+        - The tide's out from two to six, morning and afternoon. Mind the flats.
+      choices:
+        - text: We'll wait for the tide to turn.
+          do: wait_tide
+        - text: Thanks.
+
+# Bryony, whose son Tam is lost in the Gullet; Tam, on his ledge, and home.
+bryony:
+  start: main
+  starts:
+    - {if: [flag tam_thanked], node: after}
+    - {if: [flag tam_found], node: thanks}
+    - {if: [flag tam_missing], node: waiting}
+  nodes:
+    main:
+      speaker: Bryony
+      lines:
+        - Have you seen my Tam? Ten years old, all elbows. He went out on the flats for crabs at low tide yesterday, into the Gullet, and the tide came in.
+        - Ilse says the caves don't flood all the way. Says he might be up on a ledge somewhere. Please, if you go in there...
+      effects: [set tam_missing]
+    waiting:
+      speaker: Bryony
+      lines:
+        - Any sign of him? Anything?
+    thanks:
+      speaker: Bryony
+      lines:
+        - You found him! Soaked to the bone and full of stories, but whole. I'll never let him out of my sight again. Here, it's not much.
+      effects: [set tam_thanked]
+    after:
+      speaker: Bryony
+      lines:
+        - Tam talks of nothing but you. And the people in robes he saw down there, singing to the water.
+tam:
+  start: main
+  nodes:
+    main:
+      speaker: Tam
+      lines:
+        - You came! The tide came in and I couldn't get back, and then I was scared to swim, and there were people in robes singing down the passage.
+        - It's high water now, isn't it? I can swim it if you're here. I'll go straight home, honest.
+      effects: [set tam_found]
+tam_home:
+  start: main
+  nodes:
+    main:
+      speaker: Tam
+      lines:
+        - The robed people had a boat with green sails. They went down, deeper than the passage I found. I saw them carry hammers.
+
+# Wenna's chandlery.
+wenna:
+  start: main
+  nodes:
+    main:
+      speaker: Wenna
+      lines:
+        - Rope, tonic, cake, and a mail shirt a sailor left owing me money. Take your pick.
+      choices:
+        - text: Show us your wares.
+          do: shop saltmere
+        - text: Not now.
+
+# The Gull's Rest.
+saltmere_innkeeper:
+  start: main
+  nodes:
+    main:
+      speaker: Corwin
+      lines:
+        - Welcome to the Gull's Rest. Eight coins a bed. The view's free, and so's the noise of the sea.
+      choices:
+        - text: A bed for the night, please. (8 coins)
+          if: [item coin 8]
+          effects: [take coin 8]
+          do: rest
+          next: sleep
+        - text: We can't afford it.
+          if: ["!item coin 8"]
+          next: broke
+        - text: Not tonight.
+    sleep:
+      speaker: Corwin
+      lines:
+        - Top of the stairs. Sleep well.
+    broke:
+      speaker: Corwin
+      lines:
+        - Then the beach is free too. Mind the tide.
+
+# Doors and signs.
+saltmere_door_ilse:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "HARBOURMASTER. Ilse is out by the lane, as usual."
+saltmere_door_bryony:
+  start: main
+  nodes:
+    main:
+      lines:
+        - The door is shut. Fishing nets hang drying beside it.
+saltmere_door_wenna:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "WENNA'S CHANDLERY. Wenna sells from the lane in fine weather."
+saltmere_door_cottage:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Locked. Somebody inside is snoring.
+saltmere_sign_gullet:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "THE GULLET. Keep off the flats except at low water. The sea comes in faster than you can run."
+
+# The Tidecallers' grotto.
+gullet_ledger:
+  start: main
+  nodes:
+    main:
+      speaker: Morwen's ledger
+      lines:
+        - "Draymoor: broken, forty years. The deep stirs. Saltmere: begun. Kelmouth and the Wolf Rocks to follow, and then the great ward under the Hollow Isle, and the sea shall come home."
+        - The rest is lists of names, and tide tables, and prayers.
+gullet_ward:
+  start: main
+  starts:
+    - {if: [flag defeated.gullet_2_high_caller_1], node: safe}
+  nodes:
+    main:
+      lines:
+        - A ring of carved stone, glowing faintly. Fresh chisel marks score its rim.
+    safe:
+      lines:
+        - The ward is scarred, but whole. Its light is steady.

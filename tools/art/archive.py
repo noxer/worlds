@@ -221,7 +221,7 @@ lv.put(5, 8, "B").put(7, 4, "W").put(14, 12, "W")
 lv.fill(4, 2, 9, 2, "H").fill(13, 2, 26, 2, "H").put(19, 2, ".")
 lv.fill(16, 5, 19, 5, "H").fill(22, 5, 25, 5, "H").fill(16, 9, 19, 9, "H").fill(22, 9, 25, 9, "H")
 lv.put(2, 6, "N").put(20, 7, "N").put(8, 8, "F").put(24, 12, "F").put(17, 11, "g").put(3, 3, "g")
-lv.put(3, 6, "k").put(4, 4, "c").put(20, 4, "e").put(24, 11, "c").put(18, 7, "k").put(25, 7, "e")
+lv.put(2, 8, "k").put(7, 7, "c").put(20, 4, "e").put(24, 11, "c").put(18, 7, "k").put(25, 7, "e")
 build("archive_2", lv, "The drowned archive: the reading rooms",
       warps=[("archive_1", "stairs_top"), ("archive_3", "arrival")],
       sluices=["west_pool", "east_pool"],
@@ -248,7 +248,7 @@ lv.put(2, 12, "<")
 lv.put(16, 13, "B").put(8, 13, "W")
 lv.put(11, 3, "R")
 lv.put(11, 5, "M").put(5, 2, "C").put(18, 2, "H").put(17, 2, "H").put(5, 6, "g").put(18, 6, "F")
-lv.put(4, 14, "N").put(21, 15, "c").put(2, 15, "e")
+lv.put(4, 14, "N").put(21, 15, "c").put(8, 15, "e")
 build("archive_3", lv, "The drowned archive: the vault of the sea-ward",
       warps=[("archive_2", "stairs_top")],
       sluices=["vault_pool"],

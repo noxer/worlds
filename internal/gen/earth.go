@@ -37,6 +37,7 @@ type Earth struct {
 	townTile   func(int) world.Tile  // a Tiny Town tile by index
 	hut        world.Tile            // a camp's tent (Tiny Battle's hut)
 	poiNamed   map[string]world.Tile // worlds tiles for marks, by name
+	roleSign   map[string]world.Tile // signs over city doors, by role
 	prefabs    []*world.Prefab       // by the index of infra.Building.Prefab
 	lamp       [2]world.Tile         // lamp post and lantern (the tile above)
 	busStop    [2]world.Tile         // bus stop post and sign (the tile above)
@@ -113,6 +114,12 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 	e.sign = town(83)
 	e.townTile = town
 	e.hut, _ = info.Tilesets.Tile("tinybattle", 5)
+	e.roleSign = map[string]world.Tile{}
+	for _, role := range []string{infra.RoleInn, infra.RoleShop, infra.RoleArchive} {
+		if t, err2 := info.Tilesets.Named("worlds", role+" sign"); err2 == nil {
+			e.roleSign[role] = t
+		}
+	}
 	e.poiNamed = map[string]world.Tile{}
 	for _, n := range []string{"campfire", "tent", "rubble", "column", "crag", "cave_mouth"} {
 		if t, err2 := info.Tilesets.Named("worlds", n); err2 == nil {
@@ -762,6 +769,20 @@ func (e *Earth) place(b *world.ChunkBuilder, bs []infra.Building) {
 				}
 				if d != "" {
 					b.Bump(lx, ly, d)
+				}
+			}
+			// In a city, the inn, the shop and the archive have a sign over
+			// the door.
+			if bd.Role != "" && p.Props.String("kind") == "building" {
+				if t := e.roleSign[bd.Role]; !t.Empty() {
+					for _, o := range p.Objects {
+						if o.Type != "door" {
+							continue
+						}
+						if lx, ly, ok := local(bd.X+o.Pos.X, bd.Y+o.Pos.Y-1); ok {
+							b.Set(world.LayerOverhead, lx, ly, t)
+						}
+					}
 				}
 			}
 			// The inn and the shop have a signpost beside the front step.

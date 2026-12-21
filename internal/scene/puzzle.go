@@ -335,7 +335,7 @@ func (e *Explore) puzzleDrawables(m world.MapRef, alpha float64) []drawable {
 			name, priority = map[bool]string{false: "plate", true: "plate down"}[p.on], -1000 // under whoever stands on it
 		case pzBlock:
 			name = "block"
-		case pzDoor:
+		case pzDoor, pzLock:
 			name, priority = map[bool]string{false: "door closed", true: "door open"}[p.on], -1000
 		}
 		x, y := e.screenAt(m, float64(p.pos.X*tile), float64(p.pos.Y*tile), cx, cy)

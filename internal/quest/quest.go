@@ -154,11 +154,13 @@ func (b Book) Update(st *story.State) []Event {
 		if st.Flag(q.doneFlag()) {
 			continue
 		}
+		started := -1 // the index of its Started event, if it starts now
 		if !st.Flag(q.startedFlag()) {
 			if !st.All(q.Start) {
 				continue
 			}
 			st.SetFlag(q.startedFlag(), true)
+			started = len(out)
 			out = append(out, Event{Kind: Started, Quest: q, Stage: &q.Stages[0]})
 		}
 		for i := range q.Stages {
@@ -172,6 +174,11 @@ func (b Book) Update(st *story.State) []Event {
 			st.SetFlag(q.stageFlag(s), true)
 			changes := apply(s.Effects)
 			if i+1 < len(q.Stages) {
+				if started >= 0 { // started with stages done: one event, at the stage to do
+					out[started].Stage = &q.Stages[i+1]
+					out[started].Changes = append(out[started].Changes, changes...)
+					continue
+				}
 				out = append(out, Event{Kind: Advanced, Quest: q, Stage: &q.Stages[i+1], Changes: changes})
 				continue
 			}

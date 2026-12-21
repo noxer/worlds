@@ -41,6 +41,13 @@ abilities:
   crush:  {name: Crush, ap: 2, range: [1, 1], damage: [10, 12]}
   tide:   {name: Tide, ap: 3, range: [1, 3], sight: true, damage: [5, 7], area: 1}
   undertow: {name: Undertow, ap: 2, range: [2, 4], sight: true, damage: [4, 5], push: 2}
+  # The Tidecallers: robed cultists who call the sea.
+  hook:      {name: Gaff hook, ap: 2, range: [1, 1], damage: [8, 10]}
+  surge:     {name: Surge, ap: 3, range: [2, 4], sight: true, damage: [6, 8]}
+  tidesong:  {name: Tidesong, ap: 3, range: [0, 3], ally: true, heal: [8, 11]}
+  brine:     {name: Brine lash, ap: 2, range: [2, 5], sight: true, damage: [5, 7], poison: 3}
+  riptide:   {name: Riptide, ap: 3, range: [1, 4], sight: true, damage: [7, 9], area: 1}
+  maelstrom: {name: Maelstrom, ap: 3, range: [1, 2], damage: [4, 6], area: 1, stun: true}
 
 # hp: health; move: tiles per turn; ap: action points per turn; init:
 # initiative (higher goes first). Party members: growth: what each level
@@ -85,6 +92,13 @@ combatants:
   drowned_clerk: {hp: 26, move: 4, ap: 3, init: 5, abilities: [chill, ink], xp: 14, coins: 6}
   warden:        {hp: 380, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [crush, tide, undertow], xp: 150, coins: 90,
                   drops: [warden_scale]}
+  # The Tidecallers in the Gullet under Saltmere: callers (a hook, and a
+  # surge that pushes), adepts (who sing their fellows' wounds shut), and
+  # Morwen, the high caller, at the second ward.
+  tidecaller:  {hp: 48, move: 4, ap: 3, init: 6, guard: 2, abilities: [hook, surge], xp: 18, coins: 8}
+  tide_adept:  {hp: 38, move: 4, ap: 3, init: 5, guard: 1, abilities: [brine, tidesong], xp: 18, coins: 8}
+  high_caller: {hp: 320, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [riptide, maelstrom, hook], xp: 200, coins: 120,
+                drops: [callers_circlet]}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 
