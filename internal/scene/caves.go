@@ -36,7 +36,7 @@ var (
 
 // caveInstance is the instance of wild_cave behind a cave mouth (never 0).
 func (e *Explore) caveInstance(p *infra.POILayout) uint64 {
-	return wildHash(e.w.Seed, 0x636176, p.S.ID.CX, p.S.ID.CY) | 1 // "cav"
+	return seedHash(e.w.Seed, 0x636176, p.S.ID.CX, p.S.ID.CY) | 1 // "cav"
 }
 
 // enterCave goes into the cave behind the mouth at p.
@@ -126,7 +126,7 @@ func (e *Explore) carveCave(m world.MapRef, plan *gen.CavePlan) {
 			ls[world.LayerGround] = water
 		default:
 			ls[world.LayerGround] = dg(floor)
-			if wildHash(m.Instance, x, y)%6 == 0 {
+			if seedHash(m.Instance, x, y)%6 == 0 {
 				ls[world.LayerGround] = dg(floor2)
 			}
 			switch plan.At(cx, cy) {
@@ -155,7 +155,7 @@ func (e *Explore) caveGroupsHere(placed map[string]bool) {
 		if _, beaten := e.wildBeaten[key]; beaten {
 			continue
 		}
-		k := kinds[wildHash(here.Instance, int64(i))%uint64(len(kinds))]
+		k := kinds[seedHash(here.Instance, int64(i))%uint64(len(kinds))]
 		g := wildGroup{key: key}
 		for j, kind := range k {
 			if j >= len(spots) {

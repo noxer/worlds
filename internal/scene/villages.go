@@ -78,13 +78,13 @@ func (e *Explore) villageAt(p world.Pos) (*place, bool) {
 // villageInstance is the instance of the interiors that belongs to a
 // village (never 0, the default instance).
 func (e *Explore) villageInstance(s *place) uint64 {
-	return wildHash(e.w.Seed, 0x766c67, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) | 1 // "vlg"
+	return seedHash(e.w.Seed, 0x766c67, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) | 1 // "vlg"
 }
 
 // villagePick picks one of n for a village and a purpose, the same every
 // time.
 func (e *Explore) villagePick(s *place, what int64, n int) int {
-	return int(wildHash(e.w.Seed, what, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) % uint64(n))
+	return int(seedHash(e.w.Seed, what, int64(s.S.ID.Tier), s.S.ID.CX, s.S.ID.CY) % uint64(n))
 }
 
 func (e *Explore) villageInnName(s *place) string {

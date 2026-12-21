@@ -147,7 +147,7 @@ func (e *Explore) addPOIChest(p *infra.POILayout) {
 // addFarmer puts a farm's farmer by the farmhouse.
 func (e *Explore) addFarmer(p *infra.POILayout) {
 	key := poiKey(p)
-	h := wildHash(e.w.Seed, 0x666172, p.S.ID.CX, p.S.ID.CY) // "far"
+	h := seedHash(e.w.Seed, 0x666172, p.S.ID.CX, p.S.ID.CY) // "far"
 	name := keeperNames[h%uint64(len(keeperNames))]
 	id := "farmer_" + key
 	n := &NPC{Dialog: id, active: true, local: true}

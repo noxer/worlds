@@ -9,22 +9,13 @@ import (
 	"fmt"
 	"sort"
 
+	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/world"
 )
 
-// Hash mixes a seed and coordinates into 64 well-distributed bits
-// (SplitMix64 finaliser over each input).
-func Hash(seed uint64, vals ...int64) uint64 {
-	h := seed ^ 0x9e3779b97f4a7c15
-	for _, v := range vals {
-		h ^= uint64(v)
-		h += 0x9e3779b97f4a7c15
-		h = (h ^ h>>30) * 0xbf58476d1ce4e5b9
-		h = (h ^ h>>27) * 0x94d049bb133111eb
-		h ^= h >> 31
-	}
-	return h
-}
+// Hash mixes a seed and coordinates into 64 well-distributed bits (see
+// geom.Hash).
+func Hash(seed uint64, vals ...int64) uint64 { return geom.Hash(seed, vals...) }
 
 // Constructor creates a generator once tilesets are loaded.
 type Constructor func(world.GenInfo) (world.Generator, error)

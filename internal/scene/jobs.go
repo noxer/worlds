@@ -59,9 +59,9 @@ func (e *Explore) jobsOffered(s *place) []job {
 	board := s.Board
 	var out []job
 	// A wild group in the country round the village.
-	h := wildHash(e.w.Seed, 0x6a6f62, s.S.ID.CX, s.S.ID.CY, day) // "job"
+	h := seedHash(e.w.Seed, 0x6a6f62, s.S.ID.CX, s.S.ID.CY, day) // "job"
 	for k := int64(0); k < 24 && len(out) == 0; k++ {
-		hk := wildHash(h, k)
+		hk := seedHash(h, k)
 		ang := float64(hk%3600) / 3600 * 2 * math.Pi
 		d := jobNear + float64((hk>>16)%(jobFar-jobNear))
 		x := s.S.X + int64(d*math.Cos(ang))
@@ -104,7 +104,7 @@ func (e *Explore) jobsOffered(s *place) []job {
 	}
 	sort.Slice(dests, func(a, b int) bool { return e.infra.Name(dests[a]) < e.infra.Name(dests[b]) })
 	if len(dests) > 0 {
-		o := dests[wildHash(h, 99)%uint64(len(dests))]
+		o := dests[seedHash(h, 99)%uint64(len(dests))]
 		dx, dy := geom.WrapDelta(s.S.X, o.X, e.w.W), geom.WrapDelta(s.S.Y, o.Y, e.w.H)
 		dist := geom.Isqrt(dx*dx + dy*dy)
 		out = append(out, job{ID: fmt.Sprintf("%s:%d:1", vk, day), Kind: jobDeliver, From: name, FromX: board.X, FromY: board.Y,
@@ -137,7 +137,7 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 		return job{}, false
 	}
 	sort.Slice(cands, func(a, b int) bool { return poiKey(cands[a]) < poiKey(cands[b]) })
-	p := cands[wildHash(h, 7)%uint64(len(cands))]
+	p := cands[seedHash(h, 7)%uint64(len(cands))]
 	where := e.compass(s.S.X, s.S.Y, p.S.X, p.S.Y)
 	item, text := "stolen_goods", fmt.Sprintf("Bandits robbed a cart and took the goods to their camp, %s. Bring them back.", where)
 	if p.Kind == infra.POIRuin {
@@ -163,7 +163,7 @@ var (
 // beastJob is a named beast to hunt, 300 m to 1.2 km from the board.
 func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool) {
 	for k := int64(0); k < 16; k++ {
-		hk := wildHash(h, 50+k)
+		hk := seedHash(h, 50+k)
 		ang := float64(hk%3600) / 3600 * 2 * math.Pi
 		d := 300 + float64((hk>>16)%900)
 		x := geom.Mod(s.S.X+int64(d*math.Cos(ang)), e.w.W)

@@ -1,5 +1,7 @@
 package infra
 
+import "github.com/noxer/worlds/internal/geom"
+
 // Names of settlements, made up from the seed: a first part and an ending,
 // such as "Kelbridge" or "Marwick". Hand-made settlements take the
 // "title" property of their patch.
@@ -19,6 +21,6 @@ func (in *Infra) Name(s Settlement) string {
 		}
 		return s.Fixed
 	}
-	h := hash(in.seed^salt, 0x6e616d65, int64(s.ID.Tier), s.ID.CX, s.ID.CY) // "name"
+	h := geom.Hash(in.seed^salt, 0x6e616d65, int64(s.ID.Tier), s.ID.CX, s.ID.CY) // "name"
 	return nameStarts[h%uint64(len(nameStarts))] + nameEnds[h>>16%uint64(len(nameEnds))]
 }

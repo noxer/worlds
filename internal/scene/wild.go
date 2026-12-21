@@ -29,7 +29,6 @@ const (
 	wildDrop   = 72                                     // tiles: groups further than this are taken away
 	wildSafe   = 300                                    // tiles: no groups this close to the start
 	wildBack   = sim.MinutesPerDay * sim.TicksPerMinute // ticks until a beaten group is back
-	wildSalt   = 0x77696c64                             // "wild"
 )
 
 // wildTier is the kinds of group found from a distance from the start.
@@ -65,22 +64,18 @@ type wildGroup struct {
 	kinds []string
 }
 
-// hash mixes the seed and values (splitmix64).
-func wildHash(seed uint64, vals ...int64) uint64 {
-	h := seed ^ 0x9e3779b97f4a7c15 ^ wildSalt
-	for _, v := range vals {
-		h ^= uint64(v)
-		h += 0x9e3779b97f4a7c15
-		h = (h ^ h>>30) * 0xbf58476d1ce4e5b9
-		h = (h ^ h>>27) * 0x94d049bb133111eb
-		h ^= h >> 31
-	}
-	return h
-}
+// seedSalt separates the scene's random choices from the terrain's and
+// infra's. It is "wild" because the wild groups were the first to use it;
+// the world and saved games depend on it, so it stays.
+const seedSalt = 0x77696c64 // "wild"
+
+// seedHash mixes a seed and values into 64 bits (geom.Hash, salted), for
+// the scene's own choices: wild groups, villages, caves, farmers and jobs.
+func seedHash(seed uint64, vals ...int64) uint64 { return geom.Hash(seed^seedSalt, vals...) }
 
 // wildAt returns the group of a cell, if it has one.
 func (e *Explore) wildAt(cx, cy int64) (wildGroup, bool) {
-	h := wildHash(e.w.Seed, cx, cy)
+	h := seedHash(e.w.Seed, cx, cy)
 	if h%wildChance != 0 {
 		return wildGroup{}, false
 	}
@@ -99,7 +94,7 @@ func (e *Explore) wildAt(cx, cy int64) (wildGroup, bool) {
 	}
 	kinds := wildTiers[tier].kinds[(h>>8)%uint64(len(wildTiers[tier].kinds))]
 	for k := int64(0); k < 6; k++ {
-		hk := wildHash(e.w.Seed, cx, cy, k)
+		hk := seedHash(e.w.Seed, cx, cy, k)
 		x := geom.Mod(cx*wildCell+8+int64(hk%(wildCell-16)), e.w.W)
 		y := geom.Mod(cy*wildCell+8+int64((hk>>32)%(wildCell-16)), e.w.H)
 		if spots, ok := e.wildSpots(x, y, len(kinds)); ok {
@@ -222,9 +217,9 @@ func (e *Explore) placeGroup(g wildGroup) {
 		n := &NPC{enemy: kind, active: true, wild: g.key}
 		n.Name = fmt.Sprintf("wild_%s_%d", g.key, k)
 		n.Sprite = wildSprites[kind]
-		n.Place(g.spots[k], world.Dirs[wildHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
+		n.Place(g.spots[k], world.Dirs[seedHash(e.w.Seed, int64(k), int64(len(g.key)))%4])
 		n.home = g.spots[k]
-		n.wait = int(wildHash(e.w.Seed, int64(k), 7) % wanderPause)
+		n.wait = int(seedHash(e.w.Seed, int64(k), 7) % wanderPause)
 		e.npcs = append(e.npcs, n)
 	}
 }
@@ -252,7 +247,7 @@ func (e *Explore) updateWander() {
 			n.wait--
 			continue
 		}
-		h := wildHash(e.w.Seed, now, int64(i))
+		h := seedHash(e.w.Seed, now, int64(i))
 		n.wait = wanderPause/3 + int(h%wanderPause)
 		d := world.Dirs[(h>>16)%4]
 		q, ok := e.w.Neighbor(n.Pos, d)
