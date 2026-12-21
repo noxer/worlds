@@ -86,6 +86,15 @@ before:
 - **`moment`:** banners, notices, a fight about to start. Loading a game
   clears it in one go.
 
+## The tile sheet's registry
+
+`worlds_sheet.py` placed its tiles by hand-picked numbers spread through
+the script. Every slot is now one entry in `TILES`: its number, name,
+drawing and properties. A slot or name used twice, a slot off the sheet
+or a missing animation frame stops the script. `--free` lists the free
+slots: 42, not the 21 the old notes said. The sheet is byte-for-byte what
+it was.
+
 ## Left for later
 
 - **Content written in Go** belongs in assets:
@@ -96,8 +105,5 @@ before:
 - **Test speed:** content is still loaded once per test, though that is
   now cheap. `TestDebugTravel` (5 s) spends its time finding a ferry
   harbour and free tiles.
-- **worlds_sheet.py** places its tiles by hand-picked number. A registry
-  that draws and names each slot in one place would stop overlaps; the
-  sheet has 21 free slots left.
 - **Fenn sits beside Maren** in Draymoor's inn, not "a seat further up" as
   the code says. It's cosmetic.
