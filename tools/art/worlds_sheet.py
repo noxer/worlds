@@ -45,8 +45,20 @@ on", "plate" (a pressure plate), "plate down", "block" (a crate to push),
 trapdoor in the grass); 170-175 the carrier's cart seen from above, two
 tiles long (the horse in front): "cart front e", "cart back e" (west:
 mirrored), "cart front s", "cart back s", "cart front n", "cart back n".
+Row 11 (176-187): the wild: "campfire" (176, animated with 177), "rubble",
+"column", "cave water" (180, animated with 181), "tent", the cave beasts
+"dread bat", "broodmother", "ogre", "crag", and "cave_mouth".
+Rows 12-14 (188-211, 220-223): the drowned archive under Draymoor:
+"archive wall", "archive face", "archive floor", "archive floor cracked",
+"wet floor" (a basin's walkway), "dry pit", "archive shallows" (194,
+animated with 195), "archive deep" (196, with 197), "bookshelf", "fallen
+books", "lectern", "pages", "sluice", "sluice turned"; the sea-ward, 2x2
+tiles, named by its top-left: "ward broken" (204-205 over 220-221) and
+"ward mended" (206-207 over 222-223, lit); the archive's creatures "silt
+crab", "brine eel", "drowned clerk", "warden" (208-211).
+Free: 12-15, 87-95, 108-111, 127, 212-219 and 224-255.
 Deep water lives in water.png."""
-import json, math, sys
+import json, math, random, sys
 from PIL import Image, ImageDraw
 battle, out, tsj = sys.argv[1], sys.argv[2], sys.argv[3]
 src = Image.open(battle).convert("RGBA")
@@ -299,7 +311,7 @@ def seat():
     d.rectangle((3, 3, 12, 12), fill=SEAT)
     d.rectangle((3, 3, 12, 5), fill=SEAT_HI)
     return t
-def door():
+def train_door():
     t = Image.new("RGBA", (16, 16), (150, 152, 168, 255))
     d = ImageDraw.Draw(t)
     d.rectangle((0, 0, 15, 15), outline=INK)
@@ -307,7 +319,7 @@ def door():
     d.rectangle((3, 3, 5, 9), fill=GLASS_T)
     d.rectangle((9, 3, 11, 9), fill=GLASS_T)
     return t
-for k, img in enumerate((floor(), wall(), window(), seat(), door())):
+for k, img in enumerate((floor(), wall(), window(), seat(), train_door())):
     sheet.alpha_composite(img, (16 * (5 + k), 48))
 # --- buses ------------------------------------------------------------------
 def stop_post(ox):
@@ -586,7 +598,6 @@ def asphalt():
     for _ in range(24):
         t.putpixel((rr.randrange(16), rr.randrange(16)), (82, 84, 96, 255))
     return t
-import random
 runway = asphalt()
 mark = asphalt(); ImageDraw.Draw(mark).rectangle((0, 7, 15, 8), fill=(240, 240, 236, 255))
 edge_n = asphalt(); de = ImageDraw.Draw(edge_n)
@@ -686,7 +697,6 @@ def fence(mask):
     return t
 for m in range(16):
     sheet.alpha_composite(fence(m), (16 * m, 64))
-import random
 rnd = random.Random(7)
 ballast = Image.new("RGBA", (16, 16), (138, 128, 116, 255))
 for _ in range(70):
@@ -963,7 +973,6 @@ def sluice(turned):
     d.rectangle((7, 10, 8, 15), fill=SLATE_HI)
     d.ellipse((1, 1, 14, 14), outline=INK, width=2)                    # the wheel
     d.ellipse((2, 2, 13, 13), outline=(176, 96, 52, 255))
-    import math
     a0 = math.pi / 8 if turned else 0
     for k in range(4):
         a = a0 + k * math.pi / 4
@@ -982,7 +991,6 @@ def ward(lit):
     glow = (150, 230, 220, 255) if lit else (28, 30, 40, 255)
     d.ellipse((8, 10, 23, 24), fill=glow)
     for k in range(8):                                                  # carved marks
-        import math
         a = k * math.pi / 4
         x, y = 15.5 + 11.5 * math.cos(a), 17 + 11 * math.sin(a)
         d.point((round(x), round(y)), fill=(150, 230, 220, 255) if lit else SLATE_HI)
@@ -1045,7 +1053,7 @@ archive = [a_wall(), a_face(), a_floor(), a_floor(True), wet_floor(), dry_pit(),
            shelf(), fallen_books(), lectern(), pages(), sluice(False), sluice(True)]
 for k, img in enumerate(archive):
     sheet.alpha_composite(img, at_tile(188 + k))                        # 188..203
-for k, lit in enumerate((False, True)):                                 # 204..207, 220..223 / 208..211 ...
+for k, lit in enumerate((False, True)):                                 # 204-205/220-221, 206-207/222-223
     w = ward(lit)
     base = 204 + 2 * k
     sheet.alpha_composite(w.crop((0, 0, 16, 16)), at_tile(base))
@@ -1262,6 +1270,8 @@ for k, state in enumerate(("broken", "mended")):
         if state == "mended":
             props.append(prop("light", "float", 2.0))
         tiles.append({"id": part, "properties": props})
+ids = [t["id"] for t in tiles]
+assert len(ids) == len(set(ids)), sorted(i for i in set(ids) if ids.count(i) > 1)
 ts = {"type": "tileset", "version": "1.10", "tiledversion": "1.11.0", "name": "worlds",
       "tilewidth": 16, "tileheight": 16, "tilecount": 256, "columns": 16,
       "image": "../tiles/worlds.png", "imagewidth": 256, "imageheight": 256,

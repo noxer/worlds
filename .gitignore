@@ -37,3 +37,6 @@ go.work.sum
 /worldmap
 # Worktrees of agents working on this repository.
 .claude/worktrees/
+
+# Python bytecode (tools/art)
+__pycache__/

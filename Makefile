@@ -4,7 +4,7 @@ WEB_FLAGS ?=
 # staticcheck, pinned so CI and local runs agree.
 STATICCHECK ?= honnef.co/go/tools/cmd/staticcheck@2026.2.2
 
-.PHONY: run test web serve fmt-check lint race check
+.PHONY: run test web serve fmt-check lint race check maps check-maps
 
 run:
 	go run ./cmd/worlds
@@ -44,3 +44,12 @@ web:
 
 serve: web
 	python3 -m http.server --directory $(WEB_OUT) 8080
+
+# Regenerate the generated maps, prefabs and tile sheets (tools/art/regen.py;
+# the sheets need Pillow: pip install -r tools/art/requirements.txt).
+maps:
+	python3 tools/art/regen.py
+
+# Check that the committed maps and sheets are what the generators make.
+check-maps:
+	python3 tools/art/regen.py --check

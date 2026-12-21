@@ -5,11 +5,15 @@ An ordinary Tiled map afterwards. Conventions as on the train: map property
 the back (bump: plane_exit); seats are signs with dialog "plane_seat" (rest
 until landing); the "train window" tiles along both sides show the view
 (the ground near the airports, the clouds at cruise)."""
-import json, sys
+import sys
+import tmj
 out = sys.argv[1]
 W, H = 18, 6
-WORLDS, DUNGEON = 1, 257
-FLOOR, WALL, WINDOW, SEAT, DOOR = 53, 54, 55, 56, 57
+G = tmj.firstgids("worlds", "dungeon")
+WORLDS, DUNGEON = G["worlds"], G["dungeon"]
+assert (WORLDS, DUNGEON) == (1, 257)
+FLOOR, WALL, WINDOW, SEAT, DOOR = tmj.names("worlds", "train floor", "train wall", "train window", "train seat", "train door")
+assert (FLOOR, WALL, WINDOW, SEAT, DOOR) == (53, 54, 55, 56, 57)
 ground = [FLOOR] * (W * H)
 def put(x, y, t): ground[y * W + x] = t
 for x in range(W):
@@ -26,36 +30,12 @@ seats = [(x, y) for y in (1, 2, 4) for x in range(3, W - 3)]
 for x, y in seats:
     put(x, y, SEAT)
 put(W - 2, 3, DOOR)  # the cockpit (locked: a wall to walk into)
-objs = []
-def obj(name, typ, x, y, props=(), gid=None):
-    o = {"id": len(objs) + 1, "name": name, "type": typ, "x": x * 16, "y": (y + (1 if gid else 0)) * 16,
-         "width": 16, "height": 16, "rotation": 0, "visible": True,
-         "properties": [{"name": k, "type": t, "value": v} for k, t, v in props]}
-    if gid:
-        o["gid"] = gid
-    objs.append(o)
-obj("aboard", "spawn", 2, 3, [("facing", "string", "right")])
-obj("exit", "vehicle_exit", 0, 2, [("bump", "string", "plane_exit")])
-obj("cockpit", "sign", W - 2, 3, [("dialog", "string", "plane_cockpit")])
+objs = tmj.Objects()
+objs.spawn("aboard", 2, 3, "right")
+objs.vehicle_exit("exit", 0, 2, "plane_exit")
+objs.sign("cockpit", W - 2, 3, "plane_cockpit")
 for x, y in seats:
-    obj(f"seat_{x}_{y}", "sign", x, y, [("dialog", "string", "plane_seat")])
-obj("attendant", "npc", 9, 3, [("dialog", "string", "plane_attendant"), ("facing", "string", "left")], DUNGEON + 98)
-obj("passenger_1", "npc", 14, 3, [("dialog", "string", "plane_passenger_1"), ("facing", "string", "up")], DUNGEON + 87)
-m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
-     "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
-     "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,
-     "properties": [{"name": "vehicle", "type": "string", "value": "plane"}],
-     "tilesets": [{"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"},
-                  {"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"}],
-     "layers": [
-         {"id": 1, "name": "ground", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "width": W, "height": H, "data": [t + WORLDS for t in ground]},
-         {"id": 2, "name": "deco", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "width": W, "height": H, "data": [0] * (W * H)},
-         {"id": 3, "name": "overhead", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "width": W, "height": H, "data": [0] * (W * H),
-          "properties": [{"name": "overhead", "type": "bool", "value": True}]},
-         {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "draworder": "topdown", "objects": objs}]}
-with open(out, "w") as f:
-    f.write(json.dumps(m, indent=1) + "\n")
+    objs.sign(f"seat_{x}_{y}", x, y, "plane_seat")
+objs.npc("attendant", 9, 3, DUNGEON + 98, dialog="plane_attendant", facing="left")
+objs.npc("passenger_1", 14, 3, DUNGEON + 87, dialog="plane_passenger_1", facing="up")
+tmj.write(out, W, H, G, [t + WORLDS for t in ground], objects=objs, properties=[("vehicle", "plane")])

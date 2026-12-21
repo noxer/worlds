@@ -8,34 +8,19 @@ script overwrites them). Conventions (see ARCHITECTURE.md, Infrastructure):
     the bottom row; the cell below it (bottom row) is its front step, which
     the village connects to a street;
   - empty cells keep the generated ground."""
-import json, os, sys
+import os, sys
+import tmj
 
 out = sys.argv[1]
-TOWN = 1  # firstgid of tinytown
+G = tmj.firstgids("town")
+TOWN = G["town"]
 
-def tmj(name, w, h, layers, objects=(), props=()):
-    def layer(i, lname, data, extra=()):
-        d = {"id": i, "name": lname, "type": "tilelayer", "visible": True, "opacity": 1,
-             "x": 0, "y": 0, "width": w, "height": h,
-             "data": [0 if v is None else v + TOWN for v in data]}
-        if extra:
-            d["properties"] = list(extra)
-        return d
-    m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
-         "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
-         "width": w, "height": h, "tilewidth": 16, "tileheight": 16,
-         "nextlayerid": 5, "nextobjectid": len(objects) + 1,
-         "properties": [{"name": k, "type": t, "value": v} for k, t, v in props],
-         "tilesets": [{"firstgid": TOWN, "source": "../../tilesets/tinytown.tsj"}],
-         "layers": [
-             layer(1, "ground", layers["ground"]),
-             layer(2, "deco", layers["deco"]),
-             layer(3, "overhead", layers["overhead"], [{"name": "overhead", "type": "bool", "value": True}]),
-             {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1, "x": 0, "y": 0,
-              "draworder": "topdown", "objects": [dict(o, id=i + 1) for i, o in enumerate(objects)]},
-         ]}
-    with open(os.path.join(out, name + ".tmj"), "w") as f:
-        f.write(json.dumps(m, indent=1) + "\n")
+def write(name, w, h, layers, objects=(), props=()):
+    """Layers: local tinytown ids, None for no tile. The objects get their
+    ids last (as the prefabs were first written)."""
+    L = {k: tmj.offset(v, TOWN) for k, v in layers.items()}
+    tmj.write(os.path.join(out, name + ".tmj"), w, h, G, L["ground"], L["deco"], L["overhead"],
+              objects=[dict(o, id=i + 1) for i, o in enumerate(objects)], properties=props)
 
 def grid(w, h):
     return [None] * (w * h)
@@ -62,7 +47,7 @@ def house(style, w, door, weight):
            "rotation": 0, "visible": True,
            "properties": [{"name": "bump", "type": "string", "value": "house_locked"},
                           {"name": "solid", "type": "bool", "value": True}]}
-    tmj(f"house_{style}_{w}", w, h, L, [obj], [("kind", "string", "house"), ("weight", "int", weight)])
+    write(f"house_{style}_{w}", w, h, L, [obj], [("kind", "string", "house"), ("weight", "int", weight)])
 
 house("red", 3, 1, 2)
 house("red", 4, 2, 3)
@@ -80,7 +65,7 @@ L["deco"][1], L["deco"][3] = 94, 94
 L["deco"][w + 2] = 29
 for x in range(w):
     L["deco"][2 * w + x] = 80 if x == 0 else 82 if x == w - 1 else 81
-tmj("garden_bees", w, h, L, (), [("kind", "string", "garden"), ("weight", "int", 1)])
+write("garden_bees", w, h, L, (), [("kind", "string", "garden"), ("weight", "int", 1)])
 
 # The well on the village square: cobbles around it.
 w, h = 3, 3
@@ -89,4 +74,4 @@ for i in range(w * h):
     L["ground"][i] = 43
 L["overhead"][1] = 92
 L["deco"][w + 1] = 104
-tmj("well", w, h, L, (), [("kind", "string", "well")])
+write("well", w, h, L, (), [("kind", "string", "well")])
