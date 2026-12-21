@@ -30,6 +30,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxrandr-dev libxcursor-dev libxinerama-dev libxi-dev libgl1-mesa-dev libxxf86vm-dev libasound2-dev
       - run: make fmt-check
+      # The committed maps and tile sheets must be what tools/art makes.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/art/requirements.txt
+      - run: make check-maps
       - run: go vet ./...
       - run: make lint
       - run: go test ./...

@@ -27,7 +27,7 @@ race:
 	go test -race ./internal/world/ ./internal/gen/ ./internal/infra/
 
 # Everything CI checks (.github/workflows/ci.yml), in the same order.
-check: fmt-check
+check: fmt-check check-maps
 	go vet ./...
 	$(MAKE) lint
 	go test ./...
