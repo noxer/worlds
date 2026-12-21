@@ -18,13 +18,14 @@ import (
 // "taxi" detail map with the way passing the windows; at the end the taxi
 // stands at the drop-off until it drives back.
 
+const taxiMap world.MapID = "taxi"
+
 const (
-	taxiMap        world.MapID = "taxi"
-	taxiReach                  = 30000 // tiles: the farthest a taxi goes
-	taxiChoices                = 6
-	visitedReach               = 1200 // settlements this close are checked for a visit
-	visitedMargin              = 16   // tiles beyond a settlement's radius that count as being there
-	taxiDestPrefix             = "taxi "
+	taxiReach      = 30000 // tiles: the farthest a taxi goes
+	taxiChoices    = 6
+	visitedReach   = 1200 // settlements this close are checked for a visit
+	visitedMargin  = 16   // tiles beyond a settlement's radius that count as being there
+	taxiDestPrefix = "taxi "
 )
 
 // updateTaxis finds the taxi ranks around the party and notes the places

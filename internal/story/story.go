@@ -151,7 +151,7 @@ func CheckCondition(c string) (item string, err error) {
 func CheckEffect(c string) (item string, err error) {
 	e, err := parse(c, "set", "clear", "give", "take")
 	if e.not {
-		err = fmt.Errorf("%q: an effect can't start with !", c)
+		err = fmt.Errorf("%q: an effect can't start with \"!\"", c)
 	}
 	if e.verb == "give" || e.verb == "take" {
 		item = e.name

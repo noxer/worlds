@@ -12,11 +12,10 @@ import (
 // at low tide (gullet_1, gullet_2), where the Tidecallers are breaking a
 // second ward.
 
-const (
-	saltmereMap world.MapID = "saltmere"
-	gulletBoss              = "gullet_2_high_caller_1"
-	gulletWard              = "gullet_ward_saved"
-)
+const saltmereMap world.MapID = "saltmere"
+
+// gulletBoss is Morwen, the high caller, at the Gullet's ward.
+const gulletBoss = "gullet_2_high_caller_1"
 
 // draymoorDoor returns the door of a building of a role in Draymoor.
 func (e *Explore) draymoorDoor(role string) (world.Pos, bool) {

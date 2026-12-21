@@ -269,7 +269,7 @@ func TestPhasedAnimation(t *testing.T) {
 	if !differ {
 		t.Error("random phase: all cells show the same frame")
 	}
-	if ts.Frame(floor, 0, 5, 9) != ts.Frame(floor, 0, 5, 9) {
+	if a, b := ts.Frame(floor, 0, 5, 9), ts.Frame(floor, 0, 5, 9); a != b {
 		t.Error("phase must be deterministic")
 	}
 }

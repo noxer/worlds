@@ -11,14 +11,15 @@ import (
 // shut; Draymoor's opens with Maren's key, and leads down three hand-made
 // levels (archive_1..3) to the broken sea-ward, which the tide-pearl mends.
 
+const archiveMap world.MapID = "archive_1"
+
 const (
-	archiveMap   world.MapID = "archive_1"
-	archiveCity              = "Draymoor"
-	archiveKey               = "archive_key"
-	archiveOpen              = "archive_open"
-	wardMended               = "ward_mended"
-	tidePearl                = "pale_pearl"
-	wardBossName             = "archive_3_warden_1"
+	archiveCity  = "Draymoor"
+	archiveKey   = "archive_key"
+	archiveOpen  = "archive_open"
+	wardMended   = "ward_mended"
+	tidePearl    = "pale_pearl"
+	wardBossName = "archive_3_warden_1"
 )
 
 // enterArchive goes in at a city archive's door: Draymoor's, once opened

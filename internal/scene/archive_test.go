@@ -156,7 +156,7 @@ func TestArchive(t *testing.T) {
 	}
 	h.faceAndPress(onMap("archive_2", 7, 4), world.Down) // up again
 	eastWheel := onMap("archive_2", 14, 12)
-	r, near := h.reach(arrival)
+	_, near := h.reach(arrival)
 	if !near[eastWheel] {
 		t.Fatal("the east wheel can't be reached")
 	}
@@ -165,7 +165,8 @@ func TestArchive(t *testing.T) {
 		t.Fatal("the chest can be reached while the east pool is up")
 	}
 	h.faceAndPress(eastWheel, world.Right)
-	if r, near = h.reach(arrival); !near[chest] {
+	r, near := h.reach(arrival)
+	if !near[chest] {
 		t.Fatal("the chest can't be reached with the east pool down")
 	}
 	h.faceAndPress(chest, world.Left)

@@ -217,8 +217,8 @@ func drawSky(dst *ebiten.Image, t0 float64, shift int, row int64) {
 		x := k*tile - shift + int(h>>8)%6
 		y := 3 + int(h>>16)%6
 		w := 7 + int(h>>24)%6
-		vector.DrawFilledRect(dst, float32(x), float32(y), float32(w), 4, color.RGBA{250, 250, 252, 255}, false)
-		vector.DrawFilledRect(dst, float32(x+2), float32(y-2), float32(w-4), 2, color.RGBA{250, 250, 252, 255}, false)
+		vector.FillRect(dst, float32(x), float32(y), float32(w), 4, color.RGBA{250, 250, 252, 255}, false)
+		vector.FillRect(dst, float32(x+2), float32(y-2), float32(w-4), 2, color.RGBA{250, 250, 252, 255}, false)
 	}
 }
 

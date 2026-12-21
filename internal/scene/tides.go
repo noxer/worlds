@@ -125,17 +125,6 @@ func (e *Explore) turnTide(b *basin, low bool) {
 	}
 }
 
-// hasTides reports whether the party's map has the sea's basins.
-func (e *Explore) hasTides() bool {
-	here := e.party.Leader().Pos.Map.Template
-	for _, b := range e.basins {
-		if b.tidal && len(b.walks)+len(b.pits) > 0 && append(b.walks, b.pits...)[0].Map.Template == here {
-			return true
-		}
-	}
-	return false
-}
-
 // waitForTide waits until the tide turns.
 func (e *Explore) waitForTide() {
 	e.clock.Advance(tideTurns(e.clock.Minutes()))
