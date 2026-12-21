@@ -299,6 +299,17 @@ func (e *Explore) npcAt(p world.Pos) *NPC {
 	return nil
 }
 
+// mainPos is the tile (x, y) of the main map.
+func mainPos(x, y int64) world.Pos { return world.Pos{Map: world.Main, X: x, Y: y} }
+
+// dist2 is the square of the distance from a to b (the shortest way round
+// on the main map), for finding the nearest of things; 0 if they are on
+// different maps.
+func (e *Explore) dist2(a, b world.Pos) int64 {
+	dx, dy, _ := e.w.Delta(a, b)
+	return dx*dx + dy*dy
+}
+
 // npcByName returns the NPC called name, if any.
 func (e *Explore) npcByName(name string) *NPC {
 	for _, n := range e.npcs {

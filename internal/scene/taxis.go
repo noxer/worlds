@@ -87,10 +87,7 @@ func dirOf(v [2]int64) world.Dir {
 // party has been to and the nearest village, town and city, within reach,
 // nearest first.
 func (e *Explore) taxiDestinations(from world.Pos, here infra.Settlement) []infra.Settlement {
-	dist := func(s infra.Settlement) int64 {
-		dx, dy, _ := e.w.Delta(from, world.Pos{Map: world.Main, X: s.X, Y: s.Y})
-		return dx*dx + dy*dy
-	}
+	dist := func(s infra.Settlement) int64 { return e.dist2(from, mainPos(s.X, s.Y)) }
 	seen := map[infra.ID]bool{here.ID: true}
 	var out []infra.Settlement
 	add := func(s infra.Settlement) {

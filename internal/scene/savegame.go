@@ -181,8 +181,7 @@ func (e *Explore) placeName() string {
 		best := int64(-1)
 		name := ""
 		for _, s := range e.infra.Near(l.Pos.X, l.Pos.Y, 3000, infra.Village) {
-			dx, dy, _ := e.w.Delta(l.Pos, world.Pos{Map: world.Main, X: s.X, Y: s.Y})
-			if d := dx*dx + dy*dy; best < 0 || d < best {
+			if d := e.dist2(l.Pos, mainPos(s.X, s.Y)); best < 0 || d < best {
 				best, name = d, e.infra.Name(s)
 			}
 		}
