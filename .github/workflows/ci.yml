@@ -1,12 +1,25 @@
 name: CI
 
+# Every push to main and every pull request: formatting, vet, staticcheck,
+# the tests, the race detector where there is concurrency, and both builds.
+# `make check` runs the same locally.
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels a run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -16,9 +29,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxrandr-dev libxcursor-dev libxinerama-dev libxi-dev libgl1-mesa-dev libxxf86vm-dev libasound2-dev
+      - run: make fmt-check
       - run: go vet ./...
+      - run: make lint
       - run: go test ./...
-      - name: Race detector (chunk streaming)
-        run: go test -race ./internal/world/ ./internal/gen/ ./internal/scene/ ./internal/infra/
+      # Chunk streaming builds chunks on worker goroutines (world, gen and
+      # infra); the scene tests don't stream, so they aren't run again here.
+      - run: make race
       - run: go build ./cmd/worlds
-      - run: make web
+      # The same flags as the published build (pages.yml).
+      - run: make web WEB_FLAGS='-trimpath -ldflags=-s\ -w'

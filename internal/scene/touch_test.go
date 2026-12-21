@@ -7,12 +7,6 @@ import (
 	"github.com/noxer/worlds/internal/input"
 )
 
-func (h *harness) tapAt(p image.Point) {
-	h.t.Helper()
-	h.tick(input.Frame{Tap: p, Tapped: true})
-	h.tick(input.Frame{})
-}
-
 func centre(r image.Rectangle) image.Point { return r.Min.Add(image.Pt(r.Dx()/2, r.Dy()/2)) }
 
 // TestTouchOnly: with taps alone, the menu opens from its button, the map

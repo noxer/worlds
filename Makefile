@@ -1,8 +1,10 @@
 WEB_OUT ?= build/web
 # Extra flags for the browser build (the Pages workflow strips symbols).
 WEB_FLAGS ?=
+# staticcheck, pinned so CI and local runs agree.
+STATICCHECK ?= honnef.co/go/tools/cmd/staticcheck@2026.2.2
 
-.PHONY: run test web serve
+.PHONY: run test web serve fmt-check lint race check
 
 run:
 	go run ./cmd/worlds
@@ -10,6 +12,28 @@ run:
 test:
 	go vet ./...
 	go test ./...
+
+# Formatting: lists any file gofmt would change, and fails if there is one.
+fmt-check:
+	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt would change:"; echo "$$out"; exit 1; fi
+
+# Built with the module's Go version (go run pkg@version would otherwise
+# use whatever go is installed, which may be older than go.mod's).
+lint:
+	GOTOOLCHAIN=$$(go env GOVERSION) go run $(STATICCHECK) ./...
+
+# The race detector on the packages with concurrency (chunk streaming).
+race:
+	go test -race ./internal/world/ ./internal/gen/ ./internal/infra/
+
+# Everything CI checks (.github/workflows/ci.yml), in the same order.
+check: fmt-check
+	go vet ./...
+	$(MAKE) lint
+	go test ./...
+	$(MAKE) race
+	go build ./cmd/worlds
+	$(MAKE) web WEB_FLAGS='-trimpath -ldflags=-s\ -w'
 
 # Browser build: build/web contains everything a static web server needs.
 web:

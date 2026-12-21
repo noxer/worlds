@@ -4,66 +4,10 @@ import (
 	"image"
 	"testing"
 
-	"github.com/noxer/worlds/assets"
 	"github.com/noxer/worlds/internal/combat"
-	"github.com/noxer/worlds/internal/content"
-	"github.com/noxer/worlds/internal/entity"
-	"github.com/noxer/worlds/internal/gfx"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
-
-// newBattleHarness is a game with the real world, the combat rules and the
-// four party members.
-func newBattleHarness(t *testing.T) *harness {
-	t.Helper()
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.Combat == nil {
-		t.Fatal("no combat rules")
-	}
-	party := entity.NewParty(&entity.Actor{Name: "Ari"})
-	for _, n := range []string{"Bryn", "Cato", "Dagny"} {
-		if err := party.Add(&entity.Actor{Name: n}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	e, err := NewExplore(ExploreConfig{World: c.World, Sheets: gfx.NewSheets(assets.FS), Dialogs: c.Dialogs,
-		Party: party, Start: c.Start, Infra: c.Infra, Combat: c.Combat, Items: c.Items, Shops: c.Shops})
-	if err != nil {
-		t.Fatal(err)
-	}
-	h := &harness{t: t, w: c.World, in: &input.State{}, e: e}
-	h.stack = NewStack(h.in, e)
-	h.stack.SetSize(320, 180)
-	h.tick(input.Frame{})
-	return h
-}
-
-// enemies returns the enemies on the main map (the meadow's).
-func (h *harness) enemies() []*NPC {
-	var out []*NPC
-	for _, n := range h.e.npcs {
-		if n.enemy != "" && n.Pos.Map.IsMain() {
-			out = append(out, n)
-		}
-	}
-	return out
-}
-
-// settle ticks until the battle shows nothing more (walks, pauses).
-func (h *harness) settle(b *Battle) {
-	h.t.Helper()
-	for k := 0; k < 2000; k++ {
-		if !b.busy() && (b.f.Outcome() != combat.Ongoing || b.f.Active().Team == combat.Party) {
-			return
-		}
-		h.tick(input.Frame{})
-	}
-	h.t.Fatal("the battle never settled")
-}
 
 // TestMeadowFight: the enemies in the meadow see the party coming; the
 // party fights them through the battle screen's own controls and wins.

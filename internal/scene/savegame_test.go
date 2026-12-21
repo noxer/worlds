@@ -9,24 +9,6 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// menuTo presses Down until the menu's cursor is on the item with text, and
-// confirms it.
-func (h *harness) menuTo(text string) {
-	h.t.Helper()
-	m, ok := h.top().(*Menu)
-	if !ok {
-		h.t.Fatalf("no menu open (top: %T)", h.top())
-	}
-	for range 10 {
-		if its := m.items(); m.cursor < len(its) && len(its[m.cursor].text) >= len(text) && its[m.cursor].text[:len(text)] == text {
-			h.press(input.Confirm)
-			return
-		}
-		h.press(input.Down)
-	}
-	h.t.Fatalf("no menu item %q in %v", text, m.items())
-}
-
 // TestSaveAndLoad: the menu saves the game into a slot; after the party
 // has moved on, the clock run and the order changed, loading puts it all
 // back.

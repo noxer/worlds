@@ -144,19 +144,6 @@ func TestBalance(t *testing.T) {
 	}
 }
 
-// standNear finds a walkable free tile about d steps from p.
-func (h *harness) standNear(p world.Pos, d int64) (world.Pos, bool) {
-	for r := d; r <= d+6; r++ {
-		for _, o := range [][2]int64{{0, -r}, {0, r}, {-r, 0}, {r, 0}, {-r, -r}, {r, r}, {-r, r}, {r, -r}} {
-			q, ok := h.w.Offset(p, o[0], o[1])
-			if ok && !h.w.Solid(q) && h.w.Terrain(q) == world.Land && h.e.npcAt(q) == nil && h.w.WarpAt(q) == nil {
-				return q, true
-			}
-		}
-	}
-	return world.Pos{}, false
-}
-
 // groupName counts the kinds in a group: "cave_spider x3, lake_horror".
 func groupName(kinds []string) string {
 	out := ""

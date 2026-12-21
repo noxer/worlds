@@ -3,28 +3,13 @@ package scene
 import (
 	"testing"
 
-	"github.com/noxer/worlds/assets"
 	"github.com/noxer/worlds/internal/combat"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
 
 func mine1(x, y int64) world.Pos { return world.Pos{Map: world.Detail("mine_1"), X: x, Y: y} }
 func mine2(x, y int64) world.Pos { return world.Pos{Map: world.Detail("mine_2"), X: x, Y: y} }
-
-// faceAndPress stands the party next to tile p (on side d of it), facing
-// it, and presses confirm.
-func (h *harness) faceAndPress(p world.Pos, d world.Dir) {
-	h.t.Helper()
-	at, ok := h.w.Neighbor(p, d)
-	if !ok {
-		h.t.Fatalf("no tile %v of %v", d, p)
-	}
-	h.e.party.PlaceAll(at, d.Opposite())
-	h.tick(input.Frame{})
-	h.press(input.Confirm)
-}
 
 // TestThroughTheMine: Hale's key opens the mine; the crate on the plate
 // opens the office, whose strongbox holds the gate key; the gate opens to
@@ -149,12 +134,7 @@ func TestLakeHorrorLoot(t *testing.T) {
 // over his key; the lake horror dead, Hale pays; Tobin takes back his
 // nephew's lamp.
 func TestGreyfellDeepQuest(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	stage := func() string {
 		for _, s := range h.e.quests.Journal(h.e.story) {
 			if s.Quest.ID == "greyfell_deep" {
@@ -206,12 +186,7 @@ func TestGreyfellDeepQuest(t *testing.T) {
 // his NPC goes; his father's pick by the lake finishes his quest; the save
 // keeps him, and an older save leaves him out.
 func TestWilJoins(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	h.e.xp = map[string]int{"Ari": 60, "Bryn": 60, "Cato": 60, "Dagny": 60}
 	old, err := h.e.Snapshot()
 	if err != nil {

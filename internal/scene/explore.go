@@ -55,6 +55,7 @@ type NPC struct {
 	hideIf   string       // a story flag that sends it away (a recruit who joined)
 	path     []nav.Move
 	wait     int
+	fails    int // plans that failed in a row (each waits longer before the next)
 }
 
 // Explore is the exploration scene: the party walks the world in real time.

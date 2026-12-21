@@ -9,19 +9,6 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// spawnPos looks up a spawn point of the shipped content.
-func (h *harness) spawnPos(name string) world.Pos {
-	h.t.Helper()
-	sp, ok := h.w.Spawn(world.MainMap, name)
-	if !ok {
-		h.t.Fatalf("no spawn %q", name)
-	}
-	return sp.Pos
-}
-
-// setTime sets the world clock.
-func (h *harness) setTime(hour, minute int) { h.e.clock = sim.NewClock(1, hour, minute) }
-
 // minutes returns the number of ticks for game minutes.
 func minutes(m int) int { return m * sim.TicksPerMinute }
 

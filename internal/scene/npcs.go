@@ -16,10 +16,11 @@ import (
 //     of sight.
 
 const (
-	npcReach      = 64 // tiles
-	npcLeaveSlack = 8  // extra distance before an active NPC goes out of reach
-	npcReachEvery = 30 // ticks between reach checks for inactive NPCs
-	npcWaitTicks  = 30 // ticks an NPC waits for a blocked tile before replanning
+	npcReach      = 64                // tiles
+	npcLeaveSlack = 8                 // extra distance before an active NPC goes out of reach
+	npcReachEvery = 30                // ticks between reach checks for inactive NPCs
+	npcWaitTicks  = 30                // ticks an NPC waits for a blocked tile before replanning
+	npcMaxWait    = 16 * npcWaitTicks // the longest wait after plans keep failing
 )
 
 // scheduled reports whether the NPC follows a routine.
@@ -141,12 +142,21 @@ func (e *Explore) walkRoutine(n *NPC) {
 			n.wait--
 			return
 		}
-		moves, ok := e.planner.Plan(n.Pos, cur.Place, nav.Foot, blocked)
-		if !ok || len(moves) == 0 {
+		if _, next := e.w.DirBetween(n.Pos, cur.Place); next && blocked(cur.Place) {
+			// Someone stands where it is going, right beside it: wait for
+			// them to move (planning round them would search far for
+			// nothing).
 			n.wait = npcWaitTicks
 			return
 		}
-		n.path = moves
+		moves, ok := e.planner.Plan(n.Pos, cur.Place, nav.Foot, blocked)
+		if !ok || len(moves) == 0 {
+			// Each failure in a row waits twice as long, up to a limit.
+			n.wait = min(npcWaitTicks<<min(n.fails, 4), npcMaxWait)
+			n.fails++
+			return
+		}
+		n.path, n.fails = moves, 0
 	}
 	mv := n.path[0]
 	if next, ok := e.w.Neighbor(n.Pos, mv.Dir); !ok || next != mv.To {

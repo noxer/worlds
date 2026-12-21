@@ -10,36 +10,6 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// meadowBattle walks the party up to the meadow's first slime and returns
-// the fight that starts.
-func (h *harness) meadowBattle() *Battle {
-	h.t.Helper()
-	foes := h.enemies()
-	at, ok := h.w.Offset(foes[0].Pos, -4, 0)
-	if !ok {
-		h.t.Fatal("no room west of the slime")
-	}
-	h.e.party.PlaceAll(at, world.Right)
-	for k := 0; k < 30 && h.top() == Scene(h.e); k++ {
-		h.tick(input.Frame{})
-	}
-	b, ok := h.top().(*Battle)
-	if !ok {
-		h.t.Fatalf("no fight (top: %T)", h.top())
-	}
-	return b
-}
-
-func (h *harness) combatant(b *Battle, name string) *combat.Combatant {
-	for _, c := range b.f.Combatants() {
-		if c.Name == name {
-			return c
-		}
-	}
-	h.t.Fatalf("%s is not in the fight", name)
-	return nil
-}
-
 // TestWoundsCarryOver: a fight starts with the hit points the party has;
 // after a win they stay as they were, and the fallen get up with 1.
 func TestWoundsCarryOver(t *testing.T) {
