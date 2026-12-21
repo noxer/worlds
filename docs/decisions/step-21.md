@@ -96,28 +96,35 @@ or a missing animation frame stops the script. `--free` lists the free
 slots: 42, not the 21 the old notes said. The sheet is byte-for-byte what
 it was.
 
+## Content in assets
+
+Content that was written in Go is in assets now, loaded and checked by
+package content and handed to the scene in `ExploreConfig`:
+
+- `wild.yaml`: the tier table (wild groups, the guards and chests of
+  camps, ruins and caves, the named beasts), every kind's sprite (the
+  beasts' too) and the beasts' names. Unknown kinds, sprites, sheets
+  and items are load errors.
+- `villages.yaml`: keeper and inn names, looks, the inn's price, shop
+  names and stock, the visitors, the farmers' warnings, and the
+  keepers' and farmers' dialogs. These are ordinary dialogs with
+  `{placeholders}` the scene fills in (`dialog.Expand`); they are
+  checked at load, filled in with sample values.
+- `debug.yaml`: the chapter starts.
+
+The picks from the seed are unchanged, and so is everything the game
+makes from them. Left in Go: the wording of the inn and shop signs, the
+chests' texts and the crowd's looks, which are short and tied to the
+code that uses them, and the city keepers' urban looks (picked by
+index from a function).
+
 ## Left for later
 
-- **Content written in Go** is in assets now, loaded and checked by
-  package content and handed to the scene in `ExploreConfig`:
-  - `wild.yaml`: the tier table (wild groups, the guards and chests of
-    camps, ruins and caves, the named beasts), every kind's sprite (the
-    beasts' too) and the beasts' names. Unknown kinds, sprites, sheets
-    and items are load errors.
-  - `villages.yaml`: keeper and inn names, looks, the inn's price, shop
-    names and stock, the visitors, the farmers' warnings, and the
-    keepers' and farmers' dialogs. These are ordinary dialogs with
-    `{placeholders}` the scene fills in (`dialog.Expand`); they are
-    checked at load, filled in with sample values.
-  - `debug.yaml`: the chapter starts.
-
-  The picks from the seed are unchanged, and so is everything the game
-  makes from them. Left in Go: the wording of the inn and shop signs, the
-  chests' texts and the crowd's looks, which are short and tied to the
-  code that uses them, and the city keepers' urban looks (picked by
-  index from a function).
 - **Test speed:** content is still loaded once per test, though that is
-  now cheap. `TestDebugTravel` (5 s) spends its time finding a ferry
-  harbour and free tiles.
+  now cheap. `TestDebugTravel` (under 3 s) spends its time generating the
+  eight far places it jumps to, which is what it tests.
+- **The debug starts' flags** are plain strings in `debug.yaml`, so
+  renaming a flag's constant in Go doesn't rename them. The debug start
+  tests would notice.
 - **Fenn sits beside Maren** in Draymoor's inn, not "a seat further up" as
   the code says. It's cosmetic.
