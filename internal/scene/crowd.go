@@ -281,8 +281,7 @@ func (e *Explore) debugTravel() {
 	for r := int64(0); r < 8 && (e.w.Solid(dest) || e.w.Terrain(dest) != world.Land); r++ {
 		dest, _ = e.w.Offset(dest, 1, 0)
 	}
-	e.warp = &world.Warp{To: dest, Facing: facing, HasFacing: true}
-	e.fade = fadeTicks
+	e.warpTo(dest, facing, true)
 }
 
 // airportNear returns the airport nearest p.

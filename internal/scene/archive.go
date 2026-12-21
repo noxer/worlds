@@ -43,11 +43,7 @@ func (e *Explore) enterArchive(door world.Pos) {
 	if !ok {
 		return
 	}
-	step, _ := e.w.Neighbor(door, world.Down)
-	e.back, e.hasBack = step, true
-	e.warp = &world.Warp{To: sp.Pos, Facing: sp.Facing, HasFacing: sp.HasFacing}
-	e.sfx("door")
-	e.fade = fadeTicks
+	e.enterFrom(door, sp, 0)
 }
 
 // isWard reports whether p is a tile of the sea-ward.
@@ -120,8 +116,7 @@ func (e *Explore) debugChapter() {
 		saltmereMap: {"gullet_1", "entrance"}, "gullet_1": {"gullet_2", "arrival"}}
 	if next, ok := down[here]; ok {
 		if sp, ok := e.w.Spawn(world.MapID(next[0]), next[1]); ok {
-			e.warp = &world.Warp{To: sp.Pos, Facing: sp.Facing, HasFacing: sp.HasFacing}
-			e.fade = fadeTicks
+			e.warpToSpawn(sp, 0)
 		}
 		return
 	}
@@ -172,8 +167,7 @@ func (e *Explore) debugChapter() {
 		}
 	}
 	e.wounds = nil
-	e.warp = &world.Warp{To: inn, Facing: world.Up, HasFacing: true}
-	e.fade = fadeTicks
+	e.warpTo(inn, world.Up, true)
 	e.say("The drowned archive's chapter: level 6, the pale pearl in your pack. Maren is in the inn.")
 }
 

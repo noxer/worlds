@@ -454,9 +454,7 @@ func (e *Explore) Update(ctx *Context) {
 				// walk is over (going on would lead back out to it).
 				e.cancelPath()
 			}
-			e.warp = wp
-			e.sfx("door")
-			e.fade = fadeTicks
+			e.goThrough(wp.To, wp.Facing, wp.HasFacing)
 			return
 		}
 		if e.isWayBack(leader.Pos) {
@@ -513,6 +511,43 @@ func (e *Explore) bump(p world.Pos) {
 	}
 	start := e.dialogs[id].Nodes[e.dialogs[id].Start]
 	e.notice = &notice{speaker: start.Speaker, text: start.Lines[0], at: l.Pos, facing: l.Facing}
+}
+
+// warpTo fades out and, once the screen is black, moves the party to to,
+// facing facing if hasFacing (otherwise the way the leader faced).
+func (e *Explore) warpTo(to world.Pos, facing world.Dir, hasFacing bool) {
+	e.warp = &world.Warp{To: to, Facing: facing, HasFacing: hasFacing}
+	e.fade = fadeTicks
+}
+
+// warpToSpawn warps to a spawn, in an instance of its map (0: the map
+// itself).
+func (e *Explore) warpToSpawn(sp world.Spawn, inst uint64) {
+	to := sp.Pos
+	if inst != 0 {
+		to.Map.Instance = inst
+	}
+	e.warpTo(to, sp.Facing, sp.HasFacing)
+}
+
+// goThrough goes through a door: its sound, then the warp.
+func (e *Explore) goThrough(to world.Pos, facing world.Dir, hasFacing bool) {
+	e.sfx("door")
+	e.warpTo(to, facing, hasFacing)
+}
+
+// enterFrom goes in at a door on the main map to a spawn, in an instance
+// of its map (0: the map itself); the way back out leads to the step in
+// front of the door. It reports whether it did.
+func (e *Explore) enterFrom(door world.Pos, sp world.Spawn, inst uint64) bool {
+	step, ok := e.w.Neighbor(door, world.Down)
+	if !ok {
+		return false
+	}
+	e.back, e.hasBack = step, true
+	e.sfx("door")
+	e.warpToSpawn(sp, inst)
+	return true
 }
 
 func (e *Explore) updateFade() {

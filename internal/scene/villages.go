@@ -140,13 +140,7 @@ func (e *Explore) enterVillage(door world.Pos, id string) {
 	if !ok {
 		return
 	}
-	step, _ := e.w.Neighbor(door, world.Down)
-	e.back, e.hasBack = step, true
-	to := sp.Pos
-	to.Map.Instance = e.villageInstance(s)
-	e.warp = &world.Warp{To: to, Facing: sp.Facing, HasFacing: sp.HasFacing}
-	e.sfx("door")
-	e.fade = fadeTicks
+	e.enterFrom(door, sp, e.villageInstance(s))
 }
 
 // leaveVillage goes back out of the door the party came in by.
@@ -155,9 +149,7 @@ func (e *Explore) leaveVillage() {
 	if e.hasBack {
 		to = e.back
 	}
-	e.warp = &world.Warp{To: to, Facing: world.Down, HasFacing: true}
-	e.sfx("door")
-	e.fade = fadeTicks
+	e.goThrough(to, world.Down, true)
 }
 
 // isWayBack reports whether p is the way out of a generated interior.

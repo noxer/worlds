@@ -165,8 +165,7 @@ func (e *Explore) Restore(st save.State) error {
 	e.nearLines, e.ranks = nil, nil
 	e.path = nil
 	e.restoreRiding = st.Riding
-	e.warp = &world.Warp{To: p, Facing: world.Dir(st.Facing), HasFacing: true}
-	e.fade = fadeTicks
+	e.warpTo(p, world.Dir(st.Facing), true)
 	return nil
 }
 

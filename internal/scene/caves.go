@@ -49,16 +49,12 @@ func (e *Explore) enterCave(mouth world.Pos) {
 		if !ok {
 			return
 		}
-		step, _ := e.w.Neighbor(mouth, world.Down)
-		e.back, e.hasBack = step, true
-		to := sp.Pos
-		to.Map.Instance = e.caveInstance(p)
-		if !e.w.Carved(to.Map) {
-			e.carveCave(to.Map, e.cavePlan(to.Map))
+		m := sp.Pos.Map
+		m.Instance = e.caveInstance(p)
+		if !e.w.Carved(m) {
+			e.carveCave(m, e.cavePlan(m))
 		}
-		e.warp = &world.Warp{To: to, Facing: sp.Facing, HasFacing: sp.HasFacing}
-		e.sfx("door")
-		e.fade = fadeTicks
+		e.enterFrom(mouth, sp, m.Instance)
 		return
 	}
 }
