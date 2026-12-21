@@ -15,7 +15,7 @@ test:
 
 # Formatting: lists any file gofmt would change, and fails if there is one.
 fmt-check:
-	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt would change:"; echo "$$out"; exit 1; fi
+	@out="$$(gofmt -l $$(git ls-files '*.go'))"; if [ -n "$$out" ]; then echo "gofmt would change:"; echo "$$out"; exit 1; fi
 
 # Built with the module's Go version (go run pkg@version would otherwise
 # use whatever go is installed, which may be older than go.mod's).
