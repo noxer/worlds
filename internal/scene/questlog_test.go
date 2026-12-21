@@ -4,84 +4,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/noxer/worlds/assets"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/save"
-	"github.com/noxer/worlds/internal/world"
 )
-
-// speakWith stands the party next to the NPC called name and talks to
-// it, picking the choices whose text starts with one of picks in turn
-// (and the last choice offered when none does), until the dialog is over.
-func (h *harness) speakWith(name string, picks ...string) {
-	h.t.Helper()
-	for _, n := range h.e.npcs {
-		if n.Name != name {
-			continue
-		}
-		for _, d := range world.Dirs {
-			p, ok := h.w.Neighbor(n.Pos, d)
-			if !ok || h.w.Solid(p) || h.w.Terrain(p) != world.Land || h.e.npcAt(p) != nil {
-				continue
-			}
-			h.e.party.PlaceAll(p, d.Opposite())
-			h.press(input.Confirm)
-			for k := 0; k < 600 && h.top() != Scene(h.e); k++ {
-				box, ok := h.top().(*DialogBox)
-				if !ok {
-					if _, shop := h.top().(*Shop); shop && len(picks) == 0 {
-						return // the dialog opened a shop
-					}
-					h.t.Fatalf("talking to %s: top is %T", name, h.top())
-				}
-				if cs := box.choices(); len(cs) > 0 && box.typed() {
-					box.cursor = len(cs) - 1
-					if len(picks) > 0 {
-						for i, c := range cs {
-							if strings.HasPrefix(c.Text, picks[0]) {
-								box.cursor, picks = i, picks[1:]
-								break
-							}
-						}
-					}
-				}
-				h.press(input.Confirm)
-			}
-			if h.top() != Scene(h.e) {
-				h.t.Fatalf("the dialog with %s never ended", name)
-			}
-			if len(picks) > 0 {
-				h.t.Fatalf("talking to %s: never offered %q", name, picks[0])
-			}
-			return
-		}
-		h.t.Fatalf("nowhere to stand next to %s", name)
-	}
-	h.t.Fatalf("no NPC called %s", name)
-}
-
-// toastTitles returns the titles of the banners queued.
-func (h *harness) toastTitles() []string {
-	var out []string
-	for _, t := range h.e.toasts {
-		out = append(out, t.title)
-	}
-	return out
-}
 
 // TestMeadowQuest: the elder gives the job, the slimes are beaten, the
 // elder pays; the journal follows, banners tell, a save keeps it.
 func TestMeadowQuest(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(c.Quests) == 0 {
+	h := newBattleHarness(t)
+	if len(h.e.quests) == 0 {
 		t.Fatal("no quests")
 	}
-	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	h.e.combat = nil // the fight itself is tested elsewhere
 	store := save.Memory{}
 	h.e.saves = store

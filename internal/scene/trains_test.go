@@ -29,28 +29,6 @@ func stationDoor(t *testing.T, in *infra.Infra) (infra.Settlement, world.Pos, wo
 	return infra.Settlement{}, world.Pos{}, world.Pos{}
 }
 
-// choose picks the dialog choice whose action starts with prefix.
-func (h *harness) choose(prefix string) {
-	h.t.Helper()
-	box, ok := h.top().(*DialogBox)
-	if !ok {
-		h.t.Fatalf("no dialog open (top: %T)", h.top())
-	}
-	for i, c := range box.r.Choices() {
-		if strings.HasPrefix(c.Do, prefix) {
-			box.cursor = i
-			for k := 0; k < 20 && h.top() != Scene(h.e); k++ {
-				h.press(input.Confirm) // reveal the text, then choose
-			}
-			if h.top() != Scene(h.e) {
-				h.t.Fatal("the dialog didn't close")
-			}
-			return
-		}
-	}
-	h.t.Fatalf("no choice %q in %+v", prefix, box.r.Choices())
-}
-
 func TestTrainJourney(t *testing.T) {
 	h, in := newCrowdHarness(t)
 	city, _, front := stationDoor(t, in)

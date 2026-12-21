@@ -6,39 +6,7 @@ import (
 
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/save"
-	"github.com/noxer/worlds/internal/world"
 )
-
-// talkTo stands the party next to the NPC called name, facing it, and
-// talks until the dialog is over.
-func (h *harness) talkTo(name string) {
-	h.t.Helper()
-	for _, n := range h.e.npcs {
-		if n.Name != name {
-			continue
-		}
-		for _, d := range world.Dirs {
-			p, ok := h.w.Neighbor(n.Pos, d)
-			if !ok || h.w.Solid(p) || h.w.Terrain(p) != world.Land || h.e.npcAt(p) != nil {
-				continue
-			}
-			h.e.party.PlaceAll(p, d.Opposite())
-			h.press(input.Confirm)
-			if _, ok := h.top().(*DialogBox); !ok {
-				h.t.Fatalf("no dialog with %s (top: %T)", name, h.top())
-			}
-			for k := 0; k < 400 && h.top() != Scene(h.e); k++ {
-				h.press(input.Confirm)
-			}
-			if h.top() != Scene(h.e) {
-				h.t.Fatalf("the dialog with %s never ended", name)
-			}
-			return
-		}
-		h.t.Fatalf("nowhere to stand next to %s", name)
-	}
-	h.t.Fatalf("no NPC called %s", name)
-}
 
 // TestStoryInDialogs: the wanderer hands over a honey cake, once; the
 // party is told; the menu lists it; a save keeps it and what was said.

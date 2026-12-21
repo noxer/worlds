@@ -3,19 +3,11 @@ package scene
 import (
 	"testing"
 
-	"github.com/noxer/worlds/assets"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/sim"
 	"github.com/noxer/worlds/internal/world"
 )
-
-// setClock sets the time of day and lets the tides follow.
-func (h *harness) setClock(hour, minute int) {
-	h.setTime(hour, minute)
-	h.e.updateTides()
-}
 
 // TestTides: the tide is out from 02:00 to 06:00 and 14:00 to 18:00; the
 // flats are dry then and deep otherwise, the rock pools the other way
@@ -81,12 +73,7 @@ func TestTides(t *testing.T) {
 // the flats at low tide into the Gullet; Tam on his ledge at high tide;
 // the grotto's ward at high tide; the high caller beaten, Maren is told.
 func TestTidecallers(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	for _, n := range h.e.npcs { // the Gullet's creatures keep out of it
 		if n.enemy != "" && !n.Pos.Map.IsMain() {
 			n.active, n.defeated = false, true

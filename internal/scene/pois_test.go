@@ -7,21 +7,6 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// poiNear finds a point of interest of a kind near Brookhaven.
-func (h *harness) poiNear(kind string) *infra.POILayout {
-	h.t.Helper()
-	for _, p := range h.e.infra.POIsIn(1048575-4000, 193770-4000, 8000, 8000) {
-		switch {
-		case p.Kind != kind:
-		case kind == infra.POIFarm && len(p.Spots) > 0, kind == infra.POICave && len(p.Marks) > 0,
-			kind != infra.POIFarm && kind != infra.POICave && p.HasChest:
-			return p
-		}
-	}
-	h.t.Fatalf("no %s near Brookhaven", kind)
-	return nil
-}
-
 // TestPOIs: a farm's farmer spares food once; a camp has bandits and a
 // chest taken once; a ruin has guards.
 func TestPOIs(t *testing.T) {

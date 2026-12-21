@@ -35,3 +35,5 @@ go.work.sum
 # Build output
 /build/
 /worldmap
+# Worktrees of agents working on this repository.
+.claude/worktrees/

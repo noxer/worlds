@@ -3,80 +3,17 @@ package scene
 import (
 	"testing"
 
-	"github.com/noxer/worlds/assets"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
-
-// draymoorDoor returns the door of a role in Draymoor.
-func (h *harness) draymoorDoor(role string) world.Pos {
-	h.t.Helper()
-	for _, s := range h.e.infra.Near(1048575, 193770, 80000, infra.City) {
-		if h.e.infra.Name(s) != archiveCity {
-			continue
-		}
-		for _, c := range h.e.infra.CitiesIn(s.X, s.Y, 1, 1) {
-			for _, b := range c.Buildings(s.X-300, s.Y-300, 600, 600) {
-				if b.Role == role {
-					d := h.e.infra.Door(b)
-					return world.Pos{Map: world.Main, X: d.X, Y: d.Y}
-				}
-			}
-		}
-	}
-	h.t.Fatalf("no %s in %s", role, archiveCity)
-	return world.Pos{}
-}
-
-// reach is what can be walked or swum to from p, and the tiles next to it.
-func (h *harness) reach(p world.Pos) (reach, near map[world.Pos]bool) {
-	reach, near = map[world.Pos]bool{p: true}, map[world.Pos]bool{}
-	for todo := []world.Pos{p}; len(todo) > 0; {
-		q := todo[0]
-		todo = todo[1:]
-		for _, d := range world.Dirs {
-			r, ok := h.w.Neighbor(q, d)
-			if !ok || reach[r] {
-				continue
-			}
-			near[r] = true
-			if t := h.w.Terrain(r); !h.w.Solid(r) && (t == world.Land || t == world.Shallow) {
-				reach[r] = true
-				todo = append(todo, r)
-			}
-		}
-	}
-	return reach, near
-}
-
-// onMap is a position on a detail map.
-func onMap(m world.MapID, x, y int64) world.Pos { return world.Pos{Map: world.Detail(m), X: x, Y: y} }
-
-// push walks the leader into a crate n times from behind it.
-func (h *harness) push(crate world.Pos, d world.Dir, n int) {
-	h.t.Helper()
-	behind, _ := h.w.Neighbor(crate, d.Opposite())
-	h.e.party.PlaceAll(behind, d)
-	h.tick(input.Frame{})
-	a := map[world.Dir]input.Action{world.Up: input.Up, world.Down: input.Down, world.Left: input.Left, world.Right: input.Right}[d]
-	for range n {
-		h.walk(a)
-	}
-}
 
 // TestArchive: Maren in Draymoor's inn gives the key; the archive opens
 // with it; each of its three levels is solved by letting water down and
 // up again; the warden beaten, the pearl mends the ward; Maren ends the
 // quest.
 func TestArchive(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	for _, n := range h.e.npcs { // the archive's creatures keep out of it
 		if n.enemy != "" && !n.Pos.Map.IsMain() {
 			n.active, n.defeated = false, true
