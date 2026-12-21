@@ -12,11 +12,10 @@ import (
 // at low tide (gullet_1, gullet_2), where the Tidecallers are breaking a
 // second ward.
 
-const (
-	saltmereMap world.MapID = "saltmere"
-	gulletBoss              = "gullet_2_high_caller_1"
-	gulletWard              = "gullet_ward_saved"
-)
+const saltmereMap world.MapID = "saltmere"
+
+// gulletBoss is Morwen, the high caller, at the Gullet's ward.
+const gulletBoss = "gullet_2_high_caller_1"
 
 // draymoorDoor returns the door of a building of a role in Draymoor.
 func (e *Explore) draymoorDoor(role string) (world.Pos, bool) {
@@ -43,26 +42,23 @@ func (e *Explore) draymoorDoor(role string) (world.Pos, bool) {
 // of a detail map, or ("draymoor") back to the step before Draymoor's inn.
 // It takes a couple of hours.
 func (e *Explore) passage(args []string) {
-	var to world.Pos
-	facing := world.Down
+	var sp world.Spawn
 	switch {
 	case len(args) == 1 && args[0] == "draymoor":
 		d, ok := e.draymoorDoor(infra.RoleInn)
 		if !ok {
 			return
 		}
-		to = world.Pos{Map: world.Main, X: d.X, Y: d.Y + 1}
+		sp = world.Spawn{Pos: world.Pos{Map: world.Main, X: d.X, Y: d.Y + 1}, Facing: world.Down, HasFacing: true}
 	case len(args) == 2:
-		sp, ok := e.w.Spawn(world.MapID(args[0]), args[1])
-		if !ok {
+		var ok bool
+		if sp, ok = e.w.Spawn(world.MapID(args[0]), args[1]); !ok {
 			return
 		}
-		to, facing = sp.Pos, sp.Facing
 	default:
 		return
 	}
 	e.clock.Advance(2 * 60)
-	e.warp = &world.Warp{To: to, Facing: facing, HasFacing: true}
-	e.fade = fadeTicks
+	e.warpToSpawn(sp, 0)
 	e.pendingNotice = "Two hours of oars and salt spray later, you step ashore."
 }

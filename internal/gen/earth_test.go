@@ -175,8 +175,8 @@ func TestPoolIslands(t *testing.T) {
 
 // TestGenerationSpeed keeps chunk generation fast enough to stream.
 func TestGenerationSpeed(t *testing.T) {
-	if testing.Short() {
-		t.Skip()
+	if testing.Short() || raceEnabled {
+		t.Skip("timing only: not with -short or the race detector")
 	}
 	w := loadWorld(t)
 	o := world.Pos{Map: world.Main, X: 0, Y: 193760}

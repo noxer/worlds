@@ -6,16 +6,23 @@ An ordinary Tiled map afterwards. Conventions as on the train: map property
 "ferry sea" tiles round the deck, and the sea side of the hull tiles, show
 the sea passing by (the game draws the world under them, and all round the
 map)."""
-import json, sys
+import sys
+import tmj
 out = sys.argv[1]
 W, H = 21, 9
-WORLDS, DUNGEON = 1, 257  # room for the worlds sheet to grow
-DECK, SEA, BENCH, GANGWAY = 96, 97, 98, 99
+G = tmj.firstgids("worlds", "dungeon")
+WORLDS, DUNGEON = G["worlds"], G["dungeon"]
+assert (WORLDS, DUNGEON) == (1, 257)
+DECK, SEA, BENCH, GANGWAY = tmj.names("worlds", "ferry deck", "ferry sea", "ferry bench", "ferry gangway")
 N, E, S, Wd = 1, 2, 4, 8
-RAIL = {m: 100 + k for k, m in enumerate((N, E, S, Wd, N | Wd, N | E, S | Wd, S | E))}
-HULL_NE, HULL_SE, HULL_E, HULL_NW, HULL_SW = 112, 113, 114, 115, 116
-ROOF = {m: 117 + k for k, m in enumerate((N | Wd, N, N | E, Wd, 0, E, S | Wd, S, S | E))}
-FUNNEL = 126
+RAIL = {m: tmj.named("worlds", f"ferry rail {m}") for m in (N, E, S, Wd, N | Wd, N | E, S | Wd, S | E)}
+HULL_NE, HULL_SE, HULL_E, HULL_NW, HULL_SW = tmj.names(
+    "worlds", "ferry hull ne", "ferry hull se", "ferry hull e", "ferry hull nw", "ferry hull sw")
+ROOF = {m: tmj.named("worlds", f"ferry roof {m}") for m in (N | Wd, N, N | E, Wd, 0, E, S | Wd, S, S | E)}
+FUNNEL = tmj.named("worlds", "ferry funnel")
+assert (DECK, SEA, BENCH, GANGWAY, HULL_NE, HULL_SE, HULL_E, HULL_NW, HULL_SW, FUNNEL) == (
+    96, 97, 98, 99, 112, 113, 114, 115, 116, 126)
+assert list(RAIL.values()) == list(range(100, 108)) and list(ROOF.values()) == list(range(117, 126))
 ground = [SEA] * (W * H)
 def put(x, y, t): ground[y * W + x] = t
 # The hull: a rounded stern at the left (column 1), straight sides along
@@ -46,37 +53,12 @@ put(8, 4, FUNNEL)
 benches = [(x, y) for y in (3, 5) for x in (3, 4, 5, 12, 13, 14)]
 for x, y in benches:
     put(x, y, BENCH)
-objs = []
-def obj(name, typ, x, y, props=(), gid=None):
-    o = {"id": len(objs) + 1, "name": name, "type": typ, "x": x * 16, "y": (y + (1 if gid else 0)) * 16,
-         "width": 16, "height": 16, "rotation": 0, "visible": True,
-         "properties": [{"name": k, "type": t, "value": v} for k, t, v in props]}
-    if gid:
-        o["gid"] = gid
-    objs.append(o)
-obj("aboard", "spawn", 6, 4, [("facing", "string", "down")])
+objs = tmj.Objects()
+objs.spawn("aboard", 6, 4, "down")
 for x in gangways:
-    obj(f"exit_{x}", "vehicle_exit", x, 7, [("bump", "string", "ferry_exit")])
+    objs.vehicle_exit(f"exit_{x}", x, 7, "ferry_exit")
 for x, y in benches:
-    obj(f"bench_{x}_{y}", "sign", x, y, [("dialog", "string", "ferry_bench")])
-obj("passenger_1", "npc", 9, 2, [("dialog", "string", "ferry_passenger_1"), ("facing", "string", "up")], DUNGEON + 87)
-obj("passenger_2", "npc", 17, 4, [("dialog", "string", "ferry_passenger_2"), ("facing", "string", "right")], DUNGEON + 99)
-def gid(t): return t + WORLDS if t is not None else 0
-m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
-     "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
-     "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,
-     "properties": [{"name": "vehicle", "type": "string", "value": "ferry"}],
-     "tilesets": [{"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"},
-                  {"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"}],
-     "layers": [
-         {"id": 1, "name": "ground", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "width": W, "height": H, "data": [gid(t) for t in ground]},
-         {"id": 2, "name": "deco", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "width": W, "height": H, "data": [0] * (W * H)},
-         {"id": 3, "name": "overhead", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "width": W, "height": H, "data": [0] * (W * H),
-          "properties": [{"name": "overhead", "type": "bool", "value": True}]},
-         {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1, "x": 0, "y": 0,
-          "draworder": "topdown", "objects": objs}]}
-with open(out, "w") as f:
-    f.write(json.dumps(m, indent=1) + "\n")
+    objs.sign(f"bench_{x}_{y}", x, y, "ferry_bench")
+objs.npc("passenger_1", 9, 2, DUNGEON + 87, dialog="ferry_passenger_1", facing="up")
+objs.npc("passenger_2", 17, 4, DUNGEON + 99, dialog="ferry_passenger_2", facing="right")
+tmj.write(out, W, H, G, [t + WORLDS for t in ground], objects=objs, properties=[("vehicle", "ferry")])

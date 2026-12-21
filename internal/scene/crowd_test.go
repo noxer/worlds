@@ -3,35 +3,11 @@ package scene
 import (
 	"testing"
 
-	"github.com/noxer/worlds/assets"
-	"github.com/noxer/worlds/internal/content"
-	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
-	"github.com/noxer/worlds/internal/gfx"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
-
-// newCrowdHarness is newHarness with the world's settlements, so the
-// crowd turns up.
-func newCrowdHarness(t *testing.T) (*harness, *infra.Infra) {
-	t.Helper()
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
-	party := entity.NewParty(&entity.Actor{Name: "leader"})
-	e, err := NewExplore(ExploreConfig{World: c.World, Sheets: gfx.NewSheets(assets.FS), Dialogs: c.Dialogs,
-		Party: party, Start: c.Start, Infra: c.Infra})
-	if err != nil {
-		t.Fatal(err)
-	}
-	h := &harness{t: t, w: c.World, in: &input.State{}, e: e}
-	h.stack = NewStack(h.in, e)
-	h.stack.SetSize(320, 180)
-	return h, c.Infra
-}
 
 func (h *harness) ambient() []*NPC {
 	var out []*NPC
@@ -46,7 +22,7 @@ func (h *harness) ambient() []*NPC {
 // cityPlaza returns a free tile on the plaza of a real city.
 func cityPlaza(t *testing.T, in *infra.Infra) world.Pos {
 	t.Helper()
-	for _, s := range in.Near(0, 193770, 140000, infra.City) {
+	for _, s := range in.Near(startX, startY, 140000, infra.City) {
 		return world.Pos{Map: world.Main, X: s.X, Y: s.Y + 10}
 	}
 	t.Fatal("no city")

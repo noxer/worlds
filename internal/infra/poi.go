@@ -73,7 +73,7 @@ func (in *Infra) POIsIn(x, y, w, h int64) []*POILayout {
 }
 
 func (in *Infra) layoutPOI(s Settlement) *POILayout {
-	r := &rng{s: hash(in.seed^salt, 0x706f69, s.ID.CX, s.ID.CY)} // "poi"
+	r := &rng{s: geom.Hash(in.seed^salt, 0x706f69, s.ID.CX, s.ID.CY)} // "poi"
 	p := &POILayout{S: s}
 	switch k := r.intn(10); {
 	case k < 4:

@@ -62,7 +62,6 @@ var (
 	lead   = synth.Envelope{Attack: 0.008, Decay: 0.12, Sustain: 0.55, Release: 0.18}
 	pluck  = synth.Envelope{Attack: 0.003, Decay: 0.08, Sustain: 0.25, Release: 0.06}
 	round  = synth.Envelope{Attack: 0.01, Decay: 0.06, Sustain: 0.85, Release: 0.06}
-	pad    = synth.Envelope{Attack: 0.4, Decay: 0.3, Sustain: 0.7, Release: 0.8}
 	hat    = synth.Envelope{Attack: 0.001, Decay: 0.03, Release: 0.01}
 	snare  = synth.Envelope{Attack: 0.001, Decay: 0.12, Release: 0.04}
 	kick   = synth.Envelope{Attack: 0.001, Decay: 0.14, Release: 0.03}

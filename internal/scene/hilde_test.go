@@ -3,67 +3,16 @@ package scene
 import (
 	"testing"
 
-	"github.com/noxer/worlds/assets"
 	"github.com/noxer/worlds/internal/combat"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/save"
 	"github.com/noxer/worlds/internal/world"
 )
 
-// playBattle plays a fight to its end through the battle's controls, the
-// party's moves chosen by the rules' AI, and goes back to exploring.
-func (h *harness) playBattle(b *Battle) combat.Outcome {
-	h.t.Helper()
-	pick := func(i int) {
-		for k := 0; k < 10 && b.action != i; k++ {
-			h.press(input.Menu)
-		}
-	}
-	for turns := 0; turns < 400 && b.f.Outcome() == combat.Ongoing; turns++ {
-		h.settle(b)
-		if b.f.Outcome() != combat.Ongoing {
-			break
-		}
-		switch a := b.f.Next(); a.Kind {
-		case combat.ActMove:
-			pick(0)
-			b.cursor = a.To
-			h.press(input.Confirm)
-		case combat.ActUse:
-			for i, act := range b.actions() {
-				if act.ability == a.Ability {
-					pick(i)
-				}
-			}
-			b.cursor = a.To
-			h.press(input.Confirm)
-		default:
-			pick(len(b.actions()) - 1)
-			h.press(input.Confirm)
-		}
-	}
-	h.settle(b)
-	o := b.f.Outcome()
-	for k := 0; k < 100 && !b.done; k++ {
-		h.tick(input.Frame{})
-	}
-	for k := 0; k < 100 && h.top() != Scene(h.e); k++ {
-		h.press(input.Confirm)
-	}
-	h.runUntil("back to exploring", 300, func() bool { return h.top() == Scene(h.e) && h.e.fade == 0 })
-	return o
-}
-
 // TestHildesDelivery plays the quest: Hilde asks, the bandits in the
 // cellar are beaten, the crate is taken from their chest, Hilde pays.
 func TestHildesDelivery(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	store := save.Memory{}
 	h.e.saves = store
 	stage := func() string {

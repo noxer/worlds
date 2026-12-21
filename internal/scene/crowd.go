@@ -2,10 +2,10 @@ package scene
 
 import (
 	"math/rand/v2"
+	"strconv"
 
 	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
-	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/world"
 )
 
@@ -63,19 +63,18 @@ func (e *Explore) updateCrowd() {
 	c := &e.crowd
 	c.tick++
 	// Gone: left behind, or the party is indoors.
-	kept := e.npcs[:0]
 	count := 0
-	for _, n := range e.npcs {
-		if n.ambient {
-			dx, dy, _ := e.w.Delta(l.Pos, n.Pos)
-			if !l.Pos.Map.IsMain() || !n.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > crowdGone {
-				continue
-			}
-			count++
+	e.removeNPCs(func(n *NPC) bool {
+		if !n.ambient {
+			return false
 		}
-		kept = append(kept, n)
-	}
-	e.npcs = kept
+		dx, dy, _ := e.w.Delta(l.Pos, n.Pos)
+		if !l.Pos.Map.IsMain() || !n.Pos.Map.IsMain() || max(geom.Abs(dx), geom.Abs(dy)) > crowdGone {
+			return true
+		}
+		count++
+		return false
+	})
 	if !l.Pos.Map.IsMain() {
 		return
 	}
@@ -125,10 +124,10 @@ func (e *Explore) bringSomeone() {
 		n := &NPC{active: true, ambient: true}
 		if urban {
 			n.Sprite = urbanPerson(c.rng.IntN(6))
-			n.Dialog = "crowd_city_" + itoa(1+c.rng.IntN(cityLines))
+			n.Dialog = "crowd_city_" + strconv.Itoa(1+c.rng.IntN(cityLines))
 		} else {
-			n.Sprite = entity.Sprite{Sheet: "tinydungeon", Index: villagers[c.rng.IntN(len(villagers))]}
-			n.Dialog = "crowd_village_" + itoa(1+c.rng.IntN(villageLines))
+			n.Sprite = spriteOf(villagers[c.rng.IntN(len(villagers))])
+			n.Dialog = "crowd_village_" + strconv.Itoa(1+c.rng.IntN(villageLines))
 		}
 		if e.dialogs[n.Dialog] == nil {
 			n.Dialog = ""
@@ -182,169 +181,4 @@ func (e *Explore) stroll(n *NPC) {
 		}
 	}
 	n.wait = 30 // hemmed in: wait
-}
-
-func itoa(i int) string {
-	if i < 10 {
-		return string(rune('0' + i))
-	}
-	return itoa(i/10) + string(rune('0'+i%10))
-}
-
-// debugTravel jumps (through the usual fade) to the plaza of the nearest
-// generated village, then town, then city, then the end of the nearest
-// ferry pier, the nearest bus stop, the nearest airport, the nearest cave
-// mouth, then back home:
-// a quick way to
-// look at places that are hours apart on foot.
-func (e *Explore) debugTravel() {
-	if e.infra == nil {
-		return
-	}
-	from := e.home
-	var dest world.Pos
-	found := false
-	tiers := []infra.Tier{infra.Village, infra.Town, infra.City}
-	for k := e.travel; k < len(tiers) && !found; k++ {
-		e.travel = k + 1
-		best := int64(-1)
-		for _, s := range e.infra.Near(from.X, from.Y, 4*tiers[k].Cell(), tiers[k]) {
-			if s.ID.Tier != tiers[k] || s.Fixed != "" {
-				continue
-			}
-			dx, dy, _ := e.w.Delta(from, world.Pos{Map: world.Main, X: s.X, Y: s.Y})
-			if d := dx*dx + dy*dy; best < 0 || d < best {
-				best = d
-				dest, found = e.arrivalAt(s), true
-			}
-		}
-	}
-	facing := world.Down
-	if !found && e.travel == len(tiers) {
-		// Last, the nearest harbour with a ferry: the end of its pier,
-		// looking out to sea.
-		e.travel++
-		if _, pier, ok := e.ferryHarbourNear(from); ok {
-			end := pier.Cells[len(pier.Cells)-1]
-			dest, found = world.Pos{Map: world.Main, X: end.X, Y: end.Y}, true
-			facing, _ = e.w.DirBetween(dest, world.Pos{Map: world.Main, X: pier.Tip.X, Y: pier.Tip.Y})
-		}
-	}
-	if !found && e.travel == len(tiers)+1 {
-		// Then the nearest bus stop, beside its post.
-		e.travel++
-		if st, ok := e.busStopNear(from); ok {
-			// Next to the post on the side towards the road, facing it.
-			pole := world.Pos{Map: world.Main, X: st.Pole.X, Y: st.Pole.Y}
-			dx, dy, _ := e.w.Delta(pole, world.Pos{Map: world.Main, X: st.Stop.X, Y: st.Stop.Y})
-			toRoad := world.Down
-			switch {
-			case geom.Abs(dx) >= geom.Abs(dy) && dx > 0:
-				toRoad = world.Right
-			case geom.Abs(dx) >= geom.Abs(dy):
-				toRoad = world.Left
-			case dy < 0:
-				toRoad = world.Up
-			}
-			if q, ok := e.w.Neighbor(pole, toRoad); ok {
-				dest, facing, found = q, toRoad.Opposite(), true
-			}
-		}
-	}
-	if !found && e.travel == len(tiers)+2 {
-		// Then the nearest airport, before its departures board.
-		e.travel++
-		if a, ok := e.airportNear(from); ok {
-			b := a.Board()
-			dest, facing, found = world.Pos{Map: world.Main, X: b.X, Y: b.Y + 1}, world.Up, true
-		}
-	}
-	if !found && e.travel == len(tiers)+3 {
-		// Then the nearest cave mouth, in front of it.
-		e.travel++
-		best := int64(-1)
-		for _, p := range e.infra.POIsIn(from.X-6000, from.Y-6000, 12000, 12000) {
-			if p.Kind != infra.POICave || len(p.Marks) == 0 {
-				continue
-			}
-			dx, dy, _ := e.w.Delta(from, world.Pos{Map: world.Main, X: p.S.X, Y: p.S.Y})
-			if d := dx*dx + dy*dy; best < 0 || d < best {
-				best = d
-				dest, facing, found = world.Pos{Map: world.Main, X: p.S.X, Y: p.S.Y + 1}, world.Up, true
-			}
-		}
-	}
-	if !found {
-		dest, e.travel = e.home, 0
-	}
-	// Somewhere free nearby.
-	for r := int64(0); r < 8 && (e.w.Solid(dest) || e.w.Terrain(dest) != world.Land); r++ {
-		dest, _ = e.w.Offset(dest, 1, 0)
-	}
-	e.warp = &world.Warp{To: dest, Facing: facing, HasFacing: true}
-	e.fade = fadeTicks
-}
-
-// airportNear returns the airport nearest p.
-func (e *Explore) airportNear(p world.Pos) (infra.Airport, bool) {
-	best := int64(-1)
-	var ba infra.Airport
-	for _, s := range e.infra.Near(p.X, p.Y, 400000, infra.Metropolis) {
-		a, ok := e.infra.Airport(s)
-		if !ok {
-			continue
-		}
-		dx, dy, _ := e.w.Delta(p, world.Pos{Map: world.Main, X: a.X, Y: a.Y})
-		if d := dx*dx + dy*dy; best < 0 || d < best {
-			best, ba = d, a
-		}
-	}
-	return ba, best >= 0
-}
-
-// busStopNear returns the bus stop nearest p (of the towns within reach).
-func (e *Explore) busStopNear(p world.Pos) (infra.BusStop, bool) {
-	best := int64(-1)
-	var bs infra.BusStop
-	for _, s := range e.infra.Near(p.X, p.Y, 4*infra.Town.Cell(), infra.Town) {
-		for _, edge := range e.infra.Edges(infra.Road, s) {
-			r := e.infra.BusRoute(edge)
-			if r == nil {
-				continue
-			}
-			for _, st := range []infra.BusStop{r.A, r.B} {
-				dx, dy, _ := e.w.Delta(p, world.Pos{Map: world.Main, X: st.Stop.X, Y: st.Stop.Y})
-				if d := dx*dx + dy*dy; best < 0 || d < best {
-					best, bs = d, st
-				}
-			}
-		}
-	}
-	return bs, best >= 0
-}
-
-// ferryHarbourNear returns the harbour with a ferry nearest p (as the crow
-// flies, within the longest sea lane's reach).
-func (e *Explore) ferryHarbourNear(p world.Pos) (infra.Settlement, infra.Pier, bool) {
-	best := int64(-1)
-	var bs infra.Settlement
-	var bp infra.Pier
-	for _, s := range e.infra.Near(p.X, p.Y, 400000, infra.Town) {
-		dx, dy, _ := e.w.Delta(p, world.Pos{Map: world.Main, X: s.X, Y: s.Y})
-		d := dx*dx + dy*dy
-		if best >= 0 && d >= best {
-			continue
-		}
-		pier, ok := e.infra.Harbour(s)
-		if !ok {
-			continue
-		}
-		for _, edge := range e.infra.Edges(infra.SeaLane, s) {
-			if len(e.infra.FerryRoute(edge)) >= 2 {
-				best, bs, bp = d, s, pier
-				break
-			}
-		}
-	}
-	return bs, bp, best >= 0
 }

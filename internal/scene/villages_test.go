@@ -1,8 +1,6 @@
 package scene
 
 import (
-	"github.com/noxer/worlds/assets"
-	"github.com/noxer/worlds/internal/content"
 	"image"
 	"strings"
 	"testing"
@@ -11,29 +9,6 @@ import (
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
-
-// marbridge returns the generated village east of Brookhaven's layout.
-func (h *harness) marbridge() *infra.Site {
-	h.t.Helper()
-	for _, s := range h.e.infra.SitesIn(2802, 193995, 1, 1) {
-		return s
-	}
-	h.t.Fatal("no village at Marbridge")
-	return nil
-}
-
-// doorOf returns the door of a village's house with a role.
-func (h *harness) doorOf(s *infra.Site, role string) world.Pos {
-	h.t.Helper()
-	for _, b := range s.Buildings {
-		if b.Role == role {
-			d := h.e.infra.Door(b)
-			return world.Pos{Map: world.Main, X: d.X, Y: d.Y}
-		}
-	}
-	h.t.Fatalf("no %s", role)
-	return world.Pos{}
-}
 
 // TestVillageInn: a generated village's inn: in at its door, a keeper with
 // a bed for the night, waking there, and out of the same door.
@@ -134,7 +109,7 @@ func TestVillageShop(t *testing.T) {
 func TestTownInn(t *testing.T) {
 	h := newBattleHarness(t)
 	var town infra.Settlement
-	for _, s := range h.e.infra.Near(1048575, 193770, 20000, infra.Town) {
+	for _, s := range h.e.infra.Near(startX, startY, 20000, infra.Town) {
 		if h.e.infra.Name(s) == "Glenminster" {
 			town = s
 		}
@@ -218,12 +193,7 @@ func TestTapBoard(t *testing.T) {
 // TestPearlThread: after the Deep, Tobin points to Ysolde at Marbridge's
 // inn, who points to Draymoor; Hilde has her copper.
 func TestPearlThread(t *testing.T) {
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	h.e.story.SetFlag("deep_done", true)
 	h.e.story.SetFlag("quest.hilde_delivery.done", true)
 	h.setTime(10, 0)

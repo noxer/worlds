@@ -7,6 +7,7 @@ Prefab map properties: kind "building", style (downtown | residential |
 suburb | industrial | station), material (red | orange), weight. The door
 object is in the bottom row."""
 import json, os, sys
+import tmj
 
 tsj, out = sys.argv[1], sys.argv[2]
 COLS = 27
@@ -39,13 +40,15 @@ for i in (359, 360, 361, 386, 387, 388):  # lit shop windows at night
 with open(tsj) as f:
     ts = json.load(f)
 ts["tiles"] = [{"id": i, "properties": p} for i, p in sorted(props.items())]
-with open(tsj, "w") as f:
-    f.write(json.dumps(ts, indent=1) + "\n")
+tmj.dump(tsj, ts)
 
 # --- building prefabs ---------------------------------------------------
-URBAN = 1    # firstgid of rpgurban in the prefab maps
-WORLDS = 487 # firstgid of the project's own tiles (after rpgurban's 486)
-BALLAST = ("worlds", 80)
+G = tmj.firstgids("urban", "worlds")
+URBAN, WORLDS = G["urban"], G["worlds"]
+assert (URBAN, WORLDS) == (1, 487)
+# In the layers: an int is an rpgurban tile, ("worlds", id) a worlds one.
+BALLAST = ("worlds", tmj.named("worlds", "ballast"))
+assert BALLAST[1] == 80
 WALLS = {  # rows of a facade: top, ledge, plain, bottom; each (left, middle, right)
     "red": dict(top=(17, 18, 19), ledge=(44, 45, 46), plain=(71, 72, 73), bottom=(98, 99, 100)),
     "orange": dict(top=(125, 126, 127), ledge=(152, 153, 154), plain=(179, 180, 181), bottom=(206, 207, 208)),
@@ -59,35 +62,16 @@ def row3(t, w):
     l, m, r = t
     return [l] + [m] * (w - 2) + [r]
 
+def gids(data):
+    return [0 if v is None else (WORLDS + v[1] if isinstance(v, tuple) else v + URBAN) for v in data]
+
 def write(name, w, h, ground, deco, door, style, weight, bump, material, shop=False, extra=()):
-    def layer(i, lname, data, extra=None):
-        d = {"id": i, "name": lname, "type": "tilelayer", "visible": True, "opacity": 1,
-             "x": 0, "y": 0, "width": w, "height": h,
-             "data": [0 if v is None else (WORLDS + v[1] if isinstance(v, tuple) else v + URBAN) for v in data]}
-        if extra:
-            d["properties"] = extra
-        return d
-    obj = {"id": 1, "name": "door", "type": "door", "x": door * 16, "y": (h - 1) * 16, "width": 16, "height": 16,
-           "rotation": 0, "visible": True,
-           "properties": [{"name": "bump", "type": "string", "value": bump},
-                          {"name": "solid", "type": "bool", "value": True}]}
-    m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
-         "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
-         "width": w, "height": h, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": 2,
-         "properties": [{"name": "kind", "type": "string", "value": "building"},
-                        {"name": "style", "type": "string", "value": style},
-                        {"name": "material", "type": "string", "value": material},
-                        {"name": "shop", "type": "bool", "value": shop},
-                        *[{"name": k, "type": "int", "value": v} for k, v in extra],
-                        {"name": "weight", "type": "int", "value": weight}],
-         "tilesets": [{"firstgid": URBAN, "source": "../../tilesets/rpgurban.tsj"},
-                      {"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"}],
-         "layers": [layer(1, "ground", ground), layer(2, "deco", deco),
-                    layer(3, "overhead", [None] * (w * h), [{"name": "overhead", "type": "bool", "value": True}]),
-                    {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1,
-                     "x": 0, "y": 0, "draworder": "topdown", "objects": [obj]}]}
-    with open(os.path.join(out, name + ".tmj"), "w") as f:
-        f.write(json.dumps(m, indent=1) + "\n")
+    objs = tmj.Objects()
+    objs.add("door", "door", door, h - 1, bump=bump, solid=True)
+    props = [("kind", "building"), ("style", style), ("material", material), ("shop", shop),
+             *extra, ("weight", weight)]
+    tmj.write(os.path.join(out, name + ".tmj"), w, h, G, gids(ground), gids(deco),
+              objects=objs, properties=props)
 
 def building(name, style, wall, roof, w, hr, hf, door, kind="plain", weight=1):
     h = hr + hf
@@ -248,30 +232,13 @@ def station():
     # Walls either side of the passage.
     for y in range(top + 2, H):
         put(deco, ex - 2, y, deco[y * W + ex - 2])
-    objs = [{"id": k + 1, "name": f"timetable_{k}", "type": "sign", "x": x * 16, "y": concourse * 16,
-             "width": 16, "height": 16, "rotation": 0, "visible": True,
-             "properties": [{"name": "bump", "type": "string", "value": "station"}]} for k, x in enumerate(boards)]
-    def layer(i, lname, data, extra=None):
-        d = {"id": i, "name": lname, "type": "tilelayer", "visible": True, "opacity": 1,
-             "x": 0, "y": 0, "width": W, "height": H,
-             "data": [0 if v is None else (WORLDS + v[1] if isinstance(v, tuple) else v + URBAN) for v in data]}
-        if extra:
-            d["properties"] = extra
-        return d
+    objs = tmj.Objects()
+    for k, x in enumerate(boards):
+        objs.add(f"timetable_{k}", "sign", x, concourse, bump="station")
     props = [("kind", "string", "building"), ("style", "string", "station"), ("material", "string", "orange"),
              ("shop", "bool", False), ("weight", "int", 1), ("bays", "string", ",".join(map(str, tracks))),
              ("bay_y", "int", buffers), ("entrance_x", "int", ex)]
-    m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
-         "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
-         "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,
-         "properties": [{"name": k, "type": t, "value": v} for k, t, v in props],
-         "tilesets": [{"firstgid": URBAN, "source": "../../tilesets/rpgurban.tsj"},
-                      {"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"}],
-         "layers": [layer(1, "ground", ground), layer(2, "deco", deco),
-                    layer(3, "overhead", over, [{"name": "overhead", "type": "bool", "value": True}]),
-                    {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1,
-                     "x": 0, "y": 0, "draworder": "topdown", "objects": objs}]}
-    with open(os.path.join(out, "city_station.tmj"), "w") as f:
-        f.write(json.dumps(m, indent=1) + "\n")
+    tmj.write(os.path.join(out, "city_station.tmj"), W, H, G, gids(ground), gids(deco), gids(over),
+              objects=objs, properties=props)
 
 station()

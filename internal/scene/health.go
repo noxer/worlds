@@ -133,8 +133,7 @@ func (e *Explore) sleepAtInn(inn world.MapRef, note string) {
 			facing = s.Facing
 		}
 	}
-	e.warp = &world.Warp{To: to, Facing: facing, HasFacing: true}
-	e.fade = fadeTicks
+	e.warpTo(to, facing, true)
 	e.pendingNotice = note
 }
 

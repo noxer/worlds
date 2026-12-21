@@ -12,35 +12,6 @@ import (
 // cell is a tile of the cellar.
 func cell(x, y int64) world.Pos { return world.Pos{Map: world.Detail("cellar"), X: x, Y: y} }
 
-// walk presses a direction until the leader has stepped (or bumped) once.
-func (h *harness) walk(d input.Action) {
-	h.t.Helper()
-	from := h.leader().Pos
-	var f input.Frame
-	f.Held[d] = true
-	facing := h.leader().Facing
-	for k := 0; k < 40; k++ {
-		h.tick(f)
-		// A step began (the position changes at once), or a bump: facing
-		// that way and still there after the turn delay.
-		if h.leader().Pos != from || (k > 12 && h.leader().Facing != facing) || k > 20 {
-			break
-		}
-	}
-	h.tick(input.Frame{})
-	for k := 0; k < 40 && h.leader().Moving(); k++ {
-		h.tick(input.Frame{})
-	}
-}
-
-// walkTo walks the leader along a route of single steps.
-func (h *harness) walkTo(steps ...input.Action) {
-	h.t.Helper()
-	for _, d := range steps {
-		h.walk(d)
-	}
-}
-
 // TestCellarPuzzle: the lever opens the first door; the crate pushed onto
 // the plate opens the second; a save keeps both.
 func TestCellarPuzzle(t *testing.T) {

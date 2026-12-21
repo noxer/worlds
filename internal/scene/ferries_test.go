@@ -13,7 +13,7 @@ import (
 // ferryHarbour returns a harbour with a ferry, its pier and the lane.
 func ferryHarbour(t *testing.T, in *infra.Infra) (infra.Settlement, infra.Pier, infra.Edge) {
 	t.Helper()
-	for _, s := range in.Near(0, 193770, 400000, infra.Town) {
+	for _, s := range in.Near(startX, startY, 400000, infra.Town) {
 		p, ok := in.Harbour(s)
 		if !ok {
 			continue

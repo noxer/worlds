@@ -219,7 +219,14 @@ connected sides (named `rail <mask>`, `pier <mask>`, N=1, E=2, S=4,
 W=8), the train and ferry outsides and insides, the railway fence and
 ballast. `prefabs.py` writes the
 starting set of village prefabs (`assets/maps/prefabs`), which are ordinary
-Tiled maps from then on.
+Tiled maps from then on. The map generators share `tmj.py` (the map skeleton,
+firstgids from the tilesets' tile counts, objects, and `tmj.named`, which
+looks a tile up by its `name` property as `Tilesets.Named` does).
+`regen.py` runs every generator with the arguments its maps were made with
+(`make maps`), and `regen.py --check` (`make check-maps`) checks that the
+committed maps and sheets are exactly what they make; it lists the maps
+drawn by hand in Tiled, which it leaves alone. The sheets need Pillow
+(`tools/art/requirements.txt`); `--maps-only` skips them.
 
 **The `earth` generator (implemented).**
 - **World level:** elevation from tileable value noise in integer
@@ -1066,24 +1073,38 @@ inventory, quest journal, world map, save/load.
   so when the party leaves a map, its crates not resting on a plate go
   back to where they started. Planned: keys, shoving crates in a fight.
 
-## Packages (target)
+## Packages
 
 ```
 cmd/worlds/          entry point
+cmd/worldmap/        renders the generated world to images (a debugging aid)
 assets/              embedded content: tiles, tilesets, patches, detail maps,
-                     dialogs, quests; content validation test
+                     prefabs, dialogs, quests, items, shops, combat rules;
+                     content validation test
 internal/
-  geom/              int64 wrap maths
-  content/           loads world.yaml, the world and dialogs (no Ebitengine)
-  world/             main map, detail maps, chunk storage and cache,
-                     terrain, warps (static and dynamic), anchors
-  tiled/             Tiled loading (maps, tilesets, Wang sets, .world)
-  gen/               generation levels, biome generators, autotiler, noise
-  nav/               local A*, chunk portal graph, warp graph
-  entity/            actors, party, vehicles
+  geom/              int64 wrap maths, the SplitMix64 hash
+  content/           loads world.yaml, the world, dialogs and the rest of
+                     the content (no Ebitengine)
+  world/             main map, detail maps, chunk storage, cache and
+                     streaming, terrain, warps, carved and changed tiles
+    worldtest/       small worlds for tests
+  gen/               the Earth generator, autotiler, noise, generated caves
+  infra/             settlements, roads and paths, village and city
+                     layouts, points of interest, ports, airports
+  transit/           train, bus, ferry and flight timetables and runs
+  nav/               local A*, coarse far planning, step costs
+  entity/            actors, party
   sim/               world clock, schedules, abstract positions
-  dialog/ quest/ script/ combat/ save/
-  input/ gfx/ scene/ game/ platform/
+  story/             flags, items and their wording (conditions, effects)
+  dialog/ quest/     dialogs and the quest book
+  combat/            the rules of fights, and the AI
+  save/              save slots and settings (desktop and browser)
+  synth/ sound/      the synthesiser (effects and songs) and the player
+  input/ gfx/        input actions, taps; sprite sheets and text
+  scene/             the scenes: exploring, fights, dialogs, menus, shops
+  game/              wires it all together for Ebitengine
+tools/art/           Python generators for tile sheets and hand-designed
+                     maps (regen.py runs them all; tmj.py is shared)
 ```
 
 ## Platforms and screen
@@ -1418,6 +1439,19 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    Decisions: `docs/decisions/step-17.md`.
 18. **Done.** Draymoor: the drowned archive (the pale pearl's chapter).
    Decisions: `docs/decisions/step-18.md`.
+   0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
+      pieces; at high water a basin's walkways are deep and its pits
+      shallow (swum across), at low water the walkways are dry (crates,
+      plates) and the pits solid; `World.SetTile` for the change;
+   1. Draymoor: every city has an archive (a third role, after the inn and
+      the shop); Draymoor's opens with the key of Maren, the last
+      archivist, a visitor in its inn;
+   2. the archive's art (walls, flagstones, shelves, water, wheels, the
+      sea-ward, the deep things) and three hand-made levels: the stacks,
+      the reading rooms, the vault (`tools/art/archive.py`);
+   3. the deep things (new enemies), the warden (the boss) on the broken
+      sea-ward, mended with the tide-pearl; the quest's end with Maren;
+      a tune of its own.
 19. **Done.** The archive played in the browser: a debug start (J with the
    overlay: the chapter's start, the archive's door, down a level, or the
    AI fighting for the party), and fixes for what turned up (the camera in
@@ -1437,19 +1471,10 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       with tidal puzzles; the Tidecallers (new enemies), High Caller
       Morwen (the boss) at a second ward they are breaking; the quest
       "The Tidecallers", from Maren once the first ward is mended.
-   0. water levels: "basin" (a rectangle) and "sluice" (a wheel) puzzle
-      pieces; at high water a basin's walkways are deep and its pits
-      shallow (swum across), at low water the walkways are dry (crates,
-      plates) and the pits solid; `World.SetTile` for the change;
-   1. Draymoor: every city has an archive (a third role, after the inn and
-      the shop); Draymoor's opens with the key of Maren, the last
-      archivist, a visitor in its inn;
-   2. the archive's art (walls, flagstones, shelves, water, wheels, the
-      sea-ward, the deep things) and three hand-made levels: the stacks,
-      the reading rooms, the vault (`tools/art/archive.py`);
-   3. the deep things (new enemies), the warden (the boss) on the broken
-      sea-ward, mended with the tide-pearl; the quest's end with Maren;
-      a tune of its own.
+21. **Done.** Technical debt: faster loading, road searches and tests;
+   CI checks formatting, staticcheck, the map tools' output and races; one
+   shared map writer for the Python tools; the scene's duplicates merged.
+   Notes and what's left: `docs/decisions/step-21.md`.
 
 ## Asset delivery
 

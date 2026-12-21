@@ -114,7 +114,7 @@ func (p *Player) Music(name string) {
 	}
 	p.song = name
 	if p.old != nil {
-		p.old.Close()
+		p.old.PauseAndStopReading()
 	}
 	p.old, p.music, p.fade = p.music, nil, 0
 	if name == "" || !p.on {
@@ -143,7 +143,7 @@ func (p *Player) Update() {
 	if p.old != nil {
 		p.old.SetVolume(musicVolume * (1 - f))
 		if p.fade >= fadeTicks {
-			p.old.Close()
+			p.old.PauseAndStopReading()
 			p.old = nil
 		}
 	}

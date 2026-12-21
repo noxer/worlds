@@ -6,114 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/noxer/worlds/assets"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/entity"
-	"github.com/noxer/worlds/internal/gfx"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/nav"
 	"github.com/noxer/worlds/internal/world"
 )
-
-// harness runs the real scene stack on the shipped content, tick by tick,
-// with injected input. Nothing is drawn.
-type harness struct {
-	t     *testing.T
-	w     *world.World
-	in    *input.State
-	stack *Stack
-	e     *Explore
-}
-
-func newHarness(t *testing.T) *harness {
-	t.Helper()
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
-	w := c.World
-	party := entity.NewParty(&entity.Actor{Name: "leader"})
-	for i := 0; i < 3; i++ {
-		if err := party.Add(&entity.Actor{}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	e, err := NewExplore(ExploreConfig{World: w, Sheets: gfx.NewSheets(assets.FS), Dialogs: c.Dialogs, Party: party, Start: c.Start})
-	if err != nil {
-		t.Fatal(err)
-	}
-	h := &harness{t: t, w: w, in: &input.State{}, e: e}
-	h.stack = NewStack(h.in, e)
-	h.stack.SetSize(320, 180)
-	h.tick(input.Frame{})
-	return h
-}
-
-func (h *harness) tick(f input.Frame) {
-	h.in.Apply(f)
-	h.stack.Update()
-}
-
-func (h *harness) press(a input.Action) {
-	var f input.Frame
-	f.Held[a] = true
-	h.tick(f)
-	h.tick(input.Frame{})
-}
-
-func (h *harness) hold(a input.Action, ticks int) {
-	var f input.Frame
-	f.Held[a] = true
-	for i := 0; i < ticks; i++ {
-		h.tick(f)
-	}
-	h.tick(input.Frame{})
-}
-
-func (h *harness) runUntil(what string, max int, cond func() bool) {
-	h.t.Helper()
-	for i := 0; i < max; i++ {
-		if cond() {
-			return
-		}
-		h.tick(input.Frame{})
-	}
-	h.t.Fatalf("timed out waiting for %s; leader at %v", what, h.leader().Pos)
-}
-
-func (h *harness) leader() *entity.Actor { return h.e.party.Leader() }
-
-func (h *harness) top() Scene { return h.stack.scenes[len(h.stack.scenes)-1] }
-
-func (h *harness) npc(name string) *NPC {
-	for _, n := range h.e.npcs {
-		if n.Name == name {
-			return n
-		}
-	}
-	h.t.Fatalf("no npc %q", name)
-	return nil
-}
-
-func (h *harness) idle() bool {
-	return !h.e.party.Busy() && h.e.fade == 0 && !h.e.hasGoal
-}
-
-// checkQueue verifies the party forms a connected queue. Followers lag a
-// few ticks behind, so it compares where everyone is heading.
-func (h *harness) checkQueue() {
-	h.t.Helper()
-	ms := h.e.party.Members
-	for i := 1; i < len(ms); i++ {
-		a, b := ms[i].Dest(), ms[i-1].Dest()
-		if a == b {
-			continue
-		}
-		if _, ok := h.w.DirBetween(a, b); !ok {
-			h.t.Errorf("member %d heading to %v is not next to member %d heading to %v", i, a, i-1, b)
-		}
-	}
-}
 
 func TestKeyboardTurnThenWalk(t *testing.T) {
 	h := newHarness(t)

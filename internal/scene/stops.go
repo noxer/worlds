@@ -158,16 +158,18 @@ func (e *Explore) airportAt(p world.Pos) (infra.Airport, bool) {
 // busStopAt returns the town whose bus stop post is tile p, and the roads
 // whose buses stop there.
 func (e *Explore) busStopAt(p world.Pos) (infra.Settlement, []infra.Edge, bool) {
-	for _, st := range e.infra.BusStopsIn(p.X, p.Y, 1, 1) {
-		var edges []infra.Edge
-		for _, edge := range e.infra.Edges(infra.Road, st.S) {
-			if r := e.infra.BusRoute(edge); r != nil && (r.A.Pole == st.Pole || r.B.Pole == st.Pole) {
-				edges = append(edges, edge)
-			}
-		}
-		return st.S, edges, true
+	stops := e.infra.BusStopsIn(p.X, p.Y, 1, 1)
+	if len(stops) == 0 {
+		return infra.Settlement{}, nil, false
 	}
-	return infra.Settlement{}, nil, false
+	st := stops[0]
+	var edges []infra.Edge
+	for _, edge := range e.infra.Edges(infra.Road, st.S) {
+		if r := e.infra.BusRoute(edge); r != nil && (r.A.Pole == st.Pole || r.B.Pole == st.Pole) {
+			edges = append(edges, edge)
+		}
+	}
+	return st.S, edges, true
 }
 
 // addCartStops places the cart stops (objects of type "cart_stop", in

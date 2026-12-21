@@ -1,0 +1,3 @@
+# The tile sheets are compared byte for byte (regen.py --check): pin the
+# version that drew the committed ones.
+Pillow==13.0.0

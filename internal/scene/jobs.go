@@ -35,7 +35,7 @@ const (
 // job is an errand taken from a notice board.
 type job struct {
 	ID         string // "<village>:<day>:<k>", unique
-	Kind       string // jobClear or jobDeliver
+	Kind       string // jobClear, jobDeliver, jobFetch or jobBeast
 	From       string // the village's name
 	FromX      int64  // where its board is (to claim a clearing)
 	FromY      int64
@@ -59,9 +59,9 @@ func (e *Explore) jobsOffered(s *place) []job {
 	board := s.Board
 	var out []job
 	// A wild group in the country round the village.
-	h := wildHash(e.w.Seed, 0x6a6f62, s.S.ID.CX, s.S.ID.CY, day) // "job"
+	h := seedHash(e.w.Seed, 0x6a6f62, s.S.ID.CX, s.S.ID.CY, day) // "job"
 	for k := int64(0); k < 24 && len(out) == 0; k++ {
-		hk := wildHash(h, k)
+		hk := seedHash(h, k)
 		ang := float64(hk%3600) / 3600 * 2 * math.Pi
 		d := jobNear + float64((hk>>16)%(jobFar-jobNear))
 		x := s.S.X + int64(d*math.Cos(ang))
@@ -104,7 +104,7 @@ func (e *Explore) jobsOffered(s *place) []job {
 	}
 	sort.Slice(dests, func(a, b int) bool { return e.infra.Name(dests[a]) < e.infra.Name(dests[b]) })
 	if len(dests) > 0 {
-		o := dests[wildHash(h, 99)%uint64(len(dests))]
+		o := dests[seedHash(h, 99)%uint64(len(dests))]
 		dx, dy := geom.WrapDelta(s.S.X, o.X, e.w.W), geom.WrapDelta(s.S.Y, o.Y, e.w.H)
 		dist := geom.Isqrt(dx*dx + dy*dy)
 		out = append(out, job{ID: fmt.Sprintf("%s:%d:1", vk, day), Kind: jobDeliver, From: name, FromX: board.X, FromY: board.Y,
@@ -137,7 +137,7 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 		return job{}, false
 	}
 	sort.Slice(cands, func(a, b int) bool { return poiKey(cands[a]) < poiKey(cands[b]) })
-	p := cands[wildHash(h, 7)%uint64(len(cands))]
+	p := cands[seedHash(h, 7)%uint64(len(cands))]
 	where := e.compass(s.S.X, s.S.Y, p.S.X, p.S.Y)
 	item, text := "stolen_goods", fmt.Sprintf("Bandits robbed a cart and took the goods to their camp, %s. Bring them back.", where)
 	if p.Kind == infra.POIRuin {
@@ -149,12 +149,6 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 		Coins: 15 + 10*t, XP: 12 + 10*t}, true
 }
 
-// Named beasts, by how far out (the wild tiers): their kind and the words
-// for them.
-var beasts = []struct{ kind, what string }{
-	{"dread_bat", "a dread bat"}, {"dread_bat", "a dread bat"}, {"broodmother", "a broodmother spider"}, {"ogre", "an ogre"},
-}
-
 var (
 	beastFirst = []string{"Grizzle", "Old Mott", "Blackmaw", "Skrat", "Bonecrack", "Nettle", "Gorm", "Widow Vex", "Hollow Tom", "Mirefang"}
 	beastTitle = []string{"the Gnawer", "the Terror of the Hills", "the Hungry", "One-Eye", "the Old", "the Shadow", "the Bone-Pile", "the Unbidden"}
@@ -163,7 +157,7 @@ var (
 // beastJob is a named beast to hunt, 300 m to 1.2 km from the board.
 func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool) {
 	for k := int64(0); k < 16; k++ {
-		hk := wildHash(h, 50+k)
+		hk := seedHash(h, 50+k)
 		ang := float64(hk%3600) / 3600 * 2 * math.Pi
 		d := 300 + float64((hk>>16)%900)
 		x := geom.Mod(s.S.X+int64(d*math.Cos(ang)), e.w.W)
@@ -172,12 +166,12 @@ func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool)
 		if !ok {
 			continue
 		}
-		b := beasts[e.poiTier(x, y)]
+		b := wildTiers[e.poiTier(x, y)]
 		name := beastFirst[hk%uint64(len(beastFirst))] + " " + beastTitle[(hk>>8)%uint64(len(beastTitle))]
-		st := e.combat.Combatants[b.kind]
+		st := e.combat.Combatants[b.beast]
 		return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
-			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.kind, BeastName: name,
-			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.what, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
+			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.beast, BeastName: name,
+			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.beastWhat, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
 			Coins: 2*st.Coins + 20, XP: st.XP/2 + 10}, true
 	}
 	return job{}, false
@@ -391,15 +385,7 @@ func (e *Explore) jobThings() {
 					if e.w.Solid(q) || e.w.Terrain(q) != world.Land || e.npcAt(q) != nil {
 						continue
 					}
-					img, err := e.w.Tilesets().Tile("tinydungeon", 91)
-					if err != nil {
-						break
-					}
-					pk := &pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for.", img: img}
-					e.pickups = append(e.pickups, pk)
-					if !e.story.Flag(takenFlag(pk)) {
-						e.w.SetBlocked(q, true)
-					}
+					e.addLoot(&pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for."}, e.tiles.bundle)
 					break
 				}
 			}

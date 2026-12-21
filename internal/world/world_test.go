@@ -269,7 +269,7 @@ func TestPhasedAnimation(t *testing.T) {
 	if !differ {
 		t.Error("random phase: all cells show the same frame")
 	}
-	if ts.Frame(floor, 0, 5, 9) != ts.Frame(floor, 0, 5, 9) {
+	if a, b := ts.Frame(floor, 0, 5, 9), ts.Frame(floor, 0, 5, 9); a != b {
 		t.Error("phase must be deterministic")
 	}
 }
@@ -283,5 +283,29 @@ func TestAnimationValidation(t *testing.T) {
 	}
 	if _, _, err := animatedConfig(t, "sometimes", `[{"tileid":0,"duration":100}]`); err == nil || !strings.Contains(err.Error(), "phase") {
 		t.Errorf("bad phase: err = %v", err)
+	}
+}
+
+// TestSolidWarpsRefused: a warp whose trigger or destination is a solid
+// tile is an error when loading, on a patch (checked from the patch's own
+// tiles) as on a detail map.
+func TestSolidWarpsRefused(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		spec worldtest.Spec
+		want string
+	}{
+		{"trigger on a patch", worldtest.Spec{Patches: []worldtest.Map{{Name: "p", X: 4, Y: 4,
+			Rows: []string{"...", ".#.", "..."}, Spawns: map[string][2]int{"s": {0, 0}},
+			Warps: []worldtest.Warp{{X: 1, Y: 1, ToMap: "main", ToSpawn: "s"}}}}}, "trigger tile is solid"},
+		{"destination on a patch", worldtest.Spec{Patches: []worldtest.Map{{Name: "p", X: 4, Y: 4,
+			Rows: []string{"...", ".#.", "..."}, Spawns: map[string][2]int{"s": {1, 1}},
+			Warps: []worldtest.Warp{{X: 0, Y: 0, ToMap: "main", ToSpawn: "s"}}}}}, "destination is solid"},
+	} {
+		fsys, cfg := c.spec.Config()
+		_, err := world.Load(fsys, cfg)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v, want %q", c.name, err, c.want)
+		}
 	}
 }

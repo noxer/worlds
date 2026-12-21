@@ -31,6 +31,7 @@ func (e *Explore) join(name string, quiet bool) {
 	l := e.party.Leader()
 	a := &entity.Actor{Name: name, Sprite: sprite}
 	if err := e.party.Add(a); err != nil {
+		e.say(name + " can't join: the party is full.")
 		return
 	}
 	a.Place(l.Pos, l.Facing)

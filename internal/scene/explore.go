@@ -55,6 +55,7 @@ type NPC struct {
 	hideIf   string       // a story flag that sends it away (a recruit who joined)
 	path     []nav.Move
 	wait     int
+	fails    int // plans that failed in a row (each waits longer before the next)
 }
 
 // Explore is the exploration scene: the party walks the world in real time.
@@ -85,10 +86,13 @@ type Explore struct {
 	turnWait int
 	riding   bool // the party rides bicycles and scooters
 	clock    sim.Clock
-	home     world.Pos    // where the game started (for debug travel)
-	travel   int          // the next debug travel destination
-	infra    *infra.Infra // for the crowd and vehicles; nil: neither
-	crowd    crowd
+	// home is where the game started: the wild tiers are measured from it,
+	// the party wakes there with no inn, taxis and debug travel go there,
+	// and Draymoor is looked for round it.
+	home   world.Pos
+	travel int          // the next debug travel destination
+	infra  *infra.Infra // for the crowd and vehicles; nil: neither
+	crowd  crowd
 
 	vehicleState // trains, ferries, buses, taxis, planes (see vehicles.go)
 
@@ -110,6 +114,7 @@ type Explore struct {
 	tideStones    map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
 	hasWard       bool
 	sluices       []*sluice
+	tiles         sceneTiles    // the scene's own tiles (see tiles.go)
 	cave          *gen.CavePlan // the plan of the cave last in (see caves.go)
 	caveRef       world.MapRef
 	jobs          []job           // jobs in hand (see jobs.go)
@@ -208,7 +213,13 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			if o.Tile.Empty() {
 				return nil, fmt.Errorf("%v: npc %q must be a tile object", o.Pos, o.Name)
 			}
-			facing, _ := world.ParseDir(o.Props.String("facing"))
+			facing := world.Down
+			if f := o.Props.String("facing"); f != "" {
+				var ok bool
+				if facing, ok = world.ParseDir(f); !ok {
+					return nil, fmt.Errorf("%v: npc %q: unknown facing %q", o.Pos, o.Name, f)
+				}
+			}
 			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true, hideIf: o.Props.String("hide_if")}
 			n.Name = o.Name
 			n.Sprite = entity.Sprite{Sheet: e.w.Tilesets().Get(o.Tile.Set()).Name, Index: o.Tile.Index()}
@@ -264,6 +275,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 		}
 	}
+	if err := e.resolveTiles(); err != nil {
+		return nil, err
+	}
 	if err := e.addCartStops(cartStops); err != nil {
 		return nil, err
 	}
@@ -296,6 +310,40 @@ func (e *Explore) npcAt(p world.Pos) *NPC {
 		}
 	}
 	return nil
+}
+
+// mainPos is the tile (x, y) of the main map.
+func mainPos(x, y int64) world.Pos { return world.Pos{Map: world.Main, X: x, Y: y} }
+
+// dist2 is the square of the distance from a to b (the shortest way round
+// on the main map), for finding the nearest of things; 0 if they are on
+// different maps.
+func (e *Explore) dist2(a, b world.Pos) int64 {
+	dx, dy, _ := e.w.Delta(a, b)
+	return dx*dx + dy*dy
+}
+
+// npcByName returns the NPC called name, if any.
+func (e *Explore) npcByName(name string) *NPC {
+	for _, n := range e.npcs {
+		if n.Name == name {
+			return n
+		}
+	}
+	return nil
+}
+
+// removeNPCs takes away the NPCs drop says to, keeping the others in
+// order.
+func (e *Explore) removeNPCs(drop func(*NPC) bool) {
+	kept := e.npcs[:0]
+	for _, n := range e.npcs {
+		if !drop(n) {
+			kept = append(kept, n)
+		}
+	}
+	clear(e.npcs[len(kept):]) // let the dropped go
+	e.npcs = kept
 }
 
 func (e *Explore) blocked(p world.Pos) bool {
@@ -445,7 +493,7 @@ func (e *Explore) Update(ctx *Context) {
 			// tide): not until it turns.
 			e.cancelPath()
 			e.sfx("refuse")
-			e.say("The way out is under the sea. " + e.tideTextAt(wp.To))
+			e.say("The way out is under the sea. " + e.tideTextAt())
 			return
 		}
 		if wp := e.w.WarpAt(leader.Pos); wp != nil {
@@ -454,9 +502,7 @@ func (e *Explore) Update(ctx *Context) {
 				// walk is over (going on would lead back out to it).
 				e.cancelPath()
 			}
-			e.warp = wp
-			e.sfx("door")
-			e.fade = fadeTicks
+			e.goThrough(wp.To, wp.Facing, wp.HasFacing)
 			return
 		}
 		if e.isWayBack(leader.Pos) {
@@ -513,6 +559,43 @@ func (e *Explore) bump(p world.Pos) {
 	}
 	start := e.dialogs[id].Nodes[e.dialogs[id].Start]
 	e.notice = &notice{speaker: start.Speaker, text: start.Lines[0], at: l.Pos, facing: l.Facing}
+}
+
+// warpTo fades out and, once the screen is black, moves the party to to,
+// facing facing if hasFacing (otherwise the way the leader faced).
+func (e *Explore) warpTo(to world.Pos, facing world.Dir, hasFacing bool) {
+	e.warp = &world.Warp{To: to, Facing: facing, HasFacing: hasFacing}
+	e.fade = fadeTicks
+}
+
+// warpToSpawn warps to a spawn, in an instance of its map (0: the map
+// itself).
+func (e *Explore) warpToSpawn(sp world.Spawn, inst uint64) {
+	to := sp.Pos
+	if inst != 0 {
+		to.Map.Instance = inst
+	}
+	e.warpTo(to, sp.Facing, sp.HasFacing)
+}
+
+// goThrough goes through a door: its sound, then the warp.
+func (e *Explore) goThrough(to world.Pos, facing world.Dir, hasFacing bool) {
+	e.sfx("door")
+	e.warpTo(to, facing, hasFacing)
+}
+
+// enterFrom goes in at a door on the main map to a spawn, in an instance
+// of its map (0: the map itself); the way back out leads to the step in
+// front of the door. It reports whether it did.
+func (e *Explore) enterFrom(door world.Pos, sp world.Spawn, inst uint64) bool {
+	step, ok := e.w.Neighbor(door, world.Down)
+	if !ok {
+		return false
+	}
+	e.back, e.hasBack = step, true
+	e.sfx("door")
+	e.warpToSpawn(sp, inst)
+	return true
 }
 
 func (e *Explore) updateFade() {
@@ -999,7 +1082,7 @@ func (e *Explore) Draw(dst *ebiten.Image) {
 		drawButton(dst, cornerButton(dst.Bounds().Dx(), 0), iconMenu)
 	}
 	if e.fade != 0 {
-		a := float64(fadeTicks-abs(e.fade)) / fadeTicks
+		a := float64(fadeTicks-geom.Abs(e.fade)) / fadeTicks
 		if e.fade < 0 {
 			a = float64(-e.fade) / fadeTicks
 		}
@@ -1080,9 +1163,14 @@ type drawable struct {
 	vehicle  *ebiten.Image // bicycle or scooter, if riding
 }
 
+// offscreen reports whether a tile drawn at screen pixel (x, y) (its
+// top-left corner, relative to the camera) is out of sight.
+func (e *Explore) offscreen(x, y float64) bool {
+	return x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH)
+}
+
 // drawActors draws NPCs and the party onto the physical screen.
 func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY, alpha float64) {
-	vw, vh := float64(e.viewW), float64(e.viewH)
 	var ds []drawable
 	add := func(a *entity.Actor, priority int, vehicle *ebiten.Image) {
 		if a.Pos.Map != m {
@@ -1093,7 +1181,7 @@ func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY
 		if vehicle != nil && !d.swimming {
 			d.vehicle = vehicle
 		}
-		if d.x < -tile || d.y < -tile || d.x > vw || d.y > vh {
+		if e.offscreen(d.x, d.y) {
 			return
 		}
 		ds = append(ds, d)
@@ -1210,10 +1298,3 @@ var debugOverlay bool
 func DebugOverlay() bool { return debugOverlay }
 
 func ms(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }
-
-func abs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
-}

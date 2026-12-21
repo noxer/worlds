@@ -18,13 +18,14 @@ import (
 // "taxi" detail map with the way passing the windows; at the end the taxi
 // stands at the drop-off until it drives back.
 
+const taxiMap world.MapID = "taxi"
+
 const (
-	taxiMap        world.MapID = "taxi"
-	taxiReach                  = 30000 // tiles: the farthest a taxi goes
-	taxiChoices                = 6
-	visitedReach               = 1200 // settlements this close are checked for a visit
-	visitedMargin              = 16   // tiles beyond a settlement's radius that count as being there
-	taxiDestPrefix             = "taxi "
+	taxiReach      = 30000 // tiles: the farthest a taxi goes
+	taxiChoices    = 6
+	visitedReach   = 1200 // settlements this close are checked for a visit
+	visitedMargin  = 16   // tiles beyond a settlement's radius that count as being there
+	taxiDestPrefix = "taxi "
 )
 
 // updateTaxis finds the taxi ranks around the party and notes the places
@@ -86,10 +87,7 @@ func dirOf(v [2]int64) world.Dir {
 // party has been to and the nearest village, town and city, within reach,
 // nearest first.
 func (e *Explore) taxiDestinations(from world.Pos, here infra.Settlement) []infra.Settlement {
-	dist := func(s infra.Settlement) int64 {
-		dx, dy, _ := e.w.Delta(from, world.Pos{Map: world.Main, X: s.X, Y: s.Y})
-		return dx*dx + dy*dy
-	}
+	dist := func(s infra.Settlement) int64 { return e.dist2(from, mainPos(s.X, s.Y)) }
 	seen := map[infra.ID]bool{here.ID: true}
 	var out []infra.Settlement
 	add := func(s infra.Settlement) {

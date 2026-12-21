@@ -60,7 +60,7 @@ func (e *Explore) tideText() string {
 }
 
 // tideTextAt says when the tide goes out, for a place under it.
-func (e *Explore) tideTextAt(world.Pos) string {
+func (e *Explore) tideTextAt() string {
 	now := e.clock.Minutes()
 	return "The tide goes out at " + clockText(now+int64(tideTurns(now))) + "."
 }
@@ -123,17 +123,6 @@ func (e *Explore) turnTide(b *basin, low bool) {
 	} else {
 		e.say("The tide is coming in.")
 	}
-}
-
-// hasTides reports whether the party's map has the sea's basins.
-func (e *Explore) hasTides() bool {
-	here := e.party.Leader().Pos.Map.Template
-	for _, b := range e.basins {
-		if b.tidal && len(b.walks)+len(b.pits) > 0 && append(b.walks, b.pits...)[0].Map.Template == here {
-			return true
-		}
-	}
-	return false
 }
 
 // waitForTide waits until the tide turns.

@@ -3,9 +3,7 @@ package scene
 import (
 	"testing"
 
-	"github.com/noxer/worlds/assets"
 	"github.com/noxer/worlds/internal/combat"
-	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
 )
@@ -21,12 +19,7 @@ func TestPlaythrough(t *testing.T) {
 	if testing.Short() {
 		t.Skip("long")
 	}
-	c, err := content.Load(assets.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
 	h := newBattleHarness(t)
-	h.e.quests = c.Quests
 	status := func(what string) {
 		t.Helper()
 		hp, mx := 0, 0

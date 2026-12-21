@@ -20,19 +20,28 @@ tile:
   R  the sea-ward (2x2, its top-left)
 Basins are rectangles (BASINS). Puzzle objects follow
 internal/scene/puzzle.go, basins and sluices internal/scene/basins.go."""
-import json, os, random, sys
+import os, random, sys
+import tmj
 
 outdir = sys.argv[1]
-WORLDS, DUNGEON = 1, 257
-WALL, FACE, FLOOR, CRACKED, WET, PIT = 188, 189, 190, 191, 192, 193
-SHALLOW, DEEP = 194, 196
-SHELF, FALLEN, LECTERN, PAGES = 198, 199, 200, 201
-WARD = 204                       # the broken sea-ward's top-left (2x2: +1, +16, +17)
+G = tmj.firstgids("worlds", "dungeon")
+WORLDS, DUNGEON = G["worlds"], G["dungeon"]
+WALL, FACE, FLOOR, CRACKED, WET, PIT, SHALLOW, DEEP = tmj.names(
+    "worlds", "archive wall", "archive face", "archive floor", "archive floor cracked",
+    "wet floor", "dry pit", "archive shallows", "archive deep")
+SHELF, FALLEN, LECTERN, PAGES = tmj.names("worlds", "bookshelf", "fallen books", "lectern", "pages")
+WARD = tmj.named("worlds", "ward broken")    # the broken sea-ward's top-left (2x2: +1, +16, +17)
+TUNNEL = tmj.named("worlds", "door open")    # a dark opening
+PLATE, BLOCK, DOOR = tmj.names("worlds", "plate", "block", "door closed")
 STAIRS = 37                      # tinydungeon steps
-TUNNEL = 168                     # worlds "door open": a dark opening
-PLATE, BLOCK, DOOR = 164, 166, 167
-SPRITES = {"c": 208, "e": 209, "k": 210, "M": 211}
+CHEST = 89                       # tinydungeon chest
+SPRITES = dict(zip("cekM", tmj.names("worlds", "silt crab", "brine eel", "drowned clerk", "warden")))
 KINDS = {"c": "silt_crab", "e": "brine_eel", "k": "drowned_clerk", "M": "warden"}
+# The sheet's layout these maps were made with.
+assert (WORLDS, DUNGEON) == (1, 257)
+assert (WALL, FACE, FLOOR, CRACKED, WET, PIT, SHALLOW, DEEP) == (188, 189, 190, 191, 192, 193, 194, 196)
+assert (SHELF, FALLEN, LECTERN, PAGES, WARD, TUNNEL, PLATE, BLOCK, DOOR) == (198, 199, 200, 201, 204, 168, 164, 166, 167)
+assert list(SPRITES.values()) == [208, 209, 210, 211]
 
 
 class Level:
@@ -59,21 +68,13 @@ def build(name, lv, title, warps=(), sluices=(), basins=None, wiring=None, locks
     plan = lv.rows()
     H, W = len(plan), len(plan[0])
     rnd = random.Random(name)
-    ground, deco, objs = [], [], []
+    ground, deco, objs = [], [], tmj.Objects()
     counts = {}
     wiring, locks, chests, spawns, facing = wiring or {}, locks or {}, chests or {}, spawns or {}, facing or {}
 
     def count(c):
         counts[c] = counts.get(c, 0) + 1
         return counts[c]
-
-    def obj(oname, typ, x, y, props=(), gid=None, w=1, h=1):
-        o = {"id": len(objs) + 1, "name": oname, "type": typ, "x": x * 16, "y": (y + (1 if gid else 0)) * 16,
-             "width": 16 * w, "height": 16 * h, "rotation": 0, "visible": True,
-             "properties": [{"name": k, "type": t, "value": v} for k, t, v in props]}
-        if gid:
-            o["gid"] = gid
-        objs.append(o)
 
     def at(x, y):
         return plan[y][x] if 0 <= x < W and 0 <= y < H else "#"
@@ -100,41 +101,39 @@ def build(name, lv, title, warps=(), sluices=(), basins=None, wiring=None, locks
                 d = WORLDS + PAGES
             elif c == "N":
                 d = WORLDS + LECTERN
-                obj(f"note_{count('N')}", "sign", x, y, [("dialog", "string", notes[counts['N'] - 1])])
+                objs.sign(f"note_{count('N')}", x, y, notes[counts['N'] - 1])
             elif c in "<>X":
                 d = DUNGEON + STAIRS if c != "X" else WORLDS + TUNNEL
                 if c == "X":
-                    obj("exit", "way_back", x, y)
+                    objs.way_back(x, y)
                 else:
                     to_map, to_spawn = warps[count("<>") - 1]
-                    obj(f"to_{to_map}_{x}_{y}", "warp", x, y,
-                        [("to_map", "string", to_map), ("to_spawn", "string", to_spawn)])
+                    objs.warp(f"to_{to_map}_{x}_{y}", x, y, to_map, to_spawn)
             elif c == "W":
-                obj(f"sluice_{count('W')}", "sluice", x, y, [("basin", "string", sluices[counts['W'] - 1])])
+                objs.add(f"sluice_{count('W')}", "sluice", x, y, basin=sluices[counts['W'] - 1])
             elif c in "PQ":
                 if c == "Q":
                     g = WORLDS + WET
                 n = count("P")
-                obj(f"plate_{n}", "plate", x, y, [("target", "string", wiring[f"plate_{n}"])], WORLDS + PLATE)
+                objs.plate(f"plate_{n}", x, y, WORLDS + PLATE, wiring[f"plate_{n}"])
             elif c == "B":
-                obj(f"crate_{count('B')}", "block", x, y, (), WORLDS + BLOCK)
+                objs.block(f"crate_{count('B')}", x, y, WORLDS + BLOCK)
             elif c == "d":
-                obj(f"door_{count('d')}", "door", x, y, (), WORLDS + DOOR)
+                objs.door(f"door_{count('d')}", x, y, WORLDS + DOOR)
             elif c == "K":
                 n = count("K")
                 item, keep = locks[f"lock_{n}"]
-                obj(f"lock_{n}", "lock", x, y, [("key", "string", item), ("keep", "bool", keep)], WORLDS + DOOR)
+                objs.lock(f"lock_{n}", x, y, WORLDS + DOOR, item, keep)
             elif c == "C":
                 n = count("C")
                 item, text = chests[f"chest_{n}"]
-                obj(f"chest_{n}", "pickup", x, y, [("item", "string", item), ("text", "string", text)], DUNGEON + 89)
+                objs.pickup(f"chest_{n}", x, y, DUNGEON + CHEST, item, text)
             elif c in SPRITES:
                 n = count(c)
                 kind = KINDS[c]
-                obj(f"{name}_{kind}_{n}", "npc", x, y,
-                    [("enemy", "string", kind), ("facing", "string", facing.get(c, "down"))], WORLDS + SPRITES[c])
+                objs.enemy(f"{name}_{kind}_{n}", x, y, WORLDS + SPRITES[c], kind, facing.get(c, "down"))
             elif c == "R":
-                obj("ward", "ward", x, y, (), None, 2, 2)
+                objs.rect("ward", "ward", x, y, 2, 2)
             ground.append(g)
             deco.append(d)
     # The ward's other three quarters.
@@ -144,29 +143,12 @@ def build(name, lv, title, warps=(), sluices=(), basins=None, wiring=None, locks
                 for dx, dy, k in ((0, 0, 0), (1, 0, 1), (0, 1, 16), (1, 1, 17)):
                     deco[(y + dy) * W + x + dx] = WORLDS + WARD + k
     for bname, (x0, y0, x1, y1) in (basins or {}).items():
-        obj(bname, "basin", x0, y0, (), None, x1 - x0 + 1, y1 - y0 + 1)
+        objs.rect(bname, "basin", x0, y0, x1 - x0 + 1, y1 - y0 + 1)
     for sname, (x, y, f) in spawns.items():
         assert plan[y][x] in ".gs", (name, sname, plan[y][x])
-        obj(sname, "spawn", x, y, [("facing", "string", f)])
-    m = {"type": "map", "version": "1.10", "tiledversion": "1.11.0", "orientation": "orthogonal",
-         "renderorder": "right-down", "infinite": False, "compressionlevel": -1,
-         "width": W, "height": H, "tilewidth": 16, "tileheight": 16, "nextlayerid": 5, "nextobjectid": len(objs) + 1,
-         "properties": [{"name": "title", "type": "string", "value": title},
-                        {"name": "music", "type": "string", "value": "archive"}],
-         "tilesets": [{"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"},
-                      {"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"}],
-         "layers": [
-             {"id": 1, "name": "ground", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-              "width": W, "height": H, "data": ground},
-             {"id": 2, "name": "deco", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-              "width": W, "height": H, "data": deco},
-             {"id": 3, "name": "overhead", "type": "tilelayer", "visible": True, "opacity": 1, "x": 0, "y": 0,
-              "width": W, "height": H, "data": [0] * (W * H),
-              "properties": [{"name": "overhead", "type": "bool", "value": True}]},
-             {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1, "x": 0, "y": 0,
-              "draworder": "topdown", "objects": objs}]}
-    with open(os.path.join(outdir, name + ".tmj"), "w") as f:
-        f.write(json.dumps(m, indent=1) + "\n")
+        objs.spawn(sname, x, y, f)
+    tmj.write(os.path.join(outdir, name + ".tmj"), W, H, G, ground, deco, objects=objs,
+              properties=[("title", title), ("music", "archive")])
     return plan
 
 

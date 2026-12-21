@@ -82,32 +82,6 @@ func TestJobs(t *testing.T) {
 	}
 }
 
-// speakAt confirms at tile p (the party beside it, facing it) and picks a
-// choice by its prefix in the dialog that opens.
-func (h *harness) speakAt(p world.Pos, pick string) {
-	h.t.Helper()
-	h.press(input.Confirm)
-	for k := 0; k < 600 && h.top() != Scene(h.e); k++ {
-		box, ok := h.top().(*DialogBox)
-		if !ok {
-			h.t.Fatalf("top is %T", h.top())
-		}
-		if cs := box.choices(); len(cs) > 0 && box.typed() {
-			box.cursor = len(cs) - 1
-			for i, c := range cs {
-				if strings.HasPrefix(c.Text, pick) {
-					box.cursor, pick = i, "\\x00"
-					break
-				}
-			}
-		}
-		h.press(input.Confirm)
-	}
-	if pick != "\\x00" {
-		h.t.Fatalf("never offered %q", pick)
-	}
-}
-
 // TestFetchAndBounty: a fetch's bundle lies at its camp or ruin and is
 // claimed back at the board; a bounty's beast is out there under its name,
 // and once beaten its bounty is paid.

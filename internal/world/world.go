@@ -508,6 +508,22 @@ func (w *World) loadPatches(fsys fs.FS, name string) error {
 
 // resolveObjects places objects on their maps, then processes spawns, warps
 // and blockers and validates cross-map references.
+// loadSolid is Solid for checks while loading: a main-map cell a patch
+// paints is decided by the patch's own tiles (and blockers), without
+// generating the chunk around it, which can cost a road search far from
+// where the game starts.
+func (w *World) loadSolid(p Pos) bool {
+	if p.Map.IsMain() {
+		if pt, px, py := w.patchCell(p.X, p.Y); pt != nil {
+			if q, ok := w.Normalize(p); ok && w.blocked[q] > 0 {
+				return true
+			}
+			return w.tilesets.Solid(pt.src.tile(LayerGround, px, py)) || w.tilesets.Solid(pt.src.tile(LayerDeco, px, py))
+		}
+	}
+	return w.Solid(p)
+}
+
 func (w *World) resolveObjects() error {
 	type placed struct {
 		m   MapID
@@ -579,10 +595,10 @@ func (w *World) resolveObjects() error {
 		})
 	}
 	for _, wp := range w.allWarp {
-		if w.Solid(wp.From) {
+		if w.loadSolid(wp.From) {
 			errs = append(errs, fmt.Errorf("warp %s: trigger tile is solid", wp.From))
 		}
-		if w.Solid(wp.To) {
+		if w.loadSolid(wp.To) {
 			errs = append(errs, fmt.Errorf("warp %s -> %s: destination is solid", wp.From, wp.To))
 		}
 		if w.WarpAt(wp.To) != nil {
