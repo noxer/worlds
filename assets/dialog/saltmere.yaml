@@ -1,6 +1,6 @@
 # Saltmere and the Gullet (the Tidecallers' chapter, step 20).
 
-# Fenn the boatman: in Draymoor's inn (a visitor, see scene/villages.go),
+# Fenn the boatman: in Draymoor's inn (a visitor, see villages.yaml),
 # and at Saltmere's quay.
 fenn:
   start: main

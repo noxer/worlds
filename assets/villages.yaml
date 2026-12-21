@@ -1,0 +1,91 @@
+# What the generated villages, towns and cities, and the farms, are made of
+# (package scene). Each place picks its keepers' names and looks, its inn's
+# name and its shop's stock from these by the world's seed, so they are
+# the same every visit.
+
+# The keepers' names; the farmers' are picked from them too.
+keeper_names: [Alda, Bertram, Cora, Dunstan, Edda, Fenwick, Gilda, Hob, Ilse, Jasper,
+  Kerra, Lorn, Mabel, Ned, Orla, Piet, Quill, Rosa, Sten, Tilda, Ulf, Vera, Wynn, Yorick]
+# Village keepers' and farmers' looks: Tiny Dungeon characters (towns'
+# keepers are townsfolk of the urban sheet).
+keeper_looks: [84, 85, 86, 88, 98, 99, 100, 110, 112]
+farmer_looks: [85, 88, 98, 99, 100]
+
+# An inn is "the <first> <second>".
+inn_names:
+  first: [Golden, Sleepy, Crooked, Merry, Red, Old, Laughing, Silver, Wandering, Drowsy, Painted, Lucky]
+  second: [Goose, Lantern, Badger, Kettle, Plough, Stag, Barrel, Hare, Anchor, Fiddle, Owl, Pony]
+inn_cost: 5 # coins a night
+
+# A shop's name, by the place's.
+shop_names:
+  village: "{place} Stores"
+  town: "{place} Market"
+# What a shop sells: always the first, and each of the others in about
+# half the places (all at their price in items.yaml).
+stock:
+  always: [honey_cake, herb_tonic]
+  sometimes: [antidote, smelling_salts, leather_vest]
+
+# The story's people who sit in a generated place's inn (by the place's
+# name): their NPC name, dialog and look (a Tiny Dungeon character). A
+# second visitor of a place sits a seat further up.
+visitors:
+  - {place: Marbridge, name: ysolde, dialog: ysolde, sprite: 84}
+  - {place: Draymoor, name: maren, dialog: maren, sprite: 100}
+  - {place: Draymoor, name: fenn, dialog: fenn, sprite: 98}
+
+# The generated people's dialogs, as in dialog/*.yaml, with placeholders
+# the game fills in: {name} the speaker's name, {inn} the inn's ("the
+# Golden Goose"), {place} the place's, {cost} inn_cost, {shop} the shop's
+# name and {shop_id} its id, {gift} the farm's flag for its gift, and
+# {warning} one of the farmer_warnings.
+dialogs:
+  inn:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - "Welcome to {inn}. A bed's {cost} coins, and you'll not find a softer one this side of {place}."
+        choices:
+          - {text: "A bed for the night, please. ({cost} coins)", if: ["item coin {cost}"], effects: ["take coin {cost}"], do: rest}
+          - {text: "We can't afford it.", if: ["!item coin {cost}"], next: broke}
+          - {text: Not tonight.}
+      broke:
+        speaker: "{name}"
+        lines:
+          - Then I can't help you. Come back with coins.
+  shop:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - "Welcome to {shop}. Have a look round."
+        choices:
+          - {text: "Let's trade.", do: "shop {shop_id}"}
+          - {text: Just looking.}
+  farmer:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - Good day to you! This is my farm, such as it is.
+          - "{warning}"
+        choices:
+          - {text: "Could you spare some food?", if: ["!flag {gift}"], effects: ["set {gift}", give honey_cake 2], next: gift}
+          - {text: Good day.}
+      gift:
+        speaker: "{name}"
+        lines:
+          - Here, two of my honey cakes. Fresh this morning.
+
+# What a farmer warns of: the nearest camp, else a ruin, else a cave with
+# a chest, round about ({dir}: which way it is), or nothing.
+farmer_warnings:
+  quiet: Quiet round here, mostly. Long may it last.
+  camp: Mind the bandits, though. They've a camp {dir} of here.
+  ruin: Keep clear of the old ruin {dir} of here. Things move in it at night.
+  cave: There's a cave in the crags {dir} of here. Something lives in it, and there's talk of a chest at the back.

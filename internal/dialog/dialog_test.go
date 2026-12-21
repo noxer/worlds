@@ -161,3 +161,24 @@ func TestStartsAreChecked(t *testing.T) {
 		}
 	}
 }
+
+// TestExpand: Expand fills in every string of a copy, and leaves the
+// dialog itself alone.
+func TestExpand(t *testing.T) {
+	d := &dialog.Dialog{ID: "t", Start: "main", Starts: []dialog.Start{{If: []string{"flag {f}"}, Node: "main"}}, Nodes: map[string]*dialog.Node{
+		"main": {Speaker: "{name}", Lines: []string{"Hello, {name}."}, Effects: []string{"set {f}"},
+			Choices: []dialog.Choice{{Text: "Buy ({n})", If: []string{"item coin {n}"}, Effects: []string{"take coin {n}"}, Do: "shop {s}"}}},
+	}}
+	x := d.Expand(strings.NewReplacer("{name}", "Alda", "{f}", "farm.1", "{n}", "5", "{s}", "village_1"))
+	got := strings.Join(x.Strings(), "|")
+	want := "main|flag farm.1|main|main|Alda||Hello, Alda.|set farm.1|Buy (5)||shop village_1|item coin 5|take coin 5"
+	if got != want {
+		t.Errorf("expanded:\n got %s\nwant %s", got, want)
+	}
+	if err := x.Validate(); err != nil {
+		t.Error(err)
+	}
+	if d.Nodes["main"].Speaker != "{name}" || d.Starts[0].If[0] != "flag {f}" {
+		t.Error("the template changed")
+	}
+}

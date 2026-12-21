@@ -1,0 +1,65 @@
+# The open country of the main map (package scene): what it holds, by the
+# distance from where the game starts. Every tier holds from its "from"
+# (tiles from the start) to the next tier's; nearer than the first tier's,
+# there are no wild groups. All of a tier's content is in one place, so no
+# table can fall short.
+#
+# groups: the wild groups (one picked per group, by the world's seed);
+# camp, ruin: a point of interest's guards and its chest (coins and an
+# item); cave: a cave's groups and the chest at its back; beast: the kind
+# of the named beasts of the notice boards' bounties, and the words for it.
+# Every kind is a combatant (combat.yaml) with a sprite (below).
+tiers:
+  - from: 300 # Brookhaven's surroundings: slimes and wisps
+    groups: [[slime], [slime, slime], [wisp], [slime, wisp]]
+    camp: {guards: [bandit, bandit], loot: {coins: 12, item: herb_tonic}}
+    ruin: {guards: [wisp, wisp], loot: {coins: 15, item: smelling_salts}}
+    cave:
+      groups: [[bat, bat], [tunnel_rat, bat], [slime, slime]]
+      loot: {coins: 25, item: smelling_salts}
+    beast: {kind: dread_bat, what: a dread bat}
+  - from: 1500 # bandits
+    groups: [[bandit, bandit], [bandit, bandit_archer], [wisp, wisp, slime]]
+    camp: {guards: [bandit, bandit, bandit_archer], loot: {coins: 20, item: herb_tonic}}
+    ruin: {guards: [cave_spider, wisp], loot: {coins: 25, item: smelling_salts}}
+    cave:
+      groups: [[tunnel_rat, tunnel_rat, bat], [cave_spider, bat], [bat, bat, bat]]
+      loot: {coins: 40, item: leather_vest}
+    beast: {kind: dread_bat, what: a dread bat}
+  - from: 4000 # the creatures of the deep places
+    groups: [[cave_spider, cave_spider], [tunnel_rat, tunnel_rat, bat], [bandit, bandit, bandit_archer]]
+    camp: {guards: [bandit, bandit, bandit_archer], loot: {coins: 30, item: antidote}}
+    ruin: {guards: [cave_spider, cave_spider, bat], loot: {coins: 40, item: leather_vest}}
+    cave:
+      groups: [[cave_spider, cave_spider, bat], [cave_spider, tunnel_rat, tunnel_rat]]
+      loot: {coins: 60, item: mail_shirt}
+    beast: {kind: broodmother, what: a broodmother spider}
+  - from: 9000 # raiders
+    groups: [[raider, raider, raider_archer], [raider, cave_spider, cave_spider], [raider, raider, raider]]
+    camp: {guards: [raider, raider, raider_archer], loot: {coins: 45, item: smelling_salts}}
+    ruin: {guards: [raider, cave_spider, cave_spider], loot: {coins: 60, item: mail_shirt}}
+    cave:
+      groups: [[cave_spider, cave_spider, cave_spider], [raider, cave_spider, cave_spider]]
+      loot: {coins: 90, item: mail_shirt}
+    beast: {kind: ogre, what: an ogre}
+
+# The kinds' looks: a tile of a sheet (a tileset's name).
+sprites:
+  slime:         {sheet: tinydungeon, index: 108}
+  wisp:          {sheet: tinydungeon, index: 121}
+  bandit:        {sheet: tinydungeon, index: 111}
+  bandit_archer: {sheet: tinydungeon, index: 86}
+  bat:           {sheet: tinydungeon, index: 120}
+  tunnel_rat:    {sheet: tinydungeon, index: 124}
+  cave_spider:   {sheet: tinydungeon, index: 122}
+  raider:        {sheet: tinybattle, index: 160}
+  raider_archer: {sheet: tinybattle, index: 161}
+  # The named beasts, drawn for the worlds sheet.
+  dread_bat:   {sheet: worlds, index: 183}
+  broodmother: {sheet: worlds, index: 184}
+  ogre:        {sheet: worlds, index: 185}
+
+# A named beast is called "<first> <title>", both picked by the seed.
+beast_names:
+  first: [Grizzle, Old Mott, Blackmaw, Skrat, Bonecrack, Nettle, Gorm, Widow Vex, Hollow Tom, Mirefang]
+  title: [the Gnawer, the Terror of the Hills, the Hungry, One-Eye, the Old, the Shadow, the Bone-Pile, the Unbidden]

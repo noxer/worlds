@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/noxer/worlds/internal/dialog"
-	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/geom"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/world"
@@ -149,11 +148,6 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 		Coins: 15 + 10*t, XP: 12 + 10*t}, true
 }
 
-var (
-	beastFirst = []string{"Grizzle", "Old Mott", "Blackmaw", "Skrat", "Bonecrack", "Nettle", "Gorm", "Widow Vex", "Hollow Tom", "Mirefang"}
-	beastTitle = []string{"the Gnawer", "the Terror of the Hills", "the Hungry", "One-Eye", "the Old", "the Shadow", "the Bone-Pile", "the Unbidden"}
-)
-
 // beastJob is a named beast to hunt, 300 m to 1.2 km from the board.
 func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool) {
 	for k := int64(0); k < 16; k++ {
@@ -166,12 +160,13 @@ func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool)
 		if !ok {
 			continue
 		}
-		b := wildTiers[e.poiTier(x, y)]
-		name := beastFirst[hk%uint64(len(beastFirst))] + " " + beastTitle[(hk>>8)%uint64(len(beastTitle))]
-		st := e.combat.Combatants[b.beast]
+		b := e.wild.Tiers[e.poiTier(x, y)].Beast
+		first, title := e.wild.BeastNames.First, e.wild.BeastNames.Title
+		name := first[hk%uint64(len(first))] + " " + title[(hk>>8)%uint64(len(title))]
+		st := e.combat.Combatants[b.Kind]
 		return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
-			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.beast, BeastName: name,
-			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.beastWhat, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
+			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.Kind, BeastName: name,
+			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.What, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
 			Coins: 2*st.Coins + 20, XP: st.XP/2 + 10}, true
 	}
 	return job{}, false
@@ -398,18 +393,10 @@ func (e *Explore) jobThings() {
 			for _, n := range e.npcs {
 				if n.wild == j.Target {
 					n.title = j.BeastName
-					n.Sprite = beastSprites[j.Beast]
 				}
 			}
 		}
 	}
-}
-
-// beastSprites are the named beasts' looks, drawn for the worlds sheet.
-var beastSprites = map[string]entity.Sprite{
-	"dread_bat":   {Sheet: "worlds", Index: 183},
-	"broodmother": {Sheet: "worlds", Index: 184},
-	"ogre":        {Sheet: "worlds", Index: 185},
 }
 
 // jobPicked marks a fetch done when its bundle is taken.

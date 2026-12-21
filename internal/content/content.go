@@ -44,6 +44,10 @@ type Content struct {
 	Quests  quest.Book            // the quests
 	Dialogs dialog.Library
 	Start   world.Spawn
+
+	Wild     Wild                   // the open country's enemies and loot (wild.yaml)
+	Villages Villages               // the generated places' people and shops (villages.yaml)
+	Debug    map[string]DebugPreset // the debug keys' chapter starts, by id (debug.yaml)
 }
 
 // Options override parts of world.yaml (for tools and tests).
@@ -156,7 +160,40 @@ func LoadWith(fsys fs.FS, opt Options) (*Content, error) {
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return nil, fmt.Errorf("combat.yaml: %w", err)
 	}
-	return &Content{World: w, Infra: in, Dialogs: lib, Start: start, Combat: rules, Items: items, Quests: quests, Shops: shops}, nil
+	c := &Content{World: w, Infra: in, Dialogs: lib, Start: start, Combat: rules, Items: items, Quests: quests, Shops: shops}
+	// What the scene generates: the wild, the villages, and the debug
+	// presets.
+	data, err := readOptional(fsys, "wild.yaml")
+	if err == nil && data != nil {
+		c.Wild, err = loadWild(data, rules, items, w.Tilesets())
+	}
+	if err != nil {
+		return nil, fmt.Errorf("wild.yaml: %w", err)
+	}
+	data, err = readOptional(fsys, "villages.yaml")
+	if err == nil && data != nil {
+		c.Villages, err = loadVillages(data, items, lib, w.Tilesets())
+	}
+	if err != nil {
+		return nil, fmt.Errorf("villages.yaml: %w", err)
+	}
+	data, err = readOptional(fsys, "debug.yaml")
+	if err == nil && data != nil {
+		c.Debug, err = loadDebug(data, items, rules)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("debug.yaml: %w", err)
+	}
+	return c, nil
+}
+
+// readOptional reads a file that may be missing (nil, without an error).
+func readOptional(fsys fs.FS, name string) ([]byte, error) {
+	data, err := fs.ReadFile(fsys, name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	return data, err
 }
 
 // checkStory checks the wording of the dialogs' conditions and effects,

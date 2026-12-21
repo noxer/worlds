@@ -11,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/gen"
@@ -114,6 +115,10 @@ type kit struct {
 	quests  quest.Book            // the quests (see questlog.go)
 	sounds  Sounds                // effects and music; nil: silence (see music.go)
 	tiles   sceneTiles            // the scene's own tiles (see tiles.go)
+
+	wild     content.Wild                   // the wild's tiers, sprites and beasts
+	villages content.Villages               // generated villages' names, shops and dialogs
+	presets  map[string]content.DebugPreset // the debug chapter starts
 }
 
 // progress is what the game has come to: what a save holds, beside the
@@ -214,6 +219,10 @@ type ExploreConfig struct {
 	Shops   map[string]story.Shop // the shops, by id
 	Sounds  Sounds                // effects and music; nil: silence
 	Quests  quest.Book            // the quests
+
+	Wild     content.Wild                   // the open country's enemies and loot (needed with Infra)
+	Villages content.Villages               // the generated places' people and shops (needed with Infra)
+	Presets  map[string]content.DebugPreset // the debug keys' chapter starts
 }
 
 // NewExplore creates the exploration scene and spawns NPCs from all maps.
@@ -231,6 +240,10 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			shops:   cfg.Shops,
 			quests:  cfg.Quests,
 			sounds:  cfg.Sounds,
+
+			wild:     cfg.Wild,
+			villages: cfg.Villages,
+			presets:  cfg.Presets,
 		},
 		party: cfg.Party,
 		clock: cfg.Clock,
@@ -243,6 +256,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			visited: map[infra.ID]infra.Settlement{},
 		},
 		vehicleState: newVehicleState(),
+	}
+	if e.infra != nil && (len(e.wild.Tiers) == 0 || len(e.villages.KeeperNames) == 0) {
+		return nil, fmt.Errorf("generated places need the wild's and the villages' content")
 	}
 	var cartStops []world.Pos
 	for _, o := range e.w.Objects() {

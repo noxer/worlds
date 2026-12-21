@@ -78,9 +78,9 @@ func (e *Explore) updateCave() {
 	if e.pickupByKey(key) != nil {
 		return
 	}
-	loot := wildTiers[e.caveTier()].caveLoot
+	loot := e.wild.Tiers[e.caveTier()].Cave.Loot
 	e.addLoot(&pickup{key: key, pos: world.Pos{Map: here, X: int64(plan.Chest.X), Y: int64(plan.Chest.Y)},
-		item: loot.item, count: 1, coins: loot.coins, text: "A chest at the back of the cave, left by someone who never came back for it."}, e.tiles.chest)
+		item: loot.Item, count: 1, coins: loot.Coins, text: "A chest at the back of the cave, left by someone who never came back for it."}, e.tiles.chest)
 }
 
 // carveCave gives a cave instance its tiles, drawn like the Greyfell Deep.
@@ -119,7 +119,7 @@ func (e *Explore) caveGroupsHere(placed map[string]bool) {
 		return
 	}
 	plan := e.cavePlan(here)
-	kinds := wildTiers[e.caveTier()].caveKinds
+	kinds := e.wild.Tiers[e.caveTier()].Cave.Groups
 	for i, spots := range plan.Groups {
 		key := fmt.Sprintf("cave:%d:%d", here.Instance, i)
 		if placed[key] {
