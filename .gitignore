@@ -35,3 +35,6 @@ go.work.sum
 # Build output
 /build/
 /worldmap
+
+# Python bytecode (tools/art)
+__pycache__/

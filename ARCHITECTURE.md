@@ -219,7 +219,14 @@ connected sides (named `rail <mask>`, `pier <mask>`, N=1, E=2, S=4,
 W=8), the train and ferry outsides and insides, the railway fence and
 ballast. `prefabs.py` writes the
 starting set of village prefabs (`assets/maps/prefabs`), which are ordinary
-Tiled maps from then on.
+Tiled maps from then on. The map generators share `tmj.py` (the map skeleton,
+firstgids from the tilesets' tile counts, objects, and `tmj.named`, which
+looks a tile up by its `name` property as `Tilesets.Named` does).
+`regen.py` runs every generator with the arguments its maps were made with
+(`make maps`), and `regen.py --check` (`make check-maps`) checks that the
+committed maps and sheets are exactly what they make; it lists the maps
+drawn by hand in Tiled, which it leaves alone. The sheets need Pillow
+(`tools/art/requirements.txt`); `--maps-only` skips them.
 
 **The `earth` generator (implemented).**
 - **World level:** elevation from tileable value noise in integer
