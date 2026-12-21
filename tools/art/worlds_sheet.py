@@ -1,120 +1,88 @@
 """Draws assets/tiles/worlds.png, the project's own tiles (CC0), and writes
 its tileset assets/tilesets/worlds.tsj:
     python3 tools/art/worlds_sheet.py assets/tiles/tinybattle.png assets/tiles/worlds.png assets/tilesets/worlds.tsj
-Row 0: 0 bicycle, 1 scooter (placeholders), 2 lamp post, 3 its lantern (the
-tile above), 4 "bus stop" (the post, solid) and 5 its sign (the tile
-above), 6-11 the bus seen from above, two tiles long: "bus front e", "bus
-back e" (west: mirrored), "bus front s", "bus back s", "bus front n", "bus
-back n".
-Row 1 (16-31): rails, by which sides they connect to: tile 16+mask with
-N=1, E=2, S=4, W=8 (named "rail <mask>"). Straights, curves, junctions and
-buffer stops; transparent around the track, so they go on the deco layer
-over any ground (a rail over a path is a level crossing).
-Row 2 (32-47): a wooden pier, by which sides continue the pier (named
-"pier <mask>"), outlined on the open sides; it covers the water.
-Row 3 (48-58): trains. Outside, seen from above: "train car h", "train car v",
-"train loco e", "train loco s", "train loco n" (west: "loco e" mirrored).
-Inside a carriage: "train floor", "train wall", "train window" (glass left
-transparent: the game shows the world passing behind it), "train seat",
-"train door".
-Row 4 (64-79): a railway fence by which sides it connects to ("fence <mask>",
-N=1, E=2, S=4, W=8): posts and two rails, transparent round it (deco layer).
-Row 3 also (58-63): the ferry outside, seen from above, two tiles long:
-"ferry bow e", "ferry stern e" (west: mirrored), "ferry bow s", "ferry stern
-s", "ferry bow n", "ferry stern n".
-Row 5 (80): "ballast", the gravel bed of tracks in towns; 81-86 the taxi
-seen from above, two tiles long: "taxi front e", "taxi back e" (west:
-mirrored), "taxi front s", "taxi back s", "taxi front n", "taxi back n".
-Row 6 (96-107): on the ferry's deck: "ferry deck", "ferry sea" (transparent:
-the game shows the sea passing round the deck), "ferry bench", "ferry
-gangway", and the railing round the deck on its outer sides ("ferry rail
-<mask>", N=1, E=2, S=4, W=8: masks 1, 2, 4, 8, 9, 3, 12, 6), 96-107.
-Row 7 (112-126): the ferry's hull shape: "ferry hull ne" and "ferry hull
-se" (the bow's sides, deck below or above the diagonal, sea beyond),
-"ferry hull e" (the tip of the bow), "ferry hull nw" and "ferry hull sw"
-(the rounded stern), then the wheelhouse roof by its outer sides ("ferry
-roof <mask>", masks 9, 1, 3, 8, 0, 2, 12, 4, 6) and "ferry funnel".
-Rows 8-10 (128-161): the airliner seen from above, 3x3 tiles each way
-("plane e <k>", "plane s <k>", "plane n <k>", k = row*3 + column; west:
-"plane e" mirrored, columns swapped), the "departures" board (post, solid,
-and the board above it), "runway", "runway mark" (the centre line),
-"runway edge n", "runway edge s" (with lights) and "apron".
-Row 10 (162-169): puzzle pieces, drawn over a floor: "lever off", "lever
-on", "plate" (a pressure plate), "plate down", "block" (a crate to push),
-"door closed", "door open" (an empty doorway), and "hatch" (a cellar's
-trapdoor in the grass); 170-175 the carrier's cart seen from above, two
-tiles long (the horse in front): "cart front e", "cart back e" (west:
-mirrored), "cart front s", "cart back s", "cart front n", "cart back n".
-Row 11 (176-187): the wild: "campfire" (176, animated with 177), "rubble",
-"column", "cave water" (180, animated with 181), "tent", the cave beasts
-"dread bat", "broodmother", "ogre", "crag", and "cave_mouth".
-Rows 12-14 (188-211, 220-223): the drowned archive under Draymoor:
-"archive wall", "archive face", "archive floor", "archive floor cracked",
-"wet floor" (a basin's walkway), "dry pit", "archive shallows" (194,
-animated with 195), "archive deep" (196, with 197), "bookshelf", "fallen
-books", "lectern", "pages", "sluice", "sluice turned"; the sea-ward, 2x2
-tiles, named by its top-left: "ward broken" (204-205 over 220-221) and
-"ward mended" (206-207 over 222-223, lit); the archive's creatures "silt
-crab", "brine eel", "drowned clerk", "warden" (208-211).
-Free: 12-15, 87-95, 108-111, 127, 212-219 and 224-255.
-Deep water lives in water.png."""
-import json, math, random, sys
+    python3 tools/art/worlds_sheet.py --free     # lists the free slots
+Every tile is declared once, in the TILES table at the end: its slot (the
+tile index, 16 to a row), its name (the "name" property the maps and the
+game look it up by; None for a tile that is only drawn, or is part of
+another), the function that draws it (16x16), its other properties and its
+animation. Two tiles in one slot, or two tiles with one name, stop the
+script before it writes anything; adding a tile is adding one entry (take a
+slot from --free). The tileset lists the tiles in the table's order.
+Rows, roughly:
+  0 (0-11): bicycle, scooter, lamp post, "bus stop", the bus seen from above.
+  1, 2 (16-47): "rail <mask>" and "pier <mask>", by which sides they connect
+    to (N=1, E=2, S=4, W=8); rails are transparent round the track (deco
+    layer; a rail over a path is a level crossing), the pier covers the water.
+  3 (48-63): the train outside and inside, the ferry outside.
+  4 (64-79): the railway fence, "fence <mask>" (deco layer).
+  5 (80-86): "ballast", the taxi.
+  6, 7 (96-126): the ferry's deck, railing, hull and wheelhouse roof.
+  8-10 (128-175): the airliner (3x3 tiles each way), the airport, puzzle
+    pieces (levers, plates, blocks, doors, a cellar hatch), the carrier's cart.
+  11 (176-187): the wild: campfire, ruins, cave water, tent, cave beasts.
+  12-14 (188-214, 220-223): the drowned archive under Draymoor, the 2x2
+    sea-ward, the signs over a city's doors.
+  14 (224-236): the coast: sand, rock pools, the sea, the Tidecallers.
+Vehicles two tiles long are named "<vehicle> front|back e|s|n" (west:
+"e" mirrored). Deep water lives in water.png."""
+import functools, json, math, random, sys
 from PIL import Image, ImageDraw
-battle, out, tsj = sys.argv[1], sys.argv[2], sys.argv[3]
-src = Image.open(battle).convert("RGBA")
-def tile(i): return src.crop((i%18*16, i//18*16, i%18*16+16, i//18*16+16))
-sheet = Image.new("RGBA", (16*16, 16*16), (0, 0, 0, 0))
+import tmj
 INK = (43, 29, 35, 255)
-def bike(ox, frame, accent, deck=False):
-    d = ImageDraw.Draw(sheet)
+def bike(accent, deck=False):
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
     # wheels (outlined rings) at the bottom of the tile
-    for cx in (ox+4, ox+12):
+    for cx in (4, 12):
         d.ellipse((cx-3, 9, cx+3, 15), outline=INK, fill=(0,0,0,0), width=1)
         d.point((cx, 12), fill=INK)
     if deck:   # scooter: low deck and a tall stem
-        d.line((ox+4, 12, ox+12, 12), fill=INK, width=2)
-        d.line((ox+12, 12, ox+12, 4), fill=accent, width=2)
-        d.line((ox+10, 4, ox+14, 4), fill=INK, width=1)
+        d.line((4, 12, 12, 12), fill=INK, width=2)
+        d.line((12, 12, 12, 4), fill=accent, width=2)
+        d.line((10, 4, 14, 4), fill=INK, width=1)
     else:      # bicycle: diamond frame, saddle and handlebar
-        d.line((ox+4, 12, ox+8, 8), fill=accent, width=1)
-        d.line((ox+8, 8, ox+12, 12), fill=accent, width=1)
-        d.line((ox+8, 8, ox+11, 8), fill=accent, width=1)
-        d.line((ox+11, 8, ox+12, 12), fill=accent, width=1)
-        d.line((ox+8, 8, ox+7, 6), fill=INK, width=1)
-        d.line((ox+6, 6, ox+9, 6), fill=INK, width=1)
-        d.line((ox+11, 8, ox+12, 5), fill=INK, width=1)
-        d.line((ox+12, 5, ox+14, 5), fill=INK, width=1)
-bike(0, 0, (200, 90, 60, 255))
-bike(16, 0, (70, 140, 200, 255), deck=True)
+        d.line((4, 12, 8, 8), fill=accent, width=1)
+        d.line((8, 8, 12, 12), fill=accent, width=1)
+        d.line((8, 8, 11, 8), fill=accent, width=1)
+        d.line((11, 8, 12, 12), fill=accent, width=1)
+        d.line((8, 8, 7, 6), fill=INK, width=1)
+        d.line((6, 6, 9, 6), fill=INK, width=1)
+        d.line((11, 8, 12, 5), fill=INK, width=1)
+        d.line((12, 5, 14, 5), fill=INK, width=1)
+    return t
 
 # Lamp post, two tiles high, in the Kenney style: dark outline, flat colours.
 IRON, IRON_HI = (74, 72, 92, 255), (112, 110, 132, 255)
 GLASS, GLASS_HI = (255, 206, 92, 255), (255, 244, 184, 255)
-def rect(x0, y0, x1, y1, c):
-    ImageDraw.Draw(sheet).rectangle((x0, y0, x1, y1), fill=c)
-def lamp(ox):
+def rect(d, x0, y0, x1, y1, c):
+    d.rectangle((x0, y0, x1, y1), fill=c)
+def lamp():
     # post (bottom tile): pole with a wide foot
-    rect(ox+6, 0, ox+9, 15, INK)
-    rect(ox+7, 0, ox+8, 12, IRON)
-    rect(ox+7, 0, ox+7, 12, IRON_HI)
-    rect(ox+4, 11, ox+11, 15, INK)
-    rect(ox+5, 12, ox+10, 14, IRON)
-    rect(ox+5, 12, ox+10, 12, IRON_HI)
-def lantern(ox):
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    rect(d, 6, 0, 9, 15, INK)
+    rect(d, 7, 0, 8, 12, IRON)
+    rect(d, 7, 0, 7, 12, IRON_HI)
+    rect(d, 4, 11, 11, 15, INK)
+    rect(d, 5, 12, 10, 14, IRON)
+    rect(d, 5, 12, 10, 12, IRON_HI)
+    return t
+def lantern():
     # lantern (top tile): roof, glass, and the pole below it
-    rect(ox+6, 13, ox+9, 15, INK)
-    rect(ox+7, 13, ox+8, 15, IRON)
-    rect(ox+7, 0, ox+8, 1, INK)            # finial
-    rect(ox+5, 2, ox+10, 2, INK)           # roof
-    rect(ox+3, 3, ox+12, 5, INK)
-    rect(ox+5, 3, ox+10, 4, IRON)
-    rect(ox+4, 5, ox+11, 13, INK)          # body
-    rect(ox+5, 6, ox+10, 11, GLASS)
-    rect(ox+6, 7, ox+7, 9, GLASS_HI)
-    rect(ox+5, 12, ox+10, 12, IRON)
-lamp(32)
-lantern(48)
-
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    rect(d, 6, 13, 9, 15, INK)
+    rect(d, 7, 13, 8, 15, IRON)
+    rect(d, 7, 0, 8, 1, INK)            # finial
+    rect(d, 5, 2, 10, 2, INK)           # roof
+    rect(d, 3, 3, 12, 5, INK)
+    rect(d, 5, 3, 10, 4, IRON)
+    rect(d, 4, 5, 11, 13, INK)          # body
+    rect(d, 5, 6, 10, 11, GLASS)
+    rect(d, 6, 7, 7, 9, GLASS_HI)
+    rect(d, 5, 12, 10, 12, IRON)
+    return t
 N, E, S, W = 1, 2, 4, 8
 SLEEPER, SLEEPER_HI = (120, 78, 46, 255), (156, 104, 62, 255)
 STEEL, STEEL_HI = (150, 152, 168, 255), (214, 216, 228, 255)
@@ -247,10 +215,6 @@ def pier_tile(mask):
         if not mask & S and (not mask & (side & (E | W))):
             d.rectangle((x, y, x + 1, y + 2), fill=INK)
     return t
-
-for m in range(16):
-    sheet.alpha_composite(rail_tile(m), (16 * m, 16))
-    sheet.alpha_composite(pier_tile(m), (16 * m, 32))
 # --- trains ---------------------------------------------------------------
 ROOF, ROOF_HI, ROOF_DARK = (196, 72, 56, 255), (230, 110, 84, 255), (150, 50, 44, 255)
 LOCO, LOCO_HI = (58, 96, 140, 255), (92, 136, 186, 255)
@@ -275,18 +239,9 @@ def car_h(loco=False):
         d.rectangle((15, 6, 15, 9), fill=(0, 0, 0, 0))
     return t
 
-ch, lh = car_h(), car_h(True)
-sheet.alpha_composite(ch, (0, 48))
-sheet.alpha_composite(ch.rotate(90), (16, 48))                 # vertical car
-sheet.alpha_composite(lh, (32, 48))                            # loco facing east
-sheet.alpha_composite(lh.rotate(-90), (48, 48))                # facing south
-sheet.alpha_composite(lh.rotate(90), (64, 48))                 # facing north
-
 FLOOR, FLOOR_HI = (164, 132, 100, 255), (184, 152, 116, 255)
 WALL, WALL_HI = (112, 82, 76, 255), (140, 104, 94, 255)
 SEAT, SEAT_HI = (64, 92, 150, 255), (96, 128, 186, 255)
-def tile_at(x):
-    return (x * 16, 48)
 def floor():
     t = Image.new("RGBA", (16, 16), FLOOR)
     for y in range(0, 16, 4):
@@ -319,30 +274,32 @@ def train_door():
     d.rectangle((3, 3, 5, 9), fill=GLASS_T)
     d.rectangle((9, 3, 11, 9), fill=GLASS_T)
     return t
-for k, img in enumerate((floor(), wall(), window(), seat(), train_door())):
-    sheet.alpha_composite(img, (16 * (5 + k), 48))
 # --- buses ------------------------------------------------------------------
-def stop_post(ox):
-    rect(ox+7, 0, ox+8, 15, INK)
-    rect(ox+7, 0, ox+7, 13, IRON_HI)
-    rect(ox+5, 13, ox+10, 15, INK)
-    rect(ox+6, 14, ox+9, 14, IRON)
+def stop_post():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    rect(d, 7, 0, 8, 15, INK)
+    rect(d, 7, 0, 7, 13, IRON_HI)
+    rect(d, 5, 13, 10, 15, INK)
+    rect(d, 6, 14, 9, 14, IRON)
     # timetable panel on the post
-    rect(ox+4, 4, ox+11, 10, INK)
-    rect(ox+5, 5, ox+10, 9, (240, 240, 232, 255))
+    rect(d, 4, 4, 11, 10, INK)
+    rect(d, 5, 5, 10, 9, (240, 240, 232, 255))
     for y in (6, 8):
-        rect(ox+6, y, ox+9, y, (120, 120, 132, 255))
-def stop_sign(ox):
-    rect(ox+7, 9, ox+8, 15, INK)
-    rect(ox+7, 9, ox+7, 15, IRON_HI)
-    ImageDraw.Draw(sheet).ellipse((ox+2, 0, ox+13, 11), fill=INK)
-    ImageDraw.Draw(sheet).ellipse((ox+3, 1, ox+12, 10), fill=(244, 196, 48, 255))
-    ImageDraw.Draw(sheet).ellipse((ox+5, 3, ox+10, 8), fill=(46, 120, 74, 255))
-    rect(ox+6, 5, ox+9, 6, (244, 196, 48, 255))  # a little "H"
-    rect(ox+6, 4, ox+6, 7, (244, 196, 48, 255))
-    rect(ox+9, 4, ox+9, 7, (244, 196, 48, 255))
-stop_post(64)
-stop_sign(80)
+        rect(d, 6, y, 9, y, (120, 120, 132, 255))
+    return t
+def stop_sign():
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    rect(d, 7, 9, 8, 15, INK)
+    rect(d, 7, 9, 7, 15, IRON_HI)
+    d.ellipse((2, 0, 13, 11), fill=INK)
+    d.ellipse((3, 1, 12, 10), fill=(244, 196, 48, 255))
+    d.ellipse((5, 3, 10, 8), fill=(46, 120, 74, 255))
+    rect(d, 6, 5, 9, 6, (244, 196, 48, 255))  # a little "H"
+    rect(d, 6, 4, 6, 7, (244, 196, 48, 255))
+    rect(d, 9, 4, 9, 7, (244, 196, 48, 255))
+    return t
 BUS, BUS_HI, BUS_SH = (52, 140, 92, 255), (92, 180, 128, 255), (34, 100, 64, 255)
 BUS_ROOF = (226, 230, 222, 255)
 def bus_e():
@@ -363,15 +320,6 @@ def bus_e():
     d.point((30, 4), fill=(255, 236, 150, 255))           # headlights
     d.point((30, 11), fill=(255, 236, 150, 255))
     return t
-be = bus_e()
-sheet.alpha_composite(be.crop((16, 0, 32, 16)), (16 * 6, 0))   # 6 front e
-sheet.alpha_composite(be.crop((0, 0, 16, 16)), (16 * 7, 0))    # 7 back e
-bs = be.rotate(-90, expand=True)  # heading south: back on top
-sheet.alpha_composite(bs.crop((0, 16, 16, 32)), (16 * 8, 0))   # 8 front s
-sheet.alpha_composite(bs.crop((0, 0, 16, 16)), (16 * 9, 0))    # 9 back s
-bn = be.rotate(90, expand=True)   # heading north: front on top
-sheet.alpha_composite(bn.crop((0, 0, 16, 16)), (16 * 10, 0))   # 10 front n
-sheet.alpha_composite(bn.crop((0, 16, 16, 32)), (16 * 11, 0))  # 11 back n
 
 TAXI, TAXI_HI, TAXI_SH = (244, 196, 48, 255), (255, 226, 120, 255), (200, 150, 30, 255)
 def taxi_e():
@@ -393,16 +341,20 @@ def taxi_e():
     d.point((4, 5), fill=(220, 60, 50, 255))             # tail lights
     d.point((4, 10), fill=(220, 60, 50, 255))
     return t
-te = taxi_e()
-sheet.alpha_composite(te.crop((16, 0, 32, 16)), (16 * 1, 80))  # 81 front e
-sheet.alpha_composite(te.crop((0, 0, 16, 16)), (16 * 2, 80))   # 82 back e
-ts_ = te.rotate(-90, expand=True)
-sheet.alpha_composite(ts_.crop((0, 16, 16, 32)), (16 * 3, 80))  # 83 front s
-sheet.alpha_composite(ts_.crop((0, 0, 16, 16)), (16 * 4, 80))   # 84 back s
-tn = te.rotate(90, expand=True)
-sheet.alpha_composite(tn.crop((0, 0, 16, 16)), (16 * 5, 80))    # 85 front n
-sheet.alpha_composite(tn.crop((0, 16, 16, 32)), (16 * 6, 80))   # 86 back n
-
+HEADINGS = ("e", "s", "n")
+def two_long(draw, k):
+    """Tile k of a vehicle two tiles long, from draw(): the vehicle heading
+    east, 32x16, back tile then front tile. k = 2*heading + (0: the front,
+    1: the back), headings east, south, north (west: east mirrored)."""
+    img = draw()
+    heading, back = divmod(k, 2)
+    if heading == 0:
+        return img.crop((0, 0, 16, 16) if back else (16, 0, 32, 16))
+    if heading == 1:   # heading south: back on top
+        img = img.rotate(-90, expand=True)
+        return img.crop((0, 0, 16, 16) if back else (0, 16, 16, 32))
+    img = img.rotate(90, expand=True)   # heading north: front on top
+    return img.crop((0, 16, 16, 32) if back else (0, 0, 16, 16))
 # --- the ferry ---------------------------------------------------------------
 HULL, HULL_SH = (236, 238, 242, 255), (196, 200, 210, 255)
 STRIPE = (58, 96, 140, 255)
@@ -428,15 +380,6 @@ def ferry_e():
     d.rectangle((10, 8, 10, 8), fill=FUNNEL)
     d.point((27, 8), fill=INK)                   # a bollard on the bow
     return t
-fe = ferry_e()
-sheet.alpha_composite(fe.crop((16, 0, 32, 16)), (16 * 10, 48))  # 58 bow e
-sheet.alpha_composite(fe.crop((0, 0, 16, 16)), (16 * 11, 48))   # 59 stern e
-fs = fe.rotate(-90, expand=True)  # 16x32, heading south: stern on top
-sheet.alpha_composite(fs.crop((0, 16, 16, 32)), (16 * 12, 48))  # 60 bow s
-sheet.alpha_composite(fs.crop((0, 0, 16, 16)), (16 * 13, 48))   # 61 stern s
-fn = fe.rotate(90, expand=True)   # heading north: bow on top
-sheet.alpha_composite(fn.crop((0, 0, 16, 16)), (16 * 14, 48))   # 62 bow n
-sheet.alpha_composite(fn.crop((0, 16, 16, 32)), (16 * 15, 48))  # 63 stern n
 
 DECK, DECK_HI, DECK_DARK = (196, 150, 98, 255), (220, 176, 120, 255), (150, 106, 64, 255)
 RAIL, RAIL_HI = (236, 238, 242, 255), (255, 255, 255, 255)
@@ -487,8 +430,6 @@ def rail(mask):
             d.rectangle((x + 1, y + 1, x + 2, y + 2), fill=RAIL_HI)
     return t
 RAIL_MASKS = (N, E, S, W, N | W, N | E, S | W, S | E)
-for k, img in enumerate([deck(), Image.new("RGBA", (16, 16), (0, 0, 0, 0)), bench(), gangway()] + [rail(m) for m in RAIL_MASKS]):
-    sheet.alpha_composite(img, (16 * k, 96))
 def masked_deck(inside):
     """Deck where inside(x, y), transparent (the sea) elsewhere, with the
     railing along the boundary."""
@@ -518,13 +459,13 @@ def masked_deck(inside):
             elif near_out(x, y, 4):
                 out.putpixel((x, y), INK)
     return out
-hull = [
-    masked_deck(lambda x, y: y >= x),                       # ne: below the falling diagonal
-    masked_deck(lambda x, y: y <= 16 - x),                  # se: above the rising diagonal
-    masked_deck(lambda x, y: y >= x and y <= 16 - x),       # e: the tip
-    masked_deck(lambda x, y: (x - 16) ** 2 + (y - 16) ** 2 <= 256),  # nw: rounded corner
-    masked_deck(lambda x, y: (x - 16) ** 2 + y ** 2 <= 256),         # sw
-]
+HULLS = {   # where the deck is, in a hull tile
+    "ne": lambda x, y: y >= x,                                  # below the falling diagonal
+    "se": lambda x, y: y <= 16 - x,                             # above the rising diagonal
+    "e": lambda x, y: y >= x and y <= 16 - x,                   # the tip
+    "nw": lambda x, y: (x - 16) ** 2 + (y - 16) ** 2 <= 256,    # rounded corner
+    "sw": lambda x, y: (x - 16) ** 2 + y ** 2 <= 256,
+}
 ROOFC, ROOF_HI2, ROOF_SH = (178, 188, 206, 255), (214, 222, 236, 255), (140, 150, 170, 255)
 def roof(mask):
     t = Image.new("RGBA", (16, 16), ROOFC)
@@ -545,8 +486,6 @@ def funnel():
     d.ellipse((5, 5, 10, 10), fill=INK)
     d.ellipse((4, 3, 8, 6), fill=(230, 110, 84, 255))
     return t
-for k, img in enumerate(hull + [roof(m) for m in ROOF_MASKS] + [funnel()]):
-    sheet.alpha_composite(img, (16 * k, 112))
 # --- aircraft and airports ---------------------------------------------------
 FUSE, FUSE_SH = (240, 242, 246, 255), (196, 200, 212, 255)
 LIVERY = (44, 88, 160, 255)
@@ -573,24 +512,25 @@ def plane_e():
     d.rectangle((41, 22, 43, 24), fill=(40, 52, 70, 255))  # the cockpit
     d.rectangle((1, 23, 9, 24), fill=LIVERY)  # the fin, seen from above
     return t
-pe = plane_e()
-planes = (pe, pe.rotate(-90), pe.rotate(90))  # east, south, north
-for k, img in enumerate(planes):
-    for i in range(9):
-        r, c = divmod(i, 3)
-        n = 128 + 9 * k + i
-        sheet.alpha_composite(img.crop((16 * c, 16 * r, 16 * c + 16, 16 * r + 16)), (16 * (n % 16), 16 * (n // 16)))
-def at_tile(n): return (16 * (n % 16), 16 * (n // 16))
+def plane(k, i):
+    """Tile i (row*3 + column) of the airliner heading east, south or north (k)."""
+    img = plane_e().rotate((0, -90, 90)[k])
+    r, c = divmod(i, 3)
+    return img.crop((16 * c, 16 * r, 16 * c + 16, 16 * r + 16))
 # The departures board: a post, and a dark board with amber lines above.
-post = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-dp = ImageDraw.Draw(post)
-dp.rectangle((6, 0, 9, 15), fill=INK); dp.rectangle((7, 0, 8, 13), fill=IRON); dp.rectangle((4, 13, 11, 15), fill=INK)
-board = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-db = ImageDraw.Draw(board)
-db.rectangle((0, 2, 15, 13), fill=INK); db.rectangle((1, 3, 14, 12), fill=(30, 34, 44, 255))
-for y in (5, 8, 11):
-    db.line((3, y, 12, y), fill=(255, 186, 60, 255))
-db.rectangle((6, 14, 9, 15), fill=INK)
+def departures_post():
+    post = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    dp = ImageDraw.Draw(post)
+    dp.rectangle((6, 0, 9, 15), fill=INK); dp.rectangle((7, 0, 8, 13), fill=IRON); dp.rectangle((4, 13, 11, 15), fill=INK)
+    return post
+def departures_board():
+    board = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    db = ImageDraw.Draw(board)
+    db.rectangle((0, 2, 15, 13), fill=INK); db.rectangle((1, 3, 14, 12), fill=(30, 34, 44, 255))
+    for y in (5, 8, 11):
+        db.line((3, y, 12, y), fill=(255, 186, 60, 255))
+    db.rectangle((6, 14, 9, 15), fill=INK)
+    return board
 ASPH = (70, 72, 82, 255)
 def asphalt():
     t = Image.new("RGBA", (16, 16), ASPH)
@@ -598,25 +538,27 @@ def asphalt():
     for _ in range(24):
         t.putpixel((rr.randrange(16), rr.randrange(16)), (82, 84, 96, 255))
     return t
-runway = asphalt()
-mark = asphalt(); ImageDraw.Draw(mark).rectangle((0, 7, 15, 8), fill=(240, 240, 236, 255))
-edge_n = asphalt(); de = ImageDraw.Draw(edge_n)
-de.rectangle((0, 1, 15, 2), fill=(240, 240, 236, 255)); de.rectangle((7, 0, 8, 0), fill=(255, 220, 90, 255))
-edge_s = edge_n.transpose(Image.FLIP_TOP_BOTTOM)
-apron = Image.new("RGBA", (16, 16), (178, 178, 172, 255))
-da = ImageDraw.Draw(apron)
-da.line((0, 15, 15, 15), fill=(150, 150, 146, 255)); da.line((15, 0, 15, 15), fill=(150, 150, 146, 255))
-for k, img in enumerate((post, board, runway, mark, edge_n, edge_s, apron)):
-    sheet.alpha_composite(img, at_tile(155 + k))
+def runway_mark():
+    mark = asphalt(); ImageDraw.Draw(mark).rectangle((0, 7, 15, 8), fill=(240, 240, 236, 255))
+    return mark
+def runway_edge(south):
+    edge_n = asphalt(); de = ImageDraw.Draw(edge_n)
+    de.rectangle((0, 1, 15, 2), fill=(240, 240, 236, 255)); de.rectangle((7, 0, 8, 0), fill=(255, 220, 90, 255))
+    return edge_n.transpose(Image.FLIP_TOP_BOTTOM) if south else edge_n
+def apron():
+    apron = Image.new("RGBA", (16, 16), (178, 178, 172, 255))
+    da = ImageDraw.Draw(apron)
+    da.line((0, 15, 15, 15), fill=(150, 150, 146, 255)); da.line((15, 0, 15, 15), fill=(150, 150, 146, 255))
+    return apron
 # --- puzzle pieces -------------------------------------------------------------
 WOOD, WOOD_HI, WOOD_SH = (150, 98, 56, 255), (186, 128, 76, 255), (108, 68, 40, 255)
-STONE, STONE_HI, STONE_SH = (128, 128, 140, 255), (166, 166, 178, 255), (92, 92, 104, 255)
+SLAB, SLAB_HI, SLAB_SH = (128, 128, 140, 255), (166, 166, 178, 255), (92, 92, 104, 255)
 def lever(on):
     t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(t)
     d.rectangle((3, 9, 12, 14), fill=INK)           # the base
-    d.rectangle((4, 10, 11, 13), fill=STONE)
-    d.line((4, 10, 11, 10), fill=STONE_HI)
+    d.rectangle((4, 10, 11, 13), fill=SLAB)
+    d.line((4, 10, 11, 10), fill=SLAB_HI)
     x1 = 12 if on else 3                              # the handle, leaning
     d.line((7, 10, x1, 3), fill=INK, width=3)
     d.line((7, 10, x1, 3), fill=WOOD_HI if on else WOOD)
@@ -627,11 +569,11 @@ def plate(down):
     t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(t)
     d.rectangle((2, 3, 13, 13), fill=INK)
-    d.rectangle((3, 4, 12, 12), fill=STONE_SH if down else STONE)
+    d.rectangle((3, 4, 12, 12), fill=SLAB_SH if down else SLAB)
     if not down:
-        d.line((3, 4, 12, 4), fill=STONE_HI)
-        d.line((3, 12, 12, 12), fill=STONE_SH)
-    d.rectangle((6, 7, 9, 9), fill=(80, 80, 92, 255) if down else STONE_HI)
+        d.line((3, 4, 12, 4), fill=SLAB_HI)
+        d.line((3, 12, 12, 12), fill=SLAB_SH)
+    d.rectangle((6, 7, 9, 9), fill=(80, 80, 92, 255) if down else SLAB_HI)
     return t
 def block():
     t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -652,14 +594,14 @@ def door(open_):
     d.rectangle((0, 0, 15, 15), fill=INK)
     if open_:
         d.rectangle((2, 1, 13, 15), fill=(34, 28, 36, 255))   # the dark doorway
-        d.rectangle((0, 0, 1, 15), fill=STONE_SH)
-        d.rectangle((14, 0, 15, 15), fill=STONE_SH)
+        d.rectangle((0, 0, 1, 15), fill=SLAB_SH)
+        d.rectangle((14, 0, 15, 15), fill=SLAB_SH)
         return t
     d.rectangle((1, 1, 14, 15), fill=WOOD)
     for x in (5, 10):
         d.line((x, 1, x, 15), fill=WOOD_SH)
     for y in (4, 11):                                 # iron bands
-        d.rectangle((1, y, 14, y + 1), fill=STONE_SH)
+        d.rectangle((1, y, 14, y + 1), fill=SLAB_SH)
     d.rectangle((11, 7, 12, 8), fill=(230, 200, 90, 255))  # the ring
     return t
 def hatch():
@@ -670,10 +612,8 @@ def hatch():
     for x in (5, 9):
         d.line((x, 3, x, 13), fill=WOOD_SH)
     d.line((2, 3, 13, 3), fill=WOOD_HI)
-    d.rectangle((6, 7, 9, 8), fill=STONE_SH)           # the handle
+    d.rectangle((6, 7, 9, 8), fill=SLAB_SH)           # the handle
     return t
-for k, img in enumerate((lever(False), lever(True), plate(False), plate(True), block(), door(False), door(True), hatch())):
-    sheet.alpha_composite(img, at_tile(162 + k))
 # --- railway fence and ballast ---------------------------------------------
 POST, BAR, BAR_HI = (86, 84, 98, 255), (128, 128, 144, 255), (176, 178, 194, 255)
 def fence(mask):
@@ -695,18 +635,17 @@ def fence(mask):
     d.rectangle((6, 4, 9, 12), fill=POST)
     d.rectangle((6, 4, 9, 5), fill=BAR)
     return t
-for m in range(16):
-    sheet.alpha_composite(fence(m), (16 * m, 64))
-rnd = random.Random(7)
-ballast = Image.new("RGBA", (16, 16), (138, 128, 116, 255))
-for _ in range(70):
-    x, y = rnd.randrange(16), rnd.randrange(16)
-    ballast.putpixel((x, y), rnd.choice([(110, 102, 94, 255), (164, 154, 140, 255), (124, 114, 104, 255)]))
-sheet.alpha_composite(ballast, (0, 80))
+def ballast():
+    rnd = random.Random(7)
+    t = Image.new("RGBA", (16, 16), (138, 128, 116, 255))
+    for _ in range(70):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        t.putpixel((x, y), rnd.choice([(110, 102, 94, 255), (164, 154, 140, 255), (124, 114, 104, 255)]))
+    return t
 # --- the carrier's cart --------------------------------------------------------
 HORSE, HORSE_SH, HORSE_HI = (150, 96, 58, 255), (112, 70, 42, 255), (182, 124, 80, 255)
 MANE = (60, 40, 30, 255)
-PLANK, PLANK_SH, PLANK_HI = (176, 128, 80, 255), (136, 94, 56, 255), (206, 160, 106, 255)
+WAGON, WAGON_SH, WAGON_HI = (176, 128, 80, 255), (136, 94, 56, 255), (206, 160, 106, 255)
 CANVAS, CANVAS_SH = (236, 226, 196, 255), (204, 190, 156, 255)
 def cart_e():
     """The cart heading east, 32x16: the wagon (back tile), the horse (front
@@ -719,14 +658,14 @@ def cart_e():
         d.rectangle((x + 1, 1, x + 2, 14), fill=(96, 76, 60, 255))
     # The wagon bed, its load under a canvas cover.
     d.rectangle((0, 3, 15, 12), fill=INK)
-    d.rectangle((1, 4, 14, 11), fill=PLANK)
-    d.line((1, 4, 14, 4), fill=PLANK_HI)
-    d.line((1, 11, 14, 11), fill=PLANK_SH)
+    d.rectangle((1, 4, 14, 11), fill=WAGON)
+    d.line((1, 4, 14, 4), fill=WAGON_HI)
+    d.line((1, 11, 14, 11), fill=WAGON_SH)
     d.rounded_rectangle((2, 5, 10, 10), radius=2, fill=CANVAS)
     d.line((3, 10, 9, 10), fill=CANVAS_SH)
     for x in (5, 8):
         d.line((x, 5, x, 10), fill=CANVAS_SH)
-    d.rectangle((12, 5, 14, 10), fill=PLANK_SH)            # the driver's bench
+    d.rectangle((12, 5, 14, 10), fill=WAGON_SH)            # the driver's bench
     # The shafts, along the horse's flanks.
     d.line((15, 3, 25, 3), fill=INK)
     d.line((15, 12, 25, 12), fill=INK)
@@ -743,15 +682,6 @@ def cart_e():
     d.point((31, 8), fill=HORSE_HI)
     d.line((14, 7, 15, 8), fill=MANE)                      # the tail
     return t
-ce = cart_e()
-sheet.alpha_composite(ce.crop((16, 0, 32, 16)), at_tile(170))   # 170 cart front e (the horse)
-sheet.alpha_composite(ce.crop((0, 0, 16, 16)), at_tile(171))    # 171 cart back e (the wagon)
-cs = ce.rotate(-90, expand=True)
-sheet.alpha_composite(cs.crop((0, 16, 16, 32)), at_tile(172))   # 172 cart front s
-sheet.alpha_composite(cs.crop((0, 0, 16, 16)), at_tile(173))    # 173 cart back s
-cn = ce.rotate(90, expand=True)
-sheet.alpha_composite(cn.crop((0, 0, 16, 16)), at_tile(174))    # 174 cart front n
-sheet.alpha_composite(cn.crop((0, 16, 16, 32)), at_tile(175))   # 175 cart back n
 
 # --- the country: camps, ruins, the cave's lake, beasts -------------------------
 EMBER, FLAME, FLAME_HI, ASH = (196, 72, 40, 255), (240, 136, 40, 255), (255, 216, 96, 255), (90, 84, 80, 255)
@@ -861,9 +791,6 @@ def cave_mouth():
     d.pieslice((4, 5, 11, 19), 180, 360, fill=(14, 12, 18, 255))
     d.rectangle((4, 12, 11, 15), fill=(14, 12, 18, 255))
     return t
-for k, img in enumerate((campfire(0), campfire(1), rubble(), column(), cave_water(0), cave_water(1), tent(),
-                         dread_bat(), broodmother(), ogre(), crag(), cave_mouth())):
-    sheet.alpha_composite(img, at_tile(176 + k))
 
 # --- the drowned archive ----------------------------------------------------------
 SLATE, SLATE_HI, SLATE_SH = (70, 78, 96, 255), (98, 108, 128, 255), (48, 54, 70, 255)
@@ -1048,20 +975,10 @@ def warden():
     for x in (3, 13):
         d.point((x, 6), fill=(150, 230, 220, 255))
     return t
-archive = [a_wall(), a_face(), a_floor(), a_floor(True), wet_floor(), dry_pit(),
-           a_water(False, 0), a_water(False, 1), a_water(True, 0), a_water(True, 1),
-           shelf(), fallen_books(), lectern(), pages(), sluice(False), sluice(True)]
-for k, img in enumerate(archive):
-    sheet.alpha_composite(img, at_tile(188 + k))                        # 188..203
-for k, lit in enumerate((False, True)):                                 # 204-205/220-221, 206-207/222-223
-    w = ward(lit)
-    base = 204 + 2 * k
-    sheet.alpha_composite(w.crop((0, 0, 16, 16)), at_tile(base))
-    sheet.alpha_composite(w.crop((16, 0, 32, 16)), at_tile(base + 1))
-    sheet.alpha_composite(w.crop((0, 16, 16, 32)), at_tile(base + 16))
-    sheet.alpha_composite(w.crop((16, 16, 32, 32)), at_tile(base + 17))
-for k, img in enumerate((silt_crab(), brine_eel(), drowned_clerk(), warden())):
-    sheet.alpha_composite(img, at_tile(208 + k))                        # 208..211
+def ward_part(lit, k):
+    """Quarter k of the sea-ward (0, 1 the top row, 2, 3 the bottom)."""
+    r, c = divmod(k, 2)
+    return ward(lit).crop((16 * c, 16 * r, 16 * c + 16, 16 * r + 16))
 
 # --- signs over a city's inn, shop and archive doors ---------------------------------
 def plaque(icon):
@@ -1089,8 +1006,6 @@ def plaque(icon):
         d.line((4, 8, 6, 8), fill=(150, 140, 120, 255))
         d.line((9, 8, 11, 8), fill=(150, 140, 120, 255))
     return t
-for k, icon in enumerate(("inn", "shop", "archive")):
-    sheet.alpha_composite(plaque(icon), at_tile(212 + k))               # 212..214
 
 # --- the coast: sand, the tidal flats, the sea; the Tidecallers ------------------------
 SAND, SAND_HI, SAND_SH = (230, 206, 150, 255), (244, 226, 180, 255), (204, 178, 122, 255)
@@ -1168,110 +1083,209 @@ def cultist(robe, trim, staff=False, crown=False):
     if crown:
         d.polygon(((5, 1), (6, -1), (7, 1), (8, -1), (9, 1), (10, -1), (10, 2), (5, 2)), fill=(232, 196, 72, 255))
     return t
-coast = [sand(), sand(True), wet_sand(), rock_pool(), sea(False, 0), sea(False, 1), sea(True, 0), sea(True, 1),
-         tide_stone(), boat(),
-         cultist((44, 86, 110, 255), (150, 230, 220, 255)),
-         cultist((30, 60, 80, 255), (232, 196, 72, 255), staff=True),
-         cultist((90, 40, 60, 255), (150, 230, 220, 255), staff=True, crown=True)]
-for k, img in enumerate(coast):
-    sheet.alpha_composite(img, at_tile(224 + k))                        # 224..236
+
+# --- the registry ---------------------------------------------------------------------
+SOLID = tmj.prop("solid", True)
+NAME = object()   # where the name goes among a tile's properties, when not first
+def above(n): return tmj.prop("above", n)
+def light(r): return tmj.prop("light", r)
+def terrain(t): return tmj.prop("terrain", t)
+def blank(): return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+class Slot:
+    """One tile of the sheet: drawn by draw() into slot n; named name (the
+    "name" property, first unless NAME marks its place among props); anim
+    animates it with the next slot, anim ms per frame."""
+    def __init__(self, n, name, draw, *props, anim=None):
+        self.n, self.name, self.draw, self.props, self.anim = n, name, draw, props, anim
+
+    def __str__(self):
+        return repr(self.name) if self.name is not None else f"an unnamed {getattr(self.draw, 'func', self.draw).__name__}()"
+
+    def tsj(self):
+        """The tile's entry in worlds.tsj, or None if it has nothing to say."""
+        props = list(self.props)
+        if self.name is not None:
+            if NAME not in props:
+                props.insert(0, NAME)
+            props[props.index(NAME)] = tmj.prop("name", self.name)
+        if not props and self.anim is None:
+            return None
+        t = {"id": self.n, "properties": props}
+        if self.anim is not None:
+            t["animation"] = [{"tileid": self.n + f, "duration": self.anim} for f in (0, 1)]
+        return t
+
+def vehicle(first, name, draw, ends=("front", "back")):
+    """The six tiles of a vehicle two tiles long (see two_long)."""
+    return [Slot(first + k, f"{name} {ends[k % 2]} {HEADINGS[k // 2]}", functools.partial(two_long, draw, k))
+            for k in range(6)]
+
+def masks(first, name, draw, ms=range(16), *props):
+    """A tile per side mask: "<name> <mask>", drawn by draw(mask)."""
+    return [Slot(first + k, f"{name} {m}", functools.partial(draw, m), *props) for k, m in enumerate(ms)]
+
+P = functools.partial
+# The sheet, slot by slot. The tileset lists the tiles in this order (kept
+# as it grew, so that worlds.tsj does not change): a new tile can go
+# anywhere, best at the end.
+TILES = [
+    Slot(0, None, P(bike, (200, 90, 60, 255))),                     # bicycle (placeholder)
+    Slot(1, None, P(bike, (70, 140, 200, 255), deck=True)),         # scooter (placeholder)
+    Slot(2, "lamp_post", lamp, SOLID, above(3), NAME),
+    Slot(3, None, lantern, light(3.5)),
+    Slot(4, "bus stop", stop_post, SOLID, above(5), NAME),
+    Slot(5, None, stop_sign),
+    *vehicle(81, "taxi", taxi_e),
+    *vehicle(6, "bus", bus_e),
+    *masks(16, "rail", rail_tile),
+    *masks(32, "pier", pier_tile),
+    Slot(48, "train car h", car_h),
+    Slot(49, "train car v", lambda: car_h().rotate(90)),
+    Slot(50, "train loco e", P(car_h, True)),
+    Slot(51, "train loco s", lambda: car_h(True).rotate(-90)),
+    Slot(52, "train loco n", lambda: car_h(True).rotate(90)),
+    Slot(53, "train floor", floor),
+    Slot(54, "train wall", wall, SOLID),
+    Slot(55, "train window", window, SOLID),     # the glass is transparent: the world passes behind it
+    Slot(56, "train seat", seat, SOLID),
+    Slot(57, "train door", train_door, SOLID),
+    *vehicle(58, "ferry", ferry_e, ends=("bow", "stern")),
+    Slot(96, "ferry deck", deck),
+    Slot(97, "ferry sea", blank, SOLID),        # transparent: the game shows the sea round the deck
+    Slot(98, "ferry bench", bench, SOLID),
+    Slot(99, "ferry gangway", gangway, SOLID),
+    *masks(100, "ferry rail", rail, RAIL_MASKS, SOLID),
+    *(Slot(112 + k, f"ferry hull {h}", P(masked_deck, HULLS[h]), SOLID) for k, h in enumerate(HULLS)),
+    *masks(117, "ferry roof", roof, ROOF_MASKS, SOLID),
+    Slot(126, "ferry funnel", funnel, SOLID),
+    *(Slot(128 + 9 * k + i, f"plane {h} {i}", P(plane, k, i)) for k, h in enumerate(HEADINGS) for i in range(9)),
+    Slot(155, "departures", departures_post, SOLID, above(156)),
+    Slot(156, None, departures_board),
+    Slot(157, "runway", asphalt),
+    Slot(158, "runway mark", runway_mark),
+    Slot(159, "runway edge n", P(runway_edge, False)),
+    Slot(160, "runway edge s", P(runway_edge, True)),
+    Slot(161, "apron", apron),
+    *vehicle(170, "cart", cart_e),               # the horse in front
+    Slot(162, "lever off", P(lever, False)),
+    Slot(163, "lever on", P(lever, True)),
+    Slot(164, "plate", P(plate, False)),
+    Slot(165, "plate down", P(plate, True)),
+    Slot(166, "block", block),
+    Slot(167, "door closed", P(door, False)),
+    Slot(168, "door open", P(door, True)),
+    Slot(169, "hatch", hatch),
+    *masks(64, "fence", fence, range(16), SOLID),
+    Slot(80, "ballast", ballast, SOLID),         # no walking on the line in towns
+    Slot(176, "campfire", P(campfire, 0), SOLID, light(2.5), anim=160),
+    Slot(177, None, P(campfire, 1), SOLID),
+    Slot(178, "rubble", rubble, SOLID),
+    Slot(179, "column", column, SOLID),
+    Slot(180, "cave water", P(cave_water, 0), terrain("deep"), anim=700),
+    Slot(181, None, P(cave_water, 1), terrain("deep")),
+    Slot(182, "tent", tent, SOLID),
+    Slot(183, "dread bat", dread_bat),
+    Slot(184, "broodmother", broodmother),
+    Slot(185, "ogre", ogre),
+    Slot(186, "crag", crag, SOLID),
+    Slot(187, "cave_mouth", cave_mouth, SOLID),
+    Slot(188, "archive wall", a_wall, SOLID),
+    Slot(189, "archive face", a_face, SOLID),
+    Slot(190, "archive floor", a_floor),
+    Slot(191, "archive floor cracked", P(a_floor, True)),
+    Slot(192, "wet floor", wet_floor),
+    Slot(193, "dry pit", dry_pit, SOLID),
+    Slot(198, "bookshelf", shelf, SOLID),
+    Slot(199, "fallen books", fallen_books, SOLID),
+    Slot(200, "lectern", lectern, SOLID),
+    Slot(201, "pages", pages),
+    Slot(202, "sluice", P(sluice, False), SOLID),
+    Slot(203, "sluice turned", P(sluice, True), SOLID),
+    Slot(208, "silt crab", silt_crab),
+    Slot(209, "brine eel", brine_eel),
+    Slot(210, "drowned clerk", drowned_clerk),
+    Slot(211, "warden", warden),
+    Slot(194, "archive shallows", P(a_water, False, 0), terrain("shallow"), anim=600),
+    Slot(195, None, P(a_water, False, 1), terrain("shallow")),
+    Slot(196, "archive deep", P(a_water, True, 0), terrain("deep"), anim=800),
+    Slot(197, None, P(a_water, True, 1), terrain("deep")),
+    Slot(224, "sand", sand),
+    Slot(225, "sand shells", P(sand, True)),
+    Slot(226, "wet sand", wet_sand),
+    Slot(227, "rock pool", rock_pool, SOLID),
+    Slot(232, "tide stone", tide_stone, SOLID),
+    Slot(233, "boat", boat, SOLID),
+    Slot(234, "tidecaller", P(cultist, (44, 86, 110, 255), (150, 230, 220, 255))),
+    Slot(235, "tide adept", P(cultist, (30, 60, 80, 255), (232, 196, 72, 255), staff=True)),
+    Slot(236, "high caller", P(cultist, (90, 40, 60, 255), (150, 230, 220, 255), staff=True, crown=True)),
+    Slot(228, "sea shallow", P(sea, False, 0), terrain("shallow"), anim=650),
+    Slot(229, None, P(sea, False, 1), terrain("shallow")),
+    Slot(230, "sea deep", P(sea, True, 0), terrain("deep"), anim=800),
+    Slot(231, None, P(sea, True, 1), terrain("deep")),
+    Slot(212, "inn sign", P(plaque, "inn")),
+    Slot(213, "shop sign", P(plaque, "shop")),
+    Slot(214, "archive sign", P(plaque, "archive")),
+    # The sea-ward, 2x2, named by its top-left tile.
+    Slot(204, "ward broken", P(ward_part, False, 0), SOLID, NAME),
+    Slot(205, None, P(ward_part, False, 1), SOLID),
+    Slot(220, None, P(ward_part, False, 2), SOLID),
+    Slot(221, None, P(ward_part, False, 3), SOLID),
+    Slot(206, "ward mended", P(ward_part, True, 0), SOLID, NAME, light(2.0)),
+    Slot(207, None, P(ward_part, True, 1), SOLID, light(2.0)),
+    Slot(222, None, P(ward_part, True, 2), SOLID, light(2.0)),
+    Slot(223, None, P(ward_part, True, 3), SOLID, light(2.0)),
+]
+
+def check(tiles):
+    """Fails on a slot off the sheet, two tiles in one slot, two tiles with
+    one name, or an animation whose second frame is not drawn."""
+    slots, names, errors = {}, {}, []
+    for t in tiles:
+        if not 0 <= t.n < 256:
+            errors.append(f"slot {t.n} ({t}) is off the sheet")
+        elif t.n in slots:
+            errors.append(f"slot {t.n} claimed twice: by {slots[t.n]} and by {t}")
+        slots.setdefault(t.n, t)
+        if t.name is not None:
+            if t.name in names:
+                errors.append(f"name {t.name!r} used twice: slots {names[t.name].n} and {t.n}")
+            names.setdefault(t.name, t)
+    for t in tiles:
+        if t.anim is not None and t.n + 1 not in slots:
+            errors.append(f"slot {t.n} ({t}): its animation's second frame, {t.n + 1}, is not drawn")
+    if errors:
+        sys.exit("worlds_sheet.py: " + "\n    ".join(errors))
+    return slots
+
+def ranges(ns):
+    """"12-15, 87-95, 127" for [12, 13, 14, 15, 87, ..., 127]."""
+    out = []
+    for n in ns:
+        if out and out[-1][1] == n - 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+def at_tile(n): return (16 * (n % 16), 16 * (n // 16))
+
+slots = check(TILES)
+if sys.argv[1:] == ["--free"]:
+    free = [n for n in range(256) if n not in slots]
+    print(f"{len(free)} free slots: {ranges(free)}")
+    sys.exit()
+if len(sys.argv) != 4:
+    sys.exit(__doc__)
+battle, out, tsj = sys.argv[1], sys.argv[2], sys.argv[3]   # battle: not drawn from (any more)
+sheet = Image.new("RGBA", (16*16, 16*16), (0, 0, 0, 0))
+for t in TILES:
+    img = t.draw()
+    assert img.size == (16, 16), (str(t), img.size)
+    sheet.alpha_composite(img, at_tile(t.n))
 sheet.save(out)
 
-def prop(name, typ, value):
-    return {"name": name, "type": typ, "value": value}
-tiles = [
-    {"id": 2, "properties": [prop("solid", "bool", True), prop("above", "int", 3), prop("name", "string", "lamp_post")]},
-    {"id": 3, "properties": [prop("light", "float", 3.5)]},
-    {"id": 4, "properties": [prop("solid", "bool", True), prop("above", "int", 5), prop("name", "string", "bus stop")]},
-]
-for k, name in enumerate(("taxi front e", "taxi back e", "taxi front s", "taxi back s", "taxi front n", "taxi back n")):
-    tiles.append({"id": 81 + k, "properties": [prop("name", "string", name)]})
-for k, name in enumerate(("bus front e", "bus back e", "bus front s", "bus back s", "bus front n", "bus back n")):
-    tiles.append({"id": 6 + k, "properties": [prop("name", "string", name)]})
-tiles += [{"id": 16 + m, "properties": [prop("name", "string", f"rail {m}")]} for m in range(16)]
-tiles += [{"id": 32 + m, "properties": [prop("name", "string", f"pier {m}")]} for m in range(16)]
-for k, name in enumerate(("train car h", "train car v", "train loco e", "train loco s", "train loco n",
-                          "train floor", "train wall", "train window", "train seat", "train door")):
-    ps = [prop("name", "string", name)]
-    if name in ("train wall", "train window", "train seat", "train door"):
-        ps.append(prop("solid", "bool", True))
-    tiles.append({"id": 48 + k, "properties": ps})
-for k, name in enumerate(("ferry bow e", "ferry stern e", "ferry bow s", "ferry stern s", "ferry bow n", "ferry stern n")):
-    tiles.append({"id": 58 + k, "properties": [prop("name", "string", name)]})
-for k, name in enumerate(["ferry deck", "ferry sea", "ferry bench", "ferry gangway"] + [f"ferry rail {m}" for m in RAIL_MASKS]):
-    ps = [prop("name", "string", name)]
-    if name != "ferry deck":
-        ps.append(prop("solid", "bool", True))
-    tiles.append({"id": 96 + k, "properties": ps})
-for k, name in enumerate(["ferry hull ne", "ferry hull se", "ferry hull e", "ferry hull nw", "ferry hull sw"]
-                         + [f"ferry roof {m}" for m in ROOF_MASKS] + ["ferry funnel"]):
-    tiles.append({"id": 112 + k, "properties": [prop("name", "string", name), prop("solid", "bool", True)]})
-for k, name in enumerate(["plane e", "plane s", "plane n"]):
-    for i in range(9):
-        tiles.append({"id": 128 + 9 * k + i, "properties": [prop("name", "string", f"{name} {i}")]})
-tiles.append({"id": 155, "properties": [prop("name", "string", "departures"), prop("solid", "bool", True), prop("above", "int", 156)]})
-for k, name in enumerate(["runway", "runway mark", "runway edge n", "runway edge s", "apron"]):
-    tiles.append({"id": 157 + k, "properties": [prop("name", "string", name)]})
-for k, name in enumerate(("cart front e", "cart back e", "cart front s", "cart back s", "cart front n", "cart back n")):
-    tiles.append({"id": 170 + k, "properties": [prop("name", "string", name)]})
-for k, name in enumerate(["lever off", "lever on", "plate", "plate down", "block", "door closed", "door open", "hatch"]):
-    tiles.append({"id": 162 + k, "properties": [prop("name", "string", name)]})
-tiles += [{"id": 64 + m, "properties": [prop("name", "string", f"fence {m}"), prop("solid", "bool", True)]} for m in range(16)]
-tiles.append({"id": 80, "properties": [prop("name", "string", "ballast"), prop("solid", "bool", True)]})  # no walking on the line in towns
-tiles.append({"id": 176, "properties": [prop("name", "string", "campfire"), prop("solid", "bool", True), prop("light", "float", 2.5)],
-              "animation": [{"tileid": 176, "duration": 160}, {"tileid": 177, "duration": 160}]})
-tiles.append({"id": 177, "properties": [prop("solid", "bool", True)]})
-tiles.append({"id": 178, "properties": [prop("name", "string", "rubble"), prop("solid", "bool", True)]})
-tiles.append({"id": 179, "properties": [prop("name", "string", "column"), prop("solid", "bool", True)]})
-tiles.append({"id": 180, "properties": [prop("name", "string", "cave water"), prop("terrain", "string", "deep")],
-              "animation": [{"tileid": 180, "duration": 700}, {"tileid": 181, "duration": 700}]})
-tiles.append({"id": 181, "properties": [prop("terrain", "string", "deep")]})
-tiles.append({"id": 182, "properties": [prop("name", "string", "tent"), prop("solid", "bool", True)]})
-for k, name in enumerate(("dread bat", "broodmother", "ogre")):
-    tiles.append({"id": 183 + k, "properties": [prop("name", "string", name)]})
-tiles.append({"id": 186, "properties": [prop("name", "string", "crag"), prop("solid", "bool", True)]})
-tiles.append({"id": 187, "properties": [prop("name", "string", "cave_mouth"), prop("solid", "bool", True)]})
-for tid, name, extra in ((188, "archive wall", [prop("solid", "bool", True)]),
-                         (189, "archive face", [prop("solid", "bool", True)]),
-                         (190, "archive floor", []), (191, "archive floor cracked", []),
-                         (192, "wet floor", []), (193, "dry pit", [prop("solid", "bool", True)]),
-                         (198, "bookshelf", [prop("solid", "bool", True)]),
-                         (199, "fallen books", [prop("solid", "bool", True)]),
-                         (200, "lectern", [prop("solid", "bool", True)]), (201, "pages", []),
-                         (202, "sluice", [prop("solid", "bool", True)]),
-                         (203, "sluice turned", [prop("solid", "bool", True)]),
-                         (208, "silt crab", []), (209, "brine eel", []), (210, "drowned clerk", []), (211, "warden", [])):
-    tiles.append({"id": tid, "properties": [prop("name", "string", name)] + extra})
-tiles.append({"id": 194, "properties": [prop("name", "string", "archive shallows"), prop("terrain", "string", "shallow")],
-              "animation": [{"tileid": 194, "duration": 600}, {"tileid": 195, "duration": 600}]})
-tiles.append({"id": 195, "properties": [prop("terrain", "string", "shallow")]})
-tiles.append({"id": 196, "properties": [prop("name", "string", "archive deep"), prop("terrain", "string", "deep")],
-              "animation": [{"tileid": 196, "duration": 800}, {"tileid": 197, "duration": 800}]})
-tiles.append({"id": 197, "properties": [prop("terrain", "string", "deep")]})
-for tid, name, extra in ((224, "sand", []), (225, "sand shells", []), (226, "wet sand", []),
-                         (227, "rock pool", [prop("solid", "bool", True)]),
-                         (232, "tide stone", [prop("solid", "bool", True)]), (233, "boat", [prop("solid", "bool", True)]),
-                         (234, "tidecaller", []), (235, "tide adept", []), (236, "high caller", [])):
-    tiles.append({"id": tid, "properties": [prop("name", "string", name)] + extra})
-tiles.append({"id": 228, "properties": [prop("name", "string", "sea shallow"), prop("terrain", "string", "shallow")],
-              "animation": [{"tileid": 228, "duration": 650}, {"tileid": 229, "duration": 650}]})
-tiles.append({"id": 229, "properties": [prop("terrain", "string", "shallow")]})
-tiles.append({"id": 230, "properties": [prop("name", "string", "sea deep"), prop("terrain", "string", "deep")],
-              "animation": [{"tileid": 230, "duration": 800}, {"tileid": 231, "duration": 800}]})
-tiles.append({"id": 231, "properties": [prop("terrain", "string", "deep")]})
-for k, role in enumerate(("inn", "shop", "archive")):
-    tiles.append({"id": 212 + k, "properties": [prop("name", "string", role + " sign")]})
-for k, state in enumerate(("broken", "mended")):
-    base = 204 + 2 * k
-    for i, part in enumerate((base, base + 1, base + 16, base + 17)):
-        props = [prop("solid", "bool", True)]
-        if i == 0:
-            props.append(prop("name", "string", "ward " + state))
-        if state == "mended":
-            props.append(prop("light", "float", 2.0))
-        tiles.append({"id": part, "properties": props})
-ids = [t["id"] for t in tiles]
-assert len(ids) == len(set(ids)), sorted(i for i in set(ids) if ids.count(i) > 1)
+tiles = [e for e in (t.tsj() for t in TILES) if e is not None]
 ts = {"type": "tileset", "version": "1.10", "tiledversion": "1.11.0", "name": "worlds",
       "tilewidth": 16, "tileheight": 16, "tilecount": 256, "columns": 16,
       "image": "../tiles/worlds.png", "imagewidth": 256, "imageheight": 256,
