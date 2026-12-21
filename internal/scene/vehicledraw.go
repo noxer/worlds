@@ -68,7 +68,7 @@ func (e *Explore) carDrawables(kind transit.Kind, m world.MapRef, cars []transit
 	var out []drawable
 	for _, c := range cars {
 		x, y := e.screenAt(m, c.X*tile, c.Y*tile, cx, cy)
-		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+		if e.offscreen(x, y) {
 			continue
 		}
 		name, flip := v.sprite(c)
@@ -124,7 +124,7 @@ func (e *Explore) planeDrawables(m world.MapRef, cars []transit.Car, cx, cy floa
 			dx = 1 - c
 		}
 		x, y := e.screenAt(m, (mid.X+float64(dx))*tile, (mid.Y+float64(r-1))*tile, cx, cy)
-		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+		if e.offscreen(x, y) {
 			continue
 		}
 		img, ok := e.vehicleTile(fmt.Sprintf("%s %d", name, i))

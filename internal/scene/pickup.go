@@ -123,7 +123,7 @@ func (e *Explore) pickupDrawables(m world.MapRef, alpha float64) []drawable {
 			continue
 		}
 		x, y := e.screenAt(m, float64(p.pos.X*tile), float64(p.pos.Y*tile), cx, cy)
-		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+		if e.offscreen(x, y) {
 			continue
 		}
 		img := e.sheets.Tile(sets.Get(p.img.Set()).Name, p.img.Index())

@@ -1139,9 +1139,14 @@ type drawable struct {
 	vehicle  *ebiten.Image // bicycle or scooter, if riding
 }
 
+// offscreen reports whether a tile drawn at screen pixel (x, y) (its
+// top-left corner, relative to the camera) is out of sight.
+func (e *Explore) offscreen(x, y float64) bool {
+	return x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH)
+}
+
 // drawActors draws NPCs and the party onto the physical screen.
 func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY, alpha float64) {
-	vw, vh := float64(e.viewW), float64(e.viewH)
 	var ds []drawable
 	add := func(a *entity.Actor, priority int, vehicle *ebiten.Image) {
 		if a.Pos.Map != m {
@@ -1152,7 +1157,7 @@ func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY
 		if vehicle != nil && !d.swimming {
 			d.vehicle = vehicle
 		}
-		if d.x < -tile || d.y < -tile || d.x > vw || d.y > vh {
+		if e.offscreen(d.x, d.y) {
 			return
 		}
 		ds = append(ds, d)

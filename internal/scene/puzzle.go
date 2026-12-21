@@ -316,7 +316,7 @@ func (e *Explore) puzzleDrawables(m world.MapRef, alpha float64) []drawable {
 			continue
 		}
 		x, y := e.screenAt(m, float64(s.pos.X*tile), float64(s.pos.Y*tile), cx, cy)
-		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+		if e.offscreen(x, y) {
 			continue
 		}
 		if img, ok := e.vehicleTile(map[bool]string{false: "sluice", true: "sluice turned"}[s.basin.drained]); ok {
@@ -339,7 +339,7 @@ func (e *Explore) puzzleDrawables(m world.MapRef, alpha float64) []drawable {
 			name, priority = map[bool]string{false: "door closed", true: "door open"}[p.on], -1000
 		}
 		x, y := e.screenAt(m, float64(p.pos.X*tile), float64(p.pos.Y*tile), cx, cy)
-		if x < -tile || y < -tile || x > float64(e.viewW) || y > float64(e.viewH) {
+		if e.offscreen(x, y) {
 			continue
 		}
 		if img, ok := e.vehicleTile(name); ok {
