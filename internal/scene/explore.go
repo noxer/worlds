@@ -114,6 +114,7 @@ type Explore struct {
 	tideStones    map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
 	hasWard       bool
 	sluices       []*sluice
+	tiles         sceneTiles    // the scene's own tiles (see tiles.go)
 	cave          *gen.CavePlan // the plan of the cave last in (see caves.go)
 	caveRef       world.MapRef
 	jobs          []job           // jobs in hand (see jobs.go)
@@ -212,7 +213,13 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			if o.Tile.Empty() {
 				return nil, fmt.Errorf("%v: npc %q must be a tile object", o.Pos, o.Name)
 			}
-			facing, _ := world.ParseDir(o.Props.String("facing"))
+			facing := world.Down
+			if f := o.Props.String("facing"); f != "" {
+				var ok bool
+				if facing, ok = world.ParseDir(f); !ok {
+					return nil, fmt.Errorf("%v: npc %q: unknown facing %q", o.Pos, o.Name, f)
+				}
+			}
 			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true, hideIf: o.Props.String("hide_if")}
 			n.Name = o.Name
 			n.Sprite = entity.Sprite{Sheet: e.w.Tilesets().Get(o.Tile.Set()).Name, Index: o.Tile.Index()}
@@ -267,6 +274,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 				}
 			}
 		}
+	}
+	if err := e.resolveTiles(); err != nil {
+		return nil, err
 	}
 	if err := e.addCartStops(cartStops); err != nil {
 		return nil, err

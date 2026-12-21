@@ -99,7 +99,7 @@ func (e *Explore) addPOIChest(p *infra.POILayout) {
 		loot, text = t.ruinLoot, "An old chest under the fallen stones, its lock rusted through."
 	}
 	e.addLoot(&pickup{key: poiKey(p), pos: world.Pos{Map: world.Main, X: p.Chest.X, Y: p.Chest.Y},
-		item: loot.item, count: 1, coins: loot.coins, text: text}, chestTile)
+		item: loot.item, count: 1, coins: loot.coins, text: text}, e.tiles.chest)
 }
 
 // addFarmer puts a farm's farmer by the farmhouse.

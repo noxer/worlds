@@ -385,7 +385,7 @@ func (e *Explore) jobThings() {
 					if e.w.Solid(q) || e.w.Terrain(q) != world.Land || e.npcAt(q) != nil {
 						continue
 					}
-					e.addLoot(&pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for."}, bundleTile)
+					e.addLoot(&pickup{key: key, pos: q, item: j.Item, count: 1, text: "Here it is: what the notice asked for."}, e.tiles.bundle)
 					break
 				}
 			}

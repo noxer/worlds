@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"log"
 	"runtime"
 	"strings"
 
@@ -226,7 +227,10 @@ func (m *Menu) soundItem() menuItem {
 	text := map[bool]string{true: "Sound: on", false: "Sound: off"}[sw.On()]
 	return menuItem{text: text, about: "Music and sound effects.", do: func(m *Menu, ctx *Context) {
 		sw.SetOn(!sw.On())
-		_ = save.SaveSettings(m.store, save.Settings{SoundOff: !sw.On()}) // remembered for next time
+		// Remembered for next time; if it can't be, only for now.
+		if err := save.SaveSettings(m.store, save.Settings{SoundOff: !sw.On()}); err != nil {
+			log.Printf("settings not saved: %v", err)
+		}
 	}}
 }
 

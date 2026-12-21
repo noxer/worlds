@@ -56,18 +56,9 @@ func (e *Explore) wardLook(mended bool) {
 	if !e.hasWard {
 		return
 	}
-	ts := e.w.Tilesets()
-	name := map[bool]string{false: "ward broken", true: "ward mended"}[mended]
-	top, err := ts.Named("worlds", name)
-	if err != nil {
-		return
-	}
+	look := e.tiles.ward[boolInt(mended)]
 	for k, o := range [][2]int64{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
-		t, err := ts.Tile("worlds", top.Index()+[]int{0, 1, 16, 17}[k])
-		if err != nil {
-			return
-		}
-		e.w.SetTile(world.Pos{Map: e.ward.Pos.Map, X: e.ward.Pos.X + o[0], Y: e.ward.Pos.Y + o[1]}, world.LayerDeco, t)
+		e.w.SetTile(world.Pos{Map: e.ward.Pos.Map, X: e.ward.Pos.X + o[0], Y: e.ward.Pos.Y + o[1]}, world.LayerDeco, look[k])
 	}
 }
 

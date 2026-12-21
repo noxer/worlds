@@ -49,25 +49,14 @@ func (e *Explore) addPickup(o world.Object) error {
 	return nil
 }
 
-// Tiny Dungeon tiles of the generated pickups.
-const (
-	chestTile  = 89 // a chest (a camp's, a ruin's, a cave's)
-	bundleTile = 91 // a bundle (a fetch job's)
-)
-
-// addLoot puts down a generated pickup (a chest's, a job's), looking like
-// a Tiny Dungeon tile, solid until taken. It reports whether it did.
-func (e *Explore) addLoot(pk *pickup, look int) bool {
-	img, err := e.w.Tilesets().Tile("tinydungeon", look)
-	if err != nil {
-		return false
-	}
-	pk.img = img
+// addLoot puts down a generated pickup (a chest's, a job's) with its
+// look (see sceneTiles), solid until taken.
+func (e *Explore) addLoot(pk *pickup, look world.Tile) {
+	pk.img = look
 	e.pickups = append(e.pickups, pk)
 	if !e.story.Flag(takenFlag(pk)) {
 		e.w.SetBlocked(pk.pos, true)
 	}
-	return true
 }
 
 func takenFlag(p *pickup) string { return "taken." + p.key }
