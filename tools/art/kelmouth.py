@@ -21,10 +21,12 @@ tile:
 The fog and its lamps, beacons and mirrors are listed per map (see
 internal/scene/fog.go); scene's TestFogSolvable checks they can be solved."""
 import os, random, sys
-import tmj
+import edges, tmj
 
 outdir = sys.argv[1]
 G = tmj.firstgids("worlds", "dungeon", "town")
+GE = tmj.firstgids("worlds", "dungeon", "town", "edges")   # for maps with edges
+E = edges.Edges(GE["edges"])
 WORLDS, DUNGEON, TOWN = G["worlds"], G["dungeon"], G["town"]
 
 
@@ -59,8 +61,38 @@ class Level:
         return self
 
 
+def edge(plan, ground, deco, outdoor, rnd):
+    """Lays the sheet of edges (edges.py) over a map's plain ground: shores,
+    rocks and cave walls that join up, and floors that vary."""
+    H, WD = len(plan), len(plan[0])
+
+    def at(x, y):   # off the map it goes on as at its rim
+        return plan[min(max(y, 0), H - 1)][min(max(x, 0), WD - 1)]
+
+    def top(x, y):  # solid rock with no floor in front of it
+        return at(x, y) == "#" and (y + 1 >= H or at(x, y + 1) in "#E")
+
+    for y in range(H):
+        for x in range(WD):
+            c, i = plan[y][x], y * WD + x
+            if c in "~B":
+                ground[i] = E.tile("sea", lambda dx, dy: at(x + dx, y + dy) not in "~B")
+            elif c == "C":
+                deco[i] = E.tile("crag", lambda dx, dy: at(x + dx, y + dy) not in "CM")
+                ground[i] = E.pick("beach", rnd)
+            elif top(x, y):
+                ground[i] = E.tile("cave top", lambda dx, dy: not top(x + dx, y + dy))
+            elif c in "#E":
+                ground[i] = E.named(f"cave face {(at(x - 1, y) not in '#E') + 2 * (at(x + 1, y) not in '#E') + 4 * rnd.randrange(2)}")
+            elif outdoor:
+                ground[i] = E.pick("beach", rnd)
+            else:
+                ground[i] = E.named("cave floor under wall") if at(x, y - 1) in "#E" else E.pick("cave floor", rnd)
+
+
 def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chests=(), notes=(), npcs=(), houses=(),
-          spawns=None, signs=(), fogs=(), lamps=(), beacons=(), mirrors=(), eyes=(), locks=(), basins=(), ward=None):
+          spawns=None, signs=(), fogs=(), lamps=(), beacons=(), mirrors=(), eyes=(), locks=(), basins=(), ward=None,
+          edged=False):
     plan, H, WD = lv.g, lv.h, lv.w
     rnd = random.Random(name)
     ground, deco, over, objs = [0] * (WD * H), [0] * (WD * H), [0] * (WD * H), tmj.Objects()
@@ -113,6 +145,8 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
                     objs.sign(f"ward_{k + 1}", x + dx, y + dy, ward)
             elif c in KINDS:
                 objs.enemy(f"{name}_{KINDS[c]}_{count(c)}", x, y, W(KINDS[c].replace("_", " ")), KINDS[c])
+    if edged:
+        edge(plan, ground, deco, outdoor, rnd)
     for y in range(H):
         for x in range(WD):
             if plan[y][x] == "R":
@@ -152,7 +186,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
         assert plan[y][x] in ".,=s_", (name, sname, plan[y][x])
         objs.spawn(sname, x, y, f)
     props = [("title", title), ("music", music)] + ([("lighting", "outdoor")] if outdoor else [])
-    tmj.write(os.path.join(outdir, name + ".tmj"), WD, H, G, ground, deco, over, objs, props)
+    tmj.write(os.path.join(outdir, name + ".tmj"), WD, H, GE if edged else G, ground, deco, over, objs, props)
 
 
 MENDED = "kelmouth_mended"   # the flag that lifts Kelmouth's fog and drains its streets
@@ -268,7 +302,7 @@ lv.fill(21, 14, 27, 14, "s").fill(23, 13, 27, 18, "s").put(26, 18, "K")
 lv.fill(18, 17, 18, 23, "s").fill(15, 24, 21, 27, "s").fill(22, 25, 28, 26, "s").put(28, 25, "K")
 lv.put(4, 10, "~").put(5, 10, "~").put(4, 3, "C").put(8, 3, "C").put(4, 9, "C").put(16, 3, "C").put(32, 3, "C").put(15, 27, "C").put(21, 24, "C").put(27, 17, "C")
 lv.put(17, 6, "t").put(19, 4, "h").put(29, 4, "a").put(31, 6, "t").put(18, 25, "l").put(16, 26, "l").put(19, 26, "h").put(25, 14, "h")
-build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="cave", outdoor=True,
+build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="cave", outdoor=True, edged=True,
       warps={(30, 13): ("wolf_cave", "arrival")},
       chests=[("harpoon", "A whaler's chest, bolted to the rock. The harpoon inside has kept its edge."),
               ("herb_tonic", "A wreck's medicine chest, washed up on the rocks. One bottle is whole.")],
@@ -292,7 +326,7 @@ lv.put(25, 10, "d").fill(26, 6, 32, 15)
 lv.put(11, 7, "F").put(22, 14, "F").put(16, 20, "F").put(26, 6, "F")
 lv.put(14, 9, "t").put(15, 11, "a").put(20, 7, "h").put(18, 8, "h").put(19, 19, "l")
 lv.put(29, 10, "Z").put(28, 13, "a").put(30, 7, "R").put(27, 15, "N").put(32, 15, "K")
-build("wolf_cave", lv, "The fog-caller's cave", "archive", style="cave",
+build("wolf_cave", lv, "The fog-caller's cave", "archive", style="cave", edged=True,
       warps={(2, 10): ("wolf_rocks", "cave_mouth")},
       chests=[("fogpiercer", "Corvane's own chest. A bow of pale driftwood lies in it, strung with something that shines."),
               ("antidote", "A cache of the Tidecallers' stores: salt fish, rope, and an antidote worth keeping.")],

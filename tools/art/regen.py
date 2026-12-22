@@ -42,6 +42,7 @@ JOBS = [
         Out("assets/tilesets/worlds.tsj"), sheet=True),
     Job("water.py", "assets/tiles/tinybattle.png", Out("assets/tiles/water.png"),
         Out("assets/tilesets/water.tsj"), sheet=True),
+    Job("edges.py", Out("assets/tiles/edges.png"), Out("assets/tilesets/edges.tsj"), sheet=True),
     # Prefabs; urban.py also rewrites rpgurban.tsj's tile properties in place.
     Job("prefabs.py", Out("assets/maps/prefabs")),
     Job("urban.py", Out("assets/tilesets/rpgurban.tsj"), Out("assets/maps/prefabs"),

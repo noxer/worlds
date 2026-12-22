@@ -217,7 +217,11 @@ draws the project's own tiles and writes `worlds.tsj`: bicycle, scooter,
 lamp post, and the rail and pier sets, generated for all 16 combinations of
 connected sides (named `rail <mask>`, `pier <mask>`, N=1, E=2, S=4,
 W=8), the train and ferry outsides and insides, the railway fence and
-ballast. `prefabs.py` writes the
+ballast. `edges.py` draws the edge sets for hand-made maps (`edges.png`):
+shores, rocks and cave walls in all 47 ways the neighbours can lie, named
+`<set> <mask>`, and variants of plain floors; map scripts pick tiles with
+its `Edges` (so far the Wolf Rocks and the fog-caller's cave).
+`prefabs.py` writes the
 starting set of village prefabs (`assets/maps/prefabs`), which are ordinary
 Tiled maps from then on. The map generators share `tmj.py` (the map skeleton,
 firstgids from the tilesets' tile counts, objects, and `tmj.named`, which
