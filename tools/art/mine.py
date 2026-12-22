@@ -17,19 +17,19 @@ Each map is drawn from a plan, one character a tile:
 Puzzle objects follow internal/scene/puzzle.go; numbers in their names
 count along the plan (lever_1, lever_2, ...)."""
 import os, random, sys
-import tmj
+import edges, tmj
 
 outdir = sys.argv[1]
 # water.tsj is listed but unused (and pinned at 401, leaving a gap after
 # tinydungeon): the maps were made so, and must not change.
-G = tmj.firstgids("worlds", "dungeon", "water", water=401)
+G = tmj.firstgids("worlds", "dungeon", "water", "edges", water=401)
+ED = edges.Edges(G["edges"])
 WORLDS, DUNGEON = G["worlds"], G["dungeon"]
-ROCK, FACE, RUBBLE, FLOOR, FLOOR2, STONES, CHEST = 0, 12, 24, 48, 49, 42, 89   # tinydungeon
+STONES, CHEST = 42, 89   # tinydungeon
 TUNNEL = tmj.named("worlds", "door open")         # a dark opening
-CAVE_WATER = tmj.named("worlds", "cave water")    # dark, slow, animated
 RAIL0 = tmj.named("worlds", "rail 0")             # + N|E|S|W mask: "rail 0".."rail 15"
 LEVER, PLATE, BLOCK, DOOR = tmj.names("worlds", "lever off", "plate", "block", "door closed")
-assert (WORLDS, DUNGEON, TUNNEL, CAVE_WATER, RAIL0) == (1, 257, 168, 180, 16)
+assert (WORLDS, DUNGEON, TUNNEL, RAIL0) == (1, 257, 168, 16)
 assert (LEVER, PLATE, BLOCK, DOOR) == (162, 164, 166, 167)
 N, E, S, Wd = 1, 2, 4, 8
 SPRITES = {"b": 120, "s": 122, "t": 124, "M": 123}   # tinydungeon
@@ -45,32 +45,32 @@ def build(name, plan, title, warps, wiring, locks=None, chests=None, facing="dow
         counts[c] = counts.get(c, 0) + 1
         return counts[c]
     def at(x, y):
-        return plan[y][x] if 0 <= x < W and 0 <= y < H else "#"
+        return plan[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]   # off the map as at its rim
+    rock = lambda x, y: at(x, y) in "#="
     rails = lambda x, y: at(x, y) == "r"
     for y in range(H):
         for x in range(W):
             c = plan[y][x]
-            g, d = DUNGEON + rnd.choice([FLOOR] * 5 + [FLOOR2]), 0
-            if c == "#":
-                g = DUNGEON + (FACE if at(x, y + 1) not in "#=~" and y + 1 < H else ROCK)
-            elif c == "=":
-                g = DUNGEON + FACE
+            g, d = 0, 0
+            if rock(x, y):
+                g = ED.wall("mine", x, y, rock, rnd)
             elif c == "~":
-                g = WORLDS + CAVE_WATER
+                g = ED.tile("lake", lambda dx, dy: at(x + dx, y + dy) not in "~#")
+            else:
+                g = ED.floor("dirt", x, y, rock, rnd)
+            if c == "S":
+                objs.spawn("entrance", x, y, facing)
             elif c == "%":
-                d = DUNGEON + RUBBLE
+                d = WORLDS + tmj.named("worlds", "rubble")
             elif c == ":":
                 d = DUNGEON + STONES
             elif c == "r":
                 m = (N if rails(x, y - 1) else 0) | (E if rails(x + 1, y) else 0) | (S if rails(x, y + 1) else 0) | (Wd if rails(x - 1, y) else 0)
                 d = WORLDS + RAIL0 + m
             elif c == "*":
-                g = DUNGEON + FLOOR  # walkable: the warp's trigger
                 d = WORLDS + TUNNEL
                 to_map, to_spawn = warps[count("*") - 1]  # in reading order
                 objs.warp(f"to_{to_map}_{x}_{y}", x, y, to_map, to_spawn)
-            elif c == "S":
-                objs.spawn("entrance", x, y, facing)
             elif c == "L":
                 n = count("L")
                 objs.lever(f"lever_{n}", x, y, WORLDS + LEVER, wiring[f"lever_{n}"])

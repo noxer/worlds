@@ -11,8 +11,8 @@ import (
 // Water levels, for flooded places (the drowned archive):
 //
 //   - "basin": a rectangle of a map whose water rises and falls. The map
-//     draws it at low water: its "wet floor" tiles are walkways, its "dry
-//     pit" tiles pits (solid). At high water, the walkways are under deep
+//     draws it at low water, with tiles of the sets in floodSets (edges.go):
+//     walkways, and pits (solid). At high water, the walkways are under deep
 //     water (not even swum across) and the pits fill to shallow water (swum
 //     across). Everything else in it, above the waterline, stays as it is.
 //     Basins start at high water. One with "until" drains for good once that
@@ -29,11 +29,12 @@ import (
 // basin is a rectangle whose water rises and falls.
 type basin struct {
 	key     string
-	walks   []world.Pos // walkways: dry at low water, deep at high
-	pits    []world.Pos // pits: solid at low water, shallow at high
-	look    basinTiles  // its tiles
-	tidal   bool        // the sea's: follows the tides (see tides.go)
-	until   string      // the story flag that lets it down for good ("": none)
+	walks   []world.Pos              // walkways: dry at low water, deep at high
+	pits    []world.Pos              // pits: solid at low water, shallow at high
+	low     map[world.Pos]world.Tile // its tiles at low water
+	high    map[world.Pos]world.Tile // and at high water
+	tidal   bool                     // the sea's: follows the tides (see tides.go)
+	until   string                   // the story flag that lets it down for good ("": none)
 	drained bool
 }
 
@@ -43,35 +44,6 @@ type sluice struct {
 	pos   world.Pos
 	basin *basin
 	name  string // the basin's key, until wired
-}
-
-// basinTiles are the tiles of basins: low-water and high-water looks.
-type basinTiles struct {
-	walk, pit, deep, shallow world.Tile
-}
-
-// basinKinds are the looks of basins by their low-water tiles: indoors
-// (the archive's wet floor and dry pits) and on the coast (tidal sand and
-// rock pools under the sea).
-var basinKinds = [][4]string{
-	{"wet floor", "dry pit", "archive deep", "archive shallows"},
-	{"wet sand", "rock pool", "sea deep", "sea shallow"},
-}
-
-func (e *Explore) basinLooks() ([]basinTiles, bool) {
-	ts := e.w.Tilesets()
-	var out []basinTiles
-	for _, k := range basinKinds {
-		var bt basinTiles
-		var err error
-		for i, t := range []*world.Tile{&bt.walk, &bt.pit, &bt.deep, &bt.shallow} {
-			if *t, err = ts.Named("worlds", k[i]); err != nil {
-				return nil, false
-			}
-		}
-		out = append(out, bt)
-	}
-	return out, true
 }
 
 // addWater reads a basin or a sluice object; false if o is neither.
@@ -92,27 +64,30 @@ func (e *Explore) addWater(o world.Object) (bool, error) {
 		e.w.SetBlocked(o.Pos, true)
 		return true, nil
 	}
-	looks, ok := e.basinLooks()
-	if !ok {
-		return true, fmt.Errorf("%v: basin %q: the tiles of basins are missing", o.Pos, o.Name)
+	floods, err := e.floodTiles()
+	if err != nil {
+		return true, fmt.Errorf("%v: basin %q: %w", o.Pos, o.Name, err)
 	}
-	b := &basin{key: prefix + o.Name, tidal: o.Type == "tide", until: o.Props.String("until")}
+	b := &basin{key: prefix + o.Name, tidal: o.Type == "tide", until: o.Props.String("until"),
+		low: map[world.Pos]world.Tile{}, high: map[world.Pos]world.Tile{}}
 	for y := o.Pos.Y; y < o.Pos.Y+max(1, o.H); y++ {
 		for x := o.Pos.X; x < o.Pos.X+max(1, o.W); x++ {
 			p := world.Pos{Map: o.Pos.Map, X: x, Y: y}
 			t := e.w.Tile(p, world.LayerGround)
-			for _, bt := range looks {
-				switch t {
-				case bt.walk:
-					b.walks, b.look = append(b.walks, p), bt
-				case bt.pit:
-					b.pits, b.look = append(b.pits, p), bt
-				}
+			set, ok := floods.set[t]
+			if !ok {
+				continue
+			}
+			b.low[p] = t
+			if e.w.Tilesets().Terrain(floods.high[set][0]) == world.Shallow {
+				b.pits = append(b.pits, p)
+			} else {
+				b.walks = append(b.walks, p)
 			}
 		}
 	}
 	if len(b.walks)+len(b.pits) == 0 {
-		return true, fmt.Errorf("%v: basin %q holds no wet floor or dry pit", o.Pos, o.Name)
+		return true, fmt.Errorf("%v: basin %q holds no ground that floods", o.Pos, o.Name)
 	}
 	if e.basins == nil {
 		e.basins = map[string]*basin{}
@@ -134,6 +109,11 @@ func (e *Explore) wireWater() error {
 		s.basin = b
 	}
 	for _, b := range e.basins {
+		for p, t := range b.low {
+			b.high[p] = e.highWater(p, e.floods.set[t])
+		}
+	}
+	for _, b := range e.basins {
 		e.setBasin(b, b.tidal && e.lowTide())
 	}
 	return nil
@@ -143,17 +123,13 @@ func drainedFlag(b *basin) string { return "drained." + b.key }
 
 // setBasin lets a basin's water down (drained) or up.
 func (e *Explore) setBasin(b *basin, drained bool) {
-	bt := b.look
 	b.drained = drained
-	walk, pit := bt.deep, bt.shallow
+	tiles := b.high
 	if drained {
-		walk, pit = bt.walk, bt.pit
+		tiles = b.low
 	}
-	for _, p := range b.walks {
-		e.w.SetTile(p, world.LayerGround, walk)
-	}
-	for _, p := range b.pits {
-		e.w.SetTile(p, world.LayerGround, pit)
+	for p, t := range tiles {
+		e.w.SetTile(p, world.LayerGround, t)
 	}
 }
 

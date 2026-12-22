@@ -5,14 +5,14 @@ goes in (internal/gen/cave.go, internal/scene/caves.go). What it keeps is
 the size, the arrival spawn ("entrance", near the bottom) and the way out
 below it (back out of the cave's mouth)."""
 import sys
-import tmj
+import edges, tmj
 
 W, H = 40, 30
 EX, EY = 20, 27          # gen.Cave's entrance: keep in step with scene/caves.go
-G = tmj.firstgids("worlds", "dungeon")
-ROCK = 0                 # tinydungeon
+G = tmj.firstgids("worlds", "dungeon", "edges")
+ROCK = edges.Edges(G["edges"]).named("mine top 0")
 objs = tmj.Objects()
 objs.spawn("entrance", EX, EY, "up")
 objs.way_back(EX, EY + 1)
-tmj.write(sys.argv[1], W, H, G, [G["dungeon"] + ROCK] * (W * H), objects=objs,
+tmj.write(sys.argv[1], W, H, G, [ROCK] * (W * H), objects=objs,
           properties=[("title", "A cave"), ("generated", True), ("music", "mine")])

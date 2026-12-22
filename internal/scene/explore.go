@@ -179,6 +179,7 @@ type layers struct {
 // sea-wards.
 type waterState struct {
 	basins     map[string]*basin // water levels (see basins.go)
+	floods     *floodTiles       // their tiles, once there are any (see edges.go)
 	sluices    []*sluice
 	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
 	wards      []*ward            // the sea-wards (see archive.go)

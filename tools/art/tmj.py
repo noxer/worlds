@@ -27,6 +27,7 @@ FILES = {
     "urban": "rpgurban.tsj",
     "water": "water.tsj",
     "battle": "tinybattle.tsj",
+    "edges": "edges.tsj",
 }
 TILE = 16
 
