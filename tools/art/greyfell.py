@@ -21,8 +21,8 @@ SIGN, WELL, WELL_TOP = 84, 105, 93
 LAMP = WORLDS + tmj.named("worlds", "lamp_post")
 LANTERN = LAMP + 1          # its lantern, drawn over the tile above
 FENCE_L, FENCE, FENCE_R = 81, 82, 83
-STONE_FACE = 127            # a wall of dressed stone: the quarried hillside
 TREE_TRUNKLESS = 7          # a round tree crown, for the woods on the hill
+CRAG = WORLDS + tmj.named("worlds", "crag")              # joined up when drawn (world.Looks)
 MINE_MOUTH = WORLDS + tmj.named("worlds", "door open")   # a dark doorway between stone posts
 MINE_DOOR = WORLDS + tmj.named("worlds", "door closed")
 assert (TOWN, DUNGEON, WORLDS, LAMP, MINE_MOUTH, MINE_DOOR) == (1, 133, 265, 267, 433, 432)
@@ -68,10 +68,10 @@ for y in range(1, H - 1):
         if deco[y * W + x] == TREE:
             at(over, x, y - 1, TREE_TOP)
 
-# The hill in the south: a quarried stone face along row 21 (the mine's
+# The hill in the south: a rock face along row 21 (the mine's
 # mouth in its middle), and the wooded hill above it, out to the border.
 for x in range(1, W - 1):
-    at(deco, x, 21, STONE_FACE)
+    at(deco, x, 21, CRAG)
     for y in range(22, H - 1):
         at(deco, x, y, rnd.choice([SMALL_TREE, SMALL_TREE, BUSH, TREE_TRUNKLESS]))
 at(deco, 17, 21, MINE_MOUTH)

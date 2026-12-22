@@ -152,6 +152,16 @@ for k, (name, t, terrain) in enumerate(rows):
             # Generators look tiles up by this name (Tilesets.Named).
             entry["properties"].append({"name": "name", "type": "string", "value": name})
         tiles.append(entry)
+# The colours of the sea in edges.py, instead of Tiny Battle's own.
+COLOURS = {(117, 227, 255): (84, 168, 196), (159, 235, 255): (150, 210, 228), (217, 247, 255): (228, 244, 248),
+           (70, 196, 228): (60, 128, 172), EDGE[:3]: (60, 128, 172),
+           darken(Image.new("RGBA", (16, 16), BASE)).getpixel((0, 0))[:3]: (36, 92, 140)}
+for h in HIGHLIGHTS:
+    COLOURS[darken(Image.new("RGBA", (16, 16), h)).getpixel((0, 0))[:3]] = (72, 132, 176)
+px = sheet.load()
+for y in range(sheet.height):
+    for x in range(sheet.width):
+        px[x, y] = COLOURS.get(px[x, y][:3], px[x, y][:3]) + px[x, y][3:]
 sheet.save(out_png)
 ts = {"type": "tileset", "version": "1.10", "tiledversion": "1.11.0", "name": "water",
       "tilewidth": 16, "tileheight": 16, "tilecount": len(rows) * len(OFFSETS), "columns": len(OFFSETS),

@@ -179,6 +179,7 @@ type layers struct {
 // sea-wards.
 type waterState struct {
 	basins     map[string]*basin // water levels (see basins.go)
+	looks      *world.Looks      // how the main map's ground is drawn
 	floods     *floodTiles       // their tiles, once there are any (see edges.go)
 	sluices    []*sluice
 	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
@@ -1216,11 +1217,13 @@ func (e *Explore) drawLayers(dst *ebiten.Image, m world.MapRef, overhead bool) {
 				if (l == world.LayerOverhead) != overhead {
 					continue
 				}
-				t := sets.Frame(e.w.Tile(p, l), ms, p.X, p.Y)
-				if t.Empty() {
-					continue
+				t, top := e.looks.At(e.w, p, l)
+				for _, t := range [2]world.Tile{t, top} {
+					if t = sets.Frame(t, ms, p.X, p.Y); t.Empty() {
+						continue
+					}
+					e.drawTile(dst, e.sheets.Tile(sets.Get(t.Set()).Name, t.Index()), sx, sy, t.FlipH(), t.FlipV())
 				}
-				e.drawTile(dst, e.sheets.Tile(sets.Get(t.Set()).Name, t.Index()), sx, sy, t.FlipH(), t.FlipV())
 			}
 		}
 	}

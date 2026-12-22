@@ -40,6 +40,9 @@ const (
 func (e *Explore) resolveTiles() error {
 	ts := e.w.Tilesets()
 	var err error
+	if e.looks, err = world.NewLooks(ts); err != nil {
+		return err
+	}
 	dg := func(t *world.Tile, i int) {
 		if err == nil {
 			*t, err = ts.Tile("tinydungeon", i)
@@ -66,7 +69,7 @@ func (e *Explore) resolveTiles() error {
 				return fmt.Errorf("the fog: %w", err)
 			}
 		}
-		if t.fogEdge, err = edgeSet(ts, "fog"); err != nil {
+		if t.fogEdge, err = world.EdgeSet(ts, "fog"); err != nil {
 			return fmt.Errorf("the fog: %w", err)
 		}
 	}
@@ -90,10 +93,10 @@ func (e *Explore) resolveTiles() error {
 // resolveCaves looks up the tiles of the generated caves.
 func (t *sceneTiles) resolveCaves(ts *world.Tilesets) error {
 	var err error
-	if t.caveRock, err = edgeSet(ts, "mine top"); err != nil {
+	if t.caveRock, err = world.EdgeSet(ts, "mine top"); err != nil {
 		return err
 	}
-	if t.caveLake, err = edgeSet(ts, "lake"); err != nil {
+	if t.caveLake, err = world.EdgeSet(ts, "lake"); err != nil {
 		return err
 	}
 	for k := range t.caveFace {
