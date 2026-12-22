@@ -166,11 +166,9 @@ func (e *Explore) Restore(st save.State) error {
 // game (a ride, a walk, a fight about to start, banners, the fight's
 // camera), before loading a game.
 func (e *Explore) resetTransient() {
-	e.ride, e.lastTaxi, e.notice, e.pendingNotice = nil, nil, nil, ""
-	e.nearLines, e.ranks = nil, nil
+	e.moment = moment{}
+	e.ride, e.lastTaxi, e.nearLines, e.ranks = nil, nil, nil, nil
 	e.path = nil
-	e.pendingBattle, e.calm = nil, 0
-	e.toasts, e.toastAge = nil, 0
 	e.camLock, e.camTop, e.camBottom = nil, 0, 0
 	e.cave, e.caveRef = nil, world.MapRef{}
 }

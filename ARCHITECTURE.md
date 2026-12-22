@@ -1079,8 +1079,12 @@ inventory, quest journal, world map, save/load.
 cmd/worlds/          entry point
 cmd/worldmap/        renders the generated world to images (a debugging aid)
 assets/              embedded content: tiles, tilesets, patches, detail maps,
-                     prefabs, dialogs, quests, items, shops, combat rules;
-                     content validation test
+                     prefabs, dialogs, quests, items, shops, combat rules,
+                     what the scene generates (wild.yaml: the wild's
+                     tiers, sprites and beasts; villages.yaml: keepers,
+                     inns, stock, visitors and generated dialogs;
+                     debug.yaml: the debug chapter starts); content
+                     validation test
 internal/
   geom/              int64 wrap maths, the SplitMix64 hash
   content/           loads world.yaml, the world, dialogs and the rest of
@@ -1376,7 +1380,8 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       houses nearest the square, with signposts; infra's `Building.Role`):
       their doors lead into interiors shared by all villages
       (`village_inn`, `village_shop`), each village its own instance;
-      keepers, inn names and stock made from the seed (`scene/villages.go`);
+      keepers, inn names and stock made from the seed (`scene/villages.go`,
+      from `assets/villages.yaml`);
       a defeat ends at the village inn last slept at (saved);
    1. **done:** a notice board on each generated village's square with two
       jobs a day from the seed: clear a wild group 100–600 m away (claimed

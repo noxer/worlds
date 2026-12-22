@@ -11,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/noxer/worlds/internal/combat"
+	"github.com/noxer/worlds/internal/content"
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/entity"
 	"github.com/noxer/worlds/internal/gen"
@@ -59,98 +60,148 @@ type NPC struct {
 }
 
 // Explore is the exploration scene: the party walks the world in real time.
-// Later, combat runs in this same scene with a turn-based controller instead
-// of the real-time one, so fights happen on the map itself.
+// Fights run in this same scene with a turn-based controller instead of
+// the real-time one, so they happen on the map itself.
+//
+// Its state comes in parts, embedded so their fields read as the scene's
+// own: what it is made of (kit), what the game has come to (progress,
+// which is saved), the party's walking, the camera and the drawing
+// layers, the water, the generated interiors, what belongs to the moment,
+// and the vehicles.
 type Explore struct {
-	w       *world.World
-	planner *nav.Planner
-	sheets  *gfx.Sheets
-	dialogs dialog.Library
+	kit
 
 	party *entity.Party
 	npcs  []*NPC
 	signs map[world.Pos]string // interactable objects -> dialog id
 	bumps map[world.Pos]string // walking into these shows a passive message (dialog id)
 
-	// notice is a passive message (e.g. "The door is locked."). It does not
-	// block input and disappears when the leader moves or turns away.
-	notice *notice
+	clock sim.Clock
+	// home is where the game started: the wild tiers are measured from it,
+	// the party wakes there with no inn, taxis and debug travel go there,
+	// and Draymoor is looked for round it.
+	home   world.Pos
+	travel int // the next debug travel destination
+	crowd  crowd
 
-	// Click/tap-to-move state.
+	progress
+	walkState
+	camera
+	layers
+	waterState
+	interiors
+	moment
+	vehicleState // trains, ferries, buses, taxis, planes (see vehicles.go)
+
+	puzzle   puzzles      // levers, plates, blocks, doors (see puzzle.go)
+	pickups  []*pickup    // things to take (see pickup.go)
+	musicMap world.MapRef // the map the music was chosen for
+	fade     int          // >0 fading out, <0 fading in
+	warp     *world.Warp
+	debug    bool
+}
+
+// kit is what the scene is made of: fixed once it is made.
+type kit struct {
+	w       *world.World
+	planner *nav.Planner
+	sheets  *gfx.Sheets
+	dialogs dialog.Library
+	infra   *infra.Infra // for the crowd and vehicles; nil: neither
+	saves   save.Store
+	combat  *combat.Rules
+	items   map[string]story.Item // the kinds of items, by id
+	shops   map[string]story.Shop // the shops, by id
+	quests  quest.Book            // the quests (see questlog.go)
+	sounds  Sounds                // effects and music; nil: silence (see music.go)
+	tiles   sceneTiles            // the scene's own tiles (see tiles.go)
+
+	wild     content.Wild                   // the wild's tiers, sprites and beasts
+	villages content.Villages               // generated villages' names, shops and dialogs
+	presets  map[string]content.DebugPreset // the debug chapter starts
+}
+
+// progress is what the game has come to: what a save holds, beside the
+// party and the clock (see savegame.go).
+type progress struct {
+	story      *story.State                  // flags and items (see storystate.go)
+	visited    map[infra.ID]infra.Settlement // places the party has been to
+	wounds     map[string]int                // hit points missing, by member (see health.go)
+	xp         map[string]int                // experience, by member (see levels.go)
+	gear       map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
+	inn        world.MapID                   // the inn last slept at (see health.go)
+	innInst    uint64                        // its instance (a generated village's inn)
+	innBack    world.Pos                     // the way out of that inn, for a generated one
+	hasInnBack bool
+	back       world.Pos // where the way out of a generated interior leads
+	hasBack    bool
+	wildBeaten map[string]int64 // wild groups beaten, by cell: when (see wild.go)
+	jobs       []job            // jobs in hand (see jobs.go)
+	jobsDone   map[string]bool  // jobs finished, by id, lately
+}
+
+// walkState is the party's walking: by keys, or to a tapped tile.
+type walkState struct {
 	path     []nav.Move
 	goal     world.Pos
 	hasGoal  bool
 	interact *world.Pos // interact with this tile once the goal is reached
 	waiting  int
-
 	turnWait int
-	riding   bool // the party rides bicycles and scooters
-	clock    sim.Clock
-	// home is where the game started: the wild tiers are measured from it,
-	// the party wakes there with no inn, taxis and debug travel go there,
-	// and Draymoor is looked for round it.
-	home   world.Pos
-	travel int          // the next debug travel destination
-	infra  *infra.Infra // for the crowd and vehicles; nil: neither
-	crowd  crowd
 
-	vehicleState // trains, ferries, buses, taxis, planes (see vehicles.go)
+	riding        bool // the party rides bicycles and scooters
+	restoreRiding bool // ride on after the fade (a loaded game)
+}
 
-	visited       map[infra.ID]infra.Settlement // places the party has been to
-	pendingNotice string                        // shown when the fade is over
-	story         *story.State                  // flags and items (see storystate.go)
-	puzzle        puzzles                       // levers, plates, blocks, doors (see puzzle.go)
-	wounds        map[string]int                // hit points missing, by member (see health.go)
-	xp            map[string]int                // experience, by member (see levels.go)
-	gear          map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
-	inn           world.MapID                   // the inn last slept at (see health.go)
-	innInst       uint64                        // its instance (a generated village's inn)
-	innBack       world.Pos                     // the way out of that inn, for a generated one
-	hasInnBack    bool
-	wildBeaten    map[string]int64   // wild groups beaten, by cell: when (see wild.go)
-	waysBack      map[world.Pos]bool // generated interiors' ways out (see villages.go)
-	basins        map[string]*basin  // water levels (see basins.go)
-	ward          world.Object       // the sea-ward (see archive.go)
-	tideStones    map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
-	hasWard       bool
-	sluices       []*sluice
-	tiles         sceneTiles    // the scene's own tiles (see tiles.go)
-	cave          *gen.CavePlan // the plan of the cave last in (see caves.go)
-	caveRef       world.MapRef
-	jobs          []job           // jobs in hand (see jobs.go)
-	jobsDone      map[string]bool // jobs finished, by id, lately
-	calm          int             // ticks left in which no enemy picks a fight (after running away)
-	back          world.Pos       // where the way out of a generated interior leads
-	hasBack       bool
-	pickups       []*pickup             // things to take (see pickup.go)
-	items         map[string]story.Item // the kinds of items, by id
-	shops         map[string]story.Shop // the shops, by id
-	sounds        Sounds                // effects and music; nil: silence (see music.go)
-	musicMap      world.MapRef          // the map the music was chosen for
-	quests        quest.Book            // the quests (see questlog.go)
-	toasts        []toast               // banners waiting to be shown; the first is on show
-	toastAge      int                   // ticks the first banner has been shown
-	combat        *combat.Rules
-	pendingBattle *NPC       // an enemy that starts a fight on the next tick
-	camLock       *world.Pos // the camera stays on this tile (a fight) instead of the leader
-	camBottom     int64      // pixels at the bottom of the screen a fight's bar covers
-	camTop        int64      // and at the top, its log
-	restoreRiding bool       // ride on after the fade (a loaded game)
-	lastMain      world.Pos  // the party's last place outside (for the world map)
-	saves         save.Store
-	fade          int // >0 fading out, <0 fading in
-	warp          *world.Warp
-
-	// Camera: top-left pixel of the view in the coordinates of the leader's
+// camera is the view onto the world.
+type camera struct {
+	// The top-left pixel of the view in the coordinates of the leader's
 	// map. On the main map it is not wrapped; everything drawn is placed
 	// relative to it with wrap-aware deltas.
 	camX, camY   int64
-	viewW, viewH int64 // logical screen size, for the camera
-	// Layers of the world image for drawing (see DrawWorld).
+	viewW, viewH int64 // logical screen size
+
+	camLock   *world.Pos // the camera stays on this tile (a fight) instead of the leader
+	camBottom int64      // pixels at the bottom of the screen a fight's bar covers
+	camTop    int64      // and at the top, its log
+}
+
+// layers are the images the world is drawn in (see DrawWorld).
+type layers struct {
 	groundImg, overImg *ebiten.Image
 	lightImg           *ebiten.Image             // light map, see light.go
 	glows              map[float64]*ebiten.Image // glow images by radius
-	debug              bool
+}
+
+// waterState is the water that moves: basins, sluices, the tide and the
+// sea-ward.
+type waterState struct {
+	basins     map[string]*basin // water levels (see basins.go)
+	sluices    []*sluice
+	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
+	ward       world.Object       // the sea-ward (see archive.go)
+	hasWard    bool
+}
+
+// interiors are the generated places the party goes into.
+type interiors struct {
+	waysBack map[world.Pos]bool // generated interiors' ways out (see villages.go)
+	cave     *gen.CavePlan      // the plan of the cave last in (see caves.go)
+	caveRef  world.MapRef
+	lastMain world.Pos // the party's last place outside (for the world map)
+}
+
+// moment is what belongs to the moment rather than to the game: it is
+// forgotten when a game is loaded.
+type moment struct {
+	// notice is a passive message (e.g. "The door is locked."). It does not
+	// block input and disappears when the leader moves or turns away.
+	notice        *notice
+	pendingNotice string  // shown when the fade is over
+	toasts        []toast // banners waiting to be shown; the first is on show
+	toastAge      int     // ticks the first banner has been shown
+	pendingBattle *NPC    // an enemy that starts a fight on the next tick
+	calm          int     // ticks left in which no enemy picks a fight (after running away)
 }
 
 // ExploreConfig holds everything the exploration scene needs.
@@ -168,31 +219,46 @@ type ExploreConfig struct {
 	Shops   map[string]story.Shop // the shops, by id
 	Sounds  Sounds                // effects and music; nil: silence
 	Quests  quest.Book            // the quests
+
+	Wild     content.Wild                   // the open country's enemies and loot (needed with Infra)
+	Villages content.Villages               // the generated places' people and shops (needed with Infra)
+	Presets  map[string]content.DebugPreset // the debug keys' chapter starts
 }
 
 // NewExplore creates the exploration scene and spawns NPCs from all maps.
 func NewExplore(cfg ExploreConfig) (*Explore, error) {
 	e := &Explore{
-		w:       cfg.World,
-		planner: nav.NewPlanner(cfg.World),
-		sheets:  cfg.Sheets,
-		dialogs: cfg.Dialogs,
-		party:   cfg.Party,
-		clock:   cfg.Clock,
-		infra:   cfg.Infra,
-		saves:   cfg.Saves,
-		combat:  cfg.Combat,
-		story:   story.New(),
-		items:   cfg.Items,
-		shops:   cfg.Shops,
-		sounds:  cfg.Sounds,
-		quests:  cfg.Quests,
-		crowd:   newCrowd(),
+		kit: kit{
+			w:       cfg.World,
+			planner: nav.NewPlanner(cfg.World),
+			sheets:  cfg.Sheets,
+			dialogs: cfg.Dialogs,
+			infra:   cfg.Infra,
+			saves:   cfg.Saves,
+			combat:  cfg.Combat,
+			items:   cfg.Items,
+			shops:   cfg.Shops,
+			quests:  cfg.Quests,
+			sounds:  cfg.Sounds,
 
+			wild:     cfg.Wild,
+			villages: cfg.Villages,
+			presets:  cfg.Presets,
+		},
+		party: cfg.Party,
+		clock: cfg.Clock,
+		crowd: newCrowd(),
+		signs: map[world.Pos]string{},
+		bumps: map[world.Pos]string{},
+
+		progress: progress{
+			story:   story.New(),
+			visited: map[infra.ID]infra.Settlement{},
+		},
 		vehicleState: newVehicleState(),
-		visited:      map[infra.ID]infra.Settlement{},
-		signs:        map[world.Pos]string{},
-		bumps:        map[world.Pos]string{},
+	}
+	if e.infra != nil && (len(e.wild.Tiers) == 0 || len(e.villages.KeeperNames) == 0) {
+		return nil, fmt.Errorf("generated places need the wild's and the villages' content")
 	}
 	var cartStops []world.Pos
 	for _, o := range e.w.Objects() {

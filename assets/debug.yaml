@@ -1,0 +1,31 @@
+# The chapter starts of the debug keys (J with the overlay on, see
+# scene/debug.go): the story flags set, the items given, everyone's level,
+# and the gear each member wears (swap: over whatever is worn; otherwise
+# only in empty slots).
+
+# The archive's chapter: up to Ysolde's lead, at level 6 in the gear the
+# party could have by then.
+archive:
+  flags: [deep_done, pearl_lead, ysolde_seen]
+  give: {herb_tonic: 4, antidote: 2, coin: 150}
+  level: 6
+  gear:
+    Ari: [iron_sword, lakeshell_mail]
+    Bryn: [yew_bow, leather_vest]
+    Cato: [ash_spear, mail_shirt]
+    Dagny: [iron_sword, mail_shirt]
+    Wil: [fathers_pick, leather_vest]
+
+# The Tidecallers' chapter: the archive's done (the ward mended, the pearl
+# used), at level 9 in what the archive gave.
+tidecallers:
+  flags: [deep_done, pearl_lead, ysolde_seen, draymoor_archive, archive_open, ward_mended, pearl_told, tide_lead]
+  give: {herb_tonic: 4, antidote: 2, coin: 200}
+  level: 9
+  gear:
+    Ari: [tidesteel_blade, warden_scale]
+    Bryn: [yew_bow, leather_vest]
+    Cato: [ash_spear, mail_shirt]
+    Dagny: [iron_sword, lakeshell_mail]
+    Wil: [fathers_pick, leather_vest]
+  swap: true

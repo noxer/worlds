@@ -15,8 +15,8 @@ func TestWildGroups(t *testing.T) {
 	home := h.e.home
 	// Scan a band of cells round the start.
 	tierOf := map[string]int{}
-	for i, tr := range wildTiers {
-		for _, g := range tr.kinds {
+	for i, tr := range h.e.wild.Tiers {
+		for _, g := range tr.Groups {
 			for _, k := range g {
 				if _, ok := tierOf[k]; !ok {
 					tierOf[k] = i
@@ -36,7 +36,7 @@ func TestWildGroups(t *testing.T) {
 			found++
 			ddx, ddy, _ := h.w.Delta(home, g.spots[0])
 			d := geom.Isqrt(ddx*ddx + ddy*ddy)
-			if d < wildSafe-wildCell {
+			if d < h.e.wild.Tiers[0].From-wildCell {
 				t.Errorf("a group %d tiles from the start", d)
 			}
 			for _, p := range g.spots {

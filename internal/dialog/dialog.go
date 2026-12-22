@@ -39,6 +39,7 @@ import (
 	"io/fs"
 	"path"
 	"sort"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -164,7 +165,7 @@ func Load(fsys fs.FS, dir string) (Library, error) {
 				continue
 			}
 			d.ID = id
-			if err := d.validate(); err != nil {
+			if err := d.Validate(); err != nil {
 				errs = append(errs, fmt.Errorf("%s: %w", name, err))
 			}
 			lib[id] = d
@@ -173,7 +174,9 @@ func Load(fsys fs.FS, dir string) (Library, error) {
 	return lib, errors.Join(errs...)
 }
 
-func (d *Dialog) validate() error {
+// Validate checks that the dialog's nodes are there and refer to each
+// other properly (Load does for the dialogs it reads).
+func (d *Dialog) Validate() error {
 	if d.Nodes[d.Start] == nil {
 		return fmt.Errorf("dialog %q: start node %q does not exist", d.ID, d.Start)
 	}
@@ -205,6 +208,52 @@ func (d *Dialog) validate() error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// Expand returns a copy of the dialog with r applied to every string in it
+// (speakers, lines, choices, node names, conditions, effects and actions):
+// for dialogs the game fills in, such as a generated keeper's.
+func (d *Dialog) Expand(r *strings.Replacer) *Dialog {
+	all := func(ss []string) []string {
+		if ss == nil {
+			return nil
+		}
+		out := make([]string, len(ss))
+		for i, s := range ss {
+			out[i] = r.Replace(s)
+		}
+		return out
+	}
+	x := &Dialog{ID: d.ID, Start: r.Replace(d.Start), Nodes: make(map[string]*Node, len(d.Nodes))}
+	for _, s := range d.Starts {
+		x.Starts = append(x.Starts, Start{If: all(s.If), Node: r.Replace(s.Node)})
+	}
+	for id, n := range d.Nodes {
+		m := &Node{Speaker: r.Replace(n.Speaker), Lines: all(n.Lines), Next: r.Replace(n.Next), Effects: all(n.Effects)}
+		for _, c := range n.Choices {
+			m.Choices = append(m.Choices, Choice{Text: r.Replace(c.Text), Next: r.Replace(c.Next), Do: r.Replace(c.Do),
+				If: all(c.If), Effects: all(c.Effects)})
+		}
+		x.Nodes[r.Replace(id)] = m
+	}
+	return x
+}
+
+// Strings returns every string in the dialog (as Expand changes them), in
+// a stable order.
+func (d *Dialog) Strings() []string {
+	out := []string{d.Start}
+	for _, s := range d.Starts {
+		out = append(append(out, s.If...), s.Node)
+	}
+	for _, id := range d.nodeIDs() {
+		n := d.Nodes[id]
+		out = append(append(append(out, id, n.Speaker, n.Next), n.Lines...), n.Effects...)
+		for _, c := range n.Choices {
+			out = append(append(append(out, c.Text, c.Next, c.Do), c.If...), c.Effects...)
+		}
+	}
+	return out
 }
 
 // Runner walks through a dialog one line at a time.

@@ -70,21 +70,61 @@ listed at the end.
   a value with itself.
 - **ARCHITECTURE.md** lists the packages there are.
 
+## The scene's parts
+
+The `Explore` struct had about 75 fields in one list. They are now in
+parts, embedded the way `vehicleState` already was, so code reads them as
+before:
+
+- **`kit`:** what the scene is made of (the world, sheets, dialogs, rules,
+  items, shops, quests, sounds, tiles, and the wild's, villages' and
+  debug starts' content), fixed once it is made;
+- **`progress`:** what a save holds beside the party and the clock;
+- **`walkState`**, **`camera`** and **`layers`:** walking, the view, and
+  the images the world is drawn in;
+- **`waterState`** and **`interiors`:** basins, sluices, tides and the
+  ward; generated interiors' ways out and the cave last in;
+- **`moment`:** banners, notices, a fight about to start. Loading a game
+  clears it in one go.
+
+## The tile sheet's registry
+
+`worlds_sheet.py` placed its tiles by hand-picked numbers spread through
+the script. Every slot is now one entry in `TILES`: its number, name,
+drawing and properties. A slot or name used twice, a slot off the sheet
+or a missing animation frame stops the script. `--free` lists the free
+slots: 42, not the 21 the old notes said. The sheet is byte-for-byte what
+it was.
+
+## Content in assets
+
+Content that was written in Go is in assets now, loaded and checked by
+package content and handed to the scene in `ExploreConfig`:
+
+- `wild.yaml`: the tier table (wild groups, the guards and chests of
+  camps, ruins and caves, the named beasts), every kind's sprite (the
+  beasts' too) and the beasts' names. Unknown kinds, sprites, sheets
+  and items are load errors.
+- `villages.yaml`: keeper and inn names, looks, the inn's price, shop
+  names and stock, the visitors, the farmers' warnings, and the
+  keepers' and farmers' dialogs. These are ordinary dialogs with
+  `{placeholders}` the scene fills in (`dialog.Expand`); they are
+  checked at load, filled in with sample values.
+- `debug.yaml`: the chapter starts.
+
+The picks from the seed are unchanged, and so is everything the game
+makes from them. Left in Go: the wording of the inn and shop signs, the
+chests' texts and the crowd's looks, which are short and tied to the
+code that uses them, and the city keepers' urban looks (picked by
+index from a function).
+
 ## Left for later
 
-- **The `Explore` struct** has about 75 fields. It wants splitting into
-  parts (movement, camera, interiors, water, progress, UI), as
-  `vehicleState` already is.
-- **Content written in Go** belongs in assets:
-  - the tier table (enemies, loot, sprites);
-  - visitors, keeper names, shop stock and prices;
-  - the debug presets;
-  - generated dialogs (the farmer's, the keepers').
 - **Test speed:** content is still loaded once per test, though that is
-  now cheap. `TestDebugTravel` (5 s) spends its time finding a ferry
-  harbour and free tiles.
-- **worlds_sheet.py** places its tiles by hand-picked number. A registry
-  that draws and names each slot in one place would stop overlaps; the
-  sheet has 21 free slots left.
+  now cheap. `TestDebugTravel` (under 3 s) spends its time generating the
+  eight far places it jumps to, which is what it tests.
+- **The debug starts' flags** are plain strings in `debug.yaml`, so
+  renaming a flag's constant in Go doesn't rename them. The debug start
+  tests would notice.
 - **Fenn sits beside Maren** in Draymoor's inn, not "a seat further up" as
   the code says. It's cosmetic.
