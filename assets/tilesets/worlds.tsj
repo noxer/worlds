@@ -2582,6 +2582,281 @@
      "value": 2.0
     }
    ]
+  },
+  {
+   "id": 240,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fog"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 240,
+     "duration": 900
+    },
+    {
+     "tileid": 241,
+     "duration": 900
+    }
+   ]
+  },
+  {
+   "id": 242,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fog wisps"
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 242,
+     "duration": 900
+    },
+    {
+     "tileid": 243,
+     "duration": 900
+    }
+   ]
+  },
+  {
+   "id": 244,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fog lamp"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fog lamp lit"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 5.0
+    }
+   ],
+   "animation": [
+    {
+     "tileid": 245,
+     "duration": 220
+    },
+    {
+     "tileid": 246,
+     "duration": 220
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "beacon up"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 248,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "beacon right"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 249,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "beacon down"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 250,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "beacon left"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 251,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "mirror \\"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 252,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "mirror /"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 253,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "eye"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 254,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "eye lit"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 255,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "flame hearth"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "light",
+     "type": "float",
+     "value": 3.0
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fog hound"
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "drowned sailor"
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fogmaw"
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fog caller"
+    }
+   ]
   }
  ]
 }

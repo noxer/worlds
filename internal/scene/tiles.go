@@ -16,6 +16,12 @@ type sceneTiles struct {
 	caveRock, caveFace, caveRubble, caveFloor, caveFloor2, caveStones, caveWater world.Tile
 
 	ward [2][4]world.Tile // the sea-ward, broken and mended: its 2×2 tiles
+
+	// fog and lights (see fog.go)
+	fog, wisps world.Tile
+	lamp       [2]world.Tile // cold, lit
+	mirror     [2]world.Tile // "\", "/"
+	beacon     [4]world.Tile // by the way it faces
 }
 
 // Tiny Dungeon tiles of the generated pickups and caves.
@@ -24,8 +30,8 @@ const (
 	bundleTile = 91 // a bundle (a fetch job's)
 )
 
-// resolveTiles looks the scene's own tiles up. The ward's are needed only
-// if the world has a ward; a world without the "cave water" tile has
+// resolveTiles looks the scene's own tiles up. The wards' and the fog's are
+// needed only if the world has any; a world without the "cave water" tile has
 // caves with dry floor instead.
 func (e *Explore) resolveTiles() error {
 	ts := e.w.Tilesets()
@@ -50,7 +56,17 @@ func (e *Explore) resolveTiles() error {
 	if t.caveWater, err = ts.Named("worlds", "cave water"); err != nil {
 		t.caveWater = t.caveFloor
 	}
-	if !e.hasWard {
+	if len(e.banks)+len(e.lamps)+len(e.beacons)+len(e.mirrors) > 0 {
+		for name, to := range map[string]*world.Tile{"fog": &t.fog, "fog wisps": &t.wisps,
+			"fog lamp": &t.lamp[0], "fog lamp lit": &t.lamp[1], "mirror \\": &t.mirror[0], "mirror /": &t.mirror[1],
+			"beacon down": &t.beacon[world.Down], "beacon left": &t.beacon[world.Left],
+			"beacon right": &t.beacon[world.Right], "beacon up": &t.beacon[world.Up]} {
+			if *to, err = ts.Named("worlds", name); err != nil {
+				return fmt.Errorf("the fog: %w", err)
+			}
+		}
+	}
+	if len(e.wards) == 0 {
 		return nil
 	}
 	for k, name := range []string{"ward broken", "ward mended"} {

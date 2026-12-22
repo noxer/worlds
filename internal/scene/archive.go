@@ -1,6 +1,8 @@
 package scene
 
 import (
+	"fmt"
+
 	"github.com/noxer/worlds/internal/world"
 )
 
@@ -44,42 +46,94 @@ func (e *Explore) enterArchive(door world.Pos) {
 	e.enterFrom(door, sp, 0)
 }
 
-// isWard reports whether p is a tile of the sea-ward.
-func (e *Explore) isWard(p world.Pos) bool {
-	w := e.ward
-	return e.hasWard && p.Map == w.Pos.Map && p.X >= w.Pos.X && p.X < w.Pos.X+max(1, w.W) &&
-		p.Y >= w.Pos.Y && p.Y < w.Pos.Y+max(1, w.H)
+// ward is a sea-ward: a 2x2 ring of stone, cracked and dark until its
+// heart, a tide-pearl, is put back. It is an object "ward" on its map; its
+// properties say how it goes (the archive's has none: archiveWard).
+type ward struct {
+	pos   world.Pos
+	flag  string // the story flag of its mending
+	heart string // the item it takes
+	boss  string // the enemy that has to be beaten first
+	seen  string // a flag set once the party has looked at it without its heart ("": none)
+
+	// What touching it says: mended, guarded by its boss, without its heart,
+	// and as it is mended.
+	mended, guarded, broken, mending string
 }
 
-// wardLook sets the ward's tiles: cracked and dark, or mended.
-func (e *Explore) wardLook(mended bool) {
-	if !e.hasWard {
-		return
+// archiveWard is the ward under Draymoor.
+var archiveWard = ward{
+	flag: wardMended, heart: tidePearl, boss: wardBossName,
+	mended:  "The sea-ward hums softly, the pearl bright at its heart.",
+	guarded: "The warden won't let you near.",
+	broken:  "A ring of carved stone, cracked through. Its heart is an empty hollow, the size of a pearl.",
+	mending: "You set the pale pearl into the hollow. The crack in the stone closes like a healing wound, and the ward begins to glow. Far above, the sea draws back.",
+}
+
+// addWard reads a ward object.
+func (e *Explore) addWard(o world.Object) error {
+	w := archiveWard
+	if o.Props.String("flag") != "" {
+		w = ward{}
+		for name, to := range map[string]*string{"flag": &w.flag, "heart": &w.heart, "boss": &w.boss, "seen": &w.seen,
+			"mended": &w.mended, "guarded": &w.guarded, "broken": &w.broken, "mending": &w.mending} {
+			if *to = o.Props.String(name); *to == "" {
+				return fmt.Errorf("%v: ward %q has no %q", o.Pos, o.Name, name)
+			}
+		}
+		if _, ok := e.items[w.heart]; !ok && e.items != nil {
+			return fmt.Errorf("%v: ward %q: unknown item %q", o.Pos, o.Name, w.heart)
+		}
 	}
-	look := e.tiles.ward[boolInt(mended)]
-	for k, o := range [][2]int64{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
-		e.w.SetTile(world.Pos{Map: e.ward.Pos.Map, X: e.ward.Pos.X + o[0], Y: e.ward.Pos.Y + o[1]}, world.LayerDeco, look[k])
+	w.pos = o.Pos
+	e.wards = append(e.wards, &w)
+	return nil
+}
+
+// wardAt returns the sea-ward on tile p, if any.
+func (e *Explore) wardAt(p world.Pos) *ward {
+	for _, w := range e.wards {
+		if p.Map == w.pos.Map && p.X >= w.pos.X && p.X < w.pos.X+2 && p.Y >= w.pos.Y && p.Y < w.pos.Y+2 {
+			return w
+		}
+	}
+	return nil
+}
+
+// lookWards sets the wards' tiles as the story has them: cracked and dark,
+// or mended.
+func (e *Explore) lookWards() {
+	for _, w := range e.wards {
+		look := e.tiles.ward[boolInt(e.story.Flag(w.flag))]
+		for k, o := range [][2]int64{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
+			e.w.SetTile(world.Pos{Map: w.pos.Map, X: w.pos.X + o[0], Y: w.pos.Y + o[1]}, world.LayerDeco, look[k])
+		}
 	}
 }
 
-// touchWard: the party at the sea-ward. With the warden beaten and the
-// tide-pearl, it is mended.
-func (e *Explore) touchWard() {
-	warden := e.npcByName(wardBossName)
+// touchWard: the party at a sea-ward. With its boss beaten and its heart in
+// hand, it is mended: water and fog that wait for that go.
+func (e *Explore) touchWard(w *ward) {
+	boss := e.npcByName(w.boss)
 	switch {
-	case e.story.Flag(wardMended):
-		e.say("The sea-ward hums softly, the pearl bright at its heart.")
-	case warden != nil && !warden.defeated:
+	case e.story.Flag(w.flag):
+		e.say(w.mended)
+	case boss != nil && !boss.defeated:
 		e.sfx("refuse")
-		e.say("The warden won't let you near.")
-	case e.story.Count(tidePearl) == 0:
+		e.say(w.guarded)
+	case e.story.Count(w.heart) == 0:
+		if w.seen != "" {
+			e.story.SetFlag(w.seen, true)
+		}
 		e.sfx("refuse")
-		e.say("A ring of carved stone, cracked through. Its heart is an empty hollow, the size of a pearl.")
+		e.say(w.broken)
 	default:
-		e.story.Take(tidePearl, 1)
-		e.story.SetFlag(wardMended, true)
-		e.wardLook(true)
+		e.story.Take(w.heart, 1)
+		e.story.SetFlag(w.flag, true)
+		e.lookWards()
+		e.restoreWater()
+		e.settleFog()
 		e.sfx("unlock")
-		e.say("You set the pale pearl into the hollow. The crack in the stone closes like a healing wound, and the ward begins to glow. Far above, the sea draws back.")
+		e.say(w.mending)
 	}
 }

@@ -38,8 +38,9 @@ check: fmt-check check-maps
 # The balance simulation (internal/scene/balance_test.go): plays the fights of
 # a part of the story many times with the AI on both sides, at the levels
 # and gear the party should have by then, and prints how they go.
-# BALANCE: 1 (the Greyfell Deep), archive, gullet, or why (also lists who is
-# left standing in a fight that never ends); BALANCE_MAP: one map only.
+# BALANCE: 1 (the Greyfell Deep), archive, gullet, kelmouth, or why (also
+# lists who is left standing in a fight that never ends); BALANCE_MAP: one
+# map only.
 BALANCE ?= 1
 BALANCE_MAP ?=
 balance:

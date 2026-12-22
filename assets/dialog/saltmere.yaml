@@ -14,12 +14,20 @@ fenn:
     lead:
       speaker: Fenn
       lines:
-        - Maren says you're for Saltmere? Two hours with a fair wind. My boat's at the quay below.
+        - Where to? Two hours with a fair wind. My boat's at the quay below.
       choices:
         - text: Row us to Saltmere.
           do: go saltmere quay
           next: off
+        - text: Row us to Kelmouth.
+          if: [flag kel_lead]
+          do: go kelmouth quay
+          next: kelmouth
         - text: Not yet.
+    kelmouth:
+      speaker: Fenn
+      lines:
+        - Kelmouth, then. I'll find it by the bell. I've not seen its lights in a month.
     off:
       speaker: Fenn
       lines:

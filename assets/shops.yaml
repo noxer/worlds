@@ -10,6 +10,9 @@ forge:
 supplies:
   name: Greyfell Supplies
   sells: [honey_cake, herb_tonic, antidote, smelling_salts, leather_vest]
+kelmouth:
+  name: Merrow & Daughters
+  sells: [honey_cake, herb_tonic, antidote, smelling_salts, mail_shirt]
 saltmere:
   name: Wenna's Chandlery
   sells: [honey_cake, herb_tonic, antidote, smelling_salts, mail_shirt]

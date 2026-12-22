@@ -15,7 +15,8 @@ import (
 //     pit" tiles pits (solid). At high water, the walkways are under deep
 //     water (not even swum across) and the pits fill to shallow water (swum
 //     across). Everything else in it, above the waterline, stays as it is.
-//     Basins start at high water.
+//     Basins start at high water. One with "until" drains for good once that
+//     story flag is set.
 //   - "sluice": a wheel; confirm while facing it to turn it, letting its
 //     basin (the property "basin") down or up again.
 //
@@ -32,6 +33,7 @@ type basin struct {
 	pits    []world.Pos // pits: solid at low water, shallow at high
 	look    basinTiles  // its tiles
 	tidal   bool        // the sea's: follows the tides (see tides.go)
+	until   string      // the story flag that lets it down for good ("": none)
 	drained bool
 }
 
@@ -94,7 +96,7 @@ func (e *Explore) addWater(o world.Object) (bool, error) {
 	if !ok {
 		return true, fmt.Errorf("%v: basin %q: the tiles of basins are missing", o.Pos, o.Name)
 	}
-	b := &basin{key: prefix + o.Name, tidal: o.Type == "tide"}
+	b := &basin{key: prefix + o.Name, tidal: o.Type == "tide", until: o.Props.String("until")}
 	for y := o.Pos.Y; y < o.Pos.Y+max(1, o.H); y++ {
 		for x := o.Pos.X; x < o.Pos.X+max(1, o.W); x++ {
 			p := world.Pos{Map: o.Pos.Map, X: x, Y: y}
@@ -218,7 +220,7 @@ func (e *Explore) restoreWater() {
 			e.setBasin(b, e.lowTide())
 			continue
 		}
-		e.setBasin(b, e.story.Flag(drainedFlag(b)))
+		e.setBasin(b, e.story.Flag(drainedFlag(b)) || b.until != "" && e.story.Flag(b.until))
 	}
 }
 

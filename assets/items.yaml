@@ -126,6 +126,37 @@ callers_circlet:
   text: Morwen's crown of gold and sea-glass. It hums faintly near water. Anyone can wear it, under a helm or hood.
   equip: {slot: armour, guard: 1, hp: 14}
   price: 150
+flame:
+  name: Everburning flame
+  text: A lamplighter's flame. It burns on nothing and doesn't scorch. Set in a fog lamp, it drives the fog back.
+lamp_key:
+  name: Lamplighters' key
+  text: Brass, with a flame on the bow. It opens the lamplighters' stair behind Kelmouth's quay, straight down to the ward.
+kelmouth_pearl:
+  name: Kelmouth's pearl
+  text: The heart of Kelmouth's ward, cut out with a chisel. Warm, as if it had been held.
+merrows_box:
+  name: Merrow's strongbox
+  text: An iron box with a brass M on the lid. Merrow, in Kelmouth, will want it back.
+smugglers_silver:
+  name: Smuggler's silver
+  text: Spoons and candlesticks from somebody's table. Any shop would take them.
+  price: 240
+harpoon:
+  name: Whaler's harpoon
+  text: Forged to go through worse than whales. Heavy enough that only Dagny can use it.
+  equip: {slot: weapon, power: 4, who: [Dagny]}
+  price: 160
+fogpiercer:
+  name: Fogpiercer
+  text: A bow of pale driftwood. Its arrows leave a line of clear air behind them. For Bryn.
+  equip: {slot: weapon, power: 4, who: [Bryn]}
+  price: 170
+lamplighters_coat:
+  name: Lamplighter's coat
+  text: Waxed white canvas, stiff as board, warm as a stove. Anyone can wear it.
+  equip: {slot: armour, guard: 2, hp: 12}
+  price: 150
 miners_lamp:
   name: Miner's lamp
   text: A brass lamp from a miner's pack, left in the Drowned Hollow. Someone will want it back.

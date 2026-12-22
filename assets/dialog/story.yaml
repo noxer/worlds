@@ -30,7 +30,9 @@ maren:
   start: main
   starts:
     - {if: [flag ward_mended, "!flag pearl_told"], node: mended}
-    - {if: [flag tide_told], node: tide_done}
+    - {if: [flag kelmouth_mended], node: hollow}
+    - {if: [flag kel_lead], node: kelmouth_waiting}
+    - {if: [flag tide_told], node: kelmouth}
     - {if: [flag defeated.gullet_2_high_caller_1], node: callers_done}
     - {if: [flag tide_lead], node: tide_waiting}
     - {if: [flag pearl_told], node: lead}
@@ -78,10 +80,24 @@ maren:
         - Morwen? The high caller herself, at the Saltmere ward? And you stopped her.
         - Her ledger names other wards, and other callers. This isn't the end of them. But two wards hold tonight that might not have, and that is something.
       effects: [set tide_told]
-    tide_done:
+    kelmouth:
       speaker: Maren
       lines:
-        - I'm writing to every harbour on the coast about the Tidecallers. Somebody will listen. Somebody always does, in the end.
+        - I wrote to every harbour on the coast about the Tidecallers. One wrote back, and I wish it hadn't. It's from Kelmouth.
+        - "\"The fog came down a month ago and has not lifted. The low quarter is under water, and the water climbs a little every day. We light the lamps and they go out.\" It's signed by Odalys, the lamplighter."
+        - We were too late for that ward. But a ward can be mended; you've done it once. Fenn will take you.
+      effects: [set kel_lead]
+    kelmouth_waiting:
+      speaker: Maren
+      lines:
+        - Kelmouth, up the coast. Fenn will row you. Ask for Odalys, the lamplighter, before you set foot in that fog.
+    hollow:
+      speaker: Maren
+      lines:
+        - Three wards holding, and Kelmouth dry. I've had another letter, a cheerful one this time. They want to name a street after you.
+        - "And I've been through what Brannoc wrote. It all comes back to one line: \"Kelmouth and the Rocks are only the locks. The door is under the Hollow Isle.\""
+        - No chart I have shows a Hollow Isle. Give me time. When I find it, you'll be the first to know.
+      effects: [set hollow_lead]
 
 # The archive's notes, on lecterns.
 archive_note_stacks:

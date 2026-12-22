@@ -82,7 +82,7 @@ func (e *Explore) drawLight(m world.MapRef, w, h int) bool {
 	if dark <= 0 {
 		return true
 	}
-	for _, s := range e.lightsInView(m, e.camX, e.camY, int64(w), int64(h)) {
+	for _, s := range append(e.lightsInView(m, e.camX, e.camY, int64(w), int64(h)), e.beamLights(m)...) {
 		g := e.glow(s.Radius)
 		r := float64(g.Bounds().Dx()) / 2
 		op := &ebiten.DrawImageOptions{}

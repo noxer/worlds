@@ -99,3 +99,48 @@
       done: [flag tam_thanked]
   effects: [give coin 40, give honey_cake 3]
 
+
+- id: kelmouth
+  name: The Lamps of Kelmouth
+  start: [flag kel_lead]
+  stages:
+    - id: odalys
+      text: A letter from Kelmouth. Its ward has failed, fog lies on the harbour, and the sea is in the streets. Fenn, in Draymoor's inn, will row you there. Find Odalys, the lamplighter.
+      done: [flag flames_given]
+    - id: ward
+      text: Odalys gave you two everburning flames. Light your way through the low quarter's fog, down the undercroft, and find Kelmouth's ward.
+      done: [flag kelmouth_ward_seen]
+    - id: pearl
+      text: The ward's pearl has been cut out and carried off. Tell Odalys.
+      done: [flag wolf_lead]
+    - id: rocks
+      text: A boat with sea-green sails went out to the Wolf Rocks. Fenn, on Kelmouth's quay, will row you there. Find whoever has the pearl.
+      done: [flag defeated.wolf_cave_fog_caller_1]
+    - id: mend
+      text: Brannoc is beaten, and you have Kelmouth's pearl. Put it back in the ward. Odalys's key opens the lamplighters' stair, behind the quay.
+      done: [flag kelmouth_mended]
+    - id: home
+      text: The ward glows and the fog is lifting. Tell Odalys.
+      done: [flag kel_thanked]
+  effects: [give coin 200]
+
+- id: keeper
+  name: The Keeper's Light
+  start: [flag keeper_missing]
+  stages:
+    - id: find
+      text: Nessa's father, Aldous, kept the great lamp on the Wolf Rocks. Nobody has heard from him since the fog came. Look for him.
+      done: [flag keeper_found]
+    - id: home
+      text: Aldous is alive, and on his way home. Tell Nessa in Kelmouth.
+      done: [flag keeper_thanked]
+  effects: [give coin 60, give herb_tonic 2]
+
+- id: strongbox
+  name: Merrow's Strongbox
+  start: [flag box_wanted]
+  stages:
+    - id: find
+      text: Merrow had to leave a strongbox behind when the low quarter flooded, at the end of a street that turns off to the west. Bring it back.
+      done: [flag box_returned]
+  effects: [give coin 60, give smelling_salts 1]

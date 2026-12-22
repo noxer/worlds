@@ -11,8 +11,8 @@ import (
 // Debug shortcuts, for trying things out; they work while the debug
 // overlay (F3) is on:
 //   - T (input.DebugTravel): debugTravel, a jump to the next kind of place.
-//   - J (input.DebugChapter): debugChapter, a start of the archive's or the
-//     Tidecallers' chapter, or a level further down. In a fight, J instead
+//   - J (input.DebugChapter): debugChapter, a start of the archive's, the
+//     Tidecallers' or Kelmouth's chapter, or a level further down. In a fight, J instead
 //     lets the AI fight for the party as well (battle.auto, see battle.go).
 //   - N (input.DebugTime): an hour on.
 
@@ -185,7 +185,8 @@ func (e *Explore) ferryHarbourNear(p world.Pos) (infra.Settlement, infra.Pier, b
 
 // The chapter starts (where a debug chapter start puts the party: the
 // story flags set, the things given, everyone's level and gear) are in
-// assets/debug.yaml (e.presets): "archive" and "tidecallers".
+// assets/debug.yaml (e.presets): "archive", "tidecallers" and
+// "kelmouth".
 
 // applyPreset sets the story, levels and gear of a preset, and heals
 // everyone.
@@ -217,13 +218,27 @@ func (e *Explore) applyPreset(p content.DebugPreset) {
 // "archive" preset), with the pale pearl; then a jump to the step before
 // Draymoor's inn. Once Maren has given the key, it goes in at the
 // archive's door; in Draymoor's inn, it starts the Tidecallers' chapter;
-// in the archive or the Gullet, it goes down a level.
+// in the archive, the Gullet or Kelmouth it goes down a level, and at the
+// end of the Gullet to Kelmouth's chapter.
 func (e *Explore) debugChapter() {
 	// In the archive: down a level, puzzles or not.
 	here := e.party.Leader().Pos.Map.Template
 	down := map[world.MapID][2]string{"archive_1": {"archive_2", "arrival"}, "archive_2": {"archive_3", "arrival"},
-		saltmereMap: {"gullet_1", "entrance"}, "gullet_1": {"gullet_2", "arrival"}}
+		saltmereMap: {"gullet_1", "entrance"}, "gullet_1": {"gullet_2", "arrival"},
+		kelmouthMap: {"kelmouth_1", "entrance"}, "kelmouth_1": {"kelmouth_2", "arrival"},
+		"kelmouth_2": {"wolf_rocks", "landing"}, "wolf_rocks": {"wolf_cave", "arrival"}}
+	if here == "gullet_2" { // the end of the Tidecallers' chapter: the next
+		if p, ok := e.presets["kelmouth"]; ok {
+			e.applyPreset(p)
+			e.passage([]string{string(kelmouthMap), "quay"})
+		}
+		return
+	}
 	if next, ok := down[here]; ok {
+		if here == kelmouthMap && !e.story.Flag("flames_given") {
+			e.story.SetFlag("flames_given", true) // Odalys's, for whoever skips the talk
+			e.story.Give(flameItem, 2)
+		}
 		if sp, ok := e.w.Spawn(world.MapID(next[0]), next[1]); ok {
 			e.warpToSpawn(sp, 0)
 		}

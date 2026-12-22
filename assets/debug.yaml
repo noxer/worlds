@@ -16,6 +16,21 @@ archive:
     Dagny: [iron_sword, mail_shirt]
     Wil: [fathers_pick, leather_vest]
 
+# Kelmouth's chapter: Maren's letter read, at level 11 in what the Gullet
+# gave.
+kelmouth:
+  flags: [deep_done, pearl_lead, ysolde_seen, draymoor_archive, archive_open, ward_mended, pearl_told, tide_lead,
+    ilse_met, defeated.gullet_2_high_caller_1, tide_told, kel_lead]
+  give: {herb_tonic: 6, antidote: 3, coin: 250}
+  level: 11
+  gear:
+    Ari: [tidesteel_blade, warden_scale]
+    Bryn: [yew_bow, callers_circlet]
+    Cato: [riptide_spear, mail_shirt]
+    Dagny: [iron_sword, lakeshell_mail]
+    Wil: [fathers_pick, leather_vest]
+  swap: true
+
 # The Tidecallers' chapter: the archive's done (the ward mended, the pearl
 # used), at level 9 in what the archive gave.
 tidecallers:
