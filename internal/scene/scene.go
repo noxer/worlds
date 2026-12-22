@@ -41,6 +41,14 @@ func (c *Context) Pop() {
 	}
 }
 
+// top returns the scene on top, or nil.
+func (s *Stack) top() Scene {
+	if n := len(s.scenes); n > 0 {
+		return s.scenes[n-1]
+	}
+	return nil
+}
+
 // Stack is the scene stack.
 type Stack struct {
 	scenes []Scene
@@ -61,10 +69,10 @@ func NewStack(in *input.State, root Scene) *Stack {
 // SetSize updates the logical screen size.
 func (s *Stack) SetSize(w, h int) { s.ctx.W, s.ctx.H = w, h }
 
-// Update updates the top scene.
 // SetSounds sets what the scenes play their sounds with.
 func (s *Stack) SetSounds(snd Sounds) { s.ctx.Sounds = snd }
 
+// Update updates the top scene.
 func (s *Stack) Update() {
 	if n := len(s.scenes); n > 0 {
 		s.scenes[n-1].Update(&s.ctx)

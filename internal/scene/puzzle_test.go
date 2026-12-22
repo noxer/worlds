@@ -231,3 +231,34 @@ func TestWedgedCrate(t *testing.T) {
 		t.Fatalf("bumping the wedged crate: notice %+v", h.e.notice)
 	}
 }
+
+// TestLocksAfterLoading: every lock opens after loading a save from before
+// it was opened, however often it is loaded, and shuts again on loading one.
+func TestLocksAfterLoading(t *testing.T) {
+	h := newBattleHarness(t)
+	st, err := h.e.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for round := range 3 {
+		if err := h.e.Restore(st); err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range h.e.puzzle.all {
+			if p.kind != pzLock || h.e.fogged[p.pos] {
+				continue
+			}
+			n++
+			if !h.w.Solid(p.pos) {
+				t.Errorf("round %d: %s is open", round, p.key)
+			}
+			if h.e.openLock(p); h.w.Solid(p.pos) {
+				t.Errorf("round %d: %s can't be walked through once unlocked", round, p.key)
+			}
+		}
+	}
+	if n == 0 {
+		t.Fatal("no locks")
+	}
+}

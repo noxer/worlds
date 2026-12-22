@@ -117,7 +117,7 @@
       text: A boat with sea-green sails went out to the Wolf Rocks. Fenn, on Kelmouth's quay, will row you there. Find whoever has the pearl.
       done: [flag defeated.wolf_cave_fog_caller_1]
     - id: mend
-      text: Brannoc is beaten, and you have Kelmouth's pearl. Put it back in the ward. Odalys's key opens the lamplighters' stair, behind the quay.
+      text: Corvane is beaten, and you have Kelmouth's pearl. Put it back in the ward. Odalys's key opens the lamplighters' stair, behind the quay.
       done: [flag kelmouth_mended]
     - id: home
       text: The ward glows and the fog is lifting. Tell Odalys.

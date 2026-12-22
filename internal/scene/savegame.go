@@ -185,6 +185,9 @@ func rank(order map[string]int, name string) int {
 func (e *Explore) placeName() string {
 	l := e.party.Leader()
 	if !l.Pos.Map.IsMain() {
+		if t := e.w.TemplateProps(l.Pos.Map.Template).String("title"); t != "" {
+			return t
+		}
 		return string(l.Pos.Map.Template)
 	}
 	if e.infra != nil {

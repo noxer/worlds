@@ -2503,7 +2503,7 @@
     },
     {
      "id": 8,
-     "name": "to_kelmouth_25_19",
+     "name": "to_kelmouth_2_25_19",
      "type": "warp",
      "x": 400,
      "y": 304,
@@ -2515,12 +2515,12 @@
       {
        "name": "to_map",
        "type": "string",
-       "value": "kelmouth"
+       "value": "kelmouth_2"
       },
       {
        "name": "to_spawn",
        "type": "string",
-       "value": "undercroft_door"
+       "value": "arrival"
       }
      ]
     },
@@ -2550,7 +2550,7 @@
     },
     {
      "id": 10,
-     "name": "to_kelmouth_2_4_22",
+     "name": "to_kelmouth_4_22",
      "type": "warp",
      "x": 64,
      "y": 352,
@@ -2562,12 +2562,12 @@
       {
        "name": "to_map",
        "type": "string",
-       "value": "kelmouth_2"
+       "value": "kelmouth"
       },
       {
        "name": "to_spawn",
        "type": "string",
-       "value": "arrival"
+       "value": "undercroft_door"
       }
      ]
     },

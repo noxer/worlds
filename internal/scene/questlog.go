@@ -59,9 +59,11 @@ func (e *Explore) tickToasts() {
 	}
 }
 
-// drawToast draws the banner on show, centred at the top.
+// drawToast draws the banner on show, centred at the top;
+// not under a dialog, a menu or a fight, where it would only stand still in
+// front of whoever is talking.
 func (e *Explore) drawToast(dst *ebiten.Image) {
-	if len(e.toasts) == 0 {
+	if len(e.toasts) == 0 || e.stack != nil && e.stack.top() != Scene(e) {
 		return
 	}
 	t := e.toasts[0]

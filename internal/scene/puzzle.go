@@ -401,8 +401,12 @@ func (e *Explore) restorePuzzles(blocks map[string][2]int64) {
 		case pzLever:
 			p.on = e.story.Flag(leverFlag(p))
 		case pzLock:
-			p.on = e.story.Flag(unlockFlag(p))
-			e.w.SetBlocked(p.pos, !p.on)
+			// Only on a change: blocks are counted, and a door blocked twice
+			// would stay shut for good.
+			if on := e.story.Flag(unlockFlag(p)); on != p.on {
+				p.on = on
+				e.w.SetBlocked(p.pos, !on)
+			}
 		case pzBlock:
 			to := p.home
 			if xy, ok := blocks[k]; ok {

@@ -95,7 +95,7 @@ maren:
       speaker: Maren
       lines:
         - Three wards holding, and Kelmouth dry. I've had another letter, a cheerful one this time. They want to name a street after you.
-        - "And I've been through what Brannoc wrote. It all comes back to one line: \"Kelmouth and the Rocks are only the locks. The door is under the Hollow Isle.\""
+        - "And I've been through what Corvane wrote. It all comes back to one line: \"Kelmouth and the Rocks are only the locks. The door is under the Hollow Isle.\""
         - No chart I have shows a Hollow Isle. Give me time. When I find it, you'll be the first to know.
       effects: [set hollow_lead]
 

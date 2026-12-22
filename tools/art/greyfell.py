@@ -146,9 +146,9 @@ def npc(name, x, y, sprite, facing, schedule="", **kw):
         kw = dict(schedule=schedule, **kw)
     objs.npc(name, x, y, DUNGEON + sprite, dialog=name, facing=facing, **kw)
 npc("hale", 16, 19, 87, "down", "06:30 foreman_home; 08:00 mine_watch; 12:00 well_side; 13:00 mine_watch; 18:00 square_e; 21:00 foreman_home")
-npc("tobin", 16, 15, 88, "left", "07:00 cottage_w_home; 09:00 well_side; 17:00 square_n; 20:00 cottage_w_home")
+npc("tobin", 16, 15, 86, "left", "07:00 cottage_w_home; 09:00 well_side; 17:00 square_n; 20:00 cottage_w_home")
 npc("brannock", 30, 10, 100, "down", "06:00 brannock_home; 09:00 garden_e; 15:00 square_n; 20:00 brannock_home")
-npc("wil", 10, 8, 110, "down", hide_if="wil_joined")
+npc("wil", 10, 8, 88, "down", hide_if="wil_joined")
 npc("pip", 19, 4, 85, "up", "07:00 cottage_e_home; 08:00 square_e; 11:00 gate; 15:00 square_n; 19:00 cottage_e_home")
 
 tmj.write(out, W, H, G, ground, deco, over, objects=objs,
