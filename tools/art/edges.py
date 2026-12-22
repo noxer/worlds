@@ -407,6 +407,60 @@ def cobbles(mask):
     return draw(colour)
 
 
+def earth(mask):
+    """A dirt way or a bare patch in grass: worn in the middle, pebbles
+    along the edge."""
+    def grass(x, y): return away(mask, x, y) < 0.8 + 3 * wobble(x, y, 17)
+
+    def colour(x, y):
+        if grass(x, y):
+            return GRASS if grass(x, y + 1) and grass(x + 1, y) and grass(x - 1, y) and grass(x, y - 1) else GRASS_SH
+        if grass(x, y - 1):
+            return DIRT_SH
+        if away(mask, x, y) < 6 and wobble(x, y, 18, 2) > 0.88:
+            return DIRT_SH if (x + y) % 3 else DIRT_HI
+        return DIRT
+    return draw(colour)
+
+
+LUSH, LUSH_HI, LUSH_SH = hexa("78ba5f"), hexa("8fce72"), hexa("5c9c4c")
+
+
+def blade(x, y, k):
+    """Tufts of high grass."""
+    for tx, ty in (((2, 4), (9, 2), (12, 9), (5, 11)), ((6, 3), (13, 5), (2, 9), (10, 13)),
+                   ((3, 2), (11, 7), (6, 13)), ((8, 5), (1, 12), (13, 12)))[k % 4]:
+        if (x, y) in ((tx, ty), (tx + 2, ty), (tx + 1, ty + 1)):
+            return LUSH_SH
+        if (x, y) == (tx + 1, ty):
+            return LUSH_HI
+    return None
+
+
+def meadow(mask, k=0, flowers=False):
+    """Higher, darker grass, thinning out into the common kind."""
+    def colour(x, y):
+        if flowers:
+            for fx, fy, c in ((4, 4, "f4b8d0"), (11, 6, "ffffff"), (6, 12, "f4b8d0"), (13, 13, "ffffff")):
+                if abs(x - fx) + abs(y - fy) == 1:
+                    return hexa(c)
+                if (x, y) == (fx, fy):
+                    return hexa("f2c14a")
+        d = away(mask, x, y) - 5 * wobble(x, y, 19)
+        if d < 1 or d < 3 and (x + y) % 2:
+            return GRASS
+        return blade(x, y, k) or LUSH
+    return draw(colour)
+
+
+def crag_mouth():
+    """The dark way into a rock, to lay over it."""
+    def colour(x, y):
+        d = math.hypot((x - 7.5) / 0.95, min(0, y - 9))
+        return hexa("0e0c12") if d < 5 else INK if d < 6 else ROCK_SH if d < 7 and y < 14 else CLEAR
+    return draw(colour)
+
+
 def fog_edge(mask, frame):
     """Clear ground beside the fog: the fog billows in over it."""
     def colour(x, y):
@@ -614,7 +668,8 @@ def floors(name, base, hi, sh, extras):
 
 
 def sheet():
-    """Every tile: (name, frames, properties)."""
+    """Every tile: (name, frames, properties). New ones go at the end: the
+    maps have the tiles' numbers, and would all have to be written again."""
     solid, deep, shallow = [("solid", True)], [("terrain", "deep")], [("terrain", "shallow")]
 
     def edged(name, one, properties=(), frames=1):
@@ -637,6 +692,12 @@ def sheet():
     out += floors("cave floor", DAMP, DAMP_HI, DAMP_SH, (ripples, pebbles, patch, puddle))
     out += floors("dirt", DIRT, DIRT_HI, DIRT_SH, (ripples, pebbles, patch))
     out += variants("flags", [flags(k) for k in range(7)])
+    # The open world's (world.Looks).
+    out += edged("earth", earth) + edged("meadow", meadow)
+    out += [(f"earth plain {k}", [im], []) for k, im in enumerate(
+        [speckled(DIRT, DIRT_HI, DIRT_SH, SPOTS[k % 3][:3 - k % 2], None) for k in range(3)] + [speckled(DIRT, DIRT_HI, DIRT_SH, SPOTS[0][:2], ripples)])]
+    out += [(f"meadow plain {k}", [meadow(0, k)], []) for k in range(4)] + [("meadow flowers", [meadow(0, 1, True)], [])]
+    out += [("crag mouth", [crag_mouth()], solid)]
     return out
 
 

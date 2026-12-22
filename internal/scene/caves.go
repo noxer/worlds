@@ -98,12 +98,12 @@ func (e *Explore) carveCave(m world.MapRef, plan *gen.CavePlan) {
 		switch at(x, y) {
 		case gen.CaveRock:
 			if top(x, y) {
-				ls[world.LayerGround] = t.caveRock[edgeMask(func(dx, dy int64) bool { return !top(x+dx, y+dy) })]
+				ls[world.LayerGround] = t.caveRock[world.EdgeMask(func(dx, dy int64) bool { return !top(x+dx, y+dy) })]
 			} else {
 				ls[world.LayerGround] = t.caveFace[boolInt(!rock(x-1, y))+2*boolInt(!rock(x+1, y))+4*int64(look%2)]
 			}
 		case gen.CaveWater:
-			ls[world.LayerGround] = t.caveLake[edgeMask(func(dx, dy int64) bool {
+			ls[world.LayerGround] = t.caveLake[world.EdgeMask(func(dx, dy int64) bool {
 				return !rock(x+dx, y+dy) && at(x+dx, y+dy) != gen.CaveWater
 			})]
 		default:

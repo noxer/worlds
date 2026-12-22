@@ -5,11 +5,11 @@
  "name": "edges",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 1392,
+ "tilecount": 1488,
  "columns": 16,
  "image": "../tiles/edges.png",
  "imagewidth": 256,
- "imageheight": 1392,
+ "imageheight": 1488,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -20641,6 +20641,1051 @@
      "name": "name",
      "type": "string",
      "value": "flags under wall"
+    }
+   ]
+  },
+  {
+   "id": 1379,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 0"
+    }
+   ]
+  },
+  {
+   "id": 1380,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 1"
+    }
+   ]
+  },
+  {
+   "id": 1381,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 2"
+    }
+   ]
+  },
+  {
+   "id": 1382,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 4"
+    }
+   ]
+  },
+  {
+   "id": 1383,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 5"
+    }
+   ]
+  },
+  {
+   "id": 1384,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 8"
+    }
+   ]
+  },
+  {
+   "id": 1385,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 9"
+    }
+   ]
+  },
+  {
+   "id": 1386,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 10"
+    }
+   ]
+  },
+  {
+   "id": 1387,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 16"
+    }
+   ]
+  },
+  {
+   "id": 1388,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 17"
+    }
+   ]
+  },
+  {
+   "id": 1389,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 18"
+    }
+   ]
+  },
+  {
+   "id": 1390,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 20"
+    }
+   ]
+  },
+  {
+   "id": 1391,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 21"
+    }
+   ]
+  },
+  {
+   "id": 1392,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 32"
+    }
+   ]
+  },
+  {
+   "id": 1393,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 33"
+    }
+   ]
+  },
+  {
+   "id": 1394,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 34"
+    }
+   ]
+  },
+  {
+   "id": 1395,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 36"
+    }
+   ]
+  },
+  {
+   "id": 1396,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 37"
+    }
+   ]
+  },
+  {
+   "id": 1397,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 40"
+    }
+   ]
+  },
+  {
+   "id": 1398,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 41"
+    }
+   ]
+  },
+  {
+   "id": 1399,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 42"
+    }
+   ]
+  },
+  {
+   "id": 1400,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 64"
+    }
+   ]
+  },
+  {
+   "id": 1401,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 65"
+    }
+   ]
+  },
+  {
+   "id": 1402,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 66"
+    }
+   ]
+  },
+  {
+   "id": 1403,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 68"
+    }
+   ]
+  },
+  {
+   "id": 1404,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 69"
+    }
+   ]
+  },
+  {
+   "id": 1405,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 72"
+    }
+   ]
+  },
+  {
+   "id": 1406,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 73"
+    }
+   ]
+  },
+  {
+   "id": 1407,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 74"
+    }
+   ]
+  },
+  {
+   "id": 1408,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 80"
+    }
+   ]
+  },
+  {
+   "id": 1409,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 81"
+    }
+   ]
+  },
+  {
+   "id": 1410,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 82"
+    }
+   ]
+  },
+  {
+   "id": 1411,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 84"
+    }
+   ]
+  },
+  {
+   "id": 1412,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 85"
+    }
+   ]
+  },
+  {
+   "id": 1413,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 128"
+    }
+   ]
+  },
+  {
+   "id": 1414,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 130"
+    }
+   ]
+  },
+  {
+   "id": 1415,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 132"
+    }
+   ]
+  },
+  {
+   "id": 1416,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 136"
+    }
+   ]
+  },
+  {
+   "id": 1417,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 138"
+    }
+   ]
+  },
+  {
+   "id": 1418,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 144"
+    }
+   ]
+  },
+  {
+   "id": 1419,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 146"
+    }
+   ]
+  },
+  {
+   "id": 1420,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 148"
+    }
+   ]
+  },
+  {
+   "id": 1421,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 160"
+    }
+   ]
+  },
+  {
+   "id": 1422,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 162"
+    }
+   ]
+  },
+  {
+   "id": 1423,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 164"
+    }
+   ]
+  },
+  {
+   "id": 1424,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 168"
+    }
+   ]
+  },
+  {
+   "id": 1425,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth 170"
+    }
+   ]
+  },
+  {
+   "id": 1426,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 0"
+    }
+   ]
+  },
+  {
+   "id": 1427,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 1"
+    }
+   ]
+  },
+  {
+   "id": 1428,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 2"
+    }
+   ]
+  },
+  {
+   "id": 1429,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 4"
+    }
+   ]
+  },
+  {
+   "id": 1430,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 5"
+    }
+   ]
+  },
+  {
+   "id": 1431,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 8"
+    }
+   ]
+  },
+  {
+   "id": 1432,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 9"
+    }
+   ]
+  },
+  {
+   "id": 1433,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 10"
+    }
+   ]
+  },
+  {
+   "id": 1434,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 16"
+    }
+   ]
+  },
+  {
+   "id": 1435,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 17"
+    }
+   ]
+  },
+  {
+   "id": 1436,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 18"
+    }
+   ]
+  },
+  {
+   "id": 1437,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 20"
+    }
+   ]
+  },
+  {
+   "id": 1438,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 21"
+    }
+   ]
+  },
+  {
+   "id": 1439,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 32"
+    }
+   ]
+  },
+  {
+   "id": 1440,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 33"
+    }
+   ]
+  },
+  {
+   "id": 1441,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 34"
+    }
+   ]
+  },
+  {
+   "id": 1442,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 36"
+    }
+   ]
+  },
+  {
+   "id": 1443,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 37"
+    }
+   ]
+  },
+  {
+   "id": 1444,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 40"
+    }
+   ]
+  },
+  {
+   "id": 1445,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 41"
+    }
+   ]
+  },
+  {
+   "id": 1446,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 42"
+    }
+   ]
+  },
+  {
+   "id": 1447,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 64"
+    }
+   ]
+  },
+  {
+   "id": 1448,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 65"
+    }
+   ]
+  },
+  {
+   "id": 1449,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 66"
+    }
+   ]
+  },
+  {
+   "id": 1450,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 68"
+    }
+   ]
+  },
+  {
+   "id": 1451,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 69"
+    }
+   ]
+  },
+  {
+   "id": 1452,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 72"
+    }
+   ]
+  },
+  {
+   "id": 1453,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 73"
+    }
+   ]
+  },
+  {
+   "id": 1454,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 74"
+    }
+   ]
+  },
+  {
+   "id": 1455,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 80"
+    }
+   ]
+  },
+  {
+   "id": 1456,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 81"
+    }
+   ]
+  },
+  {
+   "id": 1457,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 82"
+    }
+   ]
+  },
+  {
+   "id": 1458,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 84"
+    }
+   ]
+  },
+  {
+   "id": 1459,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 85"
+    }
+   ]
+  },
+  {
+   "id": 1460,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 128"
+    }
+   ]
+  },
+  {
+   "id": 1461,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 130"
+    }
+   ]
+  },
+  {
+   "id": 1462,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 132"
+    }
+   ]
+  },
+  {
+   "id": 1463,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 136"
+    }
+   ]
+  },
+  {
+   "id": 1464,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 138"
+    }
+   ]
+  },
+  {
+   "id": 1465,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 144"
+    }
+   ]
+  },
+  {
+   "id": 1466,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 146"
+    }
+   ]
+  },
+  {
+   "id": 1467,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 148"
+    }
+   ]
+  },
+  {
+   "id": 1468,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 160"
+    }
+   ]
+  },
+  {
+   "id": 1469,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 162"
+    }
+   ]
+  },
+  {
+   "id": 1470,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 164"
+    }
+   ]
+  },
+  {
+   "id": 1471,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 168"
+    }
+   ]
+  },
+  {
+   "id": 1472,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow 170"
+    }
+   ]
+  },
+  {
+   "id": 1473,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth plain 0"
+    }
+   ]
+  },
+  {
+   "id": 1474,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth plain 1"
+    }
+   ]
+  },
+  {
+   "id": 1475,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth plain 2"
+    }
+   ]
+  },
+  {
+   "id": 1476,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "earth plain 3"
+    }
+   ]
+  },
+  {
+   "id": 1477,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow plain 0"
+    }
+   ]
+  },
+  {
+   "id": 1478,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow plain 1"
+    }
+   ]
+  },
+  {
+   "id": 1479,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow plain 2"
+    }
+   ]
+  },
+  {
+   "id": 1480,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow plain 3"
+    }
+   ]
+  },
+  {
+   "id": 1481,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "meadow flowers"
+    }
+   ]
+  },
+  {
+   "id": 1482,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "crag mouth"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
     }
    ]
   }

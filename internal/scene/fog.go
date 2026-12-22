@@ -583,7 +583,7 @@ func (e *Explore) drawFog(dst *ebiten.Image, m world.MapRef) bool {
 	}
 	// The fog's edge on clear ground at p, as it was or is.
 	edge := func(fog map[world.Pos]bool, p world.Pos) int {
-		return edgeMask(func(dx, dy int64) bool {
+		return world.EdgeMask(func(dx, dy int64) bool {
 			n, ok := e.w.Normalize(world.Pos{Map: p.Map, X: p.X + dx, Y: p.Y + dy})
 			return ok && fog[n]
 		})

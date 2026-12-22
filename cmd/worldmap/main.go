@@ -132,25 +132,31 @@ func drawTiles(wd *world.World, x0, y0, w, h int64, out string) error {
 		sheets[i] = img
 		return img, nil
 	}
+	looks, err := world.NewLooks(sets)
+	if err != nil {
+		return err
+	}
 	const ts = world.TileSize
 	img := image.NewRGBA(image.Rect(0, 0, int(w*ts), int(h*ts)))
 	for ty := int64(0); ty < h; ty++ {
 		for tx := int64(0); tx < w; tx++ {
 			p, _ := wd.Normalize(world.Pos{Map: world.Main, X: x0 + tx, Y: y0 + ty})
 			for l := 0; l < world.NumLayers; l++ {
-				t := wd.Tile(p, l)
-				if t.Empty() {
-					continue
+				tile, over := looks.At(wd, p, l)
+				for _, t := range [2]world.Tile{tile, over} {
+					if t.Empty() {
+						continue
+					}
+					src, err := sheet(t.Set())
+					if err != nil {
+						return err
+					}
+					set := sets.Get(t.Set())
+					sx := set.Margin + (t.Index()%set.Columns)*(ts+set.Spacing)
+					sy := set.Margin + (t.Index()/set.Columns)*(ts+set.Spacing)
+					dst := image.Rect(int(tx*ts), int(ty*ts), int(tx*ts)+ts, int(ty*ts)+ts)
+					draw.Draw(img, dst, src, image.Pt(sx, sy), draw.Over)
 				}
-				src, err := sheet(t.Set())
-				if err != nil {
-					return err
-				}
-				set := sets.Get(t.Set())
-				sx := set.Margin + (t.Index()%set.Columns)*(ts+set.Spacing)
-				sy := set.Margin + (t.Index()/set.Columns)*(ts+set.Spacing)
-				dst := image.Rect(int(tx*ts), int(ty*ts), int(tx*ts)+ts, int(ty*ts)+ts)
-				draw.Draw(img, dst, src, image.Pt(sx, sy), draw.Over)
 			}
 		}
 	}
