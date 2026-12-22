@@ -25,7 +25,7 @@ import json, os, random, sys
 import edges, tmj
 
 outdir = sys.argv[1]
-G = tmj.firstgids("worlds", "dungeon", "town", "edges")
+G = tmj.firstgids("worlds", "dungeon", "town", "edges", "people")
 WORLDS, DUNGEON, TOWN = G["worlds"], G["dungeon"], G["town"]
 E = edges.Edges(G["edges"])
 TIDE_STONE, BOAT, TUNNEL, FALLEN = 232, 233, 168, 178   # rubble for fallen rocks
@@ -140,7 +140,7 @@ def build(name, lv, title, music, lighting=None, warps=(), tides=None, chests=No
         props = [("dialog", "string", dialog), ("facing", "string", facing)]
         if hide:
             props.append(("hide_if", "string", hide))
-        obj(nname, "npc", x, y, props, DUNGEON + sprite)
+        obj(nname, "npc", x, y, props, tmj.person(G, sprite))
     for tname, (x0, y0, x1, y1) in (tides or {}).items():
         obj(tname, "tide", x0, y0, (), None, x1 - x0 + 1, y1 - y0 + 1)
     for sname, (x, y, f) in (spawns or {}).items():
@@ -157,7 +157,8 @@ def build(name, lv, title, music, lighting=None, warps=(), tides=None, chests=No
          "tilesets": [{"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"},
                       {"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"},
                       {"firstgid": TOWN, "source": "../../tilesets/tinytown.tsj"},
-                      {"firstgid": G["edges"], "source": "../../tilesets/edges.tsj"}],
+                      {"firstgid": G["edges"], "source": "../../tilesets/edges.tsj"},
+                      {"firstgid": G["people"], "source": "../../tilesets/people.tsj"}],
          "layers": [layer(1, "ground", ground), layer(2, "deco", deco),
                     layer(3, "overhead", over, properties=[{"name": "overhead", "type": "bool", "value": True}]),
                     {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1, "x": 0, "y": 0,
@@ -196,11 +197,11 @@ build("saltmere", lv, "Saltmere", "village", lighting="outdoor",
       houses=[(4, 2, RED, ("saltmere_inn", "entrance")), (11, 2, BLUE, ("saltmere_door_ilse",)),
               (18, 2, RED, ("saltmere_door_bryony",)), (25, 2, BLUE, ("saltmere_door_wenna",)),
               (32, 2, RED, ("saltmere_door_cottage",))],
-      npcs=[("fenn_saltmere", 5, 20, "fenn_saltmere", 98, "right", ""),
-            ("ilse", 14, 7, "ilse", 99, "down", ""),
-            ("bryony", 21, 7, "bryony", 88, "down", ""),
-            ("tam_home", 22, 7, "tam_home", 85, "down", "!tam_found"),
-            ("wenna", 27, 7, "wenna", 100, "down", "")],
+      npcs=[("fenn_saltmere", 5, 20, "fenn_saltmere", "fenn", "right", ""),
+            ("ilse", 14, 7, "ilse", "ilse", "down", ""),
+            ("bryony", 21, 7, "bryony", "bryony", "down", ""),
+            ("tam_home", 22, 7, "tam_home", "tam", "down", "!tam_found"),
+            ("wenna", 27, 7, "wenna", "wenna", "down", "")],
       signs=[("sign_gullet", 21, 16, "saltmere_sign_gullet")],
       spawns={"quay": (5, 19, "up"), "shore": (21, 15, "right"), "gullet_mouth": (35, 25, "down"),
               "inn_door": (6, 5, "down")})
@@ -226,7 +227,7 @@ build("gullet_1", lv, "The Gullet", "archive",
       warps=[("gullet_2", "arrival"), ("saltmere", "gullet_mouth")],
       tides={"gullet": (3, 9, 28, 18)},
       chests={"chest_1": ("smelling_salts", "A smuggler's box, gone green with the sea. Inside, wrapped in oilcloth: smelling salts and a few old coins.")},
-      npcs=[("tam", 5, 5, "tam", 85, "down", "tam_found")],
+      npcs=[("tam", 5, 5, "tam", "tam", "down", "tam_found")],
       spawns={"entrance": (16, 22, "up"), "shore": (16, 21, "up"), "stairs_top": (16, 3, "down")})
 
 # --- The Tidecallers' grotto --------------------------------------------------------

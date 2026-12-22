@@ -51,7 +51,7 @@ type Visitor struct {
 	Place  string `yaml:"place"` // by its name
 	Name   string `yaml:"name"`
 	Dialog string `yaml:"dialog"`
-	Sprite int    `yaml:"sprite"` // a Tiny Dungeon character
+	Look   string `yaml:"look"` // a tile of the people sheet
 }
 
 // DialogVars are the placeholders the generated dialogs may use: what the
@@ -101,7 +101,11 @@ func loadVillages(data []byte, items map[string]story.Item, lib dialog.Library, 
 		if lib[vi.Dialog] == nil {
 			errs = append(errs, fmt.Errorf("visitor %q: unknown dialog %q", vi.Name, vi.Dialog))
 		}
-		look("visitor "+vi.Name, vi.Sprite)
+		if sets != nil {
+			if _, err := entity.Person(sets, vi.Look); err != nil {
+				errs = append(errs, fmt.Errorf("visitor %q: %w", vi.Name, err))
+			}
+		}
 	}
 	if v.Warnings.Quiet == "" || v.Warnings.Camp == "" || v.Warnings.Ruin == "" || v.Warnings.Cave == "" {
 		errs = append(errs, errors.New("farmer_warnings: needs quiet, camp, ruin and cave"))

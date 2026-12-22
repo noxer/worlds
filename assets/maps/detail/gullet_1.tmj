@@ -40,6 +40,10 @@
   {
    "firstgid": 521,
    "source": "../../tilesets/edges.tsj"
+  },
+  {
+   "firstgid": 2009,
+   "source": "../../tilesets/people.tsj"
   }
  ],
  "layers": [
@@ -2632,7 +2636,7 @@
        "value": "tam_found"
       }
      ],
-     "gid": 342
+     "gid": 2033
     },
     {
      "id": 12,

@@ -33,6 +33,10 @@
   {
    "firstgid": 1,
    "source": "../../tilesets/tinydungeon.tsj"
+  },
+  {
+   "firstgid": 133,
+   "source": "../../tilesets/people.tsj"
   }
  ],
  "layers": [

@@ -26,8 +26,10 @@ func TestPeopleLookLikePeople(t *testing.T) {
 	for _, m := range h.e.party.Members {
 		check(m.Name, m.Sprite)
 	}
-	for name, s := range recruits {
-		check(name, s)
+	for name, look := range recruits {
+		if _, err := entity.Person(h.e.w.Tilesets(), look); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 	for _, i := range h.e.villages.KeeperLooks {
 		check("an innkeeper", entity.Sprite{Sheet: "tinydungeon", Index: i})

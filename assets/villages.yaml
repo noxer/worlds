@@ -31,9 +31,9 @@ stock:
 # name): their NPC name, dialog and look (a Tiny Dungeon character). A
 # second visitor of a place sits a seat further up.
 visitors:
-  - {place: Marbridge, name: ysolde, dialog: ysolde, sprite: 84}
-  - {place: Draymoor, name: maren, dialog: maren, sprite: 100}
-  - {place: Draymoor, name: fenn, dialog: fenn, sprite: 98}
+  - {place: Marbridge, name: ysolde, dialog: ysolde, look: ysolde}
+  - {place: Draymoor, name: maren, dialog: maren, look: maren}
+  - {place: Draymoor, name: fenn, dialog: fenn, look: fenn}
 
 # The generated people's dialogs, as in dialog/*.yaml, with placeholders
 # the game fills in: {name} the speaker's name, {inn} the inn's ("the

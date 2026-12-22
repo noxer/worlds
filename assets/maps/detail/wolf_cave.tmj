@@ -40,6 +40,10 @@
   {
    "firstgid": 521,
    "source": "../../tilesets/edges.tsj"
+  },
+  {
+   "firstgid": 2009,
+   "source": "../../tilesets/people.tsj"
   }
  ],
  "layers": [

@@ -2,8 +2,8 @@
     python3 tools/art/store.py OUT [KEEPER DOOR [SPRITE]]
     python3 tools/art/store.py assets/maps/detail/store.tmj
 KEEPER is the keeper's name and dialog, DOOR the spawn outside the shop's
-door (on the main map) the exit leads to, SPRITE the keeper's tinydungeon
-tile. KEEPER and DOOR "-" make a generated place's shop: a "keeper" spawn
+door (on the main map) the exit leads to, SPRITE the keeper's name in
+people.py. KEEPER and DOOR "-" make a generated place's shop: a "keeper" spawn
 (the game puts the keeper there) and a way_back exit. tools/art/regen.py
 has the arguments of each shop (store, supplies, village_shop).
 
@@ -14,9 +14,9 @@ import tmj
 out = sys.argv[1]
 KEEPER = sys.argv[2] if len(sys.argv) > 2 else "shopkeeper"
 DOOR = sys.argv[3] if len(sys.argv) > 3 else "store_door"
-SPRITE = int(sys.argv[4]) if len(sys.argv) > 4 else 85
+SPRITE = sys.argv[4] if len(sys.argv) > 4 else "oskar"
 W, H = 10, 9
-G = tmj.firstgids("dungeon")
+G = tmj.firstgids("dungeon", "people")
 DUNGEON = G["dungeon"]
 WALL, FACE, TORCH, FLOOR, STEP, TABLE, STOOL, SHELF, BARREL = 0, 40, 29, 48, 49, 72, 73, 63, 66
 plan = [
@@ -50,7 +50,7 @@ for y, row in enumerate(plan):
 if KEEPER == "-":  # a generated place's: the game puts a keeper here
     objs.spawn("keeper", 5, 4, "down")
 else:
-    objs.npc(KEEPER, 5, 4, DUNGEON + SPRITE, dialog=KEEPER)
+    objs.npc(KEEPER, 5, 4, tmj.person(G, SPRITE), dialog=KEEPER)
 objs.spawn("entrance", 4, 7, "up")
 if DOOR == "-":  # a generated place's: back out of the door the party came in by
     objs.way_back(4, 8)

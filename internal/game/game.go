@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"log"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -59,12 +60,17 @@ func New(fsys fs.FS) (*Game, error) {
 		}
 	}
 
-	party := entity.NewParty(&entity.Actor{Name: "Ari", Sprite: entity.Sprite{Sheet: "tinydungeon", Index: 85}})
-	for _, f := range []struct {
-		name  string
-		index int
-	}{{"Bryn", 99}, {"Cato", 112}, {"Dagny", 97}} {
-		if err := party.Add(&entity.Actor{Name: f.name, Sprite: entity.Sprite{Sheet: "tinydungeon", Index: f.index}}); err != nil {
+	var members []*entity.Actor
+	for _, name := range []string{"Ari", "Bryn", "Cato", "Dagny"} {
+		look, err := entity.Person(c.World.Tilesets(), strings.ToLower(name))
+		if err != nil {
+			return nil, err
+		}
+		members = append(members, &entity.Actor{Name: name, Sprite: look})
+	}
+	party := entity.NewParty(members[0])
+	for _, m := range members[1:] {
+		if err := party.Add(m); err != nil {
 			return nil, err
 		}
 	}

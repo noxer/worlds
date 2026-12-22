@@ -12,7 +12,7 @@ import tmj
 
 out = sys.argv[1]
 W, H = 36, 28
-G = tmj.firstgids("town", "dungeon", "worlds")
+G = tmj.firstgids("town", "dungeon", "worlds", "people")
 TOWN, DUNGEON, WORLDS = G["town"], G["dungeon"], G["worlds"]
 GRASS = [1, 2, 3]
 COBBLE = 44
@@ -141,15 +141,15 @@ for (x, y) in ((4, 7), (11, 5), (24, 5), (31, 7), (10, 16), (25, 16), (14, 19), 
 for name, x, y, facing in (("well_side", 16, 15, "left"), ("square_n", 19, 12, "down"), ("square_e", 22, 14, "left"),
                            ("garden_e", 30, 10, "down"), ("gate", 19, 4, "up"), ("mine_watch", 16, 19, "down")):
     objs.spawn(name, x, y, facing)
-def npc(name, x, y, sprite, facing, schedule="", **kw):
+def npc(name, x, y, facing, schedule="", **kw):
     if schedule:
         kw = dict(schedule=schedule, **kw)
-    objs.npc(name, x, y, DUNGEON + sprite, dialog=name, facing=facing, **kw)
-npc("hale", 16, 19, 87, "down", "06:30 foreman_home; 08:00 mine_watch; 12:00 well_side; 13:00 mine_watch; 18:00 square_e; 21:00 foreman_home")
-npc("tobin", 16, 15, 86, "left", "07:00 cottage_w_home; 09:00 well_side; 17:00 square_n; 20:00 cottage_w_home")
-npc("brannock", 30, 10, 100, "down", "06:00 brannock_home; 09:00 garden_e; 15:00 square_n; 20:00 brannock_home")
-npc("wil", 10, 8, 88, "down", hide_if="wil_joined")
-npc("pip", 19, 4, 85, "up", "07:00 cottage_e_home; 08:00 square_e; 11:00 gate; 15:00 square_n; 19:00 cottage_e_home")
+    objs.npc(name, x, y, tmj.person(G, name), dialog=name, facing=facing, **kw)
+npc("hale", 16, 19, "down", "06:30 foreman_home; 08:00 mine_watch; 12:00 well_side; 13:00 mine_watch; 18:00 square_e; 21:00 foreman_home")
+npc("tobin", 16, 15, "left", "07:00 cottage_w_home; 09:00 well_side; 17:00 square_n; 20:00 cottage_w_home")
+npc("brannock", 30, 10, "down", "06:00 brannock_home; 09:00 garden_e; 15:00 square_n; 20:00 brannock_home")
+npc("wil", 10, 8, "down", hide_if="wil_joined")
+npc("pip", 19, 4, "up", "07:00 cottage_e_home; 08:00 square_e; 11:00 gate; 15:00 square_n; 19:00 cottage_e_home")
 
 tmj.write(out, W, H, G, ground, deco, over, objects=objs,
           properties=[("surround", "land"), ("margin", 4), ("settlement", "village"), ("title", "Greyfell")])

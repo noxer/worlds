@@ -3,7 +3,7 @@
     python3 tools/art/inn.py assets/maps/detail/inn.tmj
 KEEPER is the keeper's name and dialog, DOOR the spawn outside the inn's
 door (on the main map) the exit leads to, TITLE the inn's name, MORNING
-the line when the party wakes there, SPRITE the keeper's tinydungeon tile.
+the line when the party wakes there, SPRITE the keeper's name in people.py.
 KEEPER and DOOR "-" make a generated place's inn: a "keeper" spawn (the
 game puts the keeper there), a "guest" spawn and a way_back exit.
 tools/art/regen.py has the arguments of each inn (inn, kettle,
@@ -21,11 +21,11 @@ KEEPER = sys.argv[2] if len(sys.argv) > 2 else "innkeeper"
 DOOR = sys.argv[3] if len(sys.argv) > 3 else "inn_door"
 TITLE = sys.argv[4] if len(sys.argv) > 4 else "the Sleeping Bee"
 MORNING = sys.argv[5] if len(sys.argv) > 5 else "Morning. Marta's knock wakes you; the room smells of bread."
-SPRITE = int(sys.argv[6]) if len(sys.argv) > 6 else 100
+SPRITE = sys.argv[6] if len(sys.argv) > 6 else "marta"
 # The map the door leads out to (a detail map's name; "main" by default).
 EXIT_MAP = sys.argv[7] if len(sys.argv) > 7 else "main"
 W, H = 10, 9
-G = tmj.firstgids("dungeon")
+G = tmj.firstgids("dungeon", "people")
 DUNGEON = G["dungeon"]
 WALL, FACE, TORCH, FLOOR, STEP, TABLE, STOOL, BED, BARREL = 0, 40, 29, 48, 49, 72, 73, 54, 66
 plan = [
@@ -60,7 +60,7 @@ if KEEPER == "-":  # a generated place's: a guest may sit here (see scene/villag
     objs.spawn("guest", 7, 6, "left")
     objs.spawn("keeper", 4, 5, "down")  # the game puts a keeper here
 else:
-    objs.npc(KEEPER, 4, 5, DUNGEON + SPRITE, dialog=KEEPER)
+    objs.npc(KEEPER, 4, 5, tmj.person(G, SPRITE), dialog=KEEPER)
 objs.spawn("entrance", 4, 7, "up")
 objs.spawn("bed", 4, 3, "down")
 if DOOR == "-":  # a generated place's: back out of the door the party came in by
