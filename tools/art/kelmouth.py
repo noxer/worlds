@@ -17,7 +17,7 @@ tile:
   K  a chest (CHESTS)        d  a door    E  a light-stone (opens doors)
   R  a ward (2x2, its top-left)
   h l t a  creatures: fog hound, drowned sailor, tidecaller, tide adept
-  G  the fogmaw              Z  Brannoc, the fog-caller
+  G  the fogmaw              Z  Corvane, the fog-caller
 The fog and its lamps, beacons and mirrors are listed per map (see
 internal/scene/fog.go); scene's TestFogSolvable checks they can be solved."""
 import os, random, sys
@@ -59,7 +59,7 @@ class Level:
         return self
 
 
-def build(name, lv, title, music, style="cellar", outdoor=False, warps=(), chests=(), notes=(), npcs=(), houses=(),
+def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chests=(), notes=(), npcs=(), houses=(),
           spawns=None, signs=(), fogs=(), lamps=(), beacons=(), mirrors=(), eyes=(), locks=(), basins=(), ward=None):
     plan, H, WD = lv.g, lv.h, lv.w
     rnd = random.Random(name)
@@ -75,7 +75,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps=(), chest
         for x in range(WD):
             c, i = plan[y][x], y * WD + x
             below = plan[y + 1][x] if y + 1 < H else "#"
-            ground[i] = {".": rnd.choice(GRASS + [GRASS[0]] * 3), "=": W("archive floor"), ",": COBBLE, "w": W("wet floor"), "~": W("sea deep"),
+            ground[i] = {".": rnd.choice(GRASS + [GRASS[0]] * 3), "=": W("archive floor"), ",": COBBLE, "w": W("wet sand"), "~": W("sea deep"),
                          "s": W("sand shells") if rnd.random() < 0.08 else W("sand"),
                          "#": wall if below == "#" else face}.get(c, floor)
             if c == "C":
@@ -96,7 +96,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps=(), chest
                 objs.sign(f"note_{count('N')}", x, y, notes[counts["N"] - 1])
             elif c in "MX<>":
                 deco[i] = W("door open") if c in "MX" else STEPS
-                to_map, to_spawn = warps[count("warp") - 1]
+                to_map, to_spawn = warps[x, y]
                 objs.warp(f"to_{to_map}_{x}_{y}", x, y, to_map, to_spawn)
             elif c == "K":
                 item, text = chests[count("K") - 1]
@@ -190,18 +190,18 @@ for y in range(12, 30):
     lv.g[y] = ["=" if c == "," else c for c in lv.g[y]]
 lv.put(12, 11, "=").put(12, 10, "M")                            # the lamplighters' stair, behind a lock
 build("kelmouth", lv, "Kelmouth", "village", outdoor=True,
-      warps=[("kelmouth_2", "stair"), ("kelmouth_1", "entrance")],
+      warps={(12, 10): ("kelmouth_2", "stair"), (38, 21): ("kelmouth_1", "entrance")},
       locks=[(12, 11, "lamp_key")],
       chests=[("smugglers_silver", "Wedged between the stones where the water stood: a smuggler's bundle of silver spoons and candlesticks."),
               ("merrows_box", "An iron strongbox with a brass M on the lid. Locked, heavy, and dry.")],
       houses=[(4, 2, BLUE, ("kelmouth_inn", "entrance")), (12, 2, RED, ("kelmouth_door_lamps",)),
               (19, 2, BLUE, ("kelmouth_door_nessa",)), (26, 2, RED, ("kelmouth_door_merrow",)),
               (34, 2, BLUE, ("kelmouth_door_cottage",)),
-              (32, 14, RED, ("kelmouth_door_drowned",)), (17, 22, BLUE, ("kelmouth_door_drowned",))],
+              (32, 14, RED, ("kelmouth_door_drowned",)), (28, 24, BLUE, ("kelmouth_door_drowned",))],
       npcs=[("fenn_kelmouth", 5, 17, "fenn_kelmouth", 98, "up", ""),
             ("odalys", 14, 7, "odalys", 84, "down", ""),
-            ("nessa", 21, 7, "nessa", 100, "down", ""),
-            ("aldous_home", 22, 7, "aldous_home", 110, "down", "!keeper_found"),
+            ("nessa", 21, 7, "nessa", 99, "down", ""),
+            ("aldous_home", 22, 7, "aldous_home", 100, "down", "!keeper_found"),
             ("merrow", 28, 7, "merrow", 86, "down", "")],
       signs=[("sign_low", 14, 12, "kelmouth_sign_low")],
       fogs=[(18, 12, 43, 29, MENDED)],
@@ -223,7 +223,7 @@ lv.put(11, 9, "K").put(20, 15, "K")
 lv.put(13, 20, "F").put(18, 14, "F").put(9, 5, "F").put(17, 7, "F")
 lv.put(13, 17, "l").put(12, 15, "h").put(14, 11, "l").put(18, 21, "h").put(17, 17, "l")
 build("kelmouth_1", lv, "Kelmouth's undercroft", "archive",
-      warps=[("kelmouth", "undercroft_door"), ("kelmouth_2", "arrival")],
+      warps={(4, 22): ("kelmouth", "undercroft_door"), (25, 19): ("kelmouth_2", "arrival")},
       chests=[("flame", "A lamplighter's box, dry and warm to the touch. Inside, a third flame burns on nothing at all."),
               ("smelling_salts", "A sea chest with a drowned sailor's things. The smelling salts are still good.")],
       fogs=[(9, 0, 29, 24, MENDED)],
@@ -240,7 +240,7 @@ lv.put(17, 18, "K").put(27, 14, "N").put(28, 8, "R")
 lv.put(11, 5, "F").put(13, 16, "F").put(20, 5, "F").put(30, 14, "F")
 lv.put(20, 10, "G").put(10, 17, "l").put(18, 7, "h").put(12, 8, "l")
 build("kelmouth_2", lv, "The ward under Kelmouth", "archive",
-      warps=[("kelmouth", "stair_door"), ("kelmouth_1", "stairs_top")],
+      warps={(26, 4): ("kelmouth", "stair_door"), (2, 10): ("kelmouth_1", "stairs_top")},
       chests=[("lamplighters_coat", "The old lamplighters' locker. One coat hangs in it still, white as the day it was waxed.")],
       notes=["kelmouth_ledger"],
       ward={"flag": MENDED, "heart": "kelmouth_pearl", "boss": "kelmouth_2_fogmaw_1", "seen": "kelmouth_ward_seen",
@@ -269,11 +269,11 @@ lv.fill(18, 17, 18, 23, "s").fill(15, 24, 21, 27, "s").fill(22, 25, 28, 26, "s")
 lv.put(4, 10, "~").put(5, 10, "~").put(4, 3, "C").put(8, 3, "C").put(4, 9, "C").put(16, 3, "C").put(32, 3, "C").put(15, 27, "C").put(21, 24, "C").put(27, 17, "C")
 lv.put(17, 6, "t").put(19, 4, "h").put(29, 4, "a").put(31, 6, "t").put(18, 25, "l").put(16, 26, "l").put(19, 26, "h").put(25, 14, "h")
 build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="cave", outdoor=True,
-      warps=[("wolf_cave", "arrival")],
+      warps={(30, 13): ("wolf_cave", "arrival")},
       chests=[("harpoon", "A whaler's chest, bolted to the rock. The harpoon inside has kept its edge."),
               ("herb_tonic", "A wreck's medicine chest, washed up on the rocks. One bottle is whole.")],
       npcs=[("fenn_rocks", 2, 17, "fenn_rocks", 98, "up", ""),
-            ("aldous", 6, 10, "aldous", 110, "up", "keeper_found")],
+            ("aldous", 6, 10, "aldous", 100, "up", "keeper_found")],
       fogs=[(7, 0, 39, 29, WOLF), (0, 0, 6, 9, WOLF), (6, 10, 6, 10, WOLF)],
       lamps=[(6, 7, 4.5), (25, 16, 4.5), (20, 25, 2.6), (23, 25, 2.6), (26, 25, 2.6)],
       beacons=[(18, 14, "left")],
@@ -282,7 +282,7 @@ build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="cave", outdoor=True,
 
 # --- The fog-caller's cave ----------------------------------------------------------
 # The beam has to go up to the second mirror and along to the light-stone
-# that opens Brannoc's door; then the way to the door is dark, and takes
+# that opens Corvane's door; then the way to the door is dark, and takes
 # lamps.
 lv = Level(35, 23)
 lv.fill(2, 8, 6, 13).put(2, 10, "<").put(3, 8, "H").fill(7, 9, 8, 11)
@@ -293,8 +293,8 @@ lv.put(11, 7, "F").put(22, 14, "F").put(16, 20, "F").put(26, 6, "F")
 lv.put(14, 9, "t").put(15, 11, "a").put(20, 7, "h").put(18, 8, "h").put(19, 19, "l")
 lv.put(29, 10, "Z").put(28, 13, "a").put(30, 7, "R").put(27, 15, "N").put(32, 15, "K")
 build("wolf_cave", lv, "The fog-caller's cave", "archive", style="cave",
-      warps=[("wolf_rocks", "cave_mouth")],
-      chests=[("fogpiercer", "Brannoc's own chest. A bow of pale driftwood lies in it, strung with something that shines."),
+      warps={(2, 10): ("wolf_rocks", "cave_mouth")},
+      chests=[("fogpiercer", "Corvane's own chest. A bow of pale driftwood lies in it, strung with something that shines."),
               ("antidote", "A cache of the Tidecallers' stores: salt fish, rope, and an antidote worth keeping.")],
       notes=["wolf_ledger"], ward="wolf_ward", eyes=["door_1"],
       fogs=[(9, 0, 25, 22, WOLF)],

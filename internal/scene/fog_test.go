@@ -262,3 +262,61 @@ func TestFogSolvable(t *testing.T) {
 		}
 	}
 }
+
+// TestFoggedEnemy: an enemy in the fog doesn't notice the party beside it,
+// and does once the fog lifts.
+func TestFoggedEnemy(t *testing.T) {
+	h := newBattleHarness(t)
+	h.quiet()
+	sailor := h.e.npcByName("kelmouth_2_drowned_sailor_2")
+	sailor.active, sailor.defeated = true, false
+	beside, _ := h.w.Neighbor(sailor.Pos, world.Up)
+	h.e.fogged[beside] = false
+	h.e.party.PlaceAll(beside, world.Down)
+	h.e.calm = 0
+	if h.e.lookOut(); h.e.pendingBattle != nil {
+		t.Fatal("a fight with somebody in the fog")
+	}
+	clearFog(h.e)
+	if h.e.lookOut(); h.e.pendingBattle != sailor {
+		t.Fatal("no fight once the fog is gone")
+	}
+}
+
+// TestHearthInTheCave: the cave's hearth leaves the beams outside alone,
+// or its mouth would lie in the fog; and a party that stands in the fog all
+// the same (an older save) finds its way out.
+func TestHearthInTheCave(t *testing.T) {
+	h := newBattleHarness(t)
+	h.quiet()
+	mouth := onMap("wolf_rocks", 30, 12)
+	for _, b := range h.e.beacons {
+		if b.pos.Map == mouth.Map {
+			b.dir = world.Up
+		}
+	}
+	for _, m := range h.e.mirrors {
+		if m.pos.Map == mouth.Map {
+			m.slash = !m.slash
+		}
+	}
+	h.e.settleFog()
+	if h.e.fogged[mouth] {
+		t.Fatal("the beam doesn't reach the cave's mouth")
+	}
+	h.e.party.PlaceAll(onMap("wolf_cave", 3, 9), world.Up)
+	h.e.flamesHome()
+	if h.e.fogged[mouth] {
+		t.Fatal("the way out of the cave went dark")
+	}
+	h.e.party.PlaceAll(onMap("wolf_rocks", 2, 12), world.Up)
+	h.e.flamesHome()
+	if !h.e.fogged[mouth] {
+		t.Fatal("the rocks' own hearth doesn't turn the beam back")
+	}
+	h.e.party.PlaceAll(mouth, world.Up)
+	h.tick(input.Frame{})
+	if p := h.leader().Pos; h.e.fogged[p] || p.Map != mouth.Map {
+		t.Fatalf("still in the fog at %v", p)
+	}
+}

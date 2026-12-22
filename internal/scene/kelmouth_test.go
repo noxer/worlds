@@ -33,7 +33,7 @@ func (h *harness) step(m world.MapID, x, y int64, d input.Action, to world.MapID
 }
 
 // TestKelmouth plays the chapter's story: Maren's letter, Odalys's flames,
-// the ward without its heart, the Wolf Rocks and their keeper, Brannoc's
+// the ward without its heart, the Wolf Rocks and their keeper, Corvane's
 // pearl put back, and the town dry and clear again. (TestFogSolvable
 // checks the ways through the fog.)
 func TestKelmouth(t *testing.T) {
@@ -129,10 +129,10 @@ func TestKelmouth(t *testing.T) {
 	if !h.e.fogged[onMap("wolf_rocks", 30, 5)] || !h.e.fogged[onMap(kelmouthMap, 30, 22)] {
 		t.Fatal("no fog")
 	}
-	// The light-stone opens Brannoc's door only while the beam is on it.
+	// The light-stone opens Corvane's door only while the beam is on it.
 	door := h.e.pieceAt(onMap("wolf_cave", 25, 10), pzDoor)
 	if door.on {
-		t.Fatal("Brannoc's door is open")
+		t.Fatal("Corvane's door is open")
 	}
 	for _, m := range h.e.mirrors {
 		if m.pos.Map.Template == "wolf_cave" {
@@ -147,7 +147,7 @@ func TestKelmouth(t *testing.T) {
 	h.beat("wolf_cave_fog_caller_1")
 	h.e.story.Give("kelmouth_pearl", 1) // his drop
 	if h.e.fogged[onMap("wolf_rocks", 30, 5)] || !h.e.fogged[onMap(kelmouthMap, 30, 22)] {
-		t.Fatal("beating Brannoc should lift the Rocks' fog, and only that")
+		t.Fatal("beating Corvane should lift the Rocks' fog, and only that")
 	}
 	h.speakWith("fenn_rocks", "Row us back to Kelmouth")
 	arrive(kelmouthMap)
@@ -159,7 +159,12 @@ func TestKelmouth(t *testing.T) {
 	if h.w.Terrain(street) != world.Deep {
 		t.Fatal("the low quarter isn't flooded")
 	}
-	h.step(kelmouthMap, 12, 12, input.Up, kelmouthMap) // through the open lock
+	h.e.party.PlaceAll(onMap(kelmouthMap, 12, 12), world.Up)
+	h.tick(input.Frame{})
+	h.walk(input.Up)
+	if h.leader().Pos != stair.pos {
+		t.Fatalf("not through the open door: at %v", h.leader().Pos)
+	}
 	h.step(kelmouthMap, 12, 11, input.Up, "kelmouth_2")
 	h.e.touchWard(w)
 	flag(w.flag)

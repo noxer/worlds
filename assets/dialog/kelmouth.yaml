@@ -4,8 +4,25 @@
 fenn_kelmouth:
   start: main
   starts:
+    - {if: [flag kelmouth_mended], node: clear}
     - {if: [flag wolf_lead], node: rocks}
   nodes:
+    clear:
+      speaker: Fenn
+      lines:
+        - Look at that. Water, sky, and a line between them. Where to?
+      choices:
+        - text: Row us to the Wolf Rocks.
+          do: go wolf_rocks landing
+          next: off_clear
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: off_clear
+        - text: Not yet.
+    off_clear:
+      speaker: Fenn
+      lines:
+        - In you get. Sing if you like.
     main:
       speaker: Fenn
       lines:
@@ -33,11 +50,23 @@ fenn_kelmouth:
         - In you get. Quietly, now. Sound carries in fog.
 fenn_rocks:
   start: main
+  starts:
+    - {if: [flag defeated.wolf_cave_fog_caller_1], node: clear}
   nodes:
+    clear:
+      speaker: Fenn
+      lines:
+        - It went all at once, like somebody blowing out a candle. I can see the whole coast from here.
+      choices:
+        - text: Row us back to Kelmouth.
+          do: go kelmouth quay
+          next: off
+        - text: Not yet.
     main:
       speaker: Fenn
       lines:
         - I'll stay by the boat. If I start singing, it's so you can find me. It's not for pleasure.
+        - There's one of those white hearths up the beach. If the beam's gone astray, that'll fetch it back.
       choices:
         - text: Row us back to Kelmouth.
           do: go kelmouth quay
@@ -77,7 +106,7 @@ odalys:
         - Cut out? With a chisel? ...So it didn't fail. We were robbed.
         - There was a boat, the night before the fog. Sea-green sails. It went out to the Wolf Rocks, and I thought, more fool them.
         - "Get the pearl back. Fenn can take you out there; the keeper's great lamp still burns, thank the gods, though I've heard nothing from the keeper."
-        - And take this key. It's for the lamplighters' stair, the iron door in the cliff behind the quay. It goes straight down to the ward. Nobody needs to do that walk twice.
+        - And take this key. It's for the lamplighters' stair, the locked door in the cliff behind the quay. It goes straight down to the ward. Nobody needs to do that walk twice.
       effects: [set wolf_lead, give lamp_key 1]
     rocks:
       speaker: Odalys
@@ -230,7 +259,12 @@ kelmouth_door_drowned:
         - The door has swollen shut. There's a tidemark on it, higher than your head.
 kelmouth_sign_low:
   start: main
+  starts:
+    - {if: [flag kelmouth_mended], node: open}
   nodes:
+    open:
+      lines:
+        - "LOW QUARTER OPEN. Mind the mud. By order, and with great pleasure, O., Lamplighter."
     main:
       lines:
         - "LOW QUARTER CLOSED. No one to go past this post without a light. By order, O., Lamplighter."
@@ -241,12 +275,12 @@ kelmouth_ledger:
       speaker: A page left on the lectern
       lines:
         - "Morwen broke hers with a hammer. Clumsy. A ward can be put out like a lamp: take the pearl, and the sea does the rest."
-        - "I keep it by me on the Wolf Rocks, where the next one lies. It sings, a little. Brannoc."
+        - "I keep it by me on the Wolf Rocks, where the next one lies. It sings, a little. Corvane."
 wolf_ledger:
   start: main
   nodes:
     main:
-      speaker: Brannoc's notes
+      speaker: Corvane's notes
       lines:
         - "The Rocks' ward is stubborn, but it goes. Kelmouth and the Rocks are only the locks. The door is under the Hollow Isle, and he who sleeps behind it is turning over."
 wolf_ward:

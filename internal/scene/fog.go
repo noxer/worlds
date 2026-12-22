@@ -360,6 +360,10 @@ func (e *Explore) flamesLeft() string {
 		return "That was your last flame."
 	case 1:
 		return "One flame left in hand."
+	case 2:
+		return "Two flames in hand."
+	case 3:
+		return "Three flames in hand."
 	default:
 		return fmt.Sprintf("%d flames in hand.", n)
 	}
@@ -434,10 +438,11 @@ func (e *Explore) useLight(ctx *Context, p world.Pos) bool {
 
 func beaconFlag(b *fogBeacon, d world.Dir) string { return "beacon." + b.key + "." + d.String() }
 
-// flamesHome puts the lamps out and the beams and mirrors back as they
-// started, every flame in the party's hands. Only for places clear of the
-// fog.
+// flamesHome puts the lamps out, every flame in the party's hands, and this
+// map's beams and mirrors back as they started. Other maps' stay: one may
+// light the way out of here. Only for places clear of the fog.
 func (e *Explore) flamesHome() {
+	here := e.party.Leader().Pos.Map
 	n := 0
 	for _, l := range e.lamps {
 		if l.lit && !l.fixed {
@@ -447,10 +452,16 @@ func (e *Explore) flamesHome() {
 		}
 	}
 	for _, b := range e.beacons {
+		if b.pos.Map != here {
+			continue
+		}
 		e.story.SetFlag(beaconFlag(b, b.dir), false)
 		b.dir = b.home
 	}
 	for _, m := range e.mirrors {
+		if m.pos.Map != here {
+			continue
+		}
 		e.story.SetFlag("mirror."+m.key, false)
 		m.slash = m.home
 	}
@@ -462,6 +473,31 @@ func (e *Explore) flamesHome() {
 	e.settleFog()
 	e.sfx("flame")
 	e.say(fmt.Sprintf("The flames come home. You have %d. Out in the fog, the lights are as you first found them.", e.story.Count(flameItem)))
+}
+
+// outOfFog leads the party to the nearest clear ground, should it ever
+// stand in the fog, where it couldn't take a step.
+func (e *Explore) outOfFog() {
+	from := e.party.Leader().Pos
+	if !e.fogged[from] {
+		return
+	}
+	queue, seen := []world.Pos{from}, map[world.Pos]bool{from: true}
+	for i := 0; i < len(queue); i++ {
+		p := queue[i]
+		if !e.fogged[p] && e.w.WarpAt(p) == nil && e.w.Terrain(p) == world.Land && e.canArrive(p) {
+			e.cancelPath()
+			e.party.PlaceAll(p, e.party.Leader().Facing)
+			e.say("You feel your way through the fog, hand in hand, until there is light again.")
+			return
+		}
+		for _, d := range world.Dirs {
+			if q, ok := e.w.Neighbor(p, d); ok && !seen[q] {
+				seen[q] = true
+				queue = append(queue, q)
+			}
+		}
+	}
 }
 
 // restoreFog sets the lights as the story has them (after loading).

@@ -12,7 +12,7 @@ import (
 
 // recruits are those who can join, and how they look.
 var recruits = map[string]entity.Sprite{
-	"Wil": {Sheet: "tinydungeon", Index: 110},
+	"Wil": {Sheet: "tinydungeon", Index: 88},
 }
 
 // recruit adds someone to the party, if they can join and aren't in it.

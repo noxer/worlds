@@ -201,6 +201,7 @@ type moment struct {
 	pendingNotice string  // shown when the fade is over
 	toasts        []toast // banners waiting to be shown; the first is on show
 	toastAge      int     // ticks the first banner has been shown
+	stack         *Stack  // the scenes this one is in, since its first update
 	pendingBattle *NPC    // an enemy that starts a fight on the next tick
 	calm          int     // ticks left in which no enemy picks a fight (after running away)
 }
@@ -491,6 +492,7 @@ func (e *Explore) say(text string) {
 // Update implements Scene.
 func (e *Explore) Update(ctx *Context) {
 	in := ctx.Input
+	e.stack = ctx.stack
 	if in.Pressed(input.Debug) {
 		e.debug = !e.debug
 		debugOverlay = e.debug
@@ -509,6 +511,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.updateCamera(ctx)
 		return
 	}
+	e.outOfFog()
 	if n := e.pendingBattle; n != nil {
 		e.pendingBattle = nil
 		if b := newBattle(e, n); b != nil {

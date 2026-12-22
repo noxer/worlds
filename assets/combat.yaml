@@ -107,12 +107,12 @@ combatants:
   high_caller: {hp: 320, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [riptide, maelstrom, hook], xp: 200, coins: 120,
                 drops: [callers_circlet]}
   # Kelmouth's fog: hounds of it (quick), sailors it drowned (a boathook
-  # reaches over a friend), the fogmaw before Kelmouth's ward, and Brannoc,
+  # reaches over a friend), the fogmaw before Kelmouth's ward, and Corvane,
   # the fog-caller, on the Wolf Rocks with the ward's pearl.
   fog_hound:      {hp: 36, move: 6, ap: 3, init: 9, guard: 1, abilities: [mist_bite], xp: 18}
   drowned_sailor: {hp: 54, move: 4, ap: 3, init: 4, guard: 2, abilities: [boathook, chill], xp: 20, coins: 8}
-  fogmaw:         {hp: 300, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [swallow, fog_breath], xp: 220, coins: 60}
-  fog_caller:     {hp: 310, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [fogbolt, smother, hook], xp: 260, coins: 150,
+  fogmaw:         {hp: 300, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [swallow, fog_breath], xp: 140, coins: 60}
+  fog_caller:     {hp: 310, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [fogbolt, smother, hook], xp: 170, coins: 150,
                    drops: [kelmouth_pearl]}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}

@@ -8,7 +8,7 @@ keeper_names: [Alda, Bertram, Cora, Dunstan, Edda, Fenwick, Gilda, Hob, Ilse, Ja
   Kerra, Lorn, Mabel, Ned, Orla, Piet, Quill, Rosa, Sten, Tilda, Ulf, Vera, Wynn, Yorick]
 # Village keepers' and farmers' looks: Tiny Dungeon characters (towns'
 # keepers are townsfolk of the urban sheet).
-keeper_looks: [84, 85, 86, 88, 98, 99, 100, 110, 112]
+keeper_looks: [84, 85, 86, 88, 98, 99, 100, 87, 112]
 farmer_looks: [85, 88, 98, 99, 100]
 
 # An inn is "the <first> <second>".

@@ -212,6 +212,13 @@ func (e *Explore) applyPreset(p content.DebugPreset) {
 		}
 	}
 	e.wounds = nil
+	// The quests catch up at once; only the last news is shown.
+	for range len(e.quests) * 8 {
+		e.updateQuests()
+	}
+	if n := len(e.toasts); n > 1 {
+		e.toasts, e.toastAge = e.toasts[n-1:], 0
+	}
 }
 
 // debugChapter starts the archive's chapter, for trying it out (the
