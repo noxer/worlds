@@ -24,9 +24,8 @@ import os, random, sys
 import edges, tmj
 
 outdir = sys.argv[1]
-G = tmj.firstgids("worlds", "dungeon", "town")
-GE = tmj.firstgids("worlds", "dungeon", "town", "edges")   # for maps with edges
-E = edges.Edges(GE["edges"])
+G = tmj.firstgids("worlds", "dungeon", "town", "edges")
+E = edges.Edges(G["edges"])
 WORLDS, DUNGEON, TOWN = G["worlds"], G["dungeon"], G["town"]
 
 
@@ -35,14 +34,16 @@ def town(g): return TOWN + g - 1    # Tiny Town gids as in greyfell.py (from 1)
 
 
 GRASS = [town(1), town(2), town(3)]
-COBBLE, TREE_TOP, TREE, SIGNPOST = town(44), town(5), town(17), town(84)
+TREE_TOP, TREE, SIGNPOST = town(5), town(17), town(84)
 CHEST, STEPS = DUNGEON + 89, DUNGEON + 37
 RED = {"roof": [53, 54, 54, 55], "wall": [65, 66, 68, 67], "door": [77, 89, 91, 80]}
 BLUE = {"roof": [49, 50, 50, 51], "wall": [61, 62, 64, 63], "door": [73, 85, 86, 76]}
 KINDS = {"h": "fog_hound", "l": "drowned_sailor", "t": "tidecaller", "a": "tide_adept", "G": "fogmaw", "Z": "fog_caller"}
-# Floor, wall and wall face, by a map's style.
-STYLES = {"cellar": (W("archive floor"), W("archive wall"), W("archive face")),
-          "cave": (W("sand"), DUNGEON + 0, DUNGEON + 12)}
+# Floor and wall (sets of edges.py), by a map's style.
+STYLES = {"cellar": ("flags", "brick"), "cave": ("cave floor", "cave"), "rocks": ("beach", "cave")}
+# What the ground is, by the plan's characters (else floor).
+GROUND = {".": "grass", "T": "grass", ",": "cobbles", "=": "stone", "w": "mud", "~": "sea", "B": "sea", "C": "crag",
+          "#": "wall", "E": "wall"}
 
 
 class Level:
@@ -61,42 +62,21 @@ class Level:
         return self
 
 
-def edge(plan, ground, deco, outdoor, rnd):
-    """Lays the sheet of edges (edges.py) over a map's plain ground: shores,
-    rocks and cave walls that join up, and floors that vary."""
-    H, WD = len(plan), len(plan[0])
-
-    def at(x, y):   # off the map it goes on as at its rim
-        return plan[min(max(y, 0), H - 1)][min(max(x, 0), WD - 1)]
-
-    def top(x, y):  # solid rock with no floor in front of it
-        return at(x, y) == "#" and (y + 1 >= H or at(x, y + 1) in "#E")
-
-    for y in range(H):
-        for x in range(WD):
-            c, i = plan[y][x], y * WD + x
-            if c in "~B":
-                ground[i] = E.tile("sea", lambda dx, dy: at(x + dx, y + dy) not in "~B")
-            elif c == "C":
-                deco[i] = E.tile("crag", lambda dx, dy: at(x + dx, y + dy) not in "CM")
-                ground[i] = E.pick("beach", rnd)
-            elif top(x, y):
-                ground[i] = E.tile("cave top", lambda dx, dy: not top(x + dx, y + dy))
-            elif c in "#E":
-                ground[i] = E.named(f"cave face {(at(x - 1, y) not in '#E') + 2 * (at(x + 1, y) not in '#E') + 4 * rnd.randrange(2)}")
-            elif outdoor:
-                ground[i] = E.pick("beach", rnd)
-            else:
-                ground[i] = E.named("cave floor under wall") if at(x, y - 1) in "#E" else E.pick("cave floor", rnd)
-
-
 def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chests=(), notes=(), npcs=(), houses=(),
-          spawns=None, signs=(), fogs=(), lamps=(), beacons=(), mirrors=(), eyes=(), locks=(), basins=(), ward=None,
-          edged=False):
+          spawns=None, signs=(), fogs=(), lamps=(), beacons=(), mirrors=(), eyes=(), locks=(), basins=(), ward=None):
     plan, H, WD = lv.g, lv.h, lv.w
     rnd = random.Random(name)
     ground, deco, over, objs = [0] * (WD * H), [0] * (WD * H), [0] * (WD * H), tmj.Objects()
-    floor, wall, face = STYLES[style]
+    floor, wall = STYLES[style]
+
+    def kind(x, y):   # off the map it goes on as at its rim
+        x, y = min(max(x, 0), WD - 1), min(max(y, 0), H - 1)
+        c = plan[y][x]
+        if c == "M" and "C" in (plan[y][x - 1], plan[y][x + 1]):   # a way into the rock
+            return "crag"
+        return GROUND.get(c, "stone" if town_map else "floor")
+
+    town_map = any("=" in row for row in plan)
     counts = {}
 
     def count(c):
@@ -106,20 +86,15 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
     for y in range(H):
         for x in range(WD):
             c, i = plan[y][x], y * WD + x
-            below = plan[y + 1][x] if y + 1 < H else "#"
-            ground[i] = {".": rnd.choice(GRASS + [GRASS[0]] * 3), "=": W("archive floor"), ",": COBBLE, "w": W("wet sand"), "~": W("sea deep"),
-                         "s": W("sand shells") if rnd.random() < 0.08 else W("sand"),
-                         "#": wall if below == "#" else face}.get(c, floor)
-            if c == "C":
-                ground[i], deco[i] = W("sand"), W("crag")
-            elif c == "T":
-                ground[i], deco[i] = rnd.choice(GRASS), TREE
+            ground[i], deco[i] = E.coast(kind, x, y, rnd, lambda: rnd.choice(GRASS + [GRASS[0]] * 3), wall, floor)
+            if c == "T":
+                deco[i] = TREE
                 if y > 0:
                     over[i - WD] = TREE_TOP
             elif c == "F":
                 deco[i] = W("rubble")
             elif c == "B":
-                ground[i], deco[i] = W("sea shallow"), W("boat")
+                deco[i] = W("boat")
             elif c == "H":
                 deco[i] = W("flame hearth")
                 objs.add(f"hearth_{count('H')}", "hearth", x, y)
@@ -137,7 +112,6 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
                 objs.door(f"door_{count('d')}", x, y, W("door closed"))
             elif c == "E":
                 objs.add(f"eye_{count('E')}", "eye", x, y, [("target", eyes[counts["E"] - 1])])
-                ground[i] = face
             elif c == "R" and isinstance(ward, dict):
                 objs.rect("ward", "ward", x, y, 2, 2, **ward)
             elif c == "R":   # a whole one, only to look at: ward is its dialog
@@ -145,8 +119,6 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
                     objs.sign(f"ward_{k + 1}", x + dx, y + dy, ward)
             elif c in KINDS:
                 objs.enemy(f"{name}_{KINDS[c]}_{count(c)}", x, y, W(KINDS[c].replace("_", " ")), KINDS[c])
-    if edged:
-        edge(plan, ground, deco, outdoor, rnd)
     for y in range(H):
         for x in range(WD):
             if plan[y][x] == "R":
@@ -175,7 +147,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
         deco[y * WD + x] = W("fog lamp lit" if fixed else "fog lamp")
         objs.add(f"lamp_{k + 1}", "lamp", x, y, [("radius", float(radius))] + ([("fixed", True)] if fixed else []))
     for k, (x, y, key) in enumerate(locks):
-        ground[y * WD + x] = floor
+        ground[y * WD + x] = E.named("flags 0")
         deco[y * WD + x] = 0
         objs.lock(f"lock_{k + 1}", x, y, W("door closed"), key, True)
     for k, (x, y, facing) in enumerate(beacons):
@@ -186,7 +158,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
         assert plan[y][x] in ".,=s_", (name, sname, plan[y][x])
         objs.spawn(sname, x, y, f)
     props = [("title", title), ("music", music)] + ([("lighting", "outdoor")] if outdoor else [])
-    tmj.write(os.path.join(outdir, name + ".tmj"), WD, H, GE if edged else G, ground, deco, over, objs, props)
+    tmj.write(os.path.join(outdir, name + ".tmj"), WD, H, G, ground, deco, over, objs, props)
 
 
 MENDED = "kelmouth_mended"   # the flag that lifts Kelmouth's fog and drains its streets
@@ -302,7 +274,7 @@ lv.fill(21, 14, 27, 14, "s").fill(23, 13, 27, 18, "s").put(26, 18, "K")
 lv.fill(18, 17, 18, 23, "s").fill(15, 24, 21, 27, "s").fill(22, 25, 28, 26, "s").put(28, 25, "K")
 lv.put(4, 10, "~").put(5, 10, "~").put(4, 3, "C").put(8, 3, "C").put(4, 9, "C").put(16, 3, "C").put(32, 3, "C").put(15, 27, "C").put(21, 24, "C").put(27, 17, "C")
 lv.put(17, 6, "t").put(19, 4, "h").put(29, 4, "a").put(31, 6, "t").put(18, 25, "l").put(16, 26, "l").put(19, 26, "h").put(25, 14, "h")
-build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="cave", outdoor=True, edged=True,
+build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="rocks", outdoor=True,
       warps={(30, 13): ("wolf_cave", "arrival")},
       chests=[("harpoon", "A whaler's chest, bolted to the rock. The harpoon inside has kept its edge."),
               ("herb_tonic", "A wreck's medicine chest, washed up on the rocks. One bottle is whole.")],
@@ -326,7 +298,7 @@ lv.put(25, 10, "d").fill(26, 6, 32, 15)
 lv.put(11, 7, "F").put(22, 14, "F").put(16, 20, "F").put(26, 6, "F")
 lv.put(14, 9, "t").put(15, 11, "a").put(20, 7, "h").put(18, 8, "h").put(19, 19, "l")
 lv.put(29, 10, "Z").put(28, 13, "a").put(30, 7, "R").put(27, 15, "N").put(32, 15, "K")
-build("wolf_cave", lv, "The fog-caller's cave", "archive", style="cave", edged=True,
+build("wolf_cave", lv, "The fog-caller's cave", "archive", style="cave",
       warps={(2, 10): ("wolf_rocks", "cave_mouth")},
       chests=[("fogpiercer", "Corvane's own chest. A bow of pale driftwood lies in it, strung with something that shines."),
               ("antidote", "A cache of the Tidecallers' stores: salt fish, rope, and an antidote worth keeping.")],

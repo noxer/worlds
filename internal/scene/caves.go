@@ -86,21 +86,34 @@ func (e *Explore) updateCave() {
 // carveCave gives a cave instance its tiles, drawn like the Greyfell Deep.
 func (e *Explore) carveCave(m world.MapRef, plan *gen.CavePlan) {
 	t := &e.tiles
+	at := func(x, y int64) uint8 { // past the rim it goes on as at it
+		return plan.At(int(min(max(x, 0), int64(plan.W)-1)), int(min(max(y, 0), int64(plan.H)-1)))
+	}
+	rock := func(x, y int64) bool { return at(x, y) == gen.CaveRock }
+	top := func(x, y int64) bool { return rock(x, y) && rock(x, y+1) }
 	e.w.Carve(m, func(x, y int64, ls *[world.NumLayers]world.Tile) {
 		cx, cy := int(x), int(y)
+		look := seedHash(m.Instance, x, y)
 		*ls = [world.NumLayers]world.Tile{}
-		switch plan.At(cx, cy) {
+		switch at(x, y) {
 		case gen.CaveRock:
-			ls[world.LayerGround] = t.caveRock
-			if cy+1 < plan.H && plan.At(cx, cy+1) != gen.CaveRock {
-				ls[world.LayerGround] = t.caveFace
+			if top(x, y) {
+				ls[world.LayerGround] = t.caveRock[edgeMask(func(dx, dy int64) bool { return !top(x+dx, y+dy) })]
+			} else {
+				ls[world.LayerGround] = t.caveFace[boolInt(!rock(x-1, y))+2*boolInt(!rock(x+1, y))+4*int64(look%2)]
 			}
 		case gen.CaveWater:
-			ls[world.LayerGround] = t.caveWater
+			ls[world.LayerGround] = t.caveLake[edgeMask(func(dx, dy int64) bool {
+				return !rock(x+dx, y+dy) && at(x+dx, y+dy) != gen.CaveWater
+			})]
 		default:
-			ls[world.LayerGround] = t.caveFloor
-			if seedHash(m.Instance, x, y)%6 == 0 {
-				ls[world.LayerGround] = t.caveFloor2
+			switch {
+			case rock(x, y-1):
+				ls[world.LayerGround] = t.caveShade
+			case look%3 == 0:
+				ls[world.LayerGround] = t.caveFloor[look/3%uint64(len(t.caveFloor))]
+			default:
+				ls[world.LayerGround] = t.caveFloor[0]
 			}
 			switch plan.At(cx, cy) {
 			case gen.CaveStones:

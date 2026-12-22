@@ -3,7 +3,6 @@ package scene
 import (
 	"fmt"
 	"maps"
-	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -582,6 +581,13 @@ func (e *Explore) drawFog(dst *ebiten.Image, m world.MapRef) bool {
 		op.ColorScale.ScaleAlpha(a)
 		dst.DrawImage(img, op)
 	}
+	// The fog's edge on clear ground at p, as it was or is.
+	edge := func(fog map[world.Pos]bool, p world.Pos) int {
+		return edgeMask(func(dx, dy int64) bool {
+			n, ok := e.w.Normalize(world.Pos{Map: p.Map, X: p.X + dx, Y: p.Y + dy})
+			return ok && fog[n]
+		})
+	}
 	for ty := geom.FloorDiv(e.camY, tile); ty <= geom.FloorDiv(e.camY+sh-1, tile); ty++ {
 		for tx := geom.FloorDiv(e.camX, tile); tx <= geom.FloorDiv(e.camX+sw-1, tile); tx++ {
 			p, ok := e.w.Normalize(world.Pos{Map: m, X: tx, Y: ty})
@@ -593,15 +599,25 @@ func (e *Explore) drawFog(dst *ebiten.Image, m world.MapRef) bool {
 				put(sets.Frame(e.tiles.fog, ms, p.X, p.Y), tx, ty, float32(a))
 				any = true
 			}
-			if a < 1 { // wisps from the fog next to it
-				near := 0.0
-				for _, d := range world.Dirs {
-					if n, ok := e.w.Neighbor(p, d); ok {
-						near = math.Max(near, thick(n))
-					}
-				}
-				if near > a {
-					put(sets.Frame(e.tiles.wisps, ms, p.X, p.Y), tx, ty, float32(near-a))
+			// It billows in over the clear ground next to it.
+			was, now := 0, 0
+			if !e.wasFogged[p] {
+				was = edge(e.wasFogged, p)
+			}
+			if !e.fogged[p] {
+				now = edge(e.fogged, p)
+			}
+			share := min(1, since)
+			if was == now {
+				share = 1
+			}
+			for _, l := range []struct {
+				mask  int
+				alpha float64
+			}{{was, 1 - share}, {now, share}} {
+				if l.mask != 0 && l.alpha > 0 {
+					put(sets.Frame(e.tiles.fogEdge[l.mask], ms, p.X, p.Y), tx, ty, float32(l.alpha))
+					any = true
 				}
 			}
 		}

@@ -10,32 +10,35 @@ Ordinary Tiled maps afterwards.
 Each map is painted from rectangles onto a background, one character a
 tile:
   .  grass     ,  cobbles     s  sand       c  cave floor (sand)   #  rock
+  =  flagstones (the quay)
   w  tidal sand: dry when the tide is out, deep sea when it is in
   p  a rock pool: solid when the tide is out, swum over when it is in
-  ~  deep sea     -  shallow sea     C  crag (rocks)     T  a tree
+  ~  deep sea       C  crag (rocks)     T  a tree
   M  the Gullet's mouth (a warp)     <  >  steps (warps)  X  a way out (warp)
   O  a tide stone (tells the tide, lets you wait)        B  Fenn's boat
   N  a note to read (on a lectern)   R  the ward (2x2, its top-left)
   K  a chest (see CHESTS)            F  fallen rocks (solid)
   c k  creatures: e eel, r crab, t tidecaller, a tide adept, H the high caller
 Tides are rectangles (TIDES); houses, NPCs and spawns are listed per map.
-Tile numbers: the worlds sheet from 1, Tiny Dungeon from 257, Tiny Town
-from 389."""
+The ground is edges.py's."""
 import json, os, random, sys
+import edges, tmj
 
 outdir = sys.argv[1]
-WORLDS, DUNGEON, TOWN = 1, 257, 389
-SAND, SAND2, WET, POOL, SHALLOW, DEEP = 224, 225, 226, 227, 228, 230
-TIDE_STONE, BOAT, CRAG, TUNNEL, FALLEN = 232, 233, 186, 168, 178   # rubble for fallen rocks
+G = tmj.firstgids("worlds", "dungeon", "town", "edges")
+WORLDS, DUNGEON, TOWN = G["worlds"], G["dungeon"], G["town"]
+E = edges.Edges(G["edges"])
+TIDE_STONE, BOAT, TUNNEL, FALLEN = 232, 233, 168, 178   # rubble for fallen rocks
 LECTERN, WARD = 200, 206           # the ward, whole (a ward mended's tiles)
 STEPS = 37                          # tinydungeon steps
-ROCK, FACE = 0, 12                  # tinydungeon rock
 def town(g): return TOWN + g - 1    # Tiny Town gids as in greyfell.py (from 1)
 GRASS = [town(1), town(2), town(3)]
-COBBLE = town(44)
 TREE_TOP, TREE = town(5), town(17)
 RED = {"roof": [53, 54, 54, 55], "wall": [65, 66, 68, 67], "door": [77, 89, 91, 80]}
 BLUE = {"roof": [49, 50, 50, 51], "wall": [61, 62, 64, 63], "door": [73, 85, 86, 76]}
+# What the ground is, by the plan's characters (else floor).
+GROUND = {".": "grass", "T": "grass", ",": "cobbles", "=": "stone", "w": "mud", "p": "reef", "~": "sea", "B": "sea", "C": "crag",
+          "#": "wall"}
 SPRITES = {"e": (WORLDS, 209), "r": (WORLDS, 208), "t": (WORLDS, 234), "a": (WORLDS, 235), "H": (WORLDS, 236)}
 KINDS = {"e": "brine_eel", "r": "silt_crab", "t": "tidecaller", "a": "tide_adept", "H": "high_caller"}
 
@@ -79,20 +82,16 @@ def build(name, lv, title, music, lighting=None, warps=(), tides=None, chests=No
             o["gid"] = gid
         objs.append(o)
 
-    def at(x, y):
-        return plan[y][x] if 0 <= x < W and 0 <= y < H else "#"
+    def kind(x, y):   # off the map it goes on as at its rim
+        c = plan[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
+        return "crag" if c == "M" else GROUND.get(c, "floor")
 
     for y in range(H):
         for x in range(W):
             c, i = plan[y][x], y * W + x
-            g = {".": rnd.choice(GRASS + [GRASS[0]] * 3), ",": COBBLE, "s": WORLDS + (SAND2 if rnd.random() < 0.08 else SAND),
-                 "c": WORLDS + SAND, "w": WORLDS + WET, "p": WORLDS + POOL, "~": WORLDS + DEEP, "-": WORLDS + SHALLOW,
-                 "#": DUNGEON + (FACE if at(x, y + 1) not in "#C" and y + 1 < H else ROCK)}.get(c, WORLDS + SAND)
-            ground[i] = g
-            if c == "C":
-                ground[i], deco[i] = WORLDS + SAND, WORLDS + CRAG
-            elif c == "T":
-                ground[i], deco[i] = rnd.choice(GRASS), TREE
+            ground[i], deco[i] = E.coast(kind, x, y, rnd, lambda: rnd.choice(GRASS + [GRASS[0]] * 3))
+            if c == "T":
+                deco[i] = TREE
                 if y > 0:
                     over[i - W] = TREE_TOP
             elif c == "F":
@@ -101,7 +100,7 @@ def build(name, lv, title, music, lighting=None, warps=(), tides=None, chests=No
                 deco[i] = WORLDS + TIDE_STONE
                 obj(f"tide_stone_{count('O')}", "tide_stone", x, y)
             elif c == "B":
-                ground[i], deco[i] = WORLDS + SHALLOW, WORLDS + BOAT
+                deco[i] = WORLDS + BOAT
             elif c == "N":
                 deco[i] = WORLDS + LECTERN
                 obj(f"note_{count('N')}", "sign", x, y, [("dialog", "string", notes[counts['N'] - 1])])
@@ -157,7 +156,8 @@ def build(name, lv, title, music, lighting=None, warps=(), tides=None, chests=No
          "properties": props,
          "tilesets": [{"firstgid": WORLDS, "source": "../../tilesets/worlds.tsj"},
                       {"firstgid": DUNGEON, "source": "../../tilesets/tinydungeon.tsj"},
-                      {"firstgid": TOWN, "source": "../../tilesets/tinytown.tsj"}],
+                      {"firstgid": TOWN, "source": "../../tilesets/tinytown.tsj"},
+                      {"firstgid": G["edges"], "source": "../../tilesets/edges.tsj"}],
          "layers": [layer(1, "ground", ground), layer(2, "deco", deco),
                     layer(3, "overhead", over, properties=[{"name": "overhead", "type": "bool", "value": True}]),
                     {"id": 4, "name": "objects", "type": "objectgroup", "visible": True, "opacity": 1, "x": 0, "y": 0,
@@ -182,7 +182,7 @@ for x in (2, 10, 17, 24, 31, 37):
     lv.put(x, 9, "T")
 lv.fill(0, 11, 39, 12, "C").fill(9, 11, 9, 12, ",")   # the cliff, the path down
 lv.fill(1, 13, 22, 17, "s")                 # the beach
-lv.fill(4, 18, 6, 21, ",")                  # the quay
+lv.fill(4, 18, 6, 21, "=")                  # the quay
 lv.put(7, 21, "B")
 lv.fill(23, 13, 37, 27, "w")                # the tidal flats
 for x, y in ((26, 16), (27, 16), (30, 19), (31, 19), (25, 22), (33, 26), (28, 25), (24, 18)):

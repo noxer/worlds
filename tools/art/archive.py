@@ -5,7 +5,7 @@ archive_3.tmj (the vault of the sea-ward). Ordinary Tiled maps afterwards.
 
 Each level is painted from rectangles onto solid wall, one character a
 tile:
-  #  wall                 .  floor (now and then cracked)
+  #  wall                 .  floor             
   w  wet floor: a basin's walkway (dry at low water, deep at high)
   p  dry pit: a basin's pit (solid at low water, swum at high)
   s  shallow water, always  ~  deep water, always
@@ -21,14 +21,12 @@ tile:
 Basins are rectangles (BASINS). Puzzle objects follow
 internal/scene/puzzle.go, basins and sluices internal/scene/basins.go."""
 import os, random, sys
-import tmj
+import edges, tmj
 
 outdir = sys.argv[1]
-G = tmj.firstgids("worlds", "dungeon")
+G = tmj.firstgids("worlds", "dungeon", "edges")
+E = edges.Edges(G["edges"])
 WORLDS, DUNGEON = G["worlds"], G["dungeon"]
-WALL, FACE, FLOOR, CRACKED, WET, PIT, SHALLOW, DEEP = tmj.names(
-    "worlds", "archive wall", "archive face", "archive floor", "archive floor cracked",
-    "wet floor", "dry pit", "archive shallows", "archive deep")
 SHELF, FALLEN, LECTERN, PAGES = tmj.names("worlds", "bookshelf", "fallen books", "lectern", "pages")
 WARD = tmj.named("worlds", "ward broken")    # the broken sea-ward's top-left (2x2: +1, +16, +17)
 TUNNEL = tmj.named("worlds", "door open")    # a dark opening
@@ -39,7 +37,6 @@ SPRITES = dict(zip("cekM", tmj.names("worlds", "silt crab", "brine eel", "drowne
 KINDS = {"c": "silt_crab", "e": "brine_eel", "k": "drowned_clerk", "M": "warden"}
 # The sheet's layout these maps were made with.
 assert (WORLDS, DUNGEON) == (1, 257)
-assert (WALL, FACE, FLOOR, CRACKED, WET, PIT, SHALLOW, DEEP) == (188, 189, 190, 191, 192, 193, 194, 196)
 assert (SHELF, FALLEN, LECTERN, PAGES, WARD, TUNNEL, PLATE, BLOCK, DOOR) == (198, 199, 200, 201, 204, 168, 164, 166, 167)
 assert list(SPRITES.values()) == [208, 209, 210, 211]
 
@@ -76,23 +73,32 @@ def build(name, lv, title, warps=(), sluices=(), basins=None, wiring=None, locks
         counts[c] = counts.get(c, 0) + 1
         return counts[c]
 
-    def at(x, y):
-        return plan[y][x] if 0 <= x < W and 0 <= y < H else "#"
+    def at(x, y):   # off the map it goes on as at its rim
+        return plan[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
+
+    def rock(x, y): return at(x, y) == "#"
+    def against(name, x, y, same): return E.tile(name, lambda dx, dy: at(x + dx, y + dy) not in same + "#")
 
     for y in range(H):
         for x in range(W):
             c = plan[y][x]
-            g, d = WORLDS + (CRACKED if rnd.random() < 0.12 else FLOOR), 0
+            g, d = 0, 0
             if c == "#":
-                g = WORLDS + (FACE if at(x, y + 1) != "#" and y + 1 < H else WALL)
-            elif c == "w":
-                g = WORLDS + WET
+                g = E.wall("brick", x, y, rock, rnd)
+            elif c in "wQ":
+                g = against("sunken", x, y, "wQp")
+                if g == E.named("sunken 0") and c == "w":
+                    g = E.named(f"sunken plain {rnd.randrange(3)}")
             elif c == "p":
-                g = WORLDS + PIT
+                g = against("pit", x, y, "p")
             elif c == "s":
-                g = WORLDS + SHALLOW
+                g = against("basin", x, y, "swQp~")
             elif c == "~":
-                g = WORLDS + DEEP
+                g = against("basin deep", x, y, "swQp~")
+            else:
+                g = E.floor("flags", x, y, rock, rnd)
+            if c == "#":
+                pass
             elif c == "H":
                 d = WORLDS + SHELF
             elif c == "F":
@@ -112,8 +118,6 @@ def build(name, lv, title, warps=(), sluices=(), basins=None, wiring=None, locks
             elif c == "W":
                 objs.add(f"sluice_{count('W')}", "sluice", x, y, basin=sluices[counts['W'] - 1])
             elif c in "PQ":
-                if c == "Q":
-                    g = WORLDS + WET
                 n = count("P")
                 objs.plate(f"plate_{n}", x, y, WORLDS + PLATE, wiring[f"plate_{n}"])
             elif c == "B":
