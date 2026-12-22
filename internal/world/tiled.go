@@ -135,6 +135,12 @@ func (p Props) Bool(name string) bool {
 	return false
 }
 
+// Float returns the number of a property or 0.
+func (p Props) Float(name string) float64 {
+	v, _ := p[name].(float64)
+	return v
+}
+
 // Int returns an int property or def.
 func (p Props) Int(name string, def int) int {
 	if v, ok := p[name].(float64); ok {

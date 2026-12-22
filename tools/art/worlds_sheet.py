@@ -24,6 +24,8 @@ Rows, roughly:
   12-14 (188-214, 220-223): the drowned archive under Draymoor, the 2x2
     sea-ward, the signs over a city's doors.
   14 (224-236): the coast: sand, rock pools, the sea, the Tidecallers.
+  15 (240-255): fog, lamps, a lighthouse's beacon, mirrors, light-stones, the
+    flame hearth; 13 (215-218) the fog's creatures.
 Vehicles two tiles long are named "<vehicle> front|back e|s|n" (west:
 "e" mirrored). Deep water lives in water.png."""
 import functools, json, math, random, sys
@@ -1084,6 +1086,131 @@ def cultist(robe, trim, staff=False, crown=False):
         d.polygon(((5, 1), (6, -1), (7, 1), (8, -1), (9, 1), (10, -1), (10, 2), (5, 2)), fill=(232, 196, 72, 255))
     return t
 
+# --- fog and lights (Kelmouth) --------------------------------------------------------
+FOG, FOG_HI, FOG_SH = (186, 198, 208, 255), (204, 214, 222, 255), (168, 181, 193, 255)
+BRASS, BRASS_HI, GLOW = (176, 132, 52, 255), (232, 196, 88, 255), (255, 240, 176, 255)
+def fog(k):
+    """Thick fog: wraps round at its edges, so tiles join."""
+    t = Image.new("RGBA", (16, 16), FOG)
+    d = ImageDraw.Draw(t)
+    for x, y, w, c in ((1, 3, 6, FOG_HI), (9, 6, 5, FOG_SH), (4, 10, 7, FOG_HI), (12, 13, 6, FOG_SH), (0, 14, 4, FOG_HI), (10, 1, 4, FOG_HI)):
+        x += 2 * k * (1 if y % 2 else -1)
+        for i in range(w):
+            d.point(((x + i) % 16, y), fill=c)
+            if 0 < i < w - 1:
+                d.point(((x + i) % 16, (y + 1) % 16), fill=c)
+    return t
+def fog_wisps(k):
+    """The fog's thin edge: a dither that leaves the ground visible."""
+    t = blank()
+    for y in range(16):
+        for x in range(16):
+            if (x + 2 * y + 2 * k) % 5 == 0 or (3 * x + y + k) % 7 == 0:
+                t.putpixel((x, y), FOG[:3] + (150,))
+    return t
+def fog_lamp(lit, k=0):
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((6, 9, 9, 15), fill=INK)                                # the post
+    d.rectangle((7, 10, 8, 14), fill=BRASS)
+    d.rectangle((4, 14, 11, 15), fill=INK)
+    d.polygon(((4, 2), (11, 2), (12, 9), (3, 9)), fill=INK)             # the glass
+    d.polygon(((5, 3), (10, 3), (11, 8), (4, 8)), fill=GLOW if lit else (74, 82, 96, 255))
+    if lit:
+        d.polygon(((7 + k, 3), (9, 8), (6, 8)), fill=(244, 150, 54, 255))
+        d.line((7, 7, 8, 7), fill=(255, 255, 255, 255))
+    else:
+        d.line((6, 4, 5, 7), fill=(120, 130, 146, 255))
+    d.line((5, 1, 10, 1), fill=BRASS_HI)
+    return t
+def beacon(way):
+    """A lighthouse's lamp on its turntable, its lens to one side."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.ellipse((1, 4, 14, 15), fill=INK)
+    d.ellipse((2, 5, 13, 14), fill=BRASS)
+    d.rectangle((4, 2, 11, 11), fill=INK)
+    d.rectangle((5, 3, 10, 10), fill=GLOW if way == "down" else (92, 74, 52, 255))
+    if way == "left":
+        d.rectangle((3, 3, 6, 10), fill=GLOW)
+    elif way == "right":
+        d.rectangle((9, 3, 12, 10), fill=GLOW)
+    elif way == "up":
+        d.rectangle((4, 1, 11, 3), fill=GLOW)
+    d.line((5, 12, 10, 12), fill=BRASS_HI)
+    return t
+def mirror(slash):
+    """A tall mirror seen from above and a little in front: "/" or "\\"."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.ellipse((4, 5, 11, 12), fill=INK)
+    d.ellipse((5, 6, 10, 11), fill=BRASS)
+    a, b = ((1, 14), (14, 1)) if slash else ((1, 1), (14, 14))
+    d.line((a, b), fill=INK, width=5)
+    d.line((a, b), fill=(150, 200, 224, 255), width=3)
+    d.line((a, b), fill=(232, 248, 255, 255), width=1)
+    return t
+def eye(lit):
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((1, 1, 14, 15), radius=3, fill=INK)
+    d.rounded_rectangle((2, 2, 13, 14), radius=2, fill=STONE)
+    d.ellipse((3, 4, 12, 12), fill=INK)
+    d.ellipse((4, 5, 11, 11), fill=GLOW if lit else (70, 80, 104, 255))
+    d.ellipse((6, 6, 9, 10), fill=(255, 255, 255, 255) if lit else (40, 46, 64, 255))
+    return t
+def hearth():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.ellipse((1, 6, 14, 15), fill=INK)
+    d.ellipse((2, 7, 13, 14), fill=STONE)
+    d.ellipse((4, 7, 11, 11), fill=(236, 236, 230, 255))                # white ash
+    for x, y in ((6, 4), (9, 3), (7, 1)):
+        d.line((x, y, x, y + 2), fill=GLOW)
+    return t
+def fog_hound():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.ellipse((1, 6, 11, 12), fill=INK)
+    d.ellipse((2, 7, 10, 11), fill=FOG_SH)
+    d.ellipse((8, 3, 15, 10), fill=INK)
+    d.ellipse((9, 4, 14, 9), fill=FOG)
+    d.line((10, 1, 10, 4), fill=INK, width=2)
+    for x in (3, 6, 9):
+        d.line((x, 11, x, 15), fill=INK, width=2)
+    d.point(((12, 6), (13, 6)), fill=(232, 72, 60, 255))
+    d.line((11, 8, 14, 8), fill=(250, 250, 250, 255))
+    d.line((0, 5, 2, 8), fill=FOG_SH)
+    return t
+def drowned_sailor():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((4, 7, 11, 14), fill=INK)
+    d.rectangle((5, 8, 10, 13), fill=(52, 72, 116, 255))
+    d.line((5, 10, 10, 10), fill=(196, 206, 214, 255))
+    d.rectangle((4, 1, 11, 7), fill=INK)
+    d.rectangle((5, 3, 10, 6), fill=(142, 176, 156, 255))
+    d.rectangle((4, 1, 11, 2), fill=(196, 206, 214, 255))               # a cap
+    d.point(((6, 4), (9, 4)), fill=INK)
+    d.line((12, 5, 14, 12), fill=INK, width=2)                          # a boathook
+    d.point((13, 4), fill=BRASS_HI)
+    d.line((6, 14, 6, 15), fill=INK)
+    d.line((9, 14, 9, 15), fill=INK)
+    return t
+def fogmaw():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.ellipse((0, 1, 15, 15), fill=INK)
+    d.ellipse((1, 2, 14, 14), fill=FOG_SH)
+    d.ellipse((2, 2, 11, 8), fill=FOG)
+    d.ellipse((3, 7, 12, 14), fill=(56, 30, 52, 255))                   # the maw
+    for x in (4, 7, 10):
+        d.line((x, 8, x, 9), fill=(250, 250, 250, 255))
+        d.line((x + 1, 12, x + 1, 13), fill=(250, 250, 250, 255))
+    for x, y in ((3, 4), (7, 3), (11, 4)):                              # three pale eyes
+        d.rectangle((x, y, x + 1, y + 1), fill=(150, 230, 220, 255))
+    return t
+
 # --- the registry ---------------------------------------------------------------------
 SOLID = tmj.prop("solid", True)
 NAME = object()   # where the name goes among a tile's properties, when not first
@@ -1235,6 +1362,24 @@ TILES = [
     Slot(207, None, P(ward_part, True, 1), SOLID, light(2.0)),
     Slot(222, None, P(ward_part, True, 2), SOLID, light(2.0)),
     Slot(223, None, P(ward_part, True, 3), SOLID, light(2.0)),
+    # Fog and what clears it (internal/scene/fog.go).
+    Slot(240, "fog", P(fog, 0), anim=900),
+    Slot(241, None, P(fog, 1)),
+    Slot(242, "fog wisps", P(fog_wisps, 0), anim=900),
+    Slot(243, None, P(fog_wisps, 1)),
+    Slot(244, "fog lamp", P(fog_lamp, False), SOLID),
+    Slot(245, "fog lamp lit", P(fog_lamp, True, 0), SOLID, light(5.0), anim=220),
+    Slot(246, None, P(fog_lamp, True, 1), SOLID),
+    *(Slot(247 + k, f"beacon {w}", P(beacon, w), SOLID) for k, w in enumerate(("up", "right", "down", "left"))),
+    Slot(251, "mirror \\", P(mirror, False), SOLID),
+    Slot(252, "mirror /", P(mirror, True), SOLID),
+    Slot(253, "eye", P(eye, False), SOLID),
+    Slot(254, "eye lit", P(eye, True), SOLID),
+    Slot(255, "flame hearth", hearth, SOLID, light(3.0)),
+    Slot(215, "fog hound", fog_hound),
+    Slot(216, "drowned sailor", drowned_sailor),
+    Slot(217, "fogmaw", fogmaw),
+    Slot(218, "fog caller", P(cultist, (150, 160, 172, 255), (255, 240, 176, 255), staff=True, crown=True)),
 ]
 
 def check(tiles):

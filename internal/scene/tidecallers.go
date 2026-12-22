@@ -12,7 +12,10 @@ import (
 // at low tide (gullet_1, gullet_2), where the Tidecallers are breaking a
 // second ward.
 
-const saltmereMap world.MapID = "saltmere"
+const (
+	saltmereMap world.MapID = "saltmere"
+	kelmouthMap world.MapID = "kelmouth" // the chapter after (see fog.go)
+)
 
 // gulletBoss is Morwen, the high caller, at the Gullet's ward.
 const gulletBoss = "gullet_2_high_caller_1"

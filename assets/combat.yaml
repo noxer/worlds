@@ -48,6 +48,13 @@ abilities:
   brine:     {name: Brine lash, ap: 2, range: [2, 5], sight: true, damage: [5, 7], poison: 3}
   riptide:   {name: Riptide, ap: 3, range: [1, 4], sight: true, damage: [7, 9], area: 1}
   maelstrom: {name: Maelstrom, ap: 3, range: [1, 2], damage: [4, 6], area: 1, stun: true}
+  # Kelmouth's fog and what lives in it.
+  mist_bite:  {name: Cold bite, ap: 2, range: [1, 1], damage: [8, 10]}
+  boathook:   {name: Boathook, ap: 2, range: [1, 2], sight: true, damage: [8, 10]}
+  swallow:    {name: Swallow, ap: 2, range: [1, 1], damage: [11, 14]}
+  fog_breath: {name: Fog breath, ap: 3, range: [1, 4], sight: true, damage: [5, 7], area: 1}
+  fogbolt:    {name: Fogbolt, ap: 2, range: [2, 6], sight: true, damage: [9, 11]}
+  smother:    {name: Smother, ap: 3, range: [1, 3], sight: true, damage: [6, 8], area: 1}
 
 # hp: health; move: tiles per turn; ap: action points per turn; init:
 # initiative (higher goes first). Party members: growth: what each level
@@ -99,6 +106,14 @@ combatants:
   tide_adept:  {hp: 38, move: 4, ap: 3, init: 5, guard: 1, abilities: [brine, tidesong], xp: 18, coins: 8}
   high_caller: {hp: 320, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [riptide, maelstrom, hook], xp: 200, coins: 120,
                 drops: [callers_circlet]}
+  # Kelmouth's fog: hounds of it (quick), sailors it drowned (a boathook
+  # reaches over a friend), the fogmaw before Kelmouth's ward, and Brannoc,
+  # the fog-caller, on the Wolf Rocks with the ward's pearl.
+  fog_hound:      {hp: 36, move: 6, ap: 3, init: 9, guard: 1, abilities: [mist_bite], xp: 18}
+  drowned_sailor: {hp: 54, move: 4, ap: 3, init: 4, guard: 2, abilities: [boathook, chill], xp: 20, coins: 8}
+  fogmaw:         {hp: 300, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [swallow, fog_breath], xp: 220, coins: 60}
+  fog_caller:     {hp: 310, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [fogbolt, smother, hook], xp: 260, coins: 150,
+                   drops: [kelmouth_pearl]}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 

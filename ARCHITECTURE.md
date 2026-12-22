@@ -1480,6 +1480,20 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    CI checks formatting, staticcheck, the map tools' output and races; one
    shared map writer for the Python tools; the scene's duplicates merged.
    Notes and what's left: `docs/decisions/step-21.md`.
+22. **Done.** Kelmouth and the Wolf Rocks (the next chapter): a ward robbed
+   of its pearl. Decisions: `docs/decisions/step-22.md`.
+   0. fog and lights (`internal/scene/fog.go`): "fog" rectangles that can't
+      be walked or seen into; "lamp" (takes a flame, clears a radius),
+      "beacon" (turned by hand, a beam three wide), "mirror" (flipped by
+      hand, turns the beam), "eye" (a puzzle switch, on in the beam) and
+      "hearth" (calls all flames home, the dialog action "flames_home");
+      `until` names the flag that lifts a fog or drains a basin for good;
+   1. wards as map objects with their own flags, heart, boss and texts;
+   2. Kelmouth, its undercroft and ward, the Wolf Rocks and the
+      fog-caller's cave (`tools/art/kelmouth.py`), with new enemies, two
+      side quests, an inn and a shop;
+   3. a solver test that works every light on every map (what can be
+      reached with how many flames, and that nothing is ever stuck).
 
 ## Asset delivery
 

@@ -193,7 +193,8 @@ func (e *Explore) camp() {
 // dialogActions carries out the actions a story dialog asked for (see
 // converse): "rest" (a night at the inn), "shop <id>" (opens a shop),
 // "join <name>" (someone joins the party, see recruits.go), "wait_tide"
-// (until the tide turns, see tides.go), "go <map> <spawn>" (a passage to a
+// (until the tide turns, see tides.go), "flames_home" (the fog's lights back
+// as they were, see fog.go), "go <map> <spawn>" (a passage to a
 // detail map's spawn; "go draymoor": to Draymoor's quay, see tidecallers.go).
 func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
@@ -209,6 +210,8 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.recruit(strings.TrimPrefix(a, "join "))
 		case a == "wait_tide":
 			e.waitForTide()
+		case a == "flames_home":
+			e.flamesHome()
 		case strings.HasPrefix(a, "go "):
 			e.passage(strings.Fields(strings.TrimPrefix(a, "go ")))
 		case strings.HasPrefix(a, "shop "):

@@ -40,11 +40,20 @@ func TestBalance(t *testing.T) {
 		setups = []setup{{"L7 after", 7, after}, {"L8 after", 8, after}, {"L9 after", 9, after}, {"L10 after", 10, after}}
 		maps = []world.MapID{"gullet_1", "gullet_2"}
 	}
+	if os.Getenv("BALANCE") == "kelmouth" { // Kelmouth and the Wolf Rocks, after the Gullet
+		after := map[string][]string{"Ari": {"tidesteel_blade", "warden_scale"}, "Bryn": {"yew_bow", "callers_circlet"},
+			"Cato": {"riptide_spear", "mail_shirt"}, "Dagny": {"iron_sword", "lakeshell_mail"}}
+		found := map[string][]string{"Ari": {"tidesteel_blade", "warden_scale"}, "Bryn": {"yew_bow", "callers_circlet"},
+			"Cato": {"riptide_spear", "lamplighters_coat"}, "Dagny": {"harpoon", "lakeshell_mail"}}
+		setups = []setup{{"L10 after", 10, after}, {"L11 after", 11, after}, {"L11 found", 11, found}, {"L12 found", 12, found}}
+		maps = []world.MapID{"kelmouth_1", "kelmouth_2", "wolf_rocks", "wolf_cave"}
+	}
 	if m := os.Getenv("BALANCE_MAP"); m != "" {
 		maps = []world.MapID{world.MapID(m)}
 	}
 	for _, m := range maps {
 		h := newBattleHarness(t)
+		clearFog(h.e)
 		// The groups: each enemy and those a fight with it would gather.
 		var groups [][]*NPC
 		seen := map[*NPC]bool{}
@@ -74,6 +83,7 @@ func TestBalance(t *testing.T) {
 				const runs = 30
 				for seed := 0; seed < runs; seed++ {
 					h := newBattleHarness(t)
+					clearFog(h.e)
 					h.e.xp = map[string]int{}
 					for _, mem := range h.e.party.Members {
 						h.e.xp[mem.Name] = combat.XPFor(su.level)
@@ -162,4 +172,10 @@ func groupName(kinds []string) string {
 		i = j
 	}
 	return out
+}
+
+// clearFog lifts all fog: the fights are played as if it were lit all round.
+func clearFog(e *Explore) {
+	e.banks = nil
+	e.letFog(e.lightUp())
 }

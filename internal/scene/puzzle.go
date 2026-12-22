@@ -24,6 +24,8 @@ import (
 //   - "lock": a locked door, opened by confirming while facing it with the
 //     item named by its property "key" (used up, unless "keep" is true);
 //     it stays open.
+//   - "eye": a light-stone, on while a beam falls on it (see fog.go);
+//     "target" as for a lever.
 //
 // Levers, blocks, shut doors and locks are solid. A lever's position is
 // kept as the story flag "lever.<map>/<name>", an open lock as
@@ -38,9 +40,10 @@ const (
 	pzBlock
 	pzDoor
 	pzLock
+	pzEye
 )
 
-var pieceKinds = map[string]pieceKind{"lever": pzLever, "plate": pzPlate, "block": pzBlock, "door": pzDoor, "lock": pzLock}
+var pieceKinds = map[string]pieceKind{"lever": pzLever, "plate": pzPlate, "block": pzBlock, "door": pzDoor, "lock": pzLock, "eye": pzEye}
 
 // piece is a puzzle piece.
 type piece struct {
@@ -91,7 +94,7 @@ func (e *Explore) addPiece(o world.Object) (bool, error) {
 			p.targets = append(p.targets, prefix+t)
 		}
 	}
-	if (kind == pzLever || kind == pzPlate) && len(p.targets) == 0 {
+	if (kind == pzLever || kind == pzPlate || kind == pzEye) && len(p.targets) == 0 {
 		return true, fmt.Errorf("%v: %s %q has no target", o.Pos, o.Type, o.Name)
 	}
 	e.puzzle.all = append(e.puzzle.all, p)
@@ -113,7 +116,7 @@ func (e *Explore) wirePuzzles() error {
 	}
 	for _, p := range e.puzzle.all {
 		if p.kind == pzDoor && len(p.sources) == 0 {
-			return fmt.Errorf("%s: no lever or plate opens this door", p.key)
+			return fmt.Errorf("%s: no lever, plate or eye opens this door", p.key)
 		}
 		if p.kind != pzPlate {
 			e.w.SetBlocked(p.pos, true) // doors start shut
@@ -209,6 +212,9 @@ func (e *Explore) occupied(p world.Pos) bool {
 // the doors to match.
 func (e *Explore) updatePuzzles() {
 	for _, p := range e.puzzle.all {
+		if p.kind == pzEye {
+			p.on = e.beams[p.pos]
+		}
 		if p.kind != pzPlate {
 			continue
 		}
@@ -286,6 +292,8 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 	switch {
 	case e.pieceAt(p, pzLever) != nil:
 		e.say("A lever. Press to pull it.")
+	case e.pieceAt(p, pzEye) != nil:
+		e.say(map[bool]string{false: "A dull glass eye set in the stone. It seems to be waiting for light.", true: "The glass eye blazes in the beam."}[e.pieceAt(p, pzEye).on])
 	case e.pieceAt(p, pzBlock) != nil:
 		if e.wedged(e.pieceAt(p, pzBlock)) {
 			e.say("It's wedged fast and won't get anywhere useful now. Leave, and it'll be back where it was.")
@@ -333,6 +341,8 @@ func (e *Explore) puzzleDrawables(m world.MapRef, alpha float64) []drawable {
 			name = map[bool]string{false: "lever off", true: "lever on"}[p.on]
 		case pzPlate:
 			name, priority = map[bool]string{false: "plate", true: "plate down"}[p.on], -1000 // under whoever stands on it
+		case pzEye:
+			name = map[bool]string{false: "eye", true: "eye lit"}[p.on]
 		case pzBlock:
 			name = "block"
 		case pzDoor, pzLock:

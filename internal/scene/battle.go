@@ -782,6 +782,7 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 				e.story.SetFlag(defeatedFlag(n), true) // they stay gone
 			}
 		}
+		e.settleFog() // some of it goes with who called it
 		for i, c := range b.f.Combatants() {
 			if b.foes[i] == nil {
 				e.setHP(c.Name, c.HP) // the fallen get up with 1 hit point

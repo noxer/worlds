@@ -1,0 +1,262 @@
+# Kelmouth and the Wolf Rocks (the chapter of fog and lights, step 22).
+
+# Fenn, at Kelmouth's quay and on the rocks.
+fenn_kelmouth:
+  start: main
+  starts:
+    - {if: [flag wolf_lead], node: rocks}
+  nodes:
+    main:
+      speaker: Fenn
+      lines:
+        - I'm not leaving this quay till I can see the end of my own oars. Unless it's to go home.
+      choices:
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: off
+        - text: Not yet.
+    rocks:
+      speaker: Fenn
+      lines:
+        - The Wolf Rocks? In this? ...Aye, well. The great lamp's still burning out there. I can steer by that.
+      choices:
+        - text: Row us to the Wolf Rocks.
+          do: go wolf_rocks landing
+          next: off
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: off
+        - text: Not yet.
+    off:
+      speaker: Fenn
+      lines:
+        - In you get. Quietly, now. Sound carries in fog.
+fenn_rocks:
+  start: main
+  nodes:
+    main:
+      speaker: Fenn
+      lines:
+        - I'll stay by the boat. If I start singing, it's so you can find me. It's not for pleasure.
+      choices:
+        - text: Row us back to Kelmouth.
+          do: go kelmouth quay
+          next: off
+        - text: Not yet.
+    off:
+      speaker: Fenn
+      lines:
+        - Gladly.
+
+# Odalys, the last lamplighter: the flames, the pearl, and the stair.
+odalys:
+  start: main
+  starts:
+    - {if: [flag kel_thanked], node: after}
+    - {if: [flag kelmouth_mended], node: mended}
+    - {if: [flag wolf_lead], node: rocks}
+    - {if: [flag kelmouth_ward_seen], node: stolen}
+    - {if: [flag flames_given], node: again}
+  nodes:
+    main:
+      speaker: Odalys
+      lines:
+        - You came. From Draymoor? Then somebody did read it. Odalys, lamplighter. The last one, unless you count the cat.
+        - "This is no weather. Under the low quarter is an undercroft, and under that is a ward. It kept the sea off us for six hundred years. A month ago it stopped."
+        - You can't walk in that fog. It turns you round and round until you step off a quay. Light is the only thing it minds.
+        - "Take these. Two everburning flames; there were more, once. Set one in a lamp and the fog draws back. Take it out, and it closes in. So always light the next lamp before you put out the last."
+        - The undercroft's door is at the far end of the low quarter, under the crag. If you get in a tangle, there's a hearth on the quay that calls the flames home.
+      effects: [set flames_given, give flame 2]
+    again:
+      speaker: Odalys
+      lines:
+        - Light the next lamp before you put out the last. The door's at the far end of the low quarter, under the crag. Below it, the undercroft, and below that, the ward.
+    stolen:
+      speaker: Odalys
+      lines:
+        - Cut out? With a chisel? ...So it didn't fail. We were robbed.
+        - There was a boat, the night before the fog. Sea-green sails. It went out to the Wolf Rocks, and I thought, more fool them.
+        - "Get the pearl back. Fenn can take you out there; the keeper's great lamp still burns, thank the gods, though I've heard nothing from the keeper."
+        - And take this key. It's for the lamplighters' stair, the iron door in the cliff behind the quay. It goes straight down to the ward. Nobody needs to do that walk twice.
+      effects: [set wolf_lead, give lamp_key 1]
+    rocks:
+      speaker: Odalys
+      lines:
+        - The Wolf Rocks. The great lamp turns, and there are mirrors to send its light on. Where the beam falls, you can walk.
+    mended:
+      speaker: Odalys
+      lines:
+        - Look at it. No, look. That's the horizon. I'd forgotten we had one.
+        - The water's out of the low quarter already. There'll be mud till spring, and I'll not hear a word against it.
+        - This was collected for a new bell. I think we'd rather you had it.
+      effects: [set kel_thanked]
+    after:
+      speaker: Odalys
+      lines:
+        - I still light them, every evening. There's no need, now. That's what makes it nice.
+
+# Nessa and her father, the keeper of the Wolf Rocks' lamp.
+nessa:
+  start: main
+  starts:
+    - {if: [flag keeper_thanked], node: after}
+    - {if: [flag keeper_found], node: thanks}
+    - {if: [flag keeper_missing], node: waiting}
+  nodes:
+    main:
+      speaker: Nessa
+      lines:
+        - My father keeps the lamp on the Wolf Rocks. He rows in every Friday for bread and an argument. That's four Fridays he's missed.
+        - The lamp's still lit. You can see it, just, if you know where to look. So somebody's alive out there. If you ever get that far...
+      effects: [set keeper_missing]
+    waiting:
+      speaker: Nessa
+      lines:
+        - The lamp's still lit. I look every night.
+    thanks:
+      speaker: Nessa
+      lines:
+        - He came up the steps an hour ago and asked what was for supper. Four weeks! I could have hit him. I didn't. Here, please, take this.
+      effects: [set keeper_thanked]
+    after:
+      speaker: Nessa
+      lines:
+        - He wants to go back out there. "Who'll mind the lamp?" We're having the argument now, so it must be Friday.
+aldous:
+  start: main
+  nodes:
+    main:
+      speaker: Aldous
+      lines:
+        - People! Real ones? Say something only a person would say. ...No, never mind, the fog never looks that surprised.
+        - I went to clean the north mirror, and the fog came down behind me. Four weeks on limpets and rainwater. I could see my own lamp and not get to it.
+        - "There's robed folk on the east rock, in the cave. The second mirror sends the beam down to them. They don't care for it."
+        - I can find my way home from here, now there's a light. Is it Friday?
+      effects: [set keeper_found]
+aldous_home:
+  start: main
+  nodes:
+    main:
+      speaker: Aldous
+      lines:
+        - Bread. Do you know, I'd forgotten the crust.
+
+# Merrow's shop, and the strongbox left in the low quarter.
+merrow:
+  start: main
+  starts:
+    - {if: [flag box_returned], node: shop}
+    - {if: [item merrows_box 1], node: box}
+    - {if: [flag box_wanted], node: shop}
+  nodes:
+    main:
+      speaker: Merrow
+      lines:
+        - Merrow and Daughters. The shop was down in the low quarter till the water came. Now it's this barrow, and the daughters.
+        - We got the stock out, but not the strongbox. It's at the end of the lane that turns off west, if you're going down there. I'd make it worth your while.
+      effects: [set box_wanted]
+      next: shop
+    shop:
+      speaker: Merrow
+      lines:
+        - What'll it be?
+      choices:
+        - text: Show us your wares.
+          do: shop kelmouth
+        - text: Nothing now.
+    box:
+      speaker: Merrow
+      lines:
+        - That's it! That's the one. And still locked, too. You're honest folk, or you've no crowbar. Either way, here's your share.
+      effects: [take merrows_box 1, set box_wanted, set box_returned]
+
+# The Lantern Rest.
+kelmouth_innkeeper:
+  start: main
+  nodes:
+    main:
+      speaker: Bess
+      lines:
+        - The Lantern Rest. Eight coins, and I'll throw in the lantern.
+      choices:
+        - text: A bed for the night, please. (8 coins)
+          if: [item coin 8]
+          effects: [take coin 8]
+          do: rest
+          next: sleep
+        - text: We can't afford it.
+          if: ["!item coin 8"]
+          next: broke
+        - text: Not tonight.
+    sleep:
+      speaker: Bess
+      lines:
+        - Up the stairs, second door. Leave the light on.
+    broke:
+      speaker: Bess
+      lines:
+        - Then sit by the fire a while. That's free. It has to be, this month.
+
+# Doors, signs and notes.
+kelmouth_door_lamps:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "LAMPLIGHTERS' GUILD. Nine brass hooks by the door, and one lantern."
+kelmouth_door_nessa:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Locked. A lamp stands lit in the upstairs window, facing the sea.
+kelmouth_door_merrow:
+  start: main
+  nodes:
+    main:
+      lines:
+        - The hall is stacked to the ceiling with somebody's shop. There's no getting in.
+kelmouth_door_cottage:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Inside, somebody is counting the strokes of the bell.
+kelmouth_door_drowned:
+  start: main
+  nodes:
+    main:
+      lines:
+        - The door has swollen shut. There's a tidemark on it, higher than your head.
+kelmouth_sign_low:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "LOW QUARTER CLOSED. No one to go past this post without a light. By order, O., Lamplighter."
+kelmouth_ledger:
+  start: main
+  nodes:
+    main:
+      speaker: A page left on the lectern
+      lines:
+        - "Morwen broke hers with a hammer. Clumsy. A ward can be put out like a lamp: take the pearl, and the sea does the rest."
+        - "I keep it by me on the Wolf Rocks, where the next one lies. It sings, a little. Brannoc."
+wolf_ledger:
+  start: main
+  nodes:
+    main:
+      speaker: Brannoc's notes
+      lines:
+        - "The Rocks' ward is stubborn, but it goes. Kelmouth and the Rocks are only the locks. The door is under the Hollow Isle, and he who sleeps behind it is turning over."
+wolf_ward:
+  start: main
+  starts:
+    - {if: [flag defeated.wolf_cave_fog_caller_1], node: safe}
+  nodes:
+    main:
+      lines:
+        - A ring of carved stone, its light fluttering. Someone has begun to cut round the pearl at its heart.
+    safe:
+      lines:
+        - The ward of the Wolf Rocks. Its light has stopped fluttering, and its pearl sits fast.

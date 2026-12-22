@@ -37,6 +37,8 @@ var effects = map[string]synth.Effect{
 	"down":   {Wave: synth.Square, Freq: 400, FreqEnd: 80, Duty: 0.4, Env: synth.Envelope{Attack: 0.005, Decay: 0.3, Sustain: 0.4, Hold: 0.05, Release: 0.15}, Volume: 0.15},
 	// Washed back by the tide: a wave breaking.
 	"splash": {Wave: synth.Noise, Freq: 400, FreqEnd: 2600, Env: synth.Envelope{Attack: 0.08, Decay: 0.3, Sustain: 0.3, Hold: 0.1, Release: 0.35}, Volume: 0.22, Smooth: 0.6},
+	// A flame catching in a fog lamp.
+	"flame": {Wave: synth.Noise, Freq: 700, FreqEnd: 1900, Env: synth.Envelope{Attack: 0.03, Decay: 0.15, Sustain: 0.25, Hold: 0.05, Release: 0.2}, Volume: 0.2, Smooth: 0.5},
 	// The cart's horse.
 	"hoof": {Wave: synth.Noise, Freq: 700, FreqEnd: 300, Env: synth.Envelope{Attack: 0.002, Decay: 0.035, Release: 0.01}, Volume: 0.16, Smooth: 0.5, Repeat: 1, Gap: 0.12, Step: 0.85},
 }

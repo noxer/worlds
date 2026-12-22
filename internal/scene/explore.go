@@ -89,6 +89,7 @@ type Explore struct {
 	camera
 	layers
 	waterState
+	fogState // fog, and the lights that clear it (see fog.go)
 	interiors
 	moment
 	vehicleState // trains, ferries, buses, taxis, planes (see vehicles.go)
@@ -169,18 +170,18 @@ type camera struct {
 // layers are the images the world is drawn in (see DrawWorld).
 type layers struct {
 	groundImg, overImg *ebiten.Image
+	fogImg             *ebiten.Image             // see fog.go
 	lightImg           *ebiten.Image             // light map, see light.go
 	glows              map[float64]*ebiten.Image // glow images by radius
 }
 
 // waterState is the water that moves: basins, sluices, the tide and the
-// sea-ward.
+// sea-wards.
 type waterState struct {
 	basins     map[string]*basin // water levels (see basins.go)
 	sluices    []*sluice
 	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
-	ward       world.Object       // the sea-ward (see archive.go)
-	hasWard    bool
+	wards      []*ward            // the sea-wards (see archive.go)
 }
 
 // interiors are the generated places the party goes into.
@@ -268,6 +269,12 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 			continue
 		}
+		if ok, err := e.addFog(o); ok {
+			if err != nil {
+				return nil, err
+			}
+			continue
+		}
 		if ok, err := e.addPiece(o); ok {
 			if err != nil {
 				return nil, err
@@ -307,7 +314,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 			e.npcs = append(e.npcs, n)
 		case "ward":
-			e.ward, e.hasWard = o, true
+			if err := e.addWard(o); err != nil {
+				return nil, err
+			}
 		case "tide_stone":
 			if e.tideStones == nil {
 				e.tideStones = map[world.Pos]bool{}
@@ -345,6 +354,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		return nil, err
 	}
 	if err := e.addCartStops(cartStops); err != nil {
+		return nil, err
+	}
+	if err := e.wireFog(); err != nil {
 		return nil, err
 	}
 	if err := e.wireWater(); err != nil {
@@ -600,7 +612,7 @@ type notice struct {
 
 // bump shows the bump message of the object at p, if it has one.
 func (e *Explore) bump(p world.Pos) {
-	if e.puzzleBump(p) {
+	if e.fogBump(p) || e.puzzleBump(p) {
 		return
 	}
 	if n := e.npcAt(p); n != nil && n.enemy != "" && e.combat != nil {
@@ -803,7 +815,9 @@ func (e *Explore) goTo(target world.Pos) {
 	}
 	// Say why nothing happens, unless the spot itself is plainly blocked
 	// (a tree, a wall, deep water).
-	if e.canArrive(target) || e.npcAt(target) != nil {
+	if e.fogged[target] {
+		e.say("Nothing to be seen there but fog.")
+	} else if e.canArrive(target) || e.npcAt(target) != nil {
 		e.say("There's no way there.")
 	}
 }
@@ -824,9 +838,13 @@ func (e *Explore) canArrive(p world.Pos) bool {
 func (e *Explore) tryGoTo(target world.Pos) bool {
 	leader := e.party.Leader()
 	_, isSign := e.signs[target]
-	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.isWard(target) ||
+	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.wardAt(target) != nil ||
+		e.isLight(target) ||
 		e.pieceAt(target, pzLock) != nil || e.tideStones[target] {
 		isSign = true // tapping a lever or a pickup walks up to it and uses it
+	}
+	if e.fogged[target] && !e.isLight(target) {
+		return false
 	}
 	if _, ok := e.w.Bump(target); ok {
 		isSign = true // tapping a generated door walks up to it
@@ -915,6 +933,13 @@ func (e *Explore) followPath(ctx *Context) {
 
 // talk starts the conversation with whoever or whatever is at p.
 func (e *Explore) talk(ctx *Context, p world.Pos) {
+	if e.useLight(ctx, p) {
+		return
+	}
+	if e.fogged[p] { // whatever is in it can't be seen, let alone reached
+		e.fogBump(p)
+		return
+	}
 	if l := e.pieceAt(p, pzLever); l != nil {
 		e.pullLever(l)
 		return
@@ -927,8 +952,8 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 		e.turnSluice(s)
 		return
 	}
-	if e.isWard(p) {
-		e.touchWard()
+	if w := e.wardAt(p); w != nil {
+		e.touchWard(w)
 		return
 	}
 	if e.tideStones[p] {
@@ -1089,7 +1114,8 @@ const worldMargin = 2
 // Tiles are drawn pixel-perfect at game resolution into two layers (ground
 // and decoration; overhead), each scaled up and shifted by the camera's
 // fraction of a pixel. Actors are drawn between them at their exact
-// positions, at screen resolution. Last, the light map of the time of day
+// positions, at screen resolution. The fog goes over them (see fog.go).
+// Last, the light map of the time of day
 // is multiplied over everything (see light.go).
 func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha float64) {
 	m := int64(worldMargin)
@@ -1106,6 +1132,9 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 	e.drawLayers(e.groundImg, mp, false)
 	e.overImg.Clear()
 	e.drawLayers(e.overImg, mp, true)
+	e.fogImg = ensureImage(e.fogImg, w, h)
+	e.fogImg.Clear()
+	foggy := e.drawFog(e.fogImg, mp)
 	lit := e.drawLight(mp, w, h)
 	e.camX, e.camY = saveX, saveY
 
@@ -1119,6 +1148,9 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 	layer(e.groundImg, ebiten.BlendSourceOver)
 	e.drawActors(screen, mp, s, float64(offX), float64(offY), alpha)
 	layer(e.overImg, ebiten.BlendSourceOver)
+	if foggy {
+		layer(e.fogImg, ebiten.BlendSourceOver)
+	}
 	if lit {
 		layer(e.lightImg, multiply)
 	}
@@ -1270,6 +1302,7 @@ func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY
 	ds = append(ds, e.vehicleDrawables(m, alpha)...)
 	ds = append(ds, e.puzzleDrawables(m, alpha)...)
 	ds = append(ds, e.pickupDrawables(m, alpha)...)
+	ds = append(ds, e.fogDrawables(m, alpha)...)
 	sort.SliceStable(ds, func(i, j int) bool {
 		if ds[i].y != ds[j].y {
 			return ds[i].y < ds[j].y

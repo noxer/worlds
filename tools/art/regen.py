@@ -57,6 +57,8 @@ JOBS = [
         "Morning. Breakfast smells drift up the stairs."),
     Job("inn.py", Out(D + "/saltmere_inn.tmj"), "saltmere_innkeeper", "inn_door", "the Gull's Rest",
         "Morning. Gulls on the roof, and the sea loud below the window.", "85", "saltmere"),
+    Job("inn.py", Out(D + "/kelmouth_inn.tmj"), "kelmouth_innkeeper", "inn_door", "the Lantern Rest",
+        "Morning, or near enough. A bell is tolling somewhere down by the water.", "99", "kelmouth"),
     # store.py OUT [KEEPER DOOR SPRITE].
     Job("store.py", Out(D + "/store.tmj")),
     Job("store.py", Out(D + "/supplies.tmj"), "quartermaster", "supplies_door", "99"),
@@ -75,6 +77,7 @@ JOBS = [
     Job("wild_cave.py", Out(D + "/wild_cave.tmj")),
     Job("archive.py", Out(D)),
     Job("saltmere.py", Out(D)),
+    Job("kelmouth.py", Out(D)),
 ]
 
 # Maps made (or last edited) by hand in Tiled: no generator writes them, so
