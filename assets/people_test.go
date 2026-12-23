@@ -19,6 +19,9 @@ func TestPeopleHaveTheirOwnLooks(t *testing.T) {
 			t.Fatal(err)
 		}
 		who[look.Index] = name
+		if _, err := entity.Walker(ts, strings.ToLower(name)); err != nil {
+			t.Error(err)
+		}
 	}
 	for _, o := range c.World.Objects() {
 		id, _ := o.Props["dialog"].(string)

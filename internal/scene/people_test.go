@@ -27,7 +27,7 @@ func TestPeopleLookLikePeople(t *testing.T) {
 		check(m.Name, m.Sprite)
 	}
 	for name, look := range recruits {
-		if _, err := entity.Person(h.e.w.Tilesets(), look); err != nil {
+		if _, err := entity.Walker(h.e.w.Tilesets(), look); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
 	}

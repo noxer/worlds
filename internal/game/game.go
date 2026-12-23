@@ -62,7 +62,7 @@ func New(fsys fs.FS) (*Game, error) {
 
 	var members []*entity.Actor
 	for _, name := range []string{"Ari", "Bryn", "Cato", "Dagny"} {
-		look, err := entity.Person(c.World.Tilesets(), strings.ToLower(name))
+		look, err := entity.Walker(c.World.Tilesets(), strings.ToLower(name))
 		if err != nil {
 			return nil, err
 		}

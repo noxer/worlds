@@ -2,7 +2,11 @@
 // actors and the party that follows the leader. Rendering lives elsewhere.
 package entity
 
-import "github.com/noxer/worlds/internal/world"
+import (
+	"fmt"
+
+	"github.com/noxer/worlds/internal/world"
+)
 
 // StepTicks is the default duration of one tile step in ticks (60 per
 // second): walking. At 16 ticks per 16px tile, walkers move one pixel per
@@ -22,7 +26,7 @@ type Sprite struct {
 	FacesLeft bool
 }
 
-// Person is the look of one of the party or of the story's people: a tile
+// Person is the look of one of the story's people: a tile
 // of the people sheet (tools/art/people.py), by its name.
 func Person(ts *world.Tilesets, name string) (Sprite, error) {
 	t, err := ts.Named("people", name)
@@ -30,6 +34,22 @@ func Person(ts *world.Tilesets, name string) (Sprite, error) {
 		return Sprite{}, err
 	}
 	return Sprite{Sheet: "people", Index: t.Index()}, nil
+}
+
+// Walker is the look of one of the party: the walk sheet's tiles
+// "<name> down|up|side 0-2" (tools/art/walk.py), the side facing right.
+func Walker(ts *world.Tilesets, name string) (Sprite, error) {
+	var walk [4][]int
+	for facing, view := range map[world.Dir]string{world.Down: "down", world.Up: "up", world.Left: "side", world.Right: "side"} {
+		for i := range 3 {
+			t, err := ts.Named("walk", fmt.Sprintf("%s %s %d", name, view, i))
+			if err != nil {
+				return Sprite{}, err
+			}
+			walk[facing] = append(walk[facing], t.Index())
+		}
+	}
+	return Sprite{Sheet: "walk", Index: walk[world.Down][0], Walk: &walk}, nil
 }
 
 // Actor is anything that occupies a tile and can walk: party members, NPCs,
