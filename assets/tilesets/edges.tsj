@@ -5,11 +5,11 @@
  "name": "edges",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 1488,
+ "tilecount": 1504,
  "columns": 16,
  "image": "../tiles/edges.png",
  "imagewidth": 256,
- "imageheight": 1488,
+ "imageheight": 1504,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -21686,6 +21686,76 @@
      "name": "solid",
      "type": "bool",
      "value": true
+    }
+   ]
+  },
+  {
+   "id": 1483,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 0"
+    }
+   ]
+  },
+  {
+   "id": 1484,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 1"
+    }
+   ]
+  },
+  {
+   "id": 1485,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 2"
+    }
+   ]
+  },
+  {
+   "id": 1486,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 3"
+    }
+   ]
+  },
+  {
+   "id": 1487,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 4"
+    }
+   ]
+  },
+  {
+   "id": 1488,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 5"
+    }
+   ]
+  },
+  {
+   "id": 1489,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "paving 6"
     }
    ]
   }

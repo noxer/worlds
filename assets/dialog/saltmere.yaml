@@ -23,7 +23,15 @@ fenn:
           if: [flag kel_lead]
           do: go kelmouth quay
           next: kelmouth
+        - text: Row us to the Hollow Isle.
+          if: [flag isle_lead]
+          do: go hollow_isle landing
+          next: isle
         - text: Not yet.
+    isle:
+      speaker: Fenn
+      lines:
+        - My father told me to row round that bit of water, and his father told him. Nobody ever said why. Well. In you get.
     kelmouth:
       speaker: Fenn
       lines:

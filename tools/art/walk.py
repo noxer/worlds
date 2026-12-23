@@ -138,7 +138,7 @@ VIEWS = [
     (p.LANTERN, mirrored(p.LANTERN), p.LANTERN), (p.HAMMER, mirrored(p.HAMMER), [(9, 11, "mmm"), (10, 11, "MMM"), (11, 12, "w"), (14, 12, "w")]),
     (p.BOOK, None, [(10, 10, "aaa"), (11, 10, "AAA")]), (p.SASH, mirrored(p.SASH), [(10, 5, "aa"), (11, 7, "aa"), (12, 9, "aa")]),
     (p.SHAWL, SHAWL_BACK, SHAWL_SIDE),
-    (p.SASH[:1], None, None), ([(10, 5, "aaaaa")], [(10, 5, "aaaaaa")], [(10, 6, "aaaaa")]),   # a neckerchief
+    (p.CROWN, p.CROWN, p.CROWN), (p.SASH[:1], None, None), ([(10, 5, "aaaaa")], [(10, 5, "aaaaaa")], [(10, 6, "aaaaa")]),   # a neckerchief
 ]
 CARRIED = [p.STAFF, p.SPEAR, p.LANTERN, p.HAMMER, p.BOOK]
 

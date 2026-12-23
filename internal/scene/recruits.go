@@ -46,14 +46,17 @@ func (e *Explore) join(name string, quiet bool) {
 	}
 }
 
-// updateHidden sends away the NPCs whose "hide_if" flag is set.
+// updateHidden sends away the NPCs whose "hide_if" holds: any of its story
+// flags is set, or, with a "!", isn't yet. An enemy beaten stays gone.
 func (e *Explore) updateHidden() {
 	for _, n := range e.npcs {
 		if n.hideIf != "" && n.schedule == nil {
-			if f, ok := strings.CutPrefix(n.hideIf, "!"); ok {
-				n.active = e.story.Flag(f) // "!flag": only once it is set
-			} else {
-				n.active = !e.story.Flag(n.hideIf)
+			n.active = !n.defeated
+			for _, f := range strings.Split(n.hideIf, ",") {
+				name, not := strings.CutPrefix(f, "!")
+				if e.story.Flag(name) != not {
+					n.active = false
+				}
 			}
 		}
 	}

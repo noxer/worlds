@@ -54,6 +54,16 @@ abilities:
   swallow:    {name: Swallow, ap: 2, range: [1, 1], damage: [11, 14]}
   fog_breath: {name: Fog breath, ap: 3, range: [1, 4], sight: true, damage: [5, 7], area: 1}
   fogbolt:    {name: Fogbolt, ap: 2, range: [2, 6], sight: true, damage: [9, 11]}
+  # Drowned Hallow.
+  shieldbell: {name: Shield bell, ap: 3, range: [1, 1], damage: [7, 9], stun: true}
+  longsword:  {name: Drowned blade, ap: 2, range: [1, 1], damage: [10, 12]}
+  toll:       {name: Toll, ap: 2, range: [2, 5], sight: true, damage: [9, 11]}
+  knell:      {name: Knell, ap: 3, range: [0, 3], ally: true, heal: [9, 12]}
+  springtide: {name: Spring tide, ap: 3, range: [1, 4], sight: true, damage: [7, 9], area: 1}
+  lie:        {name: Whispered lie, ap: 2, range: [2, 5], sight: true, damage: [9, 11], poison: 3}
+  kingsword:  {name: King's blade, ap: 2, range: [1, 2], sight: true, damage: [13, 16]}
+  long_wait:  {name: Six hundred years, ap: 3, range: [1, 4], sight: true, damage: [8, 10], area: 1}
+  tidewall:   {name: Wall of water, ap: 2, range: [2, 5], sight: true, damage: [8, 10], push: 2}
   smother:    {name: Smother, ap: 3, range: [1, 3], sight: true, damage: [6, 8], area: 1}
 
 # hp: health; move: tiles per turn; ap: action points per turn; init:
@@ -114,6 +124,14 @@ combatants:
   fogmaw:         {hp: 300, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [swallow, fog_breath], xp: 140, coins: 60}
   fog_caller:     {hp: 310, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [fogbolt, smother, hook], xp: 170, coins: 150,
                    drops: [kelmouth_pearl]}
+  # Drowned Hallow: the king's knights (slow, hard), what is left of the
+  # ringers (they strike from afar and mend each other), Sabeth, mother of
+  # the Tidecallers, and Aurren, the drowned king.
+  drowned_knight: {hp: 68, move: 3, ap: 3, init: 4, guard: 3, abilities: [longsword, shieldbell], xp: 26, coins: 10}
+  bell_wraith:    {hp: 44, move: 4, ap: 3, init: 7, guard: 1, abilities: [toll, knell], xp: 24, coins: 6}
+  tide_mother:    {hp: 340, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [springtide, lie, hook], xp: 200, coins: 150,
+                   drops: [hollow_key]}
+  drowned_king:   {hp: 460, move: 3, ap: 4, init: 6, guard: 3, boss: true, abilities: [kingsword, long_wait, tidewall], xp: 200}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 

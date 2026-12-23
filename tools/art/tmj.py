@@ -180,8 +180,8 @@ class Objects(list):
         p = ([("dialog", dialog)] if dialog else []) + [("facing", facing)]
         return self.add(name, "npc", x, y, p, gid, **kw)
 
-    def enemy(self, name, x, y, gid, kind, facing="down"):
-        return self.add(name, "npc", x, y, [("enemy", kind), ("facing", facing)], gid)
+    def enemy(self, name, x, y, gid, kind, facing="down", **kw):
+        return self.add(name, "npc", x, y, [("enemy", kind), ("facing", facing)], gid, **kw)
 
     def pickup(self, name, x, y, gid, item, text):
         return self.add(name, "pickup", x, y, [("item", item), ("text", text)], gid)

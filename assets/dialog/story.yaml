@@ -30,6 +30,10 @@ maren:
   start: main
   starts:
     - {if: [flag ward_mended, "!flag pearl_told"], node: mended}
+    - {if: [flag isle_end], node: isle_over}
+    - {if: [flag isle_lead], node: isle_waiting}
+    - {if: [flag hollow_rested], node: isle_found}
+    - {if: [flag hollow_lead], node: isle_searching}
     - {if: [flag kelmouth_mended], node: hollow}
     - {if: [flag kel_lead], node: kelmouth_waiting}
     - {if: [flag tide_told], node: kelmouth}
@@ -98,6 +102,27 @@ maren:
         - "And I've been through what Corvane wrote. It all comes back to one line: \"Kelmouth and the Rocks are only the locks. The door is under the Hollow Isle.\""
         - No chart I have shows a Hollow Isle. Give me time. When I find it, you'll be the first to know.
       effects: [set hollow_lead]
+    isle_searching:
+      speaker: Maren
+      lines:
+        - Forty charts, and the archive's only half dry. Get a night's sleep, for my sake. I'll not be having one.
+    isle_found:
+      speaker: Maren
+      lines:
+        - I have it. I've had it for years. Look. This is the oldest chart of the coast there is, and here, west of Kelmouth, is a hole.
+        - I always took it for worms. But every chart has it, in the same place, and the edges are clean. Somebody went through the whole archive with a knife and cut out one island.
+        - "They missed the index. \"Hollow Isle: see Hallow. Hallow: a kingdom.\" And then a line through it, and one word. \"Given.\""
+        - The first archivists built the wards. I think they built them out of something, and I think they were ashamed. Go and see. Fenn has the bearing, and he doesn't like it.
+      effects: [set isle_lead]
+    isle_waiting:
+      speaker: Maren
+      lines:
+        - The Hollow Isle, where the hole is. Fenn has the bearing. Whatever the Tidecallers are waking under there, we put it there. Remember that when you meet it.
+    isle_over:
+      speaker: Maren
+      lines:
+        - I've drawn it back in. Every chart, by hand. "Hallow," with its proper name, and the names of everyone who lived there.
+        - It'll take me years. It ought to.
 
 # The archive's notes, on lecterns.
 archive_note_stacks:

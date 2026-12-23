@@ -144,3 +144,69 @@
       text: Merrow had to leave a strongbox behind when the low quarter flooded, at the end of a street that turns off to the west. Bring it back.
       done: [flag box_returned]
   effects: [give coin 60, give smelling_salts 1]
+
+- id: hollow
+  name: He Who Sleeps
+  start: [flag hollow_lead]
+  stages:
+    - id: chart
+      text: Corvane wrote of a door under the Hollow Isle, which is on no chart. Maren is looking. Sleep on it, then ask her again in Draymoor's inn.
+      done: [flag isle_lead]
+    - id: isle
+      text: The Hollow Isle was cut out of every chart. Fenn, in Draymoor's inn, has the bearing. See who lives there.
+      done: [flag hedda_met]
+    - id: door
+      text: The ringers' door, north on the isle, opens to a tune on the isle's three bells. A shell on the west beach remembers it.
+      done: [flag peal.hollow_isle/peal_1]
+    - id: sabeth
+      text: Go down through drowned Hallow to the ringers' hall, and stop Sabeth, who is waking the king with lies.
+      done: [flag defeated.hollow_2_tide_mother_1]
+    - id: king
+      text: Sabeth is beaten, and you have her key. It opens the king's hall, and the short stair from the isle. Go to King Aurren.
+      done: [flag defeated.hollow_3_drowned_king_1]
+    - id: choice
+      text: Aurren is awake, and himself again. Speak with him, and decide.
+      done: [flag isle_end]
+    - id: home
+      text: It is done. Maren has come to the isle.
+      done: [flag isle_told]
+  effects: [give coin 400]
+
+- id: lullaby
+  name: The Ringers' Lullaby
+  start: [flag hedda_lullaby]
+  stages:
+    - id: first
+      text: "The lullaby begins: Dawn, Tide. The ringers' first book, in the streets of Hallow, has more."
+      done: [flag lullaby_2]
+    - id: second
+      text: "Dawn, Tide, Hearth... The second book, in the ringers' hall, has the end."
+      done: [flag lullaby_3]
+    - id: ring
+      text: "Dawn, Tide, Hearth, Salt, Night. Ring it in the king's hall, and his guard will lie down."
+      done: [flag king_lullaby]
+  effects: [give herb_tonic 2]
+
+- id: names
+  name: The Names of Hallow
+  start: [flag hedda_met]
+  stages:
+    - id: read
+      text: Three stones carry the names of everyone who lived in Hallow. One is by Hedda's house, one in the streets below, one in the ringers' hall. Read them.
+      done: [flag name_1, flag name_2, flag name_3]
+    - id: tell
+      text: Say the names to Hedda.
+      done: [flag names_told]
+  effects: [give coin 100]
+
+- id: colm
+  name: Perrin's Brother
+  start: [flag perrin_met]
+  stages:
+    - id: find
+      text: Perrin's brother Colm went down into Hallow with the Tidecallers. He hides when he's frightened. Look for a door that has no reason to be shut.
+      done: [flag colm_found]
+    - id: home
+      text: Colm is on his way up. Tell Perrin.
+      done: [flag perrin_thanked]
+  effects: [give coin 80, give antidote 1]

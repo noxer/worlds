@@ -89,7 +89,8 @@ type Explore struct {
 	camera
 	layers
 	waterState
-	fogState // fog, and the lights that clear it (see fog.go)
+	fogState  // fog, and the lights that clear it (see fog.go)
+	bellState // bells, and the echoes of their tunes (see bells.go)
 	interiors
 	moment
 	vehicleState // trains, ferries, buses, taxis, planes (see vehicles.go)
@@ -278,6 +279,12 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 			continue
 		}
+		if ok, err := e.addBell(o); ok {
+			if err != nil {
+				return nil, err
+			}
+			continue
+		}
 		if ok, err := e.addPiece(o); ok {
 			if err != nil {
 				return nil, err
@@ -323,6 +330,8 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			if err := e.addWard(o); err != nil {
 				return nil, err
 			}
+		case "ward_glow": // a whole ward that only glows, until its flag is set
+			e.wards = append(e.wards, &ward{pos: o.Pos, flag: o.Props.String("until"), glow: true})
 		case "tide_stone":
 			if e.tideStones == nil {
 				e.tideStones = map[world.Pos]bool{}
@@ -369,6 +378,9 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 		return nil, err
 	}
 	if err := e.wirePuzzles(); err != nil {
+		return nil, err
+	}
+	if err := e.wireBells(); err != nil {
 		return nil, err
 	}
 	for _, pf := range e.w.Prefabs() {
@@ -548,6 +560,7 @@ func (e *Explore) Update(ctx *Context) {
 	arrived := e.party.Update()
 	e.updatePuzzles()
 	e.updateNPCs()
+	e.updateBells()
 	e.updateCrowd()
 	e.updateVehicles()
 	leader := e.party.Leader()
@@ -620,7 +633,7 @@ type notice struct {
 
 // bump shows the bump message of the object at p, if it has one.
 func (e *Explore) bump(p world.Pos) {
-	if e.fogBump(p) || e.puzzleBump(p) {
+	if e.fogBump(p) || e.bellBump(p) || e.puzzleBump(p) {
 		return
 	}
 	if n := e.npcAt(p); n != nil && n.enemy != "" && e.combat != nil {
@@ -695,6 +708,7 @@ func (e *Explore) updateFade() {
 			}
 			if from := e.party.Leader().Pos.Map; from != e.warp.To.Map {
 				e.resetBlocks(from)
+				e.rung, e.playing = nil, nil
 			}
 			e.party.PlaceAll(e.warp.To, facing)
 			e.refreshReach()           // while the screen is black
@@ -847,7 +861,7 @@ func (e *Explore) tryGoTo(target world.Pos) bool {
 	leader := e.party.Leader()
 	_, isSign := e.signs[target]
 	if e.pieceAt(target, pzLever) != nil || e.pickupAt(target) != nil || e.sluiceAt(target) != nil || e.wardAt(target) != nil ||
-		e.isLight(target) ||
+		e.isLight(target) || e.bellAt(target) != nil || e.echoAt(target) != nil || e.pieceAt(target, pzPeal) != nil ||
 		e.pieceAt(target, pzLock) != nil || e.tideStones[target] {
 		isSign = true // tapping a lever or a pickup walks up to it and uses it
 	}
@@ -946,6 +960,13 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 	}
 	if e.fogged[p] { // whatever is in it can't be seen, let alone reached
 		e.fogBump(p)
+		return
+	}
+	if e.useBell(p) {
+		return
+	}
+	if e.pieceAt(p, pzPeal) != nil {
+		e.puzzleBump(p)
 		return
 	}
 	if l := e.pieceAt(p, pzLever); l != nil {
@@ -1313,6 +1334,7 @@ func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY
 	ds = append(ds, e.puzzleDrawables(m, alpha)...)
 	ds = append(ds, e.pickupDrawables(m, alpha)...)
 	ds = append(ds, e.fogDrawables(m, alpha)...)
+	ds = append(ds, e.bellDrawables(m, alpha)...)
 	sort.SliceStable(ds, func(i, j int) bool {
 		if ds[i].y != ds[j].y {
 			return ds[i].y < ds[j].y

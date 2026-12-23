@@ -121,6 +121,8 @@ def person(parts, skin="fair", hair=BROWN, cloth=STEEL, under=BROWN, accent=RED,
     return im
 
 
+CROWN = [(1, 4, "m.mm.m.m"), (2, 4, "mmmmmmmm"), (3, 4, "MMMMMMMM")]
+
 PEOPLE = [
     # The party.
     ("ari", [TUNIC, FACE, SHORT, SCARF], dict(cloth=BLUE, under=SAND, accent=RED)),
@@ -165,6 +167,11 @@ PEOPLE = [
     ("taxi_driver", [COAT, FACE, CURLY[3:], CAP], dict(skin="deep", hair=BLACK, cloth=BLACK, under=WHITE, accent=YELLOW)),
     ("attendant", [DRESS, FACE, BUN, SASH[:1], [(10, 5, "aaaaa")]], dict(skin="tan", hair=BLACK, cloth=NAVY, under=WHITE, accent=RED)),
     ("deckhand", [JERSEY, FACE, SHORT, BAND], dict(hair=GOLDEN, cloth=WHITE, under=RED, accent=RED, legs=NAVY)),
+    # The Hollow Isle.
+    ("hedda", [ROBE, OLD_FACE, BRAIDS, SHAWL], dict(hair=WHITE, cloth=NAVY, under=GOLDEN, accent=YELLOW)),
+    ("perrin", [TUNIC, FACE, FRINGE, STUBBLE], dict(skin="tan", hair=UMBER, cloth=SEA, under=WHITE, accent=BROWN)),
+    ("colm", [ROBE, FACE, CURLY], dict(skin="tan", hair=UMBER, cloth=SEA, under=GOLDEN)),
+    ("aurren", [ROBE, OLD_FACE, LONG, BEARD, CROWN], dict(hair=WHITE, cloth=NAVY, under=SEA, metal=YELLOW)),
 ]
 COLUMNS, ROWS = 16, 4
 

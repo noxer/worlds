@@ -48,22 +48,36 @@ func TestBalance(t *testing.T) {
 		setups = []setup{{"L10 after", 10, after}, {"L11 after", 11, after}, {"L11 found", 11, found}, {"L12 found", 12, found}}
 		maps = []world.MapID{"kelmouth_1", "kelmouth_2", "wolf_rocks", "wolf_cave"}
 	}
+	if os.Getenv("BALANCE") == "hollow" { // the Hollow Isle, after the Wolf Rocks
+		after := map[string][]string{"Ari": {"tidesteel_blade", "warden_scale"}, "Bryn": {"fogpiercer", "callers_circlet"},
+			"Cato": {"riptide_spear", "lamplighters_coat"}, "Dagny": {"harpoon", "lakeshell_mail"}}
+		found := map[string][]string{"Ari": {"oathkeeper", "warden_scale"}, "Bryn": {"fogpiercer", "callers_circlet"},
+			"Cato": {"riptide_spear", "lamplighters_coat"}, "Dagny": {"harpoon", "ringers_mail"}}
+		setups = []setup{{"L12 after", 12, after}, {"L13 after", 13, after}, {"L13 found", 13, found}, {"L14 found", 14, found}}
+		maps = []world.MapID{"hollow_isle", "hollow_1", "hollow_2", "hollow_3"}
+	}
 	if m := os.Getenv("BALANCE_MAP"); m != "" {
 		maps = []world.MapID{world.MapID(m)}
 	}
 	for _, m := range maps {
 		h := newBattleHarness(t)
 		clearFog(h.e)
+		h.e.story.SetFlag("king_woken", true) // the drowned king stands up
+		if os.Getenv("LULLABY") != "" {
+			h.e.story.SetFlag("king_lullaby", true) // and his guard doesn't
+		}
+		h.npc("hollow_3_drowned_knight_1").defeated = true // who stands before him is fought first
+		h.e.updateHidden()
 		// The groups: each enemy and those a fight with it would gather.
 		var groups [][]*NPC
 		seen := map[*NPC]bool{}
 		for _, n := range h.e.npcs {
-			if n.enemy == "" || n.Pos.Map.Template != m || seen[n] {
+			if n.enemy == "" || !n.active || n.Pos.Map.Template != m || seen[n] {
 				continue
 			}
 			var g []*NPC
 			for _, o := range h.e.npcs {
-				if o.enemy != "" && o.Pos.Map == n.Pos.Map {
+				if o.enemy != "" && o.active && o.Pos.Map == n.Pos.Map {
 					if dx, dy, _ := h.w.Delta(n.Pos, o.Pos); max(geom.Abs(dx), geom.Abs(dy)) <= battleRadius {
 						g = append(g, o)
 						seen[o] = true
@@ -84,6 +98,10 @@ func TestBalance(t *testing.T) {
 				for seed := 0; seed < runs; seed++ {
 					h := newBattleHarness(t)
 					clearFog(h.e)
+					h.e.story.SetFlag("king_woken", true)
+					h.e.story.SetFlag("king_lullaby", os.Getenv("LULLABY") != "")
+					h.npc("hollow_3_drowned_knight_1").defeated = true
+					h.e.updateHidden()
 					h.e.xp = map[string]int{}
 					for _, mem := range h.e.party.Members {
 						h.e.xp[mem.Name] = combat.XPFor(su.level)

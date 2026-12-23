@@ -1,0 +1,457 @@
+# The Hollow Isle and drowned Hallow (the chapter of bells and echoes, step 23).
+
+# Fenn, at the isle's landing. Leaving after the end sends the others home.
+fenn_isle:
+  start: main
+  starts:
+    - {if: [flag hollow_freed], node: freed}
+    - {if: [flag hollow_slept], node: slept}
+  nodes:
+    main:
+      speaker: Fenn
+      lines:
+        - No gulls. Have you noticed? I'll wait, but I'll wait in the boat.
+      choices:
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: off
+        - text: Not yet.
+    freed:
+      speaker: Fenn
+      lines:
+        - My grandfather rowed round this place, and there were people's front doors down there. Look at them. Somebody's painted one blue.
+      choices:
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: home
+        - text: Not yet.
+    slept:
+      speaker: Fenn
+      lines:
+        - Quiet, isn't it? Good quiet, this time. I heard a gull.
+      choices:
+        - text: Row us back to Draymoor.
+          do: go draymoor
+          next: home
+        - text: Not yet.
+    off:
+      speaker: Fenn
+      lines:
+        - Say no more.
+    home:
+      speaker: Fenn
+      lines:
+        - Home, then. All of us. I'll fetch the others after.
+      effects: [set isle_left]
+
+# Hedda, the last of the ringers: the bells, the lullaby, the names, a fire.
+hedda:
+  start: main
+  starts:
+    - {if: [flag hollow_freed], node: freed}
+    - {if: [flag hollow_slept], node: slept}
+    - {if: [flag name_1, flag name_2, flag name_3, "!flag names_told"], node: names}
+    - {if: [flag hedda_met], node: again}
+  nodes:
+    main:
+      speaker: Hedda
+      lines:
+        - Visitors, and not in green. Sit down before you fall down. Hedda. I ring the bells here, as my mother did, and hers, back to when there was somebody to hear them.
+        - "This was Hallow. A kingdom, small and wet and proud of itself. The sea was coming for the whole coast, and the wise folk of Draymoor found a way to hold it off. But the sea wants something for its trouble. So they gave it us."
+        - King Aurren got his people into boats. Then he went down to the great ward and lay across it like a dog at a door. He made one bargain. When the sea gave Hallow back, somebody would come and wake him.
+        - Nobody came. Then they cut us out of the charts. And now Sabeth and her Tidecallers have gone down to wake him themselves, and they'll not tell him the truth of it.
+        - The door is north, in the crag. It opens to a tune on the isle's three bells, and I'm too old to run from one to the next. There's a shell on the west beach that remembers it. Put your ear to it.
+      next: lullaby
+    lullaby:
+      speaker: Hedda
+      lines:
+        - And learn this, if you learn nothing else. The lullaby. "Dawn, then Tide," it begins, the day going out. My mother died before she taught me the rest. It'll be in the ringers' books, down there.
+        - Ring it in his hall and his guard will lie down. One always stands, and the next one rises with the king. They only want telling that it's over.
+        - There are three stones with names on them, too. Everyone who lived here. If you read them, come and say them to me. I've only ever had the one stone I can walk to.
+      effects: [set hedda_met, set hedda_lullaby]
+    again:
+      speaker: Hedda
+      lines:
+        - "A bell doesn't mind a wrong note. It's the last ones you ring that count."
+      choices:
+        - text: May we rest by your fire?
+          do: rest
+          next: rest
+        - text: Tell us about the door.
+          next: door
+        - text: Tell us the lullaby again.
+          next: song
+        - text: We'll go on.
+    rest:
+      speaker: Hedda
+      lines:
+        - There's soup. Don't ask what's in it, it's mostly sea.
+    door:
+      speaker: Hedda
+      lines:
+        - Three bells up here. Night, to the west. Hearth and Dawn, to the east. The shell on the west beach hums the tune. Ring it, and the ringers' door opens.
+    song:
+      speaker: Hedda
+      lines:
+        - Dawn, then Tide. That's all I have of it. It's a day going by, so I'd guess it doesn't end on the sun coming up. Look for the ringers' books.
+    names:
+      speaker: Hedda
+      lines:
+        - Say them. Slowly.
+        - ...Wat the ferryman. My mother used to say that one like it was a joke. I never knew what the joke was.
+        - Thank you. Now it isn't only me that knows. If you get the chance, tell him. Tell him they got out.
+      effects: [set names_told]
+    slept:
+      speaker: Hedda
+      lines:
+        - I rang it all the way through this morning. First time in my life I knew how it ended.
+        - Perrin wants to learn. Two pairs of legs, he says, and I'm not to run. I told him the first six hundred years are the hardest.
+      choices:
+        - text: May we rest by your fire?
+          do: rest
+          next: rest
+        - text: Goodbye, Hedda.
+    freed:
+      speaker: Hedda
+      lines:
+        - I went down my own mother's mother's street this morning. In my boots. There were crabs in the kitchen.
+        - I'll want a new clapper for the Dawn bell, and glass, and about forty people who don't mind damp. It's a good kingdom. It only wants drying.
+      choices:
+        - text: May we rest by your fire?
+          do: rest
+          next: rest
+        - text: Goodbye, Hedda.
+
+# Perrin and Colm, two Tidecallers who have had enough.
+perrin:
+  start: main
+  starts:
+    - {if: [flag perrin_thanked], node: after}
+    - {if: [flag colm_found], node: home}
+    - {if: [flag perrin_met], node: again}
+  nodes:
+    main:
+      speaker: Perrin
+      lines:
+        - Don't. I'm not one of them. I was, till Tuesday.
+        - They told us the sea was coming home and we'd be its children. Then I heard Sabeth say what it'd do to Saltmere. My aunt lives in Saltmere.
+        - My brother Colm went down with the rest of them. He was looking for a way to stop it, or that's what he said. Colm hides when he's frightened. He'll have shut himself in somewhere. Would you look?
+      effects: [set perrin_met]
+    again:
+      speaker: Perrin
+      lines:
+        - Colm. Curly hair, big robe, frightened of crabs. If there's a door down there with no good reason to be shut, he's behind it.
+    home:
+      speaker: Perrin
+      lines:
+        - He walked up out of the ground and asked me what was for supper. I could have killed him.
+        - Here. It's what they paid us. We don't want it.
+      effects: [set perrin_thanked]
+    after:
+      speaker: Perrin
+      lines:
+        - Hedda says there's work here, if we can carry a tune. Colm can.
+colm:
+  start: main
+  nodes:
+    main:
+      speaker: Colm
+      lines:
+        - Is that... You rang it. I shut the door and then I couldn't remember the tune. I've been in here two days with a crab.
+        - Perrin sent you? Then he got out. Good. Good.
+        - "Listen. Sabeth isn't only waking the king. She's telling him things while he sleeps, that everyone on the coast laughed when Hallow drowned. He'll wake up believing it."
+        - She has the key to his hall round her neck. And the book in the square is right. Down here, some of the shells give you the tune back to front.
+      effects: [set colm_found]
+colm_home:
+  start: main
+  nodes:
+    main:
+      speaker: Colm
+      lines:
+        - Sky. There's such a lot of it.
+
+# The friends who come for the last scene.
+maren_isle:
+  start: main
+  starts:
+    - {if: [flag isle_told, flag hollow_freed], node: freed_after}
+    - {if: [flag isle_told], node: slept_after}
+    - {if: [flag hollow_freed], node: freed}
+  nodes:
+    main:
+      speaker: Maren
+      lines:
+        - We saw nothing, from Draymoor. That's how I knew it had gone well. The sea just stayed where it was.
+        - So he's asleep again. And this time he chose it with his eyes open. That's more than we gave him before.
+        - I've brought ink. Hallow goes back on the charts today, and the bargain with it, all of it, in plain words. Somebody will come every year and tell him how we are. I'll write that down too.
+        - You should have this. It's what the archive owes, six hundred years late.
+      effects: [set isle_told]
+    freed:
+      speaker: Maren
+      lines:
+        - The tide went out at Draymoor last night and kept on going. I ran down to the quay in my nightgown. I thought it was the end of the world, and it was only the end of a debt.
+        - The wards are dark, all of them. They were never walls. They were a man holding a door. Now it's only the sea, and it'll have a pier off us every winter, I expect, like anywhere else.
+        - We'll need to build better piers. That seems fair.
+        - You should have this. It's what the archive owes, six hundred years late.
+      effects: [set isle_told]
+    slept_after:
+      speaker: Maren
+      lines:
+        - Go home, all of you. Sleep for a week. If the world wants saving again I'll write.
+    freed_after:
+      speaker: Maren
+      lines:
+        - Look at that street. Somebody swept it, once. Go home, all of you. If the world wants saving again I'll write.
+odalys_isle:
+  start: main
+  starts:
+    - {if: [flag hollow_freed], node: freed}
+  nodes:
+    main:
+      speaker: Odalys
+      lines:
+        - I've left them a flame, in a lamp by the ringers' door. It's not for fog. It's so that he's got a light on.
+    freed:
+      speaker: Odalys
+      lines:
+        - Forty houses, and not one with a lamp lit. We'll soon see about that.
+ilse_isle:
+  start: main
+  starts:
+    - {if: [flag hollow_freed], node: freed}
+  nodes:
+    main:
+      speaker: Ilse
+      lines:
+        - High water at six, low at noon, same as the almanac. I never thought I'd be so glad to be bored.
+    freed:
+      speaker: Ilse
+      lines:
+        - Every tide table I own is waste paper, and I've a new harbour on my coast. Don't tell anyone I'm smiling.
+
+# Aurren, the drowned king: asleep, beaten, and at peace.
+aurren:
+  start: main
+  nodes:
+    main:
+      speaker: Aurren
+      lines:
+        - ...Is it morning?
+        - I dreamed a voice. It said the sea had come home, and my people were drowned after all, and that all along the coast they rang their bells and laughed.
+        - You have dry boots. You are from the coast.
+      choices:
+        - text: She lied to you. Your people got out.
+          next: rage
+        - text: We're from Draymoor. We came to put it right.
+          next: rage
+        - text: Go back to sleep.
+          next: rage
+    rage:
+      speaker: Aurren
+      lines:
+        - Six hundred years I have held your door. SIX HUNDRED YEARS. And nobody CAME.
+      effects: [set king_woken]
+      choices:
+        - text: Stand together!
+          do: fight hollow_3_drowned_king_1
+aurren_beaten:
+  start: main
+  starts:
+    - {if: [flag names_told], node: names}
+  nodes:
+    main:
+      speaker: Aurren
+      lines:
+        - Enough. Enough. I am awake now. That was her dream I was fighting, not you.
+        - Did they get out? My people? ...You came all this way down to tell me so, and I never let you speak.
+      next: ask
+    names:
+      speaker: Aurren
+      lines:
+        - Enough. Enough. I am awake now. That was her dream I was fighting, not you.
+        - What are you saying? Those are... Wat the ferryman. He couldn't row. We all told him so. Old Sunniva. The Cooper's girls, all five.
+        - They got out. All of them got out. And you learned their names.
+      next: ask
+    ask:
+      speaker: Aurren
+      lines:
+        - Then hear how it stands. While I sleep on this stone, the sea keeps its bargain and stays off your coast. That is all a ward is. Mine is the lock, and I am the bolt in it.
+        - I could lie down again. I would do it gladly, now I know what for. Hallow stays under, your harbours stay dry, and somebody rings me the old song.
+        - Or you could let me go. Then there's no bargain. The sea takes back what it was lent and gives back what it was given. Hallow would see the sun. And your coast would have no wards, only weather, like the rest of the world.
+        - I've been a king too long to choose for other people. You live there. You say.
+      choices:
+        - text: "Sleep. We'll ring for you, every year."
+          next: sleep_sure
+        - text: "You've held it long enough. Go."
+          next: free_sure
+        - text: Let us think.
+    sleep_sure:
+      speaker: Aurren
+      lines:
+        - You're sure? I'll not ask twice. I'm very tired.
+      choices:
+        - text: "We're sure. Sleep."
+          next: sleep
+        - text: Let us think.
+    free_sure:
+      speaker: Aurren
+      lines:
+        - You're sure? There's no mending it after. Your grandchildren will curse you in a storm or two.
+      choices:
+        - text: "We're sure. You're free."
+          next: free
+        - text: Let us think.
+    sleep:
+      speaker: Aurren
+      lines:
+        - Then take my mantle. It's cold up there, as I remember, and I've the whole sea for a blanket.
+        - Dawn. Tide. Hearth... How does it go on? No. Don't tell me. I like to hear it come.
+      effects: [set hollow_slept, set isle_end, give kings_mantle 1]
+      choices:
+        - text: Ring the lullaby.
+          do: epilogue ending_slept
+    free:
+      speaker: Aurren
+      lines:
+        - Take the crown. No, take it. It's been a weight. Melt it down for a bell, or let some child wear it.
+        - Listen. Do you hear that? That's nothing. That's the sound of nothing on top of me at all.
+      effects: [set hollow_freed, set isle_end, give hallow_crown 1]
+      choices:
+        - text: Goodbye, Aurren.
+          do: epilogue ending_freed
+aurren_sleeping:
+  start: main
+  nodes:
+    main:
+      speaker: Aurren
+      lines:
+        - He is smiling a little. Someone has put a blanket on him, over the mail.
+
+# The last pages (scene/epilogue.go): the title, and a line a page.
+ending_slept:
+  start: main
+  nodes:
+    main:
+      speaker: The King Sleeps
+      lines:
+        - You rang it together, a bell each, and the last note went on for a long time.
+        - Above you the great ward turned once, like a key, and held.
+        - All along the coast that night the sea lay down flat. In Kelmouth a lamplighter put out her lamps, one after another, and saw every star twice.
+        - Under the Hollow Isle a king is asleep. He knows what for. And once a year, somebody comes down to tell him how we are.
+        - Thank you for playing. The story of the wards ends here. The world goes on, and so can you.
+ending_freed:
+  start: main
+  nodes:
+    main:
+      speaker: The King Goes Home
+      lines:
+        - He stood up, and it took a while. Then he walked past you up the long stair, touching the walls, naming the rooms.
+        - Behind you the great ward went dark, and did not break. It only stopped, like a held breath let go.
+        - The sea went out that night, and out, and out. In the morning there were roofs in the hollow of the isle, and streets between them, shining.
+        - Nobody saw where he went. There were wet footprints as far as the square, and after that they were dry.
+        - Thank you for playing. The story of the wards ends here. The world goes on, and so can you.
+
+# What there is to read.
+hallow_names_1:
+  start: main
+  nodes:
+    main:
+      speaker: A name-stone
+      lines:
+        - "They went in the first boats. Old Sunniva. The Cooper's girls, all five. Wat the ferryman, who could not row."
+      effects: [set name_1]
+hallow_names_2:
+  start: main
+  nodes:
+    main:
+      speaker: A name-stone
+      lines:
+        - "They went in the second boats. Ebba and her bees. The three Harks. Little Tove, who would not leave the goat, and the goat."
+      effects: [set name_2]
+hallow_names_3:
+  start: main
+  nodes:
+    main:
+      speaker: A name-stone
+      lines:
+        - "They went in the last boat. The ringers, all but one. Ragna, the king's daughter, who cut this stone. My father would not come. He said somebody had to mind the door."
+      effects: [set name_3]
+hallow_note_echo:
+  start: main
+  nodes:
+    main:
+      speaker: A ringer's daybook
+      lines:
+        - "The shell in the square has gone strange since the water. It gives back what it hears, but last note first. We ring it the right way round and the door knows us still."
+hallow_note_lullaby:
+  start: main
+  nodes:
+    main:
+      speaker: The ringers' first book
+      lines:
+        - "THE LULLABY. Dawn, and Tide, that takes the boats out. Then HEARTH, that calls them home."
+        - "The next leaf has gone into the second book, in our hall, so that no one ringer has the whole of it."
+      effects: [set lullaby_2]
+hallow_note_halves:
+  start: main
+  nodes:
+    main:
+      speaker: A notice, in brass
+      lines:
+        - "RINGERS. The north shell has how it begins, and the south shell how it ends. Hear both before you touch a rope."
+hallow_note_last:
+  start: main
+  nodes:
+    main:
+      speaker: The ringers' second book
+      lines:
+        - "THE LULLABY, its end. After Hearth comes SALT, for what is wept. And NIGHT is last, and let it ring out."
+      effects: [set lullaby_3]
+hallow_note_riddle:
+  start: main
+  nodes:
+    main:
+      speaker: Scratched in the stone
+      lines:
+        - "For the north door, which has no shell. Ring what the sea leaves on your skin. Ring what a cold man looks for. Ring what a sleepless man prays for. Then ring what the sea leaves again."
+hallow_note_king:
+  start: main
+  nodes:
+    main:
+      speaker: Sabeth's own hand
+      lines:
+        - "He turns over when I speak. I tell him they laughed. It is not true, but it will be, when we are done: somebody ought to laugh."
+        - "The last of the guard will not answer me. He listens for some old song."
+hallow_ward:
+  start: main
+  starts:
+    - {if: [flag hollow_freed], node: dark}
+  nodes:
+    main:
+      speaker: The great ward
+      lines:
+        - The ring is as wide as you are tall, and there's no pearl in it. The stone is worn, in the middle, to the shape of someone lying down.
+    dark:
+      speaker: The great ward
+      lines:
+        - Only a ring of old stone, and a hollow in it the shape of a man. Somebody has left a flower.
+hollow_door_hedda:
+  start: main
+  nodes:
+    main:
+      speaker: Hedda's door
+      lines:
+        - A bell-rope hangs where the knocker should be. Hedda is outside, by the fire.
+hollow_door_drowned:
+  start: main
+  starts:
+    - {if: [flag hollow_freed], node: dry}
+  nodes:
+    main:
+      speaker: A drowned house
+      lines:
+        - Six hundred years under the sea, and somebody locked the door before they left.
+    dry:
+      speaker: A house in Hallow
+      lines:
+        - The door sticks, and then it doesn't. Sand on the floor, and a table laid for four.

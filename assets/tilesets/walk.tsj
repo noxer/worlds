@@ -5,11 +5,11 @@
  "name": "walk",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 324,
+ "tilecount": 360,
  "columns": 9,
  "image": "../tiles/walk.png",
  "imagewidth": 144,
- "imageheight": 576,
+ "imageheight": 640,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -3250,6 +3250,366 @@
      "name": "name",
      "type": "string",
      "value": "deckhand side 2"
+    }
+   ]
+  },
+  {
+   "id": 324,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda down 0"
+    }
+   ]
+  },
+  {
+   "id": 325,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda down 1"
+    }
+   ]
+  },
+  {
+   "id": 326,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda down 2"
+    }
+   ]
+  },
+  {
+   "id": 327,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda up 0"
+    }
+   ]
+  },
+  {
+   "id": 328,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda up 1"
+    }
+   ]
+  },
+  {
+   "id": 329,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda up 2"
+    }
+   ]
+  },
+  {
+   "id": 330,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda side 0"
+    }
+   ]
+  },
+  {
+   "id": 331,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda side 1"
+    }
+   ]
+  },
+  {
+   "id": 332,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedda side 2"
+    }
+   ]
+  },
+  {
+   "id": 333,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin down 0"
+    }
+   ]
+  },
+  {
+   "id": 334,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin down 1"
+    }
+   ]
+  },
+  {
+   "id": 335,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin down 2"
+    }
+   ]
+  },
+  {
+   "id": 336,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin up 0"
+    }
+   ]
+  },
+  {
+   "id": 337,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin up 1"
+    }
+   ]
+  },
+  {
+   "id": 338,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin up 2"
+    }
+   ]
+  },
+  {
+   "id": 339,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin side 0"
+    }
+   ]
+  },
+  {
+   "id": 340,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin side 1"
+    }
+   ]
+  },
+  {
+   "id": 341,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "perrin side 2"
+    }
+   ]
+  },
+  {
+   "id": 342,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm down 0"
+    }
+   ]
+  },
+  {
+   "id": 343,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm down 1"
+    }
+   ]
+  },
+  {
+   "id": 344,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm down 2"
+    }
+   ]
+  },
+  {
+   "id": 345,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm up 0"
+    }
+   ]
+  },
+  {
+   "id": 346,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm up 1"
+    }
+   ]
+  },
+  {
+   "id": 347,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm up 2"
+    }
+   ]
+  },
+  {
+   "id": 348,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm side 0"
+    }
+   ]
+  },
+  {
+   "id": 349,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm side 1"
+    }
+   ]
+  },
+  {
+   "id": 350,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "colm side 2"
+    }
+   ]
+  },
+  {
+   "id": 351,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren down 0"
+    }
+   ]
+  },
+  {
+   "id": 352,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren down 1"
+    }
+   ]
+  },
+  {
+   "id": 353,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren down 2"
+    }
+   ]
+  },
+  {
+   "id": 354,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren up 0"
+    }
+   ]
+  },
+  {
+   "id": 355,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren up 1"
+    }
+   ]
+  },
+  {
+   "id": 356,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren up 2"
+    }
+   ]
+  },
+  {
+   "id": 357,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren side 0"
+    }
+   ]
+  },
+  {
+   "id": 358,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren side 1"
+    }
+   ]
+  },
+  {
+   "id": 359,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aurren side 2"
     }
    ]
   }

@@ -18,6 +18,20 @@ archive:
 
 # Kelmouth's chapter: Maren's letter read, at level 11 in what the Gullet
 # gave.
+hollow:
+  flags: [deep_done, pearl_lead, ysolde_seen, draymoor_archive, archive_open, ward_mended, pearl_told, tide_lead,
+    ilse_met, defeated.gullet_2_high_caller_1, tide_told, kel_lead, flames_given, kelmouth_ward_seen, wolf_lead,
+    defeated.wolf_cave_fog_caller_1, kelmouth_mended, kel_thanked, hollow_lead, hollow_rested, isle_lead]
+  give: {herb_tonic: 8, antidote: 4, coin: 400}
+  level: 13
+  gear:
+    Ari: [tidesteel_blade, warden_scale]
+    Bryn: [fogpiercer, callers_circlet]
+    Cato: [riptide_spear, lamplighters_coat]
+    Dagny: [harpoon, lakeshell_mail]
+    Wil: [fathers_pick, mail_shirt]
+  swap: true
+
 kelmouth:
   flags: [deep_done, pearl_lead, ysolde_seen, draymoor_archive, archive_open, ward_mended, pearl_told, tide_lead,
     ilse_met, defeated.gullet_2_high_caller_1, tide_told, kel_lead]

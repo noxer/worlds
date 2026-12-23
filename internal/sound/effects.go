@@ -39,8 +39,19 @@ var effects = map[string]synth.Effect{
 	"splash": {Wave: synth.Noise, Freq: 400, FreqEnd: 2600, Env: synth.Envelope{Attack: 0.08, Decay: 0.3, Sustain: 0.3, Hold: 0.1, Release: 0.35}, Volume: 0.22, Smooth: 0.6},
 	// A flame catching in a fog lamp.
 	"flame": {Wave: synth.Noise, Freq: 700, FreqEnd: 1900, Env: synth.Envelope{Attack: 0.03, Decay: 0.15, Sustain: 0.25, Hold: 0.05, Release: 0.2}, Volume: 0.2, Smooth: 0.5},
+	// Bells (see scene/bells.go), low to high: a strike that rings on.
+	"bell_night":  bell(220),
+	"bell_salt":   bell(261.6),
+	"bell_hearth": bell(293.7),
+	"bell_tide":   bell(349.2),
+	"bell_dawn":   bell(440),
 	// The cart's horse.
 	"hoof": {Wave: synth.Noise, Freq: 700, FreqEnd: 300, Env: synth.Envelope{Attack: 0.002, Decay: 0.035, Release: 0.01}, Volume: 0.16, Smooth: 0.5, Repeat: 1, Gap: 0.12, Step: 0.85},
+}
+
+// bell is a bell's note.
+func bell(freq float64) synth.Effect {
+	return synth.Effect{Wave: synth.Triangle, Freq: freq, Env: synth.Envelope{Attack: 0.002, Decay: 0.5, Sustain: 0.25, Hold: 0.15, Release: 0.7}, Volume: 0.34}
 }
 
 // jingles are short tunes played once, by name (rendered from songs).

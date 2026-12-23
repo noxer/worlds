@@ -88,6 +88,16 @@ var archiveChords = []chord{
 	ch("D2", "D4", "F4", "A4"), ch("A#1", "A#3", "D4", "F4"), ch("G1", "B3", "D4", "G4"), ch("A1", "C#4", "E4", "A4"),
 }
 
+var hollowChords = []chord{
+	ch("C2", "C4", "D#4", "G4"), ch("G#1", "C4", "D#4", "G#4"), ch("F1", "C4", "F4", "G#4"), ch("G1", "B3", "D4", "G4"),
+	ch("C2", "C4", "D#4", "G4"), ch("D#2", "A#3", "D#4", "G4"), ch("G#1", "C4", "D#4", "G#4"), ch("G1", "B3", "D4", "F4"),
+}
+
+var epilogueChords = []chord{
+	ch("F1", "A3", "C4", "F4"), ch("C2", "G3", "C4", "E4"), ch("D2", "A3", "D4", "F4"), ch("A#1", "A#3", "D4", "F4"),
+	ch("F1", "A3", "C4", "F4"), ch("A1", "A3", "C4", "E4"), ch("A#1", "A#3", "D4", "F4"), ch("C2", "G3", "C4", "E4"),
+}
+
 var fightChords = []chord{
 	ch("D2", "D4", "F4", "A4"), ch("A#1", "D4", "F4", "A#4"), ch("C2", "E4", "G4", "C5"), ch("A1", "E4", "A4", "C#5"),
 }
@@ -165,6 +175,40 @@ var songs = map[string]synth.Song{
 			". . . . . . A5 . . . . . . . . .",
 			". . . . . . . . . . . . . . . .",
 			". . F6 . . . . . . . . . . . . .")},
+	}},
+	// Drowned Hallow, under the Hollow Isle: a slow procession in C minor,
+	// bells far off answering a low tune.
+	"hollow": {BPM: 60, StepsPerBeat: 4, Voices: []synth.Voice{
+		{Wave: synth.Triangle, Volume: 0.15, Pan: -0.15, Env: lead, Notes: bars(
+			"G4 - - - - - C5 - - - D5 - D#5 - - -",
+			"D5 - - - C5 - - - G#4 - - - - - . .",
+			"F4 - - - G#4 - C5 - - - - - A#4 - G#4 -",
+			"G4 - - - - - - - B4 - - - - - . .",
+			"C5 - - - D#5 - - - G5 - - - F5 - D#5 -",
+			"D5 - - - A#4 - - - D#5 - - - - - . .",
+			"C5 - - - G#4 - - - C5 - D5 - D#5 - D5 -",
+			"B4 - - - - - - - G4 - - - . . . .")},
+		{Wave: synth.Sine, Volume: 0.09, Pan: 0.45, Env: drip, Notes: bars(
+			"C6 . . . . . . . G5 . . . . . . .",
+			". . . . . . . . D#6 . . . . . . .",
+			"C6 . . . . . . . . . . . F5 . . .",
+			". . . . D6 . . . . . . . . . . .")},
+		{Wave: synth.Triangle, Volume: 0.04, Pan: 0.25, Env: pluck, Notes: arp(hollowChords, 0, -1, 1, -1, 2, -1, 1, -1)},
+		{Wave: synth.Triangle, Volume: 0.22, Env: drones, Notes: bass(hollowChords, "o - - - - - - - - - - - - - - -")},
+	}},
+	// The last pages: quiet and warm, in F.
+	"epilogue": {BPM: 70, StepsPerBeat: 4, Voices: []synth.Voice{
+		{Wave: synth.Triangle, Volume: 0.18, Pan: -0.1, Env: lead, Notes: bars(
+			"A4 - - - C5 - - - F5 - - - E5 - D5 -",
+			"C5 - - - - - - - G4 - - - - - . .",
+			"A4 - - - D5 - - - F5 - - - G5 - F5 -",
+			"D5 - - - - - - - F5 - - - - - . .",
+			"A5 - - - G5 - F5 - C5 - - - F5 - - -",
+			"E5 - - - C5 - - - A4 - - - - - . .",
+			"A#4 - - - D5 - F5 - A5 - - - G5 - F5 -",
+			"G5 - - - E5 - - - F5 - - - - - - -")},
+		{Wave: synth.Sine, Volume: 0.07, Pan: 0.3, Env: pluck, Notes: arp(epilogueChords, 0, -1, 1, -1, 2, -1, 1, -1)},
+		{Wave: synth.Triangle, Volume: 0.18, Env: round, Notes: bass(epilogueChords, "o - - - - - - - 8 - - - - - - -")},
 	}},
 	// Fights: driving, in D minor.
 	"fight": {BPM: 148, StepsPerBeat: 4, Voices: []synth.Voice{
