@@ -298,7 +298,10 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 			n := &NPC{Dialog: o.Props.String("dialog"), enemy: o.Props.String("enemy"), active: true, hideIf: o.Props.String("hide_if")}
 			n.Name = o.Name
-			n.Sprite = entity.Sprite{Sheet: e.w.Tilesets().Get(o.Tile.Set()).Name, Index: o.Tile.Index()}
+			var err error
+			if n.Sprite, err = entity.SpriteOf(e.w.Tilesets(), o.Tile); err != nil {
+				return nil, fmt.Errorf("%v: npc %q: %w", o.Pos, o.Name, err)
+			}
 			n.Place(o.Pos, facing)
 			if s := o.Props.String("schedule"); s != "" {
 				sch, err := sim.ParseSchedule(e.w, s)

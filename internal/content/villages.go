@@ -51,7 +51,7 @@ type Visitor struct {
 	Place  string `yaml:"place"` // by its name
 	Name   string `yaml:"name"`
 	Dialog string `yaml:"dialog"`
-	Look   string `yaml:"look"` // a tile of the people sheet
+	Look   string `yaml:"look"` // one of the people sheet, by name
 }
 
 // DialogVars are the placeholders the generated dialogs may use: what the
@@ -102,7 +102,7 @@ func loadVillages(data []byte, items map[string]story.Item, lib dialog.Library, 
 			errs = append(errs, fmt.Errorf("visitor %q: unknown dialog %q", vi.Name, vi.Dialog))
 		}
 		if sets != nil {
-			if _, err := entity.Person(sets, vi.Look); err != nil {
+			if _, err := entity.Walker(sets, vi.Look); err != nil {
 				errs = append(errs, fmt.Errorf("visitor %q: %w", vi.Name, err))
 			}
 		}

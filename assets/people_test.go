@@ -14,11 +14,11 @@ func TestPeopleHaveTheirOwnLooks(t *testing.T) {
 	ts := c.World.Tilesets()
 	who := map[int]string{}
 	for _, name := range []string{"Ari", "Bryn", "Cato", "Dagny"} {
-		look, err := entity.Person(ts, strings.ToLower(name))
+		look, err := ts.Named("people", strings.ToLower(name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		who[look.Index] = name
+		who[look.Index()] = name
 		if _, err := entity.Walker(ts, strings.ToLower(name)); err != nil {
 			t.Error(err)
 		}
@@ -36,6 +36,9 @@ func TestPeopleHaveTheirOwnLooks(t *testing.T) {
 		if sheet := ts.Get(o.Tile.Set()).Name; sheet != "people" {
 			t.Errorf("%s (%s) is on the sheet %s", o.Name, speaker, sheet)
 			continue
+		}
+		if s, err := entity.SpriteOf(ts, o.Tile); err != nil || s.Walk == nil {
+			t.Errorf("%s (%s) can't walk: %v", o.Name, speaker, err)
 		}
 		if other, ok := who[o.Tile.Index()]; ok && other != speaker {
 			t.Errorf("%s (%s) looks like %s", o.Name, speaker, other)

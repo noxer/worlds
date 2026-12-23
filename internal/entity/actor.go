@@ -26,17 +26,18 @@ type Sprite struct {
 	FacesLeft bool
 }
 
-// Person is the look of one of the story's people: a tile
-// of the people sheet (tools/art/people.py), by its name.
-func Person(ts *world.Tilesets, name string) (Sprite, error) {
-	t, err := ts.Named("people", name)
-	if err != nil {
-		return Sprite{}, err
+// SpriteOf is the look of a tile placed on a map: one of the story's people
+// (the people sheet, tools/art/people.py) walks, anything else is that tile.
+func SpriteOf(ts *world.Tilesets, t world.Tile) (Sprite, error) {
+	set := ts.Get(t.Set())
+	if set.Name == "people" {
+		return Walker(ts, ts.NameOf(t))
 	}
-	return Sprite{Sheet: "people", Index: t.Index()}, nil
+	return Sprite{Sheet: set.Name, Index: t.Index()}, nil
 }
 
-// Walker is the look of one of the party: the walk sheet's tiles
+// Walker is the look of one of the party or of the story's people, by
+// their name in people.py: the walk sheet's tiles
 // "<name> down|up|side 0-2" (tools/art/walk.py), the side facing right.
 func Walker(ts *world.Tilesets, name string) (Sprite, error) {
 	var walk [4][]int

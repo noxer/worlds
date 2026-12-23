@@ -269,7 +269,7 @@ func (e *Explore) addVisitors(here world.MapRef, s *place) {
 		k++
 		n := &NPC{Dialog: v.Dialog, active: true, keeper: true}
 		n.Name = v.Name
-		n.Sprite, _ = entity.Person(e.w.Tilesets(), v.Look) // checked on loading
+		n.Sprite, _ = entity.Walker(e.w.Tilesets(), v.Look) // checked on loading
 		at := sp.Pos
 		at.Map = here
 		at.Y -= int64(k - 1) // a second visitor sits a seat further up
