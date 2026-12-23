@@ -223,6 +223,10 @@ neighbours can lie, named `<set> <mask>`, and variants of plain floors. The
 scripts of the towns, dungeons and caves pick tiles with its `Edges`; the
 game picks from the same sets where the ground changes (`scene/edges.go`):
 high water in basins and tides, the fog's edge, and generated caves.
+`people.py` draws the party and everyone with a name (`people.png`), a line
+each: parts (face, hair, clothes, hat, things held) and colours; maps take
+them by name (`tmj.person`), the game by `entity.Person`, and nameless people
+stay Tiny Dungeon's. New people go at the end of its list.
 The main map holds plain tiles instead (a cobble, bare earth, a crag, grass),
 as the generator, prefabs and patches put them down without knowing of each
 other; `world.Looks` joins them up as they are drawn, and lays darker meadows

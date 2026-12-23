@@ -28,6 +28,10 @@
   {
    "firstgid": 1,
    "source": "../../tilesets/tinydungeon.tsj"
+  },
+  {
+   "firstgid": 133,
+   "source": "../../tilesets/people.tsj"
   }
  ],
  "layers": [
@@ -379,7 +383,7 @@
        "value": "down"
       }
      ],
-     "gid": 100
+     "gid": 164
     },
     {
      "id": 2,

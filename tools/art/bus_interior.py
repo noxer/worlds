@@ -9,7 +9,7 @@ import sys
 import tmj
 out = sys.argv[1]
 W, H = 12, 5
-G = tmj.firstgids("worlds", "dungeon")
+G = tmj.firstgids("worlds", "dungeon", "people")
 WORLDS, DUNGEON = G["worlds"], G["dungeon"]
 assert (WORLDS, DUNGEON) == (1, 257)
 FLOOR, WALL, WINDOW, SEAT, DOOR = tmj.names("worlds", "train floor", "train wall", "train window", "train seat", "train door")
@@ -31,6 +31,6 @@ for x in (3, 9):
     objs.vehicle_exit(f"exit_{x}", x, H - 1, "bus_exit")
 for x, y in seats:
     objs.sign(f"seat_{x}_{y}", x, y, "train_seat")
-objs.npc("driver", 10, 1, DUNGEON + 85, dialog="bus_driver", facing="right")
+objs.npc("driver", 10, 1, tmj.person(G, "bus_driver"), dialog="bus_driver", facing="right")
 objs.npc("passenger_1", 5, 2, DUNGEON + 99, dialog="bus_passenger_1", facing="up")
 tmj.write(out, W, H, G, [t + WORLDS for t in ground], objects=objs, properties=[("vehicle", "bus")])

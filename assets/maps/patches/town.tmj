@@ -1984,7 +1984,7 @@
      "y": 224,
      "width": 16,
      "height": 16,
-     "gid": 217,
+     "gid": 526,
      "properties": [
       {
        "name": "dialog",
@@ -2008,7 +2008,7 @@
      "y": 144,
      "width": 16,
      "height": 16,
-     "gid": 229,
+     "gid": 527,
      "properties": [
       {
        "name": "dialog",
@@ -2067,7 +2067,7 @@
      "y": 112,
      "width": 16,
      "height": 16,
-     "gid": 233,
+     "gid": 529,
      "properties": [
       {
        "name": "dialog",
@@ -2254,6 +2254,10 @@
   {
    "firstgid": 265,
    "source": "../../tilesets/worlds.tsj"
+  },
+  {
+   "firstgid": 521,
+   "source": "../../tilesets/people.tsj"
   }
  ],
  "properties": [

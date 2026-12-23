@@ -22,6 +22,16 @@ type Sprite struct {
 	FacesLeft bool
 }
 
+// Person is the look of one of the party or of the story's people: a tile
+// of the people sheet (tools/art/people.py), by its name.
+func Person(ts *world.Tilesets, name string) (Sprite, error) {
+	t, err := ts.Named("people", name)
+	if err != nil {
+		return Sprite{}, err
+	}
+	return Sprite{Sheet: "people", Index: t.Index()}, nil
+}
+
 // Actor is anything that occupies a tile and can walk: party members, NPCs,
 // later enemies.
 type Actor struct {

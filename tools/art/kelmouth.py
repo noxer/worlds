@@ -24,7 +24,7 @@ import os, random, sys
 import edges, tmj
 
 outdir = sys.argv[1]
-G = tmj.firstgids("worlds", "dungeon", "town", "edges")
+G = tmj.firstgids("worlds", "dungeon", "town", "edges", "people")
 E = edges.Edges(G["edges"])
 WORLDS, DUNGEON, TOWN = G["worlds"], G["dungeon"], G["town"]
 
@@ -138,7 +138,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
         objs.sign(sname, x, y, dialog)
         deco[y * WD + x] = SIGNPOST
     for nname, x, y, dialog, sprite, facing, hide in npcs:
-        objs.npc(nname, x, y, DUNGEON + sprite, dialog, facing, **({"hide_if": hide} if hide else {}))
+        objs.npc(nname, x, y, tmj.person(G, sprite), dialog, facing, **({"hide_if": hide} if hide else {}))
     for k, (x0, y0, x1, y1, until) in enumerate(basins):
         objs.rect(f"basin_{k + 1}", "basin", x0, y0, x1 - x0 + 1, y1 - y0 + 1, until=until)
     for k, (x0, y0, x1, y1, until) in enumerate(fogs):
@@ -204,11 +204,11 @@ build("kelmouth", lv, "Kelmouth", "village", outdoor=True,
               (19, 2, BLUE, ("kelmouth_door_nessa",)), (26, 2, RED, ("kelmouth_door_merrow",)),
               (34, 2, BLUE, ("kelmouth_door_cottage",)),
               (32, 14, RED, ("kelmouth_door_drowned",)), (28, 24, BLUE, ("kelmouth_door_drowned",))],
-      npcs=[("fenn_kelmouth", 5, 17, "fenn_kelmouth", 98, "up", ""),
-            ("odalys", 14, 7, "odalys", 84, "down", ""),
-            ("nessa", 21, 7, "nessa", 99, "down", ""),
-            ("aldous_home", 22, 7, "aldous_home", 100, "down", "!keeper_found"),
-            ("merrow", 28, 7, "merrow", 86, "down", "")],
+      npcs=[("fenn_kelmouth", 5, 17, "fenn_kelmouth", "fenn", "up", ""),
+            ("odalys", 14, 7, "odalys", "odalys", "down", ""),
+            ("nessa", 21, 7, "nessa", "nessa", "down", ""),
+            ("aldous_home", 22, 7, "aldous_home", "aldous", "down", "!keeper_found"),
+            ("merrow", 28, 7, "merrow", "merrow", "down", "")],
       signs=[("sign_low", 14, 12, "kelmouth_sign_low")],
       fogs=[(18, 12, 43, 29, MENDED)],
       basins=[(15, 12, 43, 27, MENDED)],
@@ -278,8 +278,8 @@ build("wolf_rocks", lv, "The Wolf Rocks", "archive", style="rocks", outdoor=True
       warps={(30, 13): ("wolf_cave", "arrival")},
       chests=[("harpoon", "A whaler's chest, bolted to the rock. The harpoon inside has kept its edge."),
               ("herb_tonic", "A wreck's medicine chest, washed up on the rocks. One bottle is whole.")],
-      npcs=[("fenn_rocks", 2, 17, "fenn_rocks", 98, "up", ""),
-            ("aldous", 6, 10, "aldous", 100, "up", "keeper_found")],
+      npcs=[("fenn_rocks", 2, 17, "fenn_rocks", "fenn", "up", ""),
+            ("aldous", 6, 10, "aldous", "aldous", "up", "keeper_found")],
       fogs=[(7, 0, 39, 29, WOLF), (0, 0, 6, 9, WOLF), (6, 10, 6, 10, WOLF)],
       lamps=[(6, 7, 4.5), (25, 16, 4.5), (20, 25, 2.6), (23, 25, 2.6), (26, 25, 2.6)],
       beacons=[(18, 14, "left")],

@@ -28,6 +28,7 @@ FILES = {
     "water": "water.tsj",
     "battle": "tinybattle.tsj",
     "edges": "edges.tsj",
+    "people": "people.tsj",
 }
 TILE = 16
 
@@ -73,6 +74,11 @@ def firstgids(*names, **fixed):
         gid = first + tilecount(n)
     assert not fixed, fixed
     return out
+
+
+def person(gids, name):
+    """The gid of one of the story's people (people.py)."""
+    return gids["people"] + named("people", name)
 
 
 def prop(name, value, typ=None):

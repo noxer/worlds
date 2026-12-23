@@ -10,16 +10,16 @@ import (
 // and the save keeps them (the party by name). Their NPC goes away by its
 // property "hide_if", a story flag the joining dialog sets.
 
-// recruits are those who can join, and how they look.
-var recruits = map[string]entity.Sprite{
-	"Wil": {Sheet: "tinydungeon", Index: 88},
+// recruits are those who can join, and how they look (entity.Person).
+var recruits = map[string]string{
+	"Wil": "wil",
 }
 
 // recruit adds someone to the party, if they can join and aren't in it.
 func (e *Explore) recruit(name string) { e.join(name, false) }
 
 func (e *Explore) join(name string, quiet bool) {
-	sprite, ok := recruits[name]
+	look, ok := recruits[name]
 	if !ok {
 		return
 	}
@@ -29,6 +29,7 @@ func (e *Explore) join(name string, quiet bool) {
 		}
 	}
 	l := e.party.Leader()
+	sprite, _ := entity.Person(e.w.Tilesets(), look) // TestPeopleLookLikePeople checks it is there
 	a := &entity.Actor{Name: name, Sprite: sprite}
 	if err := e.party.Add(a); err != nil {
 		e.say(name + " can't join: the party is full.")

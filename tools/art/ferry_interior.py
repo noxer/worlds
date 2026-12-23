@@ -10,7 +10,7 @@ import sys
 import tmj
 out = sys.argv[1]
 W, H = 21, 9
-G = tmj.firstgids("worlds", "dungeon")
+G = tmj.firstgids("worlds", "dungeon", "people")
 WORLDS, DUNGEON = G["worlds"], G["dungeon"]
 assert (WORLDS, DUNGEON) == (1, 257)
 DECK, SEA, BENCH, GANGWAY = tmj.names("worlds", "ferry deck", "ferry sea", "ferry bench", "ferry gangway")
@@ -60,5 +60,5 @@ for x in gangways:
 for x, y in benches:
     objs.sign(f"bench_{x}_{y}", x, y, "ferry_bench")
 objs.npc("passenger_1", 9, 2, DUNGEON + 87, dialog="ferry_passenger_1", facing="up")
-objs.npc("passenger_2", 17, 4, DUNGEON + 99, dialog="ferry_passenger_2", facing="right")
+objs.npc("passenger_2", 17, 4, tmj.person(G, "deckhand"), dialog="ferry_passenger_2", facing="right")
 tmj.write(out, W, H, G, [t + WORLDS for t in ground], objects=objs, properties=[("vehicle", "ferry")])

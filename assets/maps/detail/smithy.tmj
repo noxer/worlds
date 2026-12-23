@@ -360,7 +360,7 @@
      "y": 64,
      "width": 16,
      "height": 16,
-     "gid": 99,
+     "gid": 140,
      "properties": [
       {
        "name": "dialog",
@@ -399,6 +399,10 @@
   {
    "firstgid": 1,
    "source": "../../tilesets/tinydungeon.tsj"
+  },
+  {
+   "firstgid": 133,
+   "source": "../../tilesets/people.tsj"
   }
  ]
 }

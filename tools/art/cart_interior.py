@@ -10,7 +10,7 @@ import sys
 import tmj
 out = sys.argv[1]
 W, H = 13, 7
-G = tmj.firstgids("worlds", "dungeon")
+G = tmj.firstgids("worlds", "dungeon", "people")
 WORLDS, DUNGEON = G["worlds"], G["dungeon"]
 assert (WORLDS, DUNGEON) == (1, 257)
 DECK, OPEN, BENCH, TAILBOARD = tmj.names("worlds", "ferry deck", "ferry sea", "ferry bench", "ferry gangway")
@@ -37,7 +37,7 @@ objs.spawn("aboard", 4, 3, "right")
 objs.vehicle_exit("tailboard", x0, 3, "cart_exit")
 for x, y in benches:
     objs.sign(f"bench_{x}_{y}", x, y, "cart_seat")
-objs.npc("carrier", 8, 3, DUNGEON + 86, dialog="carrier", facing="right")
+objs.npc("carrier", 8, 3, tmj.person(G, "jory"), dialog="carrier", facing="right")
 def gid(t): return t + WORLDS if t else 0
 tmj.write(out, W, H, G, [gid(t) for t in ground], [gid(t) for t in deco], objects=objs,
           properties=[("vehicle", "cart")])

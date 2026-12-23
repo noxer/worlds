@@ -43,6 +43,7 @@ JOBS = [
     Job("water.py", "assets/tiles/tinybattle.png", Out("assets/tiles/water.png"),
         Out("assets/tilesets/water.tsj"), sheet=True),
     Job("edges.py", Out("assets/tiles/edges.png"), Out("assets/tilesets/edges.tsj"), sheet=True),
+    Job("people.py", Out("assets/tiles/people.png"), Out("assets/tilesets/people.tsj"), sheet=True),
     # Prefabs; urban.py also rewrites rpgurban.tsj's tile properties in place.
     Job("prefabs.py", Out("assets/maps/prefabs")),
     Job("urban.py", Out("assets/tilesets/rpgurban.tsj"), Out("assets/maps/prefabs"),
@@ -53,16 +54,16 @@ JOBS = [
     # and DOOR makes a generated place's (a keeper spawn, a way_back exit).
     Job("inn.py", Out(D + "/inn.tmj")),
     Job("inn.py", Out(D + "/kettle.tmj"), "kettle_keeper", "kettle_door", "the Copper Kettle",
-        "Morning. Odo is singing in the kitchen, badly; the stew is already on.", "98"),
+        "Morning. Odo is singing in the kitchen, badly; the stew is already on.", "odo"),
     Job("inn.py", Out(D + "/village_inn.tmj"), "-", "-", "the inn",
         "Morning. Breakfast smells drift up the stairs."),
     Job("inn.py", Out(D + "/saltmere_inn.tmj"), "saltmere_innkeeper", "inn_door", "the Gull's Rest",
-        "Morning. Gulls on the roof, and the sea loud below the window.", "85", "saltmere"),
+        "Morning. Gulls on the roof, and the sea loud below the window.", "corwin", "saltmere"),
     Job("inn.py", Out(D + "/kelmouth_inn.tmj"), "kelmouth_innkeeper", "inn_door", "the Lantern Rest",
-        "Morning, or near enough. A bell is tolling somewhere down by the water.", "99", "kelmouth"),
+        "Morning, or near enough. A bell is tolling somewhere down by the water.", "bess", "kelmouth"),
     # store.py OUT [KEEPER DOOR SPRITE].
     Job("store.py", Out(D + "/store.tmj")),
-    Job("store.py", Out(D + "/supplies.tmj"), "quartermaster", "supplies_door", "99"),
+    Job("store.py", Out(D + "/supplies.tmj"), "quartermaster", "supplies_door", "frida"),
     Job("store.py", Out(D + "/village_shop.tmj"), "-", "-"),
     Job("city_interiors.py", Out(D)),
     Job("cellar.py", Out(D + "/cellar.tmj")),
