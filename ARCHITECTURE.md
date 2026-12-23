@@ -226,7 +226,10 @@ high water in basins and tides, the fog's edge, and generated caves.
 `people.py` draws the party and everyone with a name (`people.png`), a line
 each: parts (face, hair, clothes, hat, things held) and colours; maps take
 them by name (`tmj.person`), the game by `entity.Person`, and nameless people
-stay Tiny Dungeon's. New people go at the end of its list.
+stay Tiny Dungeon's. New people go at the end of its list. `walk.py` draws the
+party (recruits too) from the same parts, facing down, up and to the side,
+standing and in two steps (`walk.png`; `entity.Walker`); everyone else on the
+people sheet has only a front, and hops.
 The main map holds plain tiles instead (a cobble, bare earth, a crag, grass),
 as the generator, prefabs and patches put them down without knowing of each
 other; `world.Looks` joins them up as they are drawn, and lays darker meadows

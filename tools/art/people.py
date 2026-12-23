@@ -127,7 +127,7 @@ PEOPLE = [
     ("bryn", [TUNIC, FACE, TAIL, QUIVER], dict(hair=GINGER, cloth=GREEN, under=SAND, accent=UMBER, metal=WHITE)),
     ("cato", [COAT, FACE, SHORT, BAND, SPEAR], dict(skin="brown", hair=BLACK, cloth=YELLOW, under=WHITE, accent=RED)),
     ("dagny", [PLATE, FACE, BRAIDS], dict(hair=GOLDEN, cloth=NAVY, under=NAVY, accent=RED, legs=SLATE, boots=NAVY)),
-    ("wil", [OVERALLS, FACE, SHORT, MINER], dict(hair=BROWN, cloth=SAND, under=SLATE, accent=ORANGE)),
+    ("wil", [OVERALLS, FACE, SHORT, MINER], dict(hair=BROWN, cloth=SAND, under=SLATE, accent=ORANGE, legs=SLATE)),
     # Brookhaven and the meadow.
     ("elder_maren", [ROBE, OLD_FACE, BALD, LONG_BEARD, STAFF], dict(hair=WHITE, cloth=PURPLE, under=PINK)),
     ("guard_tobin", [PLATE, FACE, HELM, MOUSTACHE, SPEAR], dict(hair=BROWN, cloth=RED, under=RED, accent=YELLOW, legs=SLATE, boots=SLATE)),
