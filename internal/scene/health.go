@@ -2,6 +2,8 @@ package scene
 
 import (
 	"fmt"
+	"math"
+	"slices"
 	"strings"
 
 	"github.com/noxer/worlds/internal/dialog"
@@ -16,8 +18,9 @@ import (
 //   - at an inn: a night's rest (it costs coins, said in the innkeeper's
 //     dialog, which asks for the action "rest") heals everyone fully and
 //     lasts until the next morning;
-//   - by camping (the menu's Camp, outdoors and with no enemy about): eight
-//     hours, after which everyone has at least half their hit points;
+//   - by camping (the menu's Camp, in the open or in a dungeon, with no enemy
+//     about): eight hours, after which everyone has at least campHeals of
+//     their hit points;
 //   - after a won fight, members who went down get up with 1 hit point.
 //
 // A lost fight isn't the end: the party wakes up at the inn it last slept
@@ -30,6 +33,7 @@ import (
 
 const (
 	innMorning   = 7     // o'clock, when the night at the inn is over
+	campHeals    = 0.75  // the share of the hit points a camp gives back at least
 	campHours    = 8     // how long camping takes
 	defeatCoinsQ = 4     // a defeat costs 1/defeatCoinsQ of the coins
 	innMap       = "inn" // Brookhaven's: where a defeat ends before any other inn
@@ -163,8 +167,8 @@ func (e *Explore) defeated() {
 func (e *Explore) canCamp() (bool, string) {
 	l := e.party.Leader()
 	switch {
-	case !l.Pos.Map.IsMain():
-		return false, "You can only camp outdoors."
+	case !e.campable(l.Pos.Map):
+		return false, "You can't camp here."
 	case e.ride != nil:
 		return false, "Not while travelling."
 	case e.foeNear(l.Pos):
@@ -173,6 +177,28 @@ func (e *Explore) canCamp() (bool, string) {
 		return false, "Everyone is fit; no need to rest."
 	}
 	return true, ""
+}
+
+// campable reports whether a map is a place to camp in: the open world, or a
+// dungeon (a map with enemies on it, beaten or not); not someone's house.
+func (e *Explore) campable(m world.MapRef) bool {
+	return m.IsMain() || slices.ContainsFunc(e.npcs, func(n *NPC) bool { return n.enemy != "" && n.Pos.Map == m })
+}
+
+// campHint tells of camping, once, in a game begun at the title: after the
+// first fight that leaves the party below half its hit points.
+func (e *Explore) campHint() string {
+	const shown = "hint.camp"
+	hp, mx := 0, 0
+	for _, m := range e.party.Members {
+		a, b := e.hp(m.Name)
+		hp, mx = hp+a, mx+b
+	}
+	if !e.story.Flag(openingFlag) || e.story.Flag(shown) || 2*hp >= mx {
+		return ""
+	}
+	e.story.SetFlag(shown, true)
+	return " You're badly hurt: Camp, in the menu, gives the party a rest."
 }
 
 // foeNear reports whether an enemy that would fight is close to p.
@@ -188,14 +214,14 @@ func (e *Explore) foeNear(p world.Pos) bool {
 	return false
 }
 
-// camp rests for campHours: everyone gets back to at least half their hit
-// points.
+// camp rests for campHours: everyone gets back to at least campHeals of their
+// hit points.
 func (e *Explore) camp() {
 	e.clock.Advance(campHours * 60)
 	e.slept()
 	for _, m := range e.party.Members {
 		cur, mx := e.hp(m.Name)
-		e.setHP(m.Name, max(cur, (mx+1)/2))
+		e.setHP(m.Name, max(cur, int(math.Ceil(float64(mx)*campHeals))))
 	}
 	e.say(fmt.Sprintf("You make camp and rest for %d hours.", campHours))
 }

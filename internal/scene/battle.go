@@ -90,6 +90,7 @@ func (b battleBoard) Opaque(p world.Pos) bool { return b.e.w.Solid(p) }
 
 // Battle is a fight on the map.
 type Battle struct {
+	hinted [2]int // what the first hint was shown at: move and action points left
 	e      *Explore
 	f      *combat.Fight
 	rules  *combat.Rules
@@ -129,6 +130,9 @@ type battleAction struct {
 	back    bool   // closes them
 	run     bool   // runs away
 }
+
+// hintFlag, with 1 or 2, is set when the first fight's hints were shown.
+const hintFlag = "hint.fight"
 
 // newBattle starts a fight with the enemy n and its neighbours; nil if
 // there are no rules or nowhere to stand.
@@ -682,7 +686,26 @@ func (b *Battle) Update(ctx *Context) {
 		b.endTurn()
 		return
 	}
+	b.hint(c)
 	b.playerInput(in)
+}
+
+// hint explains fighting in a new game's first fight: how to walk and hit
+// on the party's first go, what attacks cost on its next.
+func (b *Battle) hint(c *combat.Combatant) {
+	st := b.e.story
+	if !st.Flag(openingFlag) || st.Flag(hintFlag+"2") {
+		return
+	}
+	at := [2]int{c.MP, c.APLeft}
+	if !st.Flag(hintFlag + "1") {
+		st.SetFlag(hintFlag+"1", true)
+		b.hinted = at
+		b.log = fmt.Sprintf("Blue is where %s can walk. Pick a blue tile to go there, or an enemy to hit it.", c.Name)
+	} else if at != b.hinted {
+		st.SetFlag(hintFlag+"2", true)
+		b.log = "Every attack costs the AP beside its name. Choose one below, or with M, then a red tile. End passes the turn."
+	}
 }
 
 // enemyTurn carries out the AI's next action.
@@ -783,6 +806,7 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 			}
 		}
 		e.settleFog() // some of it goes with who called it
+		e.saveSoon = true
 		for i, c := range b.f.Combatants() {
 			if b.foes[i] == nil {
 				e.setHP(c.Name, c.HP) // the fallen get up with 1 hit point
@@ -795,11 +819,11 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 			}
 		}
 		e.party.PlaceAll(l.Pos, l.Facing)
+		note := "The fight is won."
 		if got := e.reward(kinds); got != "" {
-			e.say("The fight is won: " + got + ".")
-		} else {
-			e.say("The fight is won.")
+			note = "The fight is won: " + got + "."
 		}
+		e.say(note + e.campHint())
 		e.updateQuests()
 		return
 	}
@@ -820,6 +844,16 @@ var (
 	battleHPFoe  = color.NRGBA{0xd0, 0x48, 0x40, 0xff}
 	battleHPOwn  = color.NRGBA{0x58, 0xb0, 0x58, 0xff}
 )
+
+// status is the bar's line: whose turn it is, and their numbers. The round
+// is left out where it doesn't fit.
+func (b *Battle) status(c *combat.Combatant) string {
+	s := fmt.Sprintf("%s  HP %d/%d  Move %d  AP %d", c.Name, c.HP, c.MaxHP, c.MP, c.APLeft)
+	if long := fmt.Sprintf("%s   Round %d", s, b.f.Round); gfx.TextWidth(long) <= b.w-2*boxMargin {
+		return long
+	}
+	return s
+}
 
 // Draw implements Scene.
 func (b *Battle) Draw(dst *ebiten.Image) {
@@ -916,8 +950,7 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 	// actions.
 	bar, buttons := b.barRects()
 	gfx.FillRect(dst, bar, color.NRGBA{0x1b, 0x1b, 0x28, 0xd8})
-	gfx.Text(dst, fmt.Sprintf("%s  HP %d/%d  Move %d  AP %d   Round %d", c.Name, c.HP, c.MaxHP, c.MP, c.APLeft, b.f.Round),
-		boxMargin, bar.Min.Y+1, gfx.ColorPaper)
+	gfx.Text(dst, b.status(c), boxMargin, bar.Min.Y+1, gfx.ColorPaper)
 	if c.Team != combat.Party || b.f.Outcome() != combat.Ongoing {
 		return
 	}

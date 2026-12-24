@@ -12,7 +12,7 @@ supplies:
   sells: [honey_cake, herb_tonic, antidote, smelling_salts, leather_vest]
 kelmouth:
   name: Merrow & Daughters
-  sells: [honey_cake, herb_tonic, antidote, smelling_salts, mail_shirt]
+  sells: [herb_tonic, cordial, antidote, smelling_salts, mail_shirt, oilskin_brigandine, whalebone_maul]
 saltmere:
   name: Wenna's Chandlery
-  sells: [honey_cake, herb_tonic, antidote, smelling_salts, mail_shirt]
+  sells: [honey_cake, herb_tonic, cordial, antidote, smelling_salts, mail_shirt, harbour_steel, horn_bow]

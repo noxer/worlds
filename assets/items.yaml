@@ -23,6 +23,11 @@ herb_tonic:
   text: Bitter, green, and it works. Gives back 12 HP.
   use: {heal: 12}
   price: 8
+cordial:
+  name: Harbour cordial
+  text: Rum, honey, and something the cook won't name. Gives back 25 HP.
+  use: {heal: 25}
+  price: 22
 smelling_salts:
   name: Smelling salts
   text: One sniff and the fallen are back on their feet, with 4 HP. Only in a fight.
@@ -48,6 +53,26 @@ ash_spear:
   text: A long ash shaft with an iron head. For Cato.
   equip: {slot: weapon, power: 1, who: [Cato]}
   price: 24
+harbour_steel:
+  name: Harbour steel
+  text: A broad blade made for cutting rope, and other things. For Ari or Dagny.
+  equip: {slot: weapon, power: 2, who: [Ari, Dagny]}
+  price: 90
+horn_bow:
+  name: Horn bow
+  text: Short, laminated, and stiffer than it looks. For Bryn.
+  equip: {slot: weapon, power: 2, who: [Bryn]}
+  price: 90
+whalebone_maul:
+  name: Whalebone maul
+  text: Somebody carved waves down the handle, to see how it felt. For Wil.
+  equip: {slot: weapon, power: 4, who: [Wil]}
+  price: 240
+oilskin_brigandine:
+  name: Oilskin brigandine
+  text: Steel plates sewn into waxed canvas. Kelmouth's boatmen swear by it. Anyone can wear it.
+  equip: {slot: armour, guard: 2, hp: 10}
+  price: 190
 leather_vest:
   name: Leather vest
   text: Boiled leather, studded. Anyone can wear it.

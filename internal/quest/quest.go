@@ -9,7 +9,7 @@
 //     text: Clear the slimes out of the east field of Willow Meadow.
 //     done: [flag defeated.slime_1, flag defeated.slime_2]
 //   - id: report
-//     text: Tell Elder Maren the field is clear.
+//     text: Tell Elder Osric the field is clear.
 //     done: [flag slime_job_done]
 //     effects: [give coin 5]              # when the stage is done
 //     effects: [give coin 10]                 # when the quest is done

@@ -106,6 +106,7 @@ func New(fsys fs.FS) (*Game, error) {
 	g := &Game{world: c.World, explore: explore, scale: 1, sound: player}
 	g.stack = scene.NewStack(&g.input, explore)
 	g.stack.SetSounds(snd)
+	g.stack.Push(scene.NewTitle(explore))
 	g.input.ToLogical = func(p image.Point) image.Point {
 		return image.Pt((p.X-g.offX)/g.scale, (p.Y-g.offY)/g.scale)
 	}

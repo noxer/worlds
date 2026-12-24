@@ -4,7 +4,7 @@
 # the same every visit.
 
 # The keepers' names; the farmers' are picked from them too.
-keeper_names: [Alda, Bertram, Cora, Dunstan, Edda, Fenwick, Gilda, Hob, Ilse, Jasper,
+keeper_names: [Alda, Bertram, Cora, Dunstan, Edda, Fenwick, Gilda, Hob, Ida, Jasper,
   Kerra, Lorn, Mabel, Ned, Orla, Piet, Quill, Rosa, Sten, Tilda, Ulf, Vera, Wynn, Yorick]
 # Village keepers' and farmers' looks: Tiny Dungeon characters (towns'
 # keepers are townsfolk of the urban sheet).

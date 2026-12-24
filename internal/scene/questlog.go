@@ -45,6 +45,7 @@ func (e *Explore) updateQuests() {
 			}
 		}
 		e.toasts = append(e.toasts, t)
+		e.saveSoon = true
 		e.sfx("fanfare")
 	}
 }

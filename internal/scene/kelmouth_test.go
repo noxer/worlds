@@ -173,6 +173,9 @@ func TestKelmouth(t *testing.T) {
 	}
 	h.step("kelmouth_2", 26, 5, input.Up, kelmouthMap)
 	h.speakWith("odalys")
+	flag("quest.kelmouth.home") // and then on to Maren
+	h.e.story.SetFlag("hollow_lead", true)
+	h.e.updateQuests()
 	flag("quest.kelmouth.done")
 	h.speakWith("fenn_kelmouth", "Row us back to Draymoor")
 	h.runUntil("to Draymoor", 300, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })

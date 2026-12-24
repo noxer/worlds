@@ -4377,12 +4377,12 @@
       {
        "name": "item",
        "type": "string",
-       "value": "antidote"
+       "value": "ringers_mail"
       },
       {
        "name": "text",
        "type": "string",
-       "value": "A physician's box, its lid swollen shut. You work it open: an antidote, still sealed."
+       "value": "The cooper's cellar was the ringers' store. A coat of fine rings hangs in it, each one stamped with a bell."
       }
      ],
      "gid": 346
@@ -4401,12 +4401,12 @@
       {
        "name": "item",
        "type": "string",
-       "value": "ringers_mail"
+       "value": "antidote"
       },
       {
        "name": "text",
        "type": "string",
-       "value": "The cooper's cellar was the ringers' store. A coat of fine rings hangs in it, each one stamped with a bell."
+       "value": "A physician's box, its lid swollen shut. You work it open: an antidote, still sealed."
       }
      ],
      "gid": 346
@@ -4593,7 +4593,7 @@
      "id": 26,
      "name": "peal_2",
      "type": "peal",
-     "x": 368,
+     "x": 400,
      "y": 288,
      "width": 16,
      "height": 16,

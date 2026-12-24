@@ -119,8 +119,8 @@ func TestInnRest(t *testing.T) {
 	}
 }
 
-// TestCamp: the menu's Camp rests eight hours outdoors and heals to half;
-// it isn't offered indoors or next to enemies.
+// TestCamp: the menu's Camp rests eight hours and heals to three
+// quarters, outdoors or in a dungeon; it isn't offered in a house or next to enemies.
 func TestCamp(t *testing.T) {
 	h := newBattleHarness(t)
 	h.setTime(20, 0)
@@ -137,8 +137,8 @@ func TestCamp(t *testing.T) {
 	if h.top() != Scene(h.e) {
 		t.Fatalf("the menu is still open: %T", h.top())
 	}
-	if cur, _ := h.e.hp("Ari"); cur != 7 {
-		t.Errorf("Ari has %d hit points after camping, want 7 (half of 14)", cur)
+	if cur, _ := h.e.hp("Ari"); cur != 11 {
+		t.Errorf("Ari has %d hit points after camping, want 11 (three quarters of 14)", cur)
 	}
 	if cur, _ := h.e.hp("Dagny"); cur != 15 {
 		t.Errorf("Dagny has %d hit points after camping, want 15 (unchanged)", cur)
@@ -155,7 +155,27 @@ func TestCamp(t *testing.T) {
 	bed, _ := h.w.Spawn(innMap, innBed)
 	h.e.party.PlaceAll(bed.Pos, world.Down)
 	if ok, _ := h.e.canCamp(); ok {
-		t.Error("camping indoors")
+		t.Error("camping at the inn")
+	}
+	in, _ := h.w.Spawn("hollow_2", "arrival")
+	h.e.party.PlaceAll(in.Pos, world.Right)
+	if ok, _ := h.e.canCamp(); ok {
+		t.Error("camping with the ringers' hall full of enemies")
+	}
+	for _, n := range h.e.npcs {
+		if n.enemy != "" && n.Pos.Map == in.Pos.Map {
+			n.active = false
+		}
+	}
+	if ok, why := h.e.canCamp(); !ok {
+		t.Errorf("can't camp in a cleared dungeon: %s", why)
+	}
+	h.e.story.SetFlag(openingFlag, true)
+	h.e.setHP("Cato", 1)
+	h.e.setHP("Bryn", 1)
+	h.e.setHP("Dagny", 1)
+	if h.e.campHint() == "" || h.e.campHint() != "" {
+		t.Error("the hint about camping isn't shown once")
 	}
 }
 

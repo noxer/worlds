@@ -207,6 +207,9 @@ type moment struct {
 	stack         *Stack  // the scenes this one is in, since its first update
 	pendingBattle *NPC    // an enemy that starts a fight on the next tick
 	calm          int     // ticks left in which no enemy picks a fight (after running away)
+	atTitle       bool    // the title screen is up
+	sinceSave     int     // ticks since the game last saved itself (see autosave.go)
+	saveSoon      bool    // it should, as soon as it can
 }
 
 // ExploreConfig holds everything the exploration scene needs.
@@ -586,6 +589,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.updateQuests()
 	}
 	e.tickToasts()
+	e.tickAutosave()
 	if arrived {
 		if wp := e.w.WarpAt(leader.Pos); wp != nil && e.w.Terrain(wp.To) == world.Deep {
 			// The way out is under the sea (the Gullet's mouth at high
@@ -708,6 +712,7 @@ func (e *Explore) updateFade() {
 			}
 			if from := e.party.Leader().Pos.Map; from != e.warp.To.Map {
 				e.resetBlocks(from)
+				e.saveSoon = true
 				e.rung, e.playing = nil, nil
 			}
 			e.party.PlaceAll(e.warp.To, facing)
@@ -1205,7 +1210,7 @@ func (e *Explore) Draw(dst *ebiten.Image) {
 		e.drawDebug(dst)
 	}
 	e.drawToast(dst)
-	if e.camLock == nil { // not in a fight, where there is no menu
+	if e.camLock == nil && !e.atTitle { // not in a fight, where there is no menu
 		drawButton(dst, cornerButton(dst.Bounds().Dx(), 0), iconMenu)
 	}
 	if e.fade != 0 {

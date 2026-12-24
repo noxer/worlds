@@ -10,7 +10,7 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// The last pages of a story: text on black, a page at a time, then the
+// The pages of a story, its first and its last: text on black, a page at a time, then the
 // party wakes where its last scene is played. A dialog's action "epilogue
 // <ending>" opens it; the pages are the lines of the dialog "<ending>"'s
 // first node, under its speaker as the title.

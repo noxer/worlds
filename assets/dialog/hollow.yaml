@@ -146,7 +146,7 @@ perrin:
       lines:
         - He walked up out of the ground and asked me what was for supper. I could have killed him.
         - Here. It's what they paid us. We don't want it.
-      effects: [set perrin_thanked]
+      effects: [set perrin_met, set perrin_thanked]
     after:
       speaker: Perrin
       lines:
@@ -242,7 +242,7 @@ aurren:
       choices:
         - text: She lied to you. Your people got out.
           next: rage
-        - text: We're from Draymoor. We came to put it right.
+        - text: We came from Draymoor to mend it.
           next: rage
         - text: Go back to sleep.
           next: rage

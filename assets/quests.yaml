@@ -3,6 +3,15 @@
 # conditions and effects are those of dialogs (package story). Progress is
 # kept as flags: quest.<id>, quest.<id>.<stage>, quest.<id>.done.
 
+- id: arrival
+  name: An Empty Purse
+  start: [flag opening]
+  stages:
+    - id: elder
+      text: The money has run out. Ask the elder, by the well in Brookhaven, whether there is work.
+      done: [flag slime_job]
+  effects: []
+
 - id: meadow_slimes
   name: Slimes in the meadow
   start: [flag slime_job]
@@ -11,7 +20,7 @@
       text: Clear the slimes and the wisp out of the east field of Willow Meadow.
       done: [flag defeated.slime_1, flag defeated.slime_2, flag defeated.wisp_1]
     - id: report
-      text: Tell Elder Maren the field is clear.
+      text: Tell Elder Osric the field is clear.
       done: [flag slime_job_done]
   effects: [give coin 10]
 
@@ -24,7 +33,7 @@
       done: [flag defeated.bandit_1, flag defeated.bandit_2, flag defeated.bandit_3]
     - id: crate
       text: The bandits are beaten. Find Hilde's crate in the cellar's back room.
-      done: [item crate]
+      done: [flag taken.cellar/hilde_crate]
     - id: back
       text: Bring the crate back to Hilde at her forge.
       done: [flag crate_back]
@@ -70,7 +79,11 @@
     - id: report
       text: The thing in the lake is dead. Tell Hale the Deep is safe again.
       done: [flag deep_done]
-  effects: [give coin 80]
+      effects: [give coin 80]
+    - id: tobin
+      text: Hale says old Tobin, in Greyfell, will want to hear about the thing in the lake.
+      done: [flag pearl_lead]
+  effects: []
 
 - id: tidecallers
   name: The Tidecallers
@@ -122,7 +135,11 @@
     - id: home
       text: The ward glows and the fog is lifting. Tell Odalys.
       done: [flag kel_thanked]
-  effects: [give coin 200]
+      effects: [give coin 200]
+    - id: maren
+      text: Odalys would like Maren to know how it ended. She is in Draymoor's inn; Fenn will row you back.
+      done: [flag hollow_lead]
+  effects: []
 
 - id: keeper
   name: The Keeper's Light

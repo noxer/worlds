@@ -533,3 +533,31 @@ default:  {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike]}
 		t.Fatalf("rally: %+v, %v, hero %d", res, err, f.At(at(1, 0)).HP)
 	}
 }
+
+// TestAloneNobodyMends: the last of a team fights on instead of healing
+// itself, which could go on for ever.
+func TestAloneNobodyMends(t *testing.T) {
+	r, err := combat.LoadRules([]byte(`
+abilities:
+  strike: {name: Strike, ap: 2, range: [1, 1], damage: [1, 1]}
+  mend:   {name: Mend, ap: 2, range: [0, 1], ally: true, heal: [9, 9]}
+combatants:
+  healer: {hp: 30, move: 4, ap: 2, init: 9, abilities: [strike, mend]}
+default:  {hp: 30, move: 4, ap: 2, init: 4, abilities: [strike]}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, alone := range []bool{true, false} {
+		c := place(r, "healer", combat.Party, 1, 1)
+		c.HP = 5
+		cs := []combat.Combatant{c, place(r, "slime", combat.Enemy, 2, 1)}
+		if !alone {
+			cs = append(cs, place(r, "friend", combat.Party, 1, 2))
+		}
+		f := combat.New(r, grid{"....", "....", "...."}, 1, cs)
+		if a := f.Next(); (a.Ability == "strike") != alone {
+			t.Errorf("alone %v: %+v", alone, a)
+		}
+	}
+}

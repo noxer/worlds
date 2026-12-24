@@ -77,14 +77,14 @@ for row in lv.g:
     row[:] = ["=" if c == "," else c for c in row]
 build("hollow_1", lv, "The streets of Hallow", "hollow", style="cave",
       warps={(2, 23): ("hollow_isle", "door"), (41, 18): ("hollow_2", "arrival")},
-      chests=[("antidote", "A physician's box, its lid swollen shut. You work it open: an antidote, still sealed."),
-              ("ringers_mail", "The cooper's cellar was the ringers' store. A coat of fine rings hangs in it, each one stamped with a bell.")],
+      chests=[("ringers_mail", "The cooper's cellar was the ringers' store. A coat of fine rings hangs in it, each one stamped with a bell."),
+              ("antidote", "A physician's box, its lid swollen shut. You work it open: an antidote, still sealed.")],
       notes=["hallow_note_echo", "hallow_note_lullaby"],
       houses=[(6, 6, RED, ("hollow_door_drowned",)), (20, 5, BLUE, ("hollow_door_drowned",))],
       npcs=[("colm", 28, 21, "colm", "colm", "left", "colm_found")],
       stones=[("name_stone", 34, 9, "hallow_names_2")],
       bells=[(3, 21, "night"), (16, 12, "salt"), (12, 5, "tide"), (16, 20, "dawn"), (31, 14, "hearth")],
-      peals=[(18, 9, "tide,salt,dawn,night", "door_1"), (23, 18, "hearth,tide,dawn", "door_2")],
+      peals=[(18, 9, "tide,salt,dawn,night", "door_1"), (25, 18, "hearth,tide,dawn", "door_2")],
       echoes=[(17, 6, 1, "back"), (27, 15, 2, "straight")],
       spawns={"arrival": (3, 23, "right"), "stairs_top": (40, 18, "left")})
 

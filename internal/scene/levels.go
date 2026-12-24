@@ -62,9 +62,13 @@ func (e *Explore) reward(kinds []string) string {
 	return strings.Join(got, ", ")
 }
 
-// rewardXP gives every member experience, with a banner for each level
-// gained.
+// rewardXP gives every member experience. Those who reach a level share a
+// banner (they mostly do so together), and those who learn something by it
+// are named in it.
 func (e *Explore) rewardXP(xp int) {
+	reached := map[int][]string{}
+	var levels []int
+	learned := map[int][]string{}
 	for _, m := range e.party.Members {
 		before := e.member(m.Name)
 		was := e.level(m.Name)
@@ -75,23 +79,30 @@ func (e *Explore) rewardXP(xp int) {
 			e.xp[m.Name] += xp
 		}
 		if now := e.level(m.Name); now > was {
-			after := e.member(m.Name)
-			var gains []string
-			if d := after.MaxHP - before.MaxHP; d > 0 {
-				gains = append(gains, fmt.Sprintf("max HP +%d", d))
+			if reached[now] == nil {
+				levels = append(levels, now)
 			}
-			if d := after.Power - before.Power; d > 0 {
-				gains = append(gains, fmt.Sprintf("power +%d", d))
+			reached[now] = append(reached[now], m.Name)
+			for _, id := range e.member(m.Name).Abilities[len(before.Abilities):] {
+				learned[now] = append(learned[now], m.Name+" learns "+e.combat.Abilities[id].Name+".")
 			}
-			for _, id := range after.Abilities[len(before.Abilities):] {
-				gains = append(gains, "learns "+e.combat.Abilities[id].Name)
-			}
-			text := ""
-			if len(gains) > 0 {
-				text = capitalize(strings.Join(gains, ", ")) + "."
-			}
-			e.toasts = append(e.toasts, toast{fmt.Sprintf("%s reaches level %d", m.Name, now), text})
-			e.sfx("fanfare")
 		}
+	}
+	for _, l := range levels {
+		title := "Everyone reaches"
+		if who := reached[l]; len(who) == 1 {
+			title = who[0] + " reaches"
+		} else if len(who) < len(e.party.Members) {
+			title = strings.Join(who[:len(who)-1], ", ") + " and " + who[len(who)-1] + " reach"
+		}
+		text := strings.Join(learned[l], " ")
+		if text == "" {
+			text = "Tougher, and hitting harder."
+			if l%2 == 1 {
+				text = "Tougher."
+			}
+		}
+		e.toasts = append(e.toasts, toast{fmt.Sprintf("%s level %d", title, l), text})
+		e.sfx("fanfare")
 	}
 }
