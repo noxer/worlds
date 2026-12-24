@@ -13,7 +13,6 @@ import (
 	"github.com/noxer/worlds/internal/gfx"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/save"
-	"github.com/noxer/worlds/internal/sim"
 	"github.com/noxer/worlds/internal/story"
 )
 
@@ -173,10 +172,12 @@ func (m *Menu) items() []menuItem {
 	case menuSave, menuLoad:
 		var out []menuItem
 		for k, s := range m.slots {
-			k := k
+			if k == save.AutoSlot && (m.page == menuSave || s == nil) {
+				continue // the game's own
+			}
 			text := fmt.Sprintf("%d  - empty -", k+1)
 			if s != nil {
-				text = fmt.Sprintf("%d  %s  %s", k+1, sim.ClockAt(s.Ticks), s.Place)
+				text = saveText(k, s)
 			}
 			if m.page == menuSave {
 				out = append(out, menuItem{text: text, do: func(m *Menu, ctx *Context) { m.saveTo(ctx, k) }})
@@ -249,11 +250,7 @@ func (m *Menu) open(p menuPage) {
 	if p != menuMain {
 		m.slots = save.List(m.store)
 		if p == menuLoad {
-			for k, s := range m.slots { // start on the newest save
-				if s != nil && (m.slots[m.cursor] == nil || s.Saved.After(m.slots[m.cursor].Saved)) {
-					m.cursor = k
-				}
-			}
+			m.cursor = max(save.Newest(m.slots), 0)
 		}
 	}
 }
@@ -274,14 +271,7 @@ func (m *Menu) backToSlots() {
 }
 
 func (m *Menu) saveTo(ctx *Context, slot int) {
-	st, err := m.e.Snapshot()
-	if err == nil {
-		var data []byte
-		if data, err = save.Encode(st); err == nil {
-			err = m.store.Save(slot, data)
-		}
-	}
-	if err != nil {
+	if err := m.e.saveSlot(m.store, slot); err != nil {
 		m.msg = capitalize(err.Error()) + "."
 		return
 	}
@@ -290,19 +280,15 @@ func (m *Menu) saveTo(ctx *Context, slot int) {
 }
 
 func (m *Menu) loadFrom(ctx *Context, slot int) {
-	data, err := m.store.Load(slot)
-	var st save.State
-	if err == nil {
-		if st, err = save.Decode(data); err == nil {
-			err = m.e.Restore(st)
-		}
-	}
-	if err != nil {
+	if err := m.e.loadSlot(m.store, slot); err != nil {
 		m.msg = capitalize(err.Error()) + "."
 		return
 	}
 	ctx.Pop()
 	m.e.pendingNotice = fmt.Sprintf("Loaded slot %d.", slot+1)
+	if slot == save.AutoSlot {
+		m.e.pendingNotice = "Loaded the game's own save."
+	}
 }
 
 func capitalize(s string) string {

@@ -42,6 +42,8 @@ JOBS = [
         Out("assets/tilesets/worlds.tsj"), sheet=True),
     Job("water.py", "assets/tiles/tinybattle.png", Out("assets/tiles/water.png"),
         Out("assets/tilesets/water.tsj"), sheet=True),
+    Job("depths.py", Out("assets/tiles/water.png"), Out("assets/tiles/depths.png"),
+        Out("assets/tilesets/depths.tsj"), sheet=True),
     Job("edges.py", Out("assets/tiles/edges.png"), Out("assets/tilesets/edges.tsj"), sheet=True),
     Job("people.py", Out("assets/tiles/people.png"), Out("assets/tilesets/people.tsj"), sheet=True),
     Job("walk.py", Out("assets/tiles/walk.png"), Out("assets/tilesets/walk.tsj"), sheet=True),

@@ -102,7 +102,8 @@ hale:
       speaker: Hale
       lines:
         - Dead? The thing in the lake, dead? You'll forgive me if I sit down.
-        - Greyfell owes you more than it can pay. This is what we have. And Hilde will have her copper by the end of the week, tell her.
+        - Greyfell owes you more than it can pay. This is what we have. And Hilde will have her copper by the end of the week.
+        - Go and tell old Tobin, would you? His grandfather swore there was something in that lake, and nobody ever believed him. He'll want to hear it from you.
       effects: [set deep_done]
     done:
       speaker: Hale

@@ -102,7 +102,7 @@ bryony:
       speaker: Bryony
       lines:
         - You found him! Soaked to the bone and full of stories, but whole. I'll never let him out of my sight again. Here, it's not much.
-      effects: [set tam_thanked]
+      effects: [set tam_missing, set tam_thanked]
     after:
       speaker: Bryony
       lines:
@@ -131,7 +131,7 @@ wenna:
     main:
       speaker: Wenna
       lines:
-        - Rope, tonic, cake, and a mail shirt a sailor left owing me money. Take your pick.
+        - Rope, tonic, cordial, and the blades and mail of sailors who left owing me money. Take your pick.
       choices:
         - text: Show us your wares.
           do: shop saltmere

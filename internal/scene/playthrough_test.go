@@ -1,6 +1,10 @@
 package scene
 
 import (
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/noxer/worlds/internal/combat"
@@ -8,18 +12,30 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// TestPlaythrough plays the story from the start to the lake horror with
-// the game's own rules: real fights (the party's moves chosen by the AI,
-// no items used), real wounds, levels and coins, the inns to heal, the
-// forge for gear. Puzzles are solved by moving their pieces, and the party
-// is put next to whoever it talks to (walking is tested elsewhere). It
-// logs how the party stands after each fight, and fails if the story
-// can't be finished.
+// TestPlaythrough plays the whole story with the game's own rules: real
+// fights (the party's moves chosen by the AI, no items used), real wounds,
+// levels and coins, the inns to heal, the shops for gear. Up to the lake
+// horror the puzzles are solved by moving their pieces, and the party is
+// put next to whoever it talks to; after it only the fights are played, in
+// the story's order (each chapter's own test does the rest). It logs how
+// the party stands after each fight, and fails if the story can't be
+// finished, or the party isn't at the level a chapter was made for
+// (combat.yaml's xp). STORY_RUNS=n plays it n times, each with other dice.
 func TestPlaythrough(t *testing.T) {
 	if testing.Short() {
 		t.Skip("long")
 	}
+	runs, _ := strconv.Atoi(os.Getenv("STORY_RUNS"))
+	for run := range max(runs, 1) {
+		t.Run(fmt.Sprintf("five %d", run), func(t *testing.T) { playStory(t, true, run) })
+		t.Run(fmt.Sprintf("four %d", run), func(t *testing.T) { playStory(t, false, run) })
+	}
+}
+
+// playStory plays the story, with Wil in the party or without.
+func playStory(t *testing.T, wil bool, run int) {
 	h := newBattleHarness(t)
+	dice := func() { h.e.clock.AdvanceTicks(int64(run) * 61) } // they are rolled by the clock
 	status := func(what string) {
 		t.Helper()
 		hp, mx := 0, 0
@@ -38,23 +54,30 @@ func TestPlaythrough(t *testing.T) {
 		h.speakWith(keeper, pick)
 		settleFade()
 	}
+	losses := 0
 	fight := func(what string, lead *NPC) {
 		t.Helper()
-		at, ok := h.standNear(lead.Pos, 4)
-		if !ok {
-			t.Fatalf("%s: nowhere to stand", what)
-		}
-		h.e.party.PlaceAll(at, world.Down)
-		b := newBattle(h.e, lead)
-		if b == nil {
-			t.Fatalf("%s: no fight", what)
-		}
-		h.stack.scenes = append(h.stack.scenes, b)
-		if o := h.playBattle(b); o != combat.Victory {
+		for try := 1; ; try++ {
+			at, ok := h.standNear(lead.Pos, 4)
+			if !ok {
+				t.Fatalf("%s: nowhere to stand", what)
+			}
+			h.e.party.PlaceAll(at, world.Down)
+			dice()
+			b := newBattle(h.e, lead)
+			h.stack.scenes = append(h.stack.scenes, b)
+			if h.playBattle(b) == combat.Victory {
+				status(what)
+				return
+			}
+			losses++
 			status(what + ": LOST")
-			t.Fatalf("%s: %v", what, o)
+			if try == 6 {
+				t.Fatalf("%s: lost every time", what)
+			}
+			h.e.healAll()
+			h.setTime(8, try)
 		}
-		status(what)
 	}
 	enemiesOn := func(m world.MapID) []*NPC {
 		var out []*NPC
@@ -179,8 +202,129 @@ func TestPlaythrough(t *testing.T) {
 		h.tick(input.Frame{})
 	}
 	h.speakWith("hale")
-	if !h.e.story.Flag("quest.greyfell_deep.done") {
+	if !h.e.story.Flag("quest.greyfell_deep.report") {
 		t.Fatal("the Greyfell Deep isn't done")
 	}
+	status("Greyfell is safe")
+
+	// On from there, by the sea. The puzzles and the talking are tested in
+	// each chapter's own test; here the fights are fought in the story's
+	// order, with the levels, coins and gear the ones before them gave.
+	hurt := func() bool {
+		hp, mx := 0, 0
+		for _, m := range h.e.party.Members {
+			a, b := h.e.hp(m.Name)
+			hp, mx = hp+a, mx+b
+		}
+		return hp*5 < mx*3
+	}
+	rests := 0
+	level := func(m world.MapID, flags ...string) {
+		t.Helper()
+		clearFog(h.e)
+		h.e.updateHidden()
+		for {
+			var next *NPC
+			for _, n := range enemiesOn(m) { // the boss last
+				if next == nil || h.e.combat.Combatants[next.enemy].Boss {
+					next = n
+				}
+			}
+			if next == nil {
+				break
+			}
+			if hurt() || h.e.combat.Combatants[next.enemy].Boss && h.e.hurt() {
+				h.e.camp() // as a player would, without walking back to an inn
+				rests++
+			}
+			fight(string(m)+" "+next.enemy, next)
+			h.e.updateHidden()
+		}
+		for _, pk := range slices.Clone(h.e.pickups) {
+			if pk.pos.Map.Template == m {
+				h.e.take(pk)
+			}
+		}
+		for _, f := range flags {
+			h.e.story.SetFlag(f, true)
+		}
+		h.e.updateQuests()
+		h.e.updateHidden()
+	}
+	// wearBest puts on the best of what the party has or can pay for.
+	wearBest := func(shop string) {
+		for _, m := range h.e.party.Members {
+			for _, slot := range []string{"weapon", "armour"} {
+				worth := func(id string) int {
+					if id == "" {
+						return 0
+					}
+					q := h.e.items[id].Equip
+					return 6*q.Power + 6*q.Guard + q.HP
+				}
+				best, buy := h.e.worn(m.Name, slot), false
+				for id, it := range h.e.items {
+					q := it.Equip
+					if q == nil || q.Slot != slot || len(q.Who) > 0 && !slices.Contains(q.Who, m.Name) || worth(id) <= worth(best) {
+						continue
+					}
+					if h.e.story.Count(id) > 0 {
+						best, buy = id, false
+					} else if s := h.e.shops[shop]; slices.Contains(s.Sells, id) && it.Price <= h.e.story.Count("coin") {
+						best, buy = id, true
+					}
+				}
+				if best != h.e.worn(m.Name, slot) {
+					if buy {
+						h.e.story.Take("coin", h.e.items[best].Price)
+						h.e.story.Give(best, 1)
+					}
+					h.e.wear(m.Name, slot, best)
+				}
+			}
+		}
+	}
+	if wil {
+		h.e.recruit("Wil")
+	}
+	level("cave") // what lies there
+	wearBest("forge")
+	h.e.story.SetFlag("pearl_lead", true)
+	for _, c := range []struct {
+		name, shop string
+		level      int // that it was made for
+		maps       []world.MapID
+		flags      []string
+	}{
+		{"the archive", "", 6, []world.MapID{"archive_1", "archive_2", "archive_3"}, []string{"ysolde_seen", "draymoor_archive", "ward_mended", "pearl_told"}},
+		{"the Gullet", "saltmere", 9, []world.MapID{"gullet_1", "gullet_2"}, []string{"tide_lead", "ilse_met", "tide_told", "tam_missing", "tam_found", "tam_thanked"}},
+		{"Kelmouth", "kelmouth", 11, []world.MapID{"kelmouth_1", "kelmouth_2", "wolf_rocks", "wolf_cave"}, []string{"kel_lead", "flames_given", "kelmouth_ward_seen", "wolf_lead", "kelmouth_mended", "kel_thanked", "keeper_missing", "keeper_found", "keeper_thanked"}},
+		{"the Hollow Isle", "", 13, []world.MapID{"hollow_isle", "hollow_1", "hollow_2"}, []string{"hollow_lead", "isle_lead", "hedda_met"}},
+	} {
+		h.e.healAll()
+		wearBest(c.shop)
+		status("before " + c.name)
+		if l := h.e.level("Ari"); l < c.level-1 || l > c.level+1 {
+			t.Errorf("%s was made for level %d; the party comes at level %d", c.name, c.level, l)
+		}
+		for _, m := range c.maps {
+			level(m)
+			wearBest("")
+		}
+		level("", c.flags...)
+		for range 8 {
+			h.e.updateQuests()
+		}
+		for _, m := range h.e.party.Members {
+			t.Logf("    %-6s %s, %s", m.Name, h.e.worn(m.Name, "weapon"), h.e.worn(m.Name, "armour"))
+		}
+	}
+	level("hollow_3") // the knight before the king
+	h.e.story.SetFlag("king_woken", true)
+	level("hollow_3")
 	status("the end")
+	if losses > 6 {
+		t.Errorf("lost %d fights", losses)
+	}
+	t.Logf("%d fights lost, %d rests on the way", losses, rests)
 }

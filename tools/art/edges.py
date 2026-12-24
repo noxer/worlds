@@ -423,6 +423,115 @@ def earth(mask):
     return draw(colour)
 
 
+PAVE, PAVE_HI, PAVE_SH, PAVE_GAP = hexa("a29e98"), hexa("bab6ae"), hexa("87837f"), hexa("6b6964")
+MOSS, MOSS_HI = hexa("6c9a54"), hexa("84b266")
+
+
+SLABS = ((0, 0, 9, 9), (10, 0, 15, 5), (10, 6, 15, 15), (0, 10, 9, 15))    # a tile's, by their corners
+
+
+def ruin_floor(mask, k=0):
+    """An old floor of big slabs, with grass coming in from the sides and
+    up through the joints; k: whole, cracked, a slab gone, mossy."""
+    def grass(x, y): return away(mask, x, y) < 0.6 + 4.2 * wobble(x, y, 22)
+
+    def colour(x, y):
+        if grass(x, y):
+            return GRASS if grass(x, y + 1) and grass(x + 1, y) and grass(x - 1, y) and grass(x, y - 1) else GRASS_SH
+        x0, y0, x1, y1 = next(r for r in SLABS if r[0] <= x <= r[2] and r[1] <= y <= r[3])
+        if k == 2 and (x0, y0) == (0, 0) and wobble(x, y, 23) + 0.09 * min(x1 - x, y1 - y, x, y) > 0.42:
+            return GRASS if wobble(x, y, 23, 2) > 0.3 else GRASS_SH    # the slab is broken, and grass grows there
+        if x == x1 or y == y1:
+            return MOSS if wobble(x, y, 24 + k) > (0.42 if k == 3 else 0.62) else PAVE_GAP
+        if k == 1 and (x, y) in ((3, 0), (4, 1), (4, 2), (5, 3), (6, 4), (6, 5), (7, 6), (7, 7), (13, 8), (12, 9), (12, 10), (11, 11)):
+            return PAVE_GAP
+        if k == 3 and wobble(x, y, 25) > 0.66:
+            return MOSS_HI if (x + y) % 3 == 0 else MOSS
+        if x == x0 or y == y0:
+            return PAVE_HI
+        return PAVE_SH if y == y1 - 1 or wobble(x, y, 26, 2) > 0.9 else PAVE
+    return draw(colour)
+
+
+def ruin_wall(joins, k=0):
+    """What is left of a wall, to lay over the ground: its top, and its
+    front below it. joins says where it goes on (N=1, E=2, S=4, W=8);
+    where it doesn't, it has crumbled. k is one of two looks."""
+    n, e, s, w = joins & 1, joins & 2, joins & 4, joins & 8
+    upright = (n or s) and not (e or w)
+    lo, hi = (3, 12) if upright else (0 if w else 1, 15 if e else 14)
+    steps = (0, 0, 1, 2, 2, 4, 4, 6), (0, 1, 3, 3, 5, 5, 6, 6)    # how a broken end goes down: steeply, or in stairs
+
+    def crest(x):
+        """The height of the top's upper edge, in pixels from the tile's."""
+        t = 0 if n else 1 + int(2.2 * wobble(x, 0, 27 + k))
+        if not upright:
+            for ends, d, way in ((not w, x - lo, k), (not e, hi - x, 1 - k)):
+                if ends and d < 8:
+                    t += steps[way][7 - d] if way else steps[0][7 - d] // 2
+        return t
+
+    def colour(x, y):
+        def inside(x, y): return (lo <= x <= hi or not upright and (x < 0 and w or x > 15 and e)) and crest(max(0, min(15, x))) <= y
+        bottom = 99 if s else 14
+        if not inside(x, y) or y > bottom:
+            return CLEAR
+        if y == bottom or not (inside(x - 1, y) and inside(x + 1, y)) or not n and not inside(x, y - 1):
+            return INK
+        d = y - crest(x)
+        front = not s and y >= max(7, crest(x) + 3)    # below it one sees its face
+        if not front:
+            if d < 2 and not n or x == lo + 1 and upright:
+                return PAVE_HI
+            if wobble(x, y, 28 + k) > 0.74:
+                return MOSS
+            along = (y if n or s else x) + 3 * k
+            return PAVE_SH if along % 7 == 5 and d > 1 else PAVE
+        if y == max(7, crest(x) + 3):
+            return PAVE_GAP
+        row = (y - 8) // 3
+        if (y - 8) % 3 == 2 or (x + 4 * (row % 2) + 2 * k) % 8 == 3:
+            return PAVE_GAP
+        if wobble(x, y, 30 + k) > 0.8:
+            return MOSS
+        return PAVE_SH if y > 10 else hexa("959189")
+    return draw(colour)
+
+
+def ruin_column(k):
+    """A broken pillar on its base."""
+    def colour(x, y):
+        top = 1 + (abs(x - 6) + k) // 2 if k == 0 else 7 + (13 - x) // 4
+        shaft, base = 4 <= x <= 11 and top <= y <= 12, 2 <= x <= 13 and 12 <= y <= 15
+        if base:
+            if y == 15 or x in (2, 13) or y == 12 and not 4 <= x <= 11:
+                return INK
+            return PAVE_HI if y == 13 else PAVE_SH
+        if not shaft:
+            return CLEAR
+        if x in (4, 11) or y == top:
+            return INK
+        if x == 10 and wobble(x, y, 32) > 0.45 or y > 10 and wobble(x, y, 33) > 0.5:
+            return MOSS
+        return PAVE_HI if x == 5 else PAVE_GAP if x in (7, 9) and y > top + 1 else PAVE_SH if x == 10 else PAVE
+    return draw(colour)
+
+
+def ruin_rubble():
+    """Where the wall fell: its stones, and grass between them."""
+    stones = ((2, 5, 4, 7), (11, 5, 14, 8), (4, 3, 10, 9), (1, 8, 7, 13), (8, 9, 14, 14))   # the front ones last
+    from PIL import Image
+    im = Image.new("RGBA", (16, 16), CLEAR)
+    for x0, y0, x1, y1 in stones:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if (x in (x0, x1)) and (y in (y0, y1)):
+                    continue
+                edge = x in (x0, x1) or y in (y0, y1)
+                im.putpixel((x, y), INK if edge else PAVE_HI if y == y0 + 1 else PAVE_SH if y == y1 - 1 else MOSS if wobble(x, y, 34) > 0.72 else PAVE)
+    return im
+
+
 LUSH, LUSH_HI, LUSH_SH = hexa("78ba5f"), hexa("8fce72"), hexa("5c9c4c")
 
 
@@ -700,6 +809,10 @@ def sheet():
     out += [("crag mouth", [crag_mouth()], solid)]
     # Hallow's streets, which flood like the flats round them.
     out += [(f"paving {k}", [flags(k)], []) for k in range(7)]
+    # The open world's ruins (the walls and what stands there: over grass).
+    out += edged("ruin floor", ruin_floor) + [(f"ruin floor plain {k}", [ruin_floor(0, k)], []) for k in range(4)]
+    out += [(f"ruin wall {m + 16 * k}", [ruin_wall(m, k)], solid) for k in range(2) for m in range(16)]
+    out += [(f"ruin column {k}", [ruin_column(k)], solid) for k in range(2)] + [("ruin rubble", [ruin_rubble()], solid)]
     return out
 
 

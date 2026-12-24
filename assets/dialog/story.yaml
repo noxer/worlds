@@ -66,11 +66,12 @@ maren:
         - "I felt it. The whole city did, I think: like a held breath let go. The ward holds."
         - Forty years I waited for someone to go down there. Thank you. The archive is yours to read, now, whenever you like.
       effects: [set pearl_told]
+      next: lead
     lead:
       speaker: Maren
       lines:
-        - The water in the stacks is going down, a finger a week. And I've been down to look at the ward, now it's safe.
-        - "The crack in it was no work of the sea. There are chisel marks, old ones. Somebody broke it on purpose, forty years ago."
+        - But sit down a moment. You were next to it. You saw the crack.
+        - "That crack was no work of the sea. There were chisel marks, weren't there? Old ones. Somebody broke it on purpose, forty years ago."
         - "The last ledger before the flood names them: the Tidecallers, who pray to the deep and want it in our streets. They kept boats at Saltmere, a fishing town on the cliffs along the coast."
         - If they broke one ward, they'll be at the others. Fenn, there by the fire, rows the coast. He'll take you to Saltmere.
       effects: [set tide_lead]
@@ -84,10 +85,11 @@ maren:
         - Morwen? The high caller herself, at the Saltmere ward? And you stopped her.
         - Her ledger names other wards, and other callers. This isn't the end of them. But two wards hold tonight that might not have, and that is something.
       effects: [set tide_told]
+      next: kelmouth
     kelmouth:
       speaker: Maren
       lines:
-        - I wrote to every harbour on the coast about the Tidecallers. One wrote back, and I wish it hadn't. It's from Kelmouth.
+        - While you were gone I wrote to every harbour on the coast about them. One wrote back, and I wish it hadn't. It's from Kelmouth.
         - "\"The fog came down a month ago and has not lifted. The low quarter is under water, and the water climbs a little every day. We light the lamps and they go out.\" It's signed by Odalys, the lamplighter."
         - We were too late for that ward. But a ward can be mended; you've done it once. Fenn will take you.
       effects: [set kel_lead]

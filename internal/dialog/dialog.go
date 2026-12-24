@@ -6,7 +6,7 @@
 //	  start: hello
 //	  nodes:
 //	    hello:
-//	      speaker: Elder Maren
+//	      speaker: Elder Osric
 //	      lines: ["Welcome!", "What brings you here?"]
 //	      choices:
 //	        - {text: "Work.", next: work}

@@ -104,34 +104,34 @@ combatants:
   # The drowned archive under Draymoor: silt crabs (hard shells), brine
   # eels (quick, reach over a friend), drowned clerks (a cold touch, and
   # ink that blinds), and the warden of the deep on the broken sea-ward.
-  silt_crab:     {hp: 30, move: 3, ap: 3, init: 4, guard: 2, abilities: [pinch, shove], xp: 14, coins: 4}
-  brine_eel:     {hp: 22, move: 5, ap: 3, init: 8, abilities: [lash], xp: 12, coins: 3}
-  drowned_clerk: {hp: 26, move: 4, ap: 3, init: 5, abilities: [chill, ink], xp: 14, coins: 6}
-  warden:        {hp: 380, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [crush, tide, undertow], xp: 150, coins: 90,
+  silt_crab:     {hp: 30, move: 3, ap: 3, init: 4, guard: 2, abilities: [pinch, shove], xp: 11, coins: 4}
+  brine_eel:     {hp: 22, move: 5, ap: 3, init: 8, abilities: [lash], xp: 10, coins: 3}
+  drowned_clerk: {hp: 26, move: 4, ap: 3, init: 5, abilities: [chill, ink], xp: 11, coins: 6}
+  warden:        {hp: 380, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [crush, tide, undertow], xp: 90, coins: 90,
                   drops: [warden_scale]}
   # The Tidecallers in the Gullet under Saltmere: callers (a hook, and a
   # surge that pushes), adepts (who sing their fellows' wounds shut), and
   # Morwen, the high caller, at the second ward.
-  tidecaller:  {hp: 48, move: 4, ap: 3, init: 6, guard: 2, abilities: [hook, surge], xp: 18, coins: 8}
-  tide_adept:  {hp: 38, move: 4, ap: 3, init: 5, guard: 1, abilities: [brine, tidesong], xp: 18, coins: 8}
-  high_caller: {hp: 320, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [riptide, maelstrom, hook], xp: 200, coins: 120,
+  tidecaller:  {hp: 48, move: 4, ap: 3, init: 6, guard: 2, abilities: [hook, surge], xp: 8, coins: 8}
+  tide_adept:  {hp: 38, move: 4, ap: 3, init: 5, guard: 1, abilities: [brine, tidesong], xp: 8, coins: 8}
+  high_caller: {hp: 320, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [riptide, maelstrom, hook], xp: 100, coins: 120,
                 drops: [callers_circlet]}
   # Kelmouth's fog: hounds of it (quick), sailors it drowned (a boathook
   # reaches over a friend), the fogmaw before Kelmouth's ward, and Corvane,
   # the fog-caller, on the Wolf Rocks with the ward's pearl.
-  fog_hound:      {hp: 36, move: 6, ap: 3, init: 9, guard: 1, abilities: [mist_bite], xp: 18}
-  drowned_sailor: {hp: 54, move: 4, ap: 3, init: 4, guard: 2, abilities: [boathook, chill], xp: 20, coins: 8}
-  fogmaw:         {hp: 300, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [swallow, fog_breath], xp: 140, coins: 60}
-  fog_caller:     {hp: 310, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [fogbolt, smother, hook], xp: 170, coins: 150,
+  fog_hound:      {hp: 36, move: 6, ap: 3, init: 9, guard: 1, abilities: [mist_bite], xp: 7}
+  drowned_sailor: {hp: 54, move: 4, ap: 3, init: 4, guard: 2, abilities: [boathook, chill], xp: 8, coins: 8}
+  fogmaw:         {hp: 300, move: 3, ap: 3, init: 5, guard: 2, boss: true, abilities: [swallow, fog_breath], xp: 50, coins: 60}
+  fog_caller:     {hp: 310, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [fogbolt, smother, hook], xp: 70, coins: 150,
                    drops: [kelmouth_pearl]}
   # Drowned Hallow: the king's knights (slow, hard), what is left of the
   # ringers (they strike from afar and mend each other), Sabeth, mother of
   # the Tidecallers, and Aurren, the drowned king.
-  drowned_knight: {hp: 68, move: 3, ap: 3, init: 4, guard: 3, abilities: [longsword, shieldbell], xp: 26, coins: 10}
-  bell_wraith:    {hp: 44, move: 4, ap: 3, init: 7, guard: 1, abilities: [toll, knell], xp: 24, coins: 6}
-  tide_mother:    {hp: 340, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [springtide, lie, hook], xp: 200, coins: 150,
+  drowned_knight: {hp: 68, move: 3, ap: 3, init: 4, guard: 3, abilities: [longsword, shieldbell], xp: 11, coins: 10}
+  bell_wraith:    {hp: 44, move: 4, ap: 3, init: 7, guard: 1, abilities: [toll, knell], xp: 10, coins: 6}
+  tide_mother:    {hp: 340, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [springtide, lie, hook], xp: 80, coins: 150,
                    drops: [hollow_key]}
-  drowned_king:   {hp: 460, move: 3, ap: 4, init: 6, guard: 3, boss: true, abilities: [kingsword, long_wait, tidewall], xp: 200}
+  drowned_king:   {hp: 460, move: 3, ap: 4, init: 6, guard: 3, boss: true, abilities: [kingsword, long_wait, tidewall], xp: 80}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 

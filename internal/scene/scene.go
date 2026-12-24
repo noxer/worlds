@@ -66,6 +66,9 @@ func NewStack(in *input.State, root Scene) *Stack {
 	return s
 }
 
+// Push puts sc on top of the stack.
+func (s *Stack) Push(sc Scene) { s.scenes = append(s.scenes, sc) }
+
 // SetSize updates the logical screen size.
 func (s *Stack) SetSize(w, h int) { s.ctx.W, s.ctx.H = w, h }
 

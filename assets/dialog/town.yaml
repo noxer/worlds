@@ -1,6 +1,18 @@
 # Dialogs for Brookhaven. Ids are referenced by the "dialog" property of
 # npc and sign objects in the Tiled maps.
 
+# A new game's first pages (scene/title.go).
+opening:
+  start: main
+  nodes:
+    main:
+      speaker: On the Road
+      lines:
+        - Four friends, one map between them, and nowhere to be by any particular day.
+        - Ari has the sword, and the ideas. Bryn has the bow, and the better ideas. Cato carries a spear and the cooking pot. Dagny carries everything else.
+        - Yesterday the money ran out. This morning, so did the road, more or less, at a village called Brookhaven.
+        - There is always work in a village. The one to ask is the elder, by the well.
+
 elder:
   start: hello
   starts:
@@ -8,7 +20,7 @@ elder:
     - {if: [flag met_elder], node: back}
   nodes:
     hello:
-      speaker: Elder Maren
+      speaker: Elder Osric
       lines:
         - Welcome to Brookhaven, travellers.
         - It is rare to see a company as large as yours on our little road.
@@ -17,16 +29,20 @@ elder:
         - text: What is this place?
           next: place
         - text: Is there work for us?
+          if: ["!flag defeated.slime_1"]
           next: work
+        - text: We've cleared your meadow.
+          if: [flag defeated.slime_1, "!flag slime_job"]
+          next: reward
         - text: Farewell.
     place:
-      speaker: Elder Maren
+      speaker: Elder Osric
       lines:
         - A village of beekeepers and one very stubborn smith.
         - East of the well road lies Willow Meadow.
       next: hello_again
     work:
-      speaker: Elder Maren
+      speaker: Elder Osric
       lines:
         - Hilde, our smith, has been grumbling about something missing.
         - Her forge is the red-roofed house to the north-west.
@@ -34,34 +50,46 @@ elder:
         - Clear them out and the village will see you right.
       effects: [set slime_job]
       next: hello_again
+    no_work:
+      speaker: Elder Osric
+      lines:
+        - Not from me, not while the meadow's so quiet. Try Hilde, at the forge. She always has something to be cross about.
+      next: hello_again
     reward:
-      speaker: Elder Maren
+      speaker: Elder Osric
       lines:
         - The east field is clear? And the wisp gone too?
         - Well done. Here, from the village purse.
-      effects: [set slime_job_done]
+      effects: [set slime_job, set slime_job_done] # (the job too: they may have done it unasked)
       next: hello_again
     back:
-      speaker: Elder Maren
+      speaker: Elder Osric
       lines:
         - Back again, travellers? Brookhaven must be growing on you.
       next: hello_again
     hello_again:
-      speaker: Elder Maren
+      speaker: Elder Osric
       lines:
         - Anything else?
       choices:
         - text: What is this place?
           next: place
         - text: Is there work for us?
+          if: ["!flag defeated.slime_1"]
           next: work
+        - text: We've cleared your meadow.
+          if: [flag defeated.slime_1, "!flag slime_job"]
+          next: reward
+        - text: Any more work?
+          if: [flag slime_job_done]
+          next: no_work
         - text: Farewell.
 
 guard:
   start: main
   nodes:
     main:
-      speaker: Guard Tobin
+      speaker: Guard Rolf
       lines:
         - The road east leads to Willow Meadow.
         - Quiet these days. Too quiet, if you ask me.
@@ -113,7 +141,12 @@ smith:
       lines:
         - That's my crate! Mark's still on it, and the hammer head's all there.
         - You've earned this. And if you ever need something forged, you know where I am.
-      effects: [take crate, set crate_back]
+      effects: [take crate, set hilde_job, set crate_back]
+      choices:
+        - text: Any other work going?
+          if: ["!flag deep_job"]
+          next: copper_work
+        - text: Mind the anvil, Hilde.
     done:
       speaker: Hilde
       lines:

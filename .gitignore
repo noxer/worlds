@@ -40,3 +40,6 @@ go.work.sum
 
 # Python bytecode (tools/art)
 __pycache__/
+
+# What "go build ./cmd/worlds" (make check) leaves here
+/worlds

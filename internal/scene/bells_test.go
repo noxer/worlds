@@ -114,6 +114,9 @@ func TestBellsSolvable(t *testing.T) {
 		for len(left) > 0 {
 			_, near := h.reach(sp.Pos)
 			i := slices.IndexFunc(left, func(p *piece) bool {
+				if !near[p.pos] {
+					return false // the stone says how many bells it wants
+				}
 				for _, tone := range p.tune {
 					if !slices.ContainsFunc(h.e.bells, func(b *bell) bool { return b.tone == tone && near[b.pos] }) {
 						return false

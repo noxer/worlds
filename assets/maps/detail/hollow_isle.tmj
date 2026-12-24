@@ -52,7 +52,7 @@
    "source": "../../tilesets/edges.tsj"
   },
   {
-   "firstgid": 2025,
+   "firstgid": 2105,
    "source": "../../tilesets/people.tsj"
   }
  ],
@@ -5636,7 +5636,7 @@
        "value": "up"
       }
      ],
-     "gid": 2046
+     "gid": 2126
     },
     {
      "id": 17,
@@ -5660,7 +5660,7 @@
        "value": "down"
       }
      ],
-     "gid": 2061
+     "gid": 2141
     },
     {
      "id": 18,
@@ -5684,7 +5684,7 @@
        "value": "right"
       }
      ],
-     "gid": 2062
+     "gid": 2142
     },
     {
      "id": 19,
@@ -5713,7 +5713,7 @@
        "value": "!colm_found"
       }
      ],
-     "gid": 2063
+     "gid": 2143
     },
     {
      "id": 20,
@@ -5742,7 +5742,7 @@
        "value": "!isle_end,isle_left"
       }
      ],
-     "gid": 2045
+     "gid": 2125
     },
     {
      "id": 21,
@@ -5771,7 +5771,7 @@
        "value": "!isle_end,isle_left"
       }
      ],
-     "gid": 2052
+     "gid": 2132
     },
     {
      "id": 22,
@@ -5800,7 +5800,7 @@
        "value": "!isle_end,isle_left"
       }
      ],
-     "gid": 2047
+     "gid": 2127
     },
     {
      "id": 23,

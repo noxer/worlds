@@ -47,7 +47,7 @@
    "source": "../../tilesets/edges.tsj"
   },
   {
-   "firstgid": 2025,
+   "firstgid": 2105,
    "source": "../../tilesets/people.tsj"
   }
  ],
@@ -4345,7 +4345,7 @@
        "value": "up"
       }
      ],
-     "gid": 2046
+     "gid": 2126
     },
     {
      "id": 15,
@@ -4369,7 +4369,7 @@
        "value": "down"
       }
      ],
-     "gid": 2052
+     "gid": 2132
     },
     {
      "id": 16,
@@ -4393,7 +4393,7 @@
        "value": "down"
       }
      ],
-     "gid": 2053
+     "gid": 2133
     },
     {
      "id": 17,
@@ -4422,7 +4422,7 @@
        "value": "!keeper_found"
       }
      ],
-     "gid": 2054
+     "gid": 2134
     },
     {
      "id": 18,
@@ -4446,7 +4446,7 @@
        "value": "down"
       }
      ],
-     "gid": 2055
+     "gid": 2135
     },
     {
      "id": 19,

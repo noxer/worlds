@@ -987,6 +987,10 @@ guessed at.
 - **When:** any time on foot or riding, not on a journey (in a vehicle or
   in the middle of a fade). Loading sets the clock at once and fades the
   party over to where it was saved.
+- **By itself:** in a fourth slot (`save.AutoSlot`; `scene/autosave.go`), on
+  coming to another map, after a quest's news or a fight won, and every
+  minute on foot. The title screen's Continue (`scene/title.go`) takes the
+  newest save of all four.
 - **The menu** lists each slot with the game time and the place (the
   nearest settlement's name, "near …" beyond 600 tiles, or the detail
   map's name); Load starts on the newest save.
@@ -1314,7 +1318,8 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       the save keeps what each member is missing); the fallen get up with
       1 HP after a win; the Sleeping Bee, an inn in Brookhaven (5 coins a
       night, healed by 07:00, the dialog action `rest`); Camp in the menu
-      (8 hours, at least half health, outdoors and with no enemy near); a
+      (8 hours, at least three quarters health, in the open or a dungeon, with
+      no enemy near); a
       defeat wakes the party at the inn, a quarter of its coins gone; HP
       on the party screen. Decisions: `docs/decisions/step-9.md`;
    2. **done:** usable items: `use: {heal, revive}` in `items.yaml` (honey
@@ -1525,6 +1530,16 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       (`internal/scene/epilogue.go`, the last pages), several flags in an
       NPC's `hide_if`, and a last scene that differs;
    3. a solver test that every tune can be learned and rung before its door.
+24. **Done.** The game played from the start as a new player, and what came
+   of it. Decisions: `docs/decisions/step-24.md`.
+   0. a title screen, opening pages, hints and a save of its own;
+   1. `TestPlaythrough` fights the whole story in order and checks the level
+      the party comes to each chapter with (`STORY_RUNS=20` for the odds);
+      `TestUnasked`: jobs done before they were asked for;
+   2. camping in dungeons, less experience late, more to buy.
+25. **Done.** The last of the old art: the open sea's slope from shallow to
+   deep (`tools/art/depths.py`) and the ruins, both joined up when drawn
+   (`internal/world/looks.go`). Decisions: `docs/decisions/step-25.md`.
 
 ## Asset delivery
 

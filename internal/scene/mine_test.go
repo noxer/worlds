@@ -173,7 +173,7 @@ func TestGreyfellDeepQuest(t *testing.T) {
 	}
 	coins := h.e.story.Count("coin")
 	h.speakWith("hale")
-	if stage() != "done" || h.e.story.Count("coin") != coins+80 {
+	if stage() != "tobin" || h.e.story.Count("coin") != coins+80 {
 		t.Fatalf("after reporting: stage %q, %d coins (had %d)", stage(), h.e.story.Count("coin"), coins)
 	}
 	h.speakWith("tobin")

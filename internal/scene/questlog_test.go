@@ -54,7 +54,7 @@ func TestMeadowQuest(t *testing.T) {
 	}
 	h.e.toasts = nil
 	h.e.updateQuests()
-	if got := h.toastTitles(); len(got) != 1 || got[0] != "Slimes in the meadow" || !strings.Contains(h.e.toasts[0].text, "Elder Maren") {
+	if got := h.toastTitles(); len(got) != 1 || got[0] != "Slimes in the meadow" || !strings.Contains(h.e.toasts[0].text, "Elder Osric") {
 		t.Fatalf("banners after the fight: %v", h.e.toasts)
 	}
 	// Save here; then report.

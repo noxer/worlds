@@ -118,6 +118,7 @@ odalys:
         - Look at it. No, look. That's the horizon. I'd forgotten we had one.
         - The water's out of the low quarter already. There'll be mud till spring, and I'll not hear a word against it.
         - This was collected for a new bell. I think we'd rather you had it.
+        - And tell your archivist in Draymoor, if you would. She answered my letter. I'd like her to hear how it ended.
       effects: [set kel_thanked]
     after:
       speaker: Odalys
@@ -146,7 +147,7 @@ nessa:
       speaker: Nessa
       lines:
         - He came up the steps an hour ago and asked what was for supper. Four weeks! I could have hit him. I didn't. Here, please, take this.
-      effects: [set keeper_thanked]
+      effects: [set keeper_missing, set keeper_thanked]
     after:
       speaker: Nessa
       lines:

@@ -19,8 +19,11 @@ import (
 //	   slowed six times)
 const Version = 2
 
-// Slots is the number of save slots.
+// Slots is the number of save slots the player saves in.
 const Slots = 3
+
+// AutoSlot is the slot the game saves itself in.
+const AutoSlot = Slots
 
 // SettingsSlot is where a store keeps the player's settings (not a game).
 const SettingsSlot = -1
@@ -131,7 +134,7 @@ func Decode(data []byte) (State, error) {
 // ErrEmpty is returned for a slot that holds no save.
 var ErrEmpty = errors.New("save: empty slot")
 
-// Store keeps saves by slot (0 to Slots-1).
+// Store keeps saves by slot (0 to AutoSlot).
 type Store interface {
 	Load(slot int) ([]byte, error) // ErrEmpty if nothing is saved there
 	Save(slot int, data []byte) error
@@ -154,10 +157,21 @@ func (m Memory) Save(slot int, data []byte) error {
 	return nil
 }
 
-// List returns the saves of all slots (nil where a slot is empty or
-// unreadable).
+// Newest returns the slot of the newest of a list of saves, or -1.
+func Newest(l []*State) int {
+	best := -1
+	for k, s := range l {
+		if s != nil && (best < 0 || s.Saved.After(l[best].Saved)) {
+			best = k
+		}
+	}
+	return best
+}
+
+// List returns the saves of all slots, the game's own last (nil where a
+// slot is empty or unreadable).
 func List(st Store) []*State {
-	out := make([]*State, Slots)
+	out := make([]*State, AutoSlot+1)
 	for k := range out {
 		d, err := st.Load(k)
 		if err != nil {

@@ -75,7 +75,7 @@ func TestSettings(t *testing.T) {
 		if !save.LoadSettings(st).SoundOff {
 			t.Errorf("%T: the setting wasn't kept", st)
 		}
-		if list := save.List(st); len(list) != save.Slots || list[0] != nil {
+		if list := save.List(st); len(list) != save.AutoSlot+1 || list[0] != nil {
 			t.Errorf("%T: the settings show as a save: %v", st, list)
 		}
 	}

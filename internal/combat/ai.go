@@ -76,6 +76,16 @@ func (f *Fight) canAfford(c *Combatant) bool {
 	return false
 }
 
+// alone reports whether c is the last of its team standing.
+func (f *Fight) alone(c *Combatant) bool {
+	for _, o := range f.cs {
+		if o != c && !o.Down && o.Team == c.Team {
+			return false
+		}
+	}
+	return true
+}
+
 // bestUse picks the ability and target that score highest from a tile.
 func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 	best, bestScore := Action{}, 0
@@ -86,6 +96,9 @@ func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 				continue
 			}
 			if ab.Ally {
+				if f.alone(c) {
+					continue // nobody would fight on meanwhile: that never ends
+				}
 				// Healing: worth what it would give back, to those hurt.
 				score := 0
 				for _, o := range f.cs {
