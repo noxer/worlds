@@ -26,6 +26,8 @@ import (
 //     it stays open.
 //   - "eye": a light-stone, on while a beam falls on it (see fog.go);
 //     "target" as for a lever.
+//   - "peal": carved bells that wake to a tune (see bells.go); "target" as
+//     for a lever.
 //
 // Levers, blocks, shut doors and locks are solid. A lever's position is
 // kept as the story flag "lever.<map>/<name>", an open lock as
@@ -41,9 +43,10 @@ const (
 	pzDoor
 	pzLock
 	pzEye
+	pzPeal
 )
 
-var pieceKinds = map[string]pieceKind{"lever": pzLever, "plate": pzPlate, "block": pzBlock, "door": pzDoor, "lock": pzLock, "eye": pzEye}
+var pieceKinds = map[string]pieceKind{"lever": pzLever, "plate": pzPlate, "block": pzBlock, "door": pzDoor, "lock": pzLock, "eye": pzEye, "peal": pzPeal}
 
 // piece is a puzzle piece.
 type piece struct {
@@ -56,6 +59,9 @@ type piece struct {
 	on        bool      // lever pulled, plate pressed, door or lock open
 	keyItem   string    // lock: the item that opens it
 	keep      bool      // lock: the key isn't used up
+	tune      []string  // peal: the tones that wake it
+	flag      string    // peal: a story flag it sets ("": none)
+	text      string    // peal: what is said as it wakes ("": the usual)
 }
 
 // puzzles are all the pieces in the world.
@@ -88,13 +94,20 @@ func (e *Explore) addPiece(o world.Object) (bool, error) {
 	if kind == pzLock && p.keyItem == "" {
 		return true, fmt.Errorf("%v: lock %q has no key", o.Pos, o.Name)
 	}
+	if kind == pzPeal {
+		var err error
+		if p.tune, err = readTune(o.Props.String("tune")); err != nil {
+			return true, fmt.Errorf("%v: peal %q: %w", o.Pos, o.Name, err)
+		}
+		p.flag, p.text = o.Props.String("flag"), o.Props.String("text")
+	}
 	prefix := key[:strings.LastIndex(key, "/")+1]
 	for _, t := range strings.Split(o.Props.String("target"), ",") {
 		if t = strings.TrimSpace(t); t != "" {
 			p.targets = append(p.targets, prefix+t)
 		}
 	}
-	if (kind == pzLever || kind == pzPlate || kind == pzEye) && len(p.targets) == 0 {
+	if (kind == pzLever || kind == pzPlate || kind == pzEye || kind == pzPeal && p.flag == "") && len(p.targets) == 0 {
 		return true, fmt.Errorf("%v: %s %q has no target", o.Pos, o.Type, o.Name)
 	}
 	e.puzzle.all = append(e.puzzle.all, p)
@@ -116,7 +129,7 @@ func (e *Explore) wirePuzzles() error {
 	}
 	for _, p := range e.puzzle.all {
 		if p.kind == pzDoor && len(p.sources) == 0 {
-			return fmt.Errorf("%s: no lever, plate or eye opens this door", p.key)
+			return fmt.Errorf("%s: no lever, plate, eye or peal opens this door", p.key)
 		}
 		if p.kind != pzPlate {
 			e.w.SetBlocked(p.pos, true) // doors start shut
@@ -294,6 +307,12 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 		e.say("A lever. Press to pull it.")
 	case e.pieceAt(p, pzEye) != nil:
 		e.say(map[bool]string{false: "A dull glass eye set in the stone. It seems to be waiting for light.", true: "The glass eye blazes in the beam."}[e.pieceAt(p, pzEye).on])
+	case e.pieceAt(p, pzPeal) != nil:
+		if q := e.pieceAt(p, pzPeal); q.on {
+			e.say("The carved bells glow. They have heard what they wanted to hear.")
+		} else {
+			e.say(fmt.Sprintf("Small bells are carved in the stone, %d in a row, worn smooth. They seem to be listening.", len(q.tune)))
+		}
 	case e.pieceAt(p, pzBlock) != nil:
 		if e.wedged(e.pieceAt(p, pzBlock)) {
 			e.say("It's wedged fast and won't get anywhere useful now. Leave, and it'll be back where it was.")
@@ -343,6 +362,8 @@ func (e *Explore) puzzleDrawables(m world.MapRef, alpha float64) []drawable {
 			name, priority = map[bool]string{false: "plate", true: "plate down"}[p.on], -1000 // under whoever stands on it
 		case pzEye:
 			name = map[bool]string{false: "eye", true: "eye lit"}[p.on]
+		case pzPeal:
+			name = map[bool]string{false: "peal", true: "peal awake"}[p.on]
 		case pzBlock:
 			name = "block"
 		case pzDoor, pzLock:
@@ -371,7 +392,7 @@ func (e *Explore) resetBlocks(m world.MapRef) {
 	e.updatePuzzles()
 }
 
-// Saving: the blocks moved; levers are story flags.
+// Saving: the blocks moved; levers and peals are story flags.
 
 // puzzleBlocks returns the blocks away from where they started, by key.
 func (e *Explore) puzzleBlocks() map[string][2]int64 {
@@ -390,6 +411,7 @@ func (e *Explore) puzzleBlocks() map[string][2]int64 {
 // restorePuzzles puts the pieces as a save has them: levers by their
 // flags (the story must be restored first), blocks where they were.
 func (e *Explore) restorePuzzles(blocks map[string][2]int64) {
+	e.rung, e.playing = nil, nil
 	keys := make([]string, 0, len(e.puzzle.byKey))
 	for k := range e.puzzle.byKey {
 		keys = append(keys, k)
@@ -400,6 +422,8 @@ func (e *Explore) restorePuzzles(blocks map[string][2]int64) {
 		switch p.kind {
 		case pzLever:
 			p.on = e.story.Flag(leverFlag(p))
+		case pzPeal:
+			p.on = e.story.Flag(pealFlag(p))
 		case pzLock:
 			// Only on a change: blocks are counted, and a door blocked twice
 			// would stay shut for good.

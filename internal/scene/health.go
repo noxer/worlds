@@ -107,6 +107,14 @@ func (e *Explore) innName(inn world.MapRef) string {
 	return "the inn"
 }
 
+// slept: a night has passed. Maren uses the one after Kelmouth to find the
+// Hollow Isle.
+func (e *Explore) slept() {
+	if e.story.Flag("hollow_lead") {
+		e.story.SetFlag("hollow_rested", true)
+	}
+}
+
 // sleepAtInn passes the night at an inn: the party wakes in its bed in the
 // morning, healed. note is shown when it wakes ("" for the inn's own
 // morning line).
@@ -122,6 +130,7 @@ func (e *Explore) sleepAtInn(inn world.MapRef, note string) {
 	}
 	e.inn, e.innInst = inn.Template, inn.Instance
 	e.clock.AdvanceTicks(ticksTo(e.clock, innMorning))
+	e.slept()
 	if note == "" {
 		note = e.w.TemplateProps(inn.Template).String("morning")
 	}
@@ -183,6 +192,7 @@ func (e *Explore) foeNear(p world.Pos) bool {
 // points.
 func (e *Explore) camp() {
 	e.clock.Advance(campHours * 60)
+	e.slept()
 	for _, m := range e.party.Members {
 		cur, mx := e.hp(m.Name)
 		e.setHP(m.Name, max(cur, (mx+1)/2))
@@ -194,7 +204,8 @@ func (e *Explore) camp() {
 // converse): "rest" (a night at the inn), "shop <id>" (opens a shop),
 // "join <name>" (someone joins the party, see recruits.go), "wait_tide"
 // (until the tide turns, see tides.go), "flames_home" (the fog's lights back
-// as they were, see fog.go), "go <map> <spawn>" (a passage to a
+// as they were, see fog.go), "fight <enemy>" (it attacks), "epilogue <ending>" (the last
+// pages, see epilogue.go), "go <map> <spawn>" (a passage to a
 // detail map's spawn; "go draymoor": to Draymoor's quay, see tidecallers.go).
 func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
@@ -212,6 +223,11 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.waitForTide()
 		case a == "flames_home":
 			e.flamesHome()
+		case strings.HasPrefix(a, "fight "):
+			e.updateHidden() // the talk may have brought it out
+			e.pendingBattle = e.npcByName(strings.TrimPrefix(a, "fight "))
+		case strings.HasPrefix(a, "epilogue "):
+			e.epilogue(ctx, strings.TrimPrefix(a, "epilogue "))
 		case strings.HasPrefix(a, "go "):
 			e.passage(strings.Fields(strings.TrimPrefix(a, "go ")))
 		case strings.HasPrefix(a, "shop "):

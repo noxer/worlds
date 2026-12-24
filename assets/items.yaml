@@ -157,6 +157,27 @@ lamplighters_coat:
   text: Waxed white canvas, stiff as board, warm as a stove. Anyone can wear it.
   equip: {slot: armour, guard: 2, hp: 12}
   price: 150
+hollow_key:
+  name: Sabeth's key
+  text: Black iron, worn smooth. It opens the king's hall, and the ringers' stair up to the isle.
+oathkeeper:
+  name: Oathkeeper
+  text: The sword of a kingdom that kept its word. Ari or Dagny can wield it.
+  equip: {slot: weapon, power: 5, who: [Ari, Dagny]}
+  price: 220
+ringers_mail:
+  name: Ringer's mail
+  text: Fine rings, each stamped with a bell. It chimes a little when you run. Anyone can wear it.
+  equip: {slot: armour, guard: 3, hp: 10}
+  price: 200
+kings_mantle:
+  name: Mantle of Hallow
+  text: A king's night-blue mantle. He has the sea for a blanket now. Anyone can wear it.
+  equip: {slot: armour, guard: 3, hp: 20}
+hallow_crown:
+  name: Crown of Hallow
+  text: Lighter than it looks, now that nobody has to wear it. Anyone may.
+  equip: {slot: armour, guard: 2, hp: 32}
 miners_lamp:
   name: Miner's lamp
   text: A brass lamp from a miner's pack, left in the Drowned Hollow. Someone will want it back.

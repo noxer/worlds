@@ -54,6 +54,7 @@ type ward struct {
 	flag  string // the story flag of its mending
 	heart string // the item it takes
 	boss  string // the enemy that has to be beaten first
+	glow  bool   // only to look at (a sign speaks for it): whole until its flag is set
 	seen  string // a flag set once the party has looked at it without its heart ("": none)
 
 	// What touching it says: mended, guarded by its boss, without its heart,
@@ -93,7 +94,7 @@ func (e *Explore) addWard(o world.Object) error {
 // wardAt returns the sea-ward on tile p, if any.
 func (e *Explore) wardAt(p world.Pos) *ward {
 	for _, w := range e.wards {
-		if p.Map == w.pos.Map && p.X >= w.pos.X && p.X < w.pos.X+2 && p.Y >= w.pos.Y && p.Y < w.pos.Y+2 {
+		if !w.glow && p.Map == w.pos.Map && p.X >= w.pos.X && p.X < w.pos.X+2 && p.Y >= w.pos.Y && p.Y < w.pos.Y+2 {
 			return w
 		}
 	}
@@ -104,7 +105,7 @@ func (e *Explore) wardAt(p world.Pos) *ward {
 // or mended.
 func (e *Explore) lookWards() {
 	for _, w := range e.wards {
-		look := e.tiles.ward[boolInt(e.story.Flag(w.flag))]
+		look := e.tiles.ward[boolInt(e.story.Flag(w.flag) != w.glow)]
 		for k, o := range [][2]int64{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
 			e.w.SetTile(world.Pos{Map: w.pos.Map, X: w.pos.X + o[0], Y: w.pos.Y + o[1]}, world.LayerDeco, look[k])
 		}

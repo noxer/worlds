@@ -698,6 +698,8 @@ def sheet():
         [speckled(DIRT, DIRT_HI, DIRT_SH, SPOTS[k % 3][:3 - k % 2], None) for k in range(3)] + [speckled(DIRT, DIRT_HI, DIRT_SH, SPOTS[0][:2], ripples)])]
     out += [(f"meadow plain {k}", [meadow(0, k)], []) for k in range(4)] + [("meadow flowers", [meadow(0, 1, True)], [])]
     out += [("crag mouth", [crag_mouth()], solid)]
+    # Hallow's streets, which flood like the flats round them.
+    out += [(f"paving {k}", [flags(k)], []) for k in range(7)]
     return out
 
 

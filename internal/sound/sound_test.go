@@ -51,7 +51,7 @@ func TestEverythingRenders(t *testing.T) {
 		}
 	}
 	fx, music := Names()
-	if len(fx) < 20 || len(music) != 6 {
+	if len(fx) < 20 || len(music) != 8 {
 		t.Errorf("%d effects, %d songs", len(fx), len(music))
 	}
 }

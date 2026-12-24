@@ -1512,6 +1512,19 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       side quests, an inn and a shop;
    3. a solver test that works every light on every map (what can be
       reached with how many flames, and that nothing is ever stuck).
+23. **Done.** The Hollow Isle (the last chapter of the wards): the drowned
+   king, and what becomes of him. Decisions: `docs/decisions/step-23.md`.
+   0. bells and echoes (`internal/scene/bells.go`): "bell" (one of five
+      tones, each with a sound, a colour and a name), "peal" (a puzzle
+      piece that wakes for good to its tune, whatever was rung before) and
+      "echo" (plays a peal's tune: straight, backwards, or half of it);
+   1. the isle, the streets of Hallow, the ringers' hall and the king's hall
+      (`tools/art/hollow.py`; what it shares with Kelmouth's is
+      `tools/art/coast.py`), new enemies, three side quests;
+   2. a choice with two endings: the dialog actions "fight" and "epilogue"
+      (`internal/scene/epilogue.go`, the last pages), several flags in an
+      NPC's `hide_if`, and a last scene that differs;
+   3. a solver test that every tune can be learned and rung before its door.
 
 ## Asset delivery
 

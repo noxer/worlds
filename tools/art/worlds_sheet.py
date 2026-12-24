@@ -1211,6 +1211,99 @@ def fogmaw():
         d.rectangle((x, y, x + 1, y + 1), fill=(150, 230, 220, 255))
     return t
 
+# --- drowned Hallow (the Hollow Isle) -------------------------------------------------
+BELL_TONES = {"night": ((58, 74, 140, 255), (110, 132, 208, 255)), "salt": ((196, 206, 214, 255), (250, 250, 250, 255)),
+              "hearth": ((198, 70, 52, 255), (244, 132, 92, 255)), "tide": ((40, 146, 138, 255), (120, 220, 204, 255)),
+              "dawn": ((226, 170, 48, 255), (255, 232, 128, 255))}
+def bell(tone):
+    """A bell on its frame, in its tone's colour."""
+    body, hi = BELL_TONES[tone]
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((1, 1, 14, 2), fill=INK)                                # the beam and its posts
+    d.line((1, 1, 1, 15), fill=INK, width=2)
+    d.line((13, 1, 13, 15), fill=INK, width=2)
+    d.line((2, 1, 13, 1), fill=(150, 98, 60, 255))
+    d.polygon(((7, 2), (8, 2), (11, 6), (12, 12), (3, 12), (4, 6)), fill=INK)
+    d.polygon(((7, 4), (8, 4), (10, 7), (10, 10), (5, 10), (5, 7)), fill=body)
+    d.line((4, 11, 11, 11), fill=body)
+    d.line((6, 6, 6, 10), fill=hi)
+    d.rectangle((7, 12, 8, 13), fill=BRASS_HI)
+    return t
+def echo():
+    """A great shell set in stone."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((0, 1, 15, 15), radius=3, fill=INK)
+    d.rounded_rectangle((1, 2, 14, 14), radius=2, fill=STONE)
+    d.ellipse((2, 3, 13, 13), fill=INK)
+    d.ellipse((3, 4, 12, 12), fill=(236, 200, 176, 255))
+    d.arc((4, 5, 11, 11), 200, 120, fill=(196, 128, 116, 255))
+    d.arc((6, 6, 10, 10), 160, 60, fill=(196, 128, 116, 255))
+    d.point(((5, 5), (6, 5)), fill=(255, 240, 224, 255))
+    return t
+def peal(awake):
+    """Small bells carved in a stone, dark or glowing."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle((0, 1, 15, 15), radius=2, fill=INK)
+    d.rounded_rectangle((1, 2, 14, 14), radius=1, fill=STONE)
+    for x in (2, 6, 10):
+        c = GLOW if awake else (70, 80, 104, 255)
+        d.line((x + 1, 4, x + 1, 9), fill=c)
+        d.rectangle((x, 7, x + 2, 9), fill=c)
+        d.point((x + 1, 11), fill=c)
+    return t
+def drowned_knight():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((3, 6, 12, 14), fill=INK)
+    d.rectangle((4, 7, 11, 13), fill=(92, 128, 132, 255))
+    d.line((7, 7, 7, 13), fill=(140, 176, 172, 255))
+    d.rectangle((4, 0, 11, 7), fill=INK)
+    d.rectangle((5, 1, 10, 6), fill=(140, 176, 172, 255))
+    d.line((5, 4, 10, 4), fill=INK)
+    d.point(((6, 4), (9, 4)), fill=(150, 230, 220, 255))
+    d.rectangle((0, 7, 5, 13), fill=INK)                                # a shield with a bell on it
+    d.rectangle((1, 8, 4, 12), fill=(58, 74, 140, 255))
+    d.rectangle((2, 9, 3, 11), fill=BRASS_HI)
+    d.line((14, 2, 14, 12), fill=INK, width=2)
+    d.line((14, 2, 14, 9), fill=(220, 236, 236, 255))
+    d.line((5, 14, 5, 15), fill=INK, width=2)
+    d.line((10, 14, 10, 15), fill=INK, width=2)
+    return t
+def bell_wraith():
+    """What is left of a ringer: a hood, a bell, no feet."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.polygon(((3, 13), (4, 4), (7, 0), (8, 0), (11, 4), (12, 13), (10, 15), (8, 12), (6, 15), (5, 12)), fill=INK)
+    d.polygon(((4, 12), (5, 5), (7, 1), (8, 1), (10, 5), (11, 12), (8, 10)), fill=(168, 196, 220, 255))
+    d.rectangle((6, 4, 9, 7), fill=(40, 46, 74, 255))
+    d.point(((6, 5), (9, 5)), fill=GLOW)
+    d.rectangle((11, 7, 15, 12), fill=INK)
+    d.rectangle((12, 8, 14, 11), fill=BRASS_HI)
+    return t
+def drowned_king():
+    """Aurren of Hallow, in sea-green mail under a golden crown."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((2, 7, 13, 15), fill=INK)
+    d.rectangle((3, 8, 12, 14), fill=(54, 60, 112, 255))                # his mantle
+    d.rectangle((6, 8, 9, 14), fill=(92, 148, 144, 255))
+    d.line((3, 14, 12, 14), fill=(220, 236, 236, 255))
+    d.rectangle((3, 1, 12, 9), fill=INK)
+    d.rectangle((4, 4, 11, 8), fill=(150, 190, 180, 255))
+    d.rectangle((4, 7, 11, 8), fill=(228, 236, 236, 255))               # beard
+    d.rectangle((6, 9, 9, 11), fill=(228, 236, 236, 255))
+    d.rectangle((4, 2, 11, 3), fill=BRASS_HI)
+    for x in (4, 7, 8, 11):
+        d.point((x, 1), fill=BRASS_HI)
+        d.point((x, 0), fill=INK)
+    d.point(((5, 5), (6, 5), (9, 5), (10, 5)), fill=(150, 250, 236, 255))
+    d.line((14, 1, 14, 15), fill=INK, width=2)
+    d.line((14, 1, 14, 11), fill=(220, 236, 236, 255))
+    return t
+
 # --- the registry ---------------------------------------------------------------------
 SOLID = tmj.prop("solid", True)
 NAME = object()   # where the name goes among a tile's properties, when not first
@@ -1380,6 +1473,15 @@ TILES = [
     Slot(216, "drowned sailor", drowned_sailor),
     Slot(217, "fogmaw", fogmaw),
     Slot(218, "fog caller", P(cultist, (150, 160, 172, 255), (255, 240, 176, 255), staff=True, crown=True)),
+    # Drowned Hallow (internal/scene/bells.go).
+    *(Slot(88 + k, f"bell {t}", P(bell, t), SOLID) for k, t in enumerate(BELL_TONES)),
+    Slot(93, "echo", echo, SOLID),
+    Slot(94, "peal", P(peal, False), SOLID),
+    Slot(95, "peal awake", P(peal, True), SOLID, light(2.0)),
+    Slot(12, "drowned king", drowned_king),
+    Slot(14, "drowned knight", drowned_knight),
+    Slot(15, "bell wraith", bell_wraith),
+    Slot(87, "tide mother", P(cultist, (30, 74, 104, 255), (232, 196, 72, 255), staff=True, crown=True)),
 ]
 
 def check(tiles):

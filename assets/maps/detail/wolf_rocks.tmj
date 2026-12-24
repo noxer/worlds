@@ -47,7 +47,7 @@
    "source": "../../tilesets/edges.tsj"
   },
   {
-   "firstgid": 2009,
+   "firstgid": 2025,
    "source": "../../tilesets/people.tsj"
   }
  ],
@@ -4005,7 +4005,7 @@
        "value": "up"
       }
      ],
-     "gid": 2030
+     "gid": 2046
     },
     {
      "id": 14,
@@ -4034,7 +4034,7 @@
        "value": "keeper_found"
       }
      ],
-     "gid": 2038
+     "gid": 2054
     },
     {
      "id": 15,

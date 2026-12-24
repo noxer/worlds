@@ -82,6 +82,9 @@ func TestReachability(t *testing.T) {
 		if strings.HasPrefix(string(id), "kelmouth") || strings.HasPrefix(string(id), "wolf_") {
 			continue // by Fenn's boat, and through the fog (scene's TestKelmouth)
 		}
+		if strings.HasPrefix(string(id), "hollow_") {
+			continue // by Fenn's boat, and by its bells (scene's TestHollow)
+		}
 		g := firstWalkable(t, w, world.Pos{Map: world.Detail(id)}, 64)
 		if inGreyfell[id] {
 			if !reachable(w, p, greyfell.Pos, g) {

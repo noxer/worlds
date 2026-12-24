@@ -17,7 +17,7 @@ import (
 // is shallow then, the ground is a pit or a pool: solid at low water.
 // "<set> plain" are more looks for ground with nothing round it.
 var floodSets = []struct{ low, high string }{
-	{"street", "quay"}, {"flat sand", "sea"}, {"flat surf", "sea"}, {"flat plain", "sea"}, {"reef", "sea shallows"},
+	{"street", "quay"}, {"flat sand", "sea"}, {"flat surf", "sea"}, {"flat plain", "sea"}, {"paving", "sea"}, {"reef", "sea shallows"},
 	{"sunken", "basin deep"}, {"sunken plain", "basin deep"}, {"pit", "basin"},
 }
 
