@@ -2,6 +2,7 @@ package scene
 
 import (
 	"image"
+	"strings"
 	"testing"
 
 	"github.com/noxer/worlds/internal/combat"
@@ -171,4 +172,42 @@ func TestBattleTaps(t *testing.T) {
 	if b.f.Active() == c && b.f.Outcome() == combat.Ongoing {
 		t.Errorf("it is still %s's turn after a tap on End", c.Name)
 	}
+}
+
+// TestAbilitiesExplained: everything a party member can ever do says what
+// it does when it is picked.
+func TestAbilitiesExplained(t *testing.T) {
+	h := newBattleHarness(t)
+	for _, name := range []string{"Ari", "Bryn", "Cato", "Dagny", "Wil"} {
+		c := h.e.combat.AtLevel(h.e.combat.Combatant(name, name, combat.Party), 20)
+		if len(c.Abilities) < 5 {
+			t.Errorf("%s knows only %v at level 20", name, c.Abilities)
+		}
+		for _, id := range c.Abilities {
+			if h.e.combat.Abilities[id].About == "" {
+				t.Errorf("%s's %s isn't explained", name, id)
+			}
+		}
+	}
+	b := h.meadowBattle()
+	h.settle(b)
+	h.press(input.Menu) // from Move to the first ability
+	if want := h.e.combat.Abilities[b.actions()[1].ability].About; b.log != want {
+		t.Errorf("picking an ability says %q, want %q", b.log, want)
+	}
+}
+
+// TestLearningInPlace: Dagny's Ground slam takes the place of her Cleave,
+// and the banner says so.
+func TestLearningInPlace(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.xp = map[string]int{"Dagny": combat.XPFor(13) - 1}
+	h.e.toasts = nil
+	h.e.rewardXP(1)
+	for _, to := range h.e.toasts {
+		if strings.Contains(to.text, "Dagny learns Ground slam (for Cleave).") {
+			return
+		}
+	}
+	t.Errorf("banners: %v", h.e.toasts)
 }

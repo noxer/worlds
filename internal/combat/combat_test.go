@@ -561,3 +561,125 @@ default:  {hp: 30, move: 4, ap: 2, init: 4, abilities: [strike]}
 		}
 	}
 }
+
+const lateYAML = `
+abilities:
+  strike:  {name: Strike, ap: 2, range: [1, 1], damage: [4, 4]}
+  cleave:  {name: Cleave, ap: 3, range: [1, 1], damage: [4, 4], area: 1}
+  slam:    {name: Slam, ap: 3, range: [1, 1], damage: [4, 4], area: 1, stun: true, replaces: cleave}
+  callout: {name: Call out, ap: 1, range: [1, 6], damage: [0, 0], expose: 2}
+  wall:    {name: Shield wall, ap: 2, range: [0, 0], ally: true, area: 1, shield: 3}
+  onward:  {name: Onward, ap: 2, range: [1, 4], ally: true, quicken: 2}
+  haul:    {name: Haul in, ap: 2, range: [2, 4], damage: [4, 4], pull: 3}
+  bind:    {name: Bind, ap: 3, range: [0, 2], ally: true, heal: [6, 6], cure: true}
+combatants:
+  leader: {hp: 30, move: 4, ap: 3, init: 9, abilities: [strike, callout, wall, onward, haul, bind]}
+  friend: {hp: 30, move: 4, ap: 3, init: 8, abilities: [strike, cleave], learn: {2: [slam]}}
+  foe:    {hp: 60, move: 4, ap: 3, init: 2, abilities: [strike], guard: 1}
+default:  {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike]}
+`
+
+// TestLateAbilities: calling out, shielding, an extra go, hauling in, a
+// cure, and an ability that takes another's place.
+func TestLateAbilities(t *testing.T) {
+	r, err := combat.LoadRules([]byte(lateYAML))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.AtLevel(r.Combatant("friend", "friend", combat.Party), 2).Abilities; len(got) != 2 || got[1] != "slam" {
+		t.Fatalf("a slam doesn't take the cleave's place: %v", got)
+	}
+	start := func(foeX, foeY int64) (f *combat.Fight, lead, friend, foe *combat.Combatant) {
+		f = combat.New(r, grid{".......", "......."}, 1, []combat.Combatant{
+			place(r, "leader", combat.Party, 0, 0), place(r, "friend", combat.Party, 1, 0), place(r, "foe", combat.Enemy, foeX, foeY)})
+		cs := f.Combatants()
+		return f, cs[0], cs[1], cs[2]
+	}
+	use := func(f *combat.Fight, id combat.AbilityID, x, y int64) combat.Result {
+		t.Helper()
+		res, err := f.Use(id, at(x, y))
+		if err != nil {
+			t.Fatalf("%s: %v", id, err)
+		}
+		return res
+	}
+
+	// Called out: 2 more on every hit, until the leader's next turn.
+	f, _, _, foe := start(2, 0)
+	if s := f.String(use(f, "callout", 2, 0)); s != "leader: Call out on foe, wide open." {
+		t.Errorf("log %q", s)
+	}
+	f.EndTurn()
+	if d := use(f, "strike", 2, 0).Damage; d != 5 {
+		t.Errorf("a strike on the exposed foe (guard 1) does %d, want 5", d)
+	}
+	f.EndTurn()
+	if f.EndTurn(); foe.Exposed != 0 {
+		t.Error("still exposed on the leader's next turn")
+	}
+
+	// The wall: 3 less on those beside the leader, until the same.
+	f, lead, friend, _ := start(2, 0)
+	if res := use(f, "wall", 0, 0); !res.Shielded || len(res.Others) != 1 || friend.Shield != 3 {
+		t.Fatalf("wall: %+v", res)
+	}
+	f.EndTurn()
+	f.EndTurn()
+	if d := use(f, "strike", 1, 0).Damage; d != 1 {
+		t.Errorf("a strike on the shielded friend does %d, want 1", d)
+	}
+	if f.EndTurn(); lead.Shield != 0 || friend.Shield != 0 {
+		t.Error("the wall still stands on the leader's next turn")
+	}
+
+	// Onward: 2 action points more, once.
+	use(f, "onward", 1, 0)
+	if err := f.CanUse("onward", at(0, 0)); err == nil {
+		t.Error("urging oneself on")
+	}
+	if f.EndTurn(); friend.APLeft != 5 {
+		t.Errorf("the friend has %d AP, want 5", friend.APLeft)
+	}
+	f.EndTurn()
+	f.EndTurn()
+	if f.EndTurn(); friend.APLeft != 3 {
+		t.Errorf("the turn after, the friend has %d AP, want 3", friend.APLeft)
+	}
+
+	// Hauled in: up to the leader, hurt.
+	f, _, _, foe = start(3, 1)
+	if res := use(f, "haul", 3, 1); !res.Pulled || res.From != at(3, 1) || foe.Pos != at(0, 1) || res.Damage != 3 {
+		t.Errorf("haul: %+v, the foe at %v", res, foe.Pos)
+	}
+
+	// Round a friend in the way: (2, 1) goes up past the friend on (1, 1)
+	// and then along.
+	f, _, _, foe = start(2, 1)
+	f.Combatants()[1].Pos = at(1, 1)
+	if use(f, "haul", 2, 1); foe.Pos != at(1, 0) {
+		t.Errorf("hauled round a friend to %v", foe.Pos)
+	}
+
+	// Binding ends poison, on someone in full health as well.
+	f, _, friend, _ = start(6, 1)
+	friend.Poison = 3
+	if res := use(f, "bind", 1, 0); !res.Cured || friend.Poison != 0 {
+		t.Errorf("bind: %+v", res)
+	}
+}
+
+// TestHealerWalksOn: a healer with a scratch doesn't stop to mend itself
+// (it may be standing in everyone's way).
+func TestHealerWalksOn(t *testing.T) {
+	r, err := combat.LoadRules([]byte(lateYAML))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lead := place(r, "leader", combat.Party, 0, 0)
+	lead.HP -= 5
+	lead.Abilities = []combat.AbilityID{"strike", "bind"}
+	f := combat.New(r, grid{"............", "............"}, 1, []combat.Combatant{lead, place(r, "foe", combat.Enemy, 11, 0), place(r, "friend", combat.Party, 0, 1)})
+	if a := f.Next(); a.Kind != combat.ActMove {
+		t.Errorf("the healer does %+v", a)
+	}
+}

@@ -15,13 +15,19 @@ import (
 // pause menu's Quests page is the journal.
 
 const (
-	toastTicks  = 240 // how long a banner stays (4 seconds)
+	toastTicks  = 240 // how long a banner stays at least (4 seconds)
 	questsEvery = 30  // ticks between looks at the quests while exploring
 )
 
 // toast is a banner: a title and a line or two under it.
 type toast struct {
 	title, text string
+}
+
+// ticks is how long the banner stays: longer for a long text, at an easy
+// reader's twenty letters a second.
+func (t toast) ticks() int {
+	return max(toastTicks, 60+3*(len(t.title)+len(t.text)))
 }
 
 // updateQuests moves the quests on and queues their news.
@@ -55,7 +61,7 @@ func (e *Explore) tickToasts() {
 	if len(e.toasts) == 0 {
 		return
 	}
-	if e.toastAge++; e.toastAge >= toastTicks {
+	if e.toastAge++; e.toastAge >= e.toasts[0].ticks() {
 		e.toasts, e.toastAge = e.toasts[1:], 0
 	}
 }

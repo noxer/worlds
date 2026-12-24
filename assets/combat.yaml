@@ -2,29 +2,46 @@
 # everyone who can fight, by kind: a party member's name, or the "enemy"
 # property of an NPC on a map.
 #
+# about: what it does, for the player who picks it (the party's have one);
 # ap: action points an ability costs; range: nearest and farthest target in
 # steps; sight: needs a line of sight; damage: least and most; push: tiles
 # the target is moved straight away (the damage then only counts if it
 # can't move); poison: turns the target is poisoned (2 damage as each of
 # its turns begins); stun: the target loses its next turn (not twice in a
 # row); area: the hit also lands on the target's side within that many
-# steps of it.
+# steps of it; ally: for the user's own side; heal: hit points back; cure:
+# ends poison, too; shield: hits on the friend do that much less, expose:
+# hits on the target do that much more, both until the user's next turn;
+# quicken: action points more on the friend's next turn; pull: drags the
+# target that many tiles nearer (and hurts it); replaces: learning it takes
+# the place of that one.
 abilities:
-  strike: {name: Strike, ap: 2, range: [1, 1], damage: [3, 5]}
-  shot:   {name: Shot, ap: 2, range: [2, 6], sight: true, damage: [2, 4]}
-  shove:  {name: Shove, ap: 1, range: [1, 1], push: 1, damage: [2, 2]}
-  thrust: {name: Thrust, ap: 2, range: [1, 2], sight: true, damage: [3, 4]}
-  throw:  {name: Throw, ap: 2, range: [2, 4], sight: true, damage: [2, 3]}
+  strike: {name: Strike, about: "A plain blow at someone next to you.", ap: 2, range: [1, 1], damage: [3, 5]}
+  shot:   {name: Shot, about: "An arrow, from two steps off or more.", ap: 2, range: [2, 6], sight: true, damage: [2, 4]}
+  shove:  {name: Shove, about: "Pushes someone back a step. It hurts if they can't go.", ap: 1, range: [1, 1], push: 1, damage: [2, 2]}
+  thrust: {name: Thrust, about: "Reaches two steps, over a friend's shoulder.", ap: 2, range: [1, 2], sight: true, damage: [3, 4]}
+  throw:  {name: Throw, about: "Something heavy, two to four steps.", ap: 2, range: [2, 4], sight: true, damage: [2, 3]}
   # Learned as the party grows (see learn below).
-  cleave: {name: Cleave, ap: 3, range: [1, 1], damage: [3, 4], area: 1}
-  rally:  {name: Rally, ap: 3, range: [0, 0], ally: true, heal: [2, 3], area: 2}
-  volley: {name: Volley, ap: 3, range: [2, 6], sight: true, damage: [2, 3], area: 1}
-  pin:    {name: Pinning shot, ap: 3, range: [2, 5], sight: true, damage: [2, 3], stun: true}
-  mend:   {name: Mend, ap: 3, range: [0, 1], ally: true, heal: [3, 5]}
-  lunge:  {name: Lunge, ap: 3, range: [1, 3], sight: true, damage: [4, 6]}
-  bash:   {name: Shield bash, ap: 3, range: [1, 1], damage: [2, 3], stun: true}
-  flash:    {name: Lantern flash, ap: 2, range: [1, 2], sight: true, damage: [0, 0], stun: true}
-  rockfall: {name: Rockfall, ap: 3, range: [2, 4], sight: true, damage: [3, 5], area: 1}
+  cleave: {name: Cleave, about: "Hits a foe and everyone beside them.", ap: 3, range: [1, 1], damage: [3, 4], area: 1}
+  rally:  {name: Rally, about: "A few hit points for everyone within two steps.", ap: 3, range: [0, 0], ally: true, heal: [2, 3], area: 2}
+  volley: {name: Volley, about: "Arrows on a foe and everyone beside them.", ap: 3, range: [2, 6], sight: true, damage: [2, 3], area: 1}
+  pin:    {name: Pinning shot, about: "A light hit, but the foe loses its next turn.", ap: 3, range: [2, 5], sight: true, damage: [2, 3], stun: true}
+  mend:   {name: Mend, about: "Gives a friend beside you, or you, some hit points back.", ap: 3, range: [0, 1], ally: true, heal: [3, 5]}
+  lunge:  {name: Lunge, about: "A hard thrust, up to three steps.", ap: 3, range: [1, 3], sight: true, damage: [4, 6]}
+  bash:   {name: Shield bash, about: "A light hit, but the foe loses its next turn.", ap: 3, range: [1, 1], damage: [2, 3], stun: true}
+  flash:    {name: Lantern flash, about: "No harm done, but the foe loses its next turn.", ap: 2, range: [1, 2], sight: true, damage: [0, 0], stun: true}
+  rockfall: {name: Rockfall, about: "Rocks on a foe and everyone beside them.", ap: 3, range: [2, 4], sight: true, damage: [3, 5], area: 1}
+  # Learned later on, at level 9 and level 13.
+  callout: {name: Call out, about: "Every hit on this foe does 2 more until your next turn.", ap: 1, range: [1, 6], sight: true, damage: [0, 0], expose: 2}
+  onward:  {name: Onward, about: "A friend has 2 AP more on their next turn.", ap: 2, range: [1, 4], ally: true, quicken: 2}
+  barb:    {name: Barbed arrow, about: "A light hit with poison for four turns.", ap: 2, range: [2, 6], sight: true, damage: [1, 2], poison: 4}
+  longshot: {name: Long shot, about: "One hard arrow, from four steps off or more.", ap: 3, range: [4, 9], sight: true, damage: [7, 10]}
+  bind:    {name: Bind wounds, about: "Many hit points for you or a friend within two steps. Ends poison.", ap: 3, range: [0, 2], ally: true, heal: [9, 12], cure: true, replaces: mend}
+  haul:    {name: Haul in, about: "Hooks a foe and drags it up to you.", ap: 2, range: [2, 4], sight: true, damage: [3, 5], pull: 3}
+  wall:    {name: Shield wall, about: "Hits on you and those beside you do 3 less until your next turn.", ap: 2, range: [0, 0], ally: true, area: 1, shield: 3}
+  slam:    {name: Ground slam, about: "Hits a foe and everyone beside them, and they lose their next turn.", ap: 3, range: [1, 1], damage: [3, 4], area: 1, stun: true, replaces: cleave}
+  firedamp: {name: Firedamp, about: "Mine gas: a little harm and three turns of poison, two steps round a foe.", ap: 3, range: [2, 4], sight: true, damage: [1, 2], poison: 3, area: 2}
+  blast:   {name: Blasting charge, about: "A foe and everyone beside them. Stand back.", ap: 3, range: [2, 4], sight: true, damage: [6, 8], area: 1, replaces: rockfall}
   # The Greyfell Deep's creatures.
   bite:   {name: Bite, ap: 2, range: [1, 1], damage: [2, 4]}
   gnaw:   {name: Filthy bite, ap: 2, range: [1, 1], damage: [3, 4], poison: 3}
@@ -76,13 +93,13 @@ abilities:
 # Bryn shoots from afar, Cato reaches over a friend with a spear (thrust),
 # Dagny is the sturdiest and throws when she can't get close.
 combatants:
-  Ari:   {hp: 14, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}, learn: {3: [cleave], 6: [rally]}}
-  Bryn:  {hp: 10, move: 5, ap: 3, init: 7, abilities: [shot, shove], growth: {hp: 1}, learn: {3: [volley], 6: [pin]}}
-  Cato:  {hp: 12, move: 5, ap: 3, init: 5, abilities: [thrust, shove], growth: {hp: 2}, learn: {3: [mend], 6: [lunge]}}
+  Ari:   {hp: 14, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}, learn: {3: [cleave], 6: [rally], 9: [callout], 13: [onward]}}
+  Bryn:  {hp: 10, move: 5, ap: 3, init: 7, abilities: [shot, shove], growth: {hp: 1}, learn: {3: [volley], 6: [pin], 9: [barb], 13: [longshot]}}
+  Cato:  {hp: 12, move: 5, ap: 3, init: 5, abilities: [thrust, shove], growth: {hp: 2}, learn: {3: [mend], 6: [lunge], 9: [bind], 13: [haul]}}
   # Wil, Tobin's nephew from Greyfell, joins once the Deep is safe: a
   # miner, quick with a lamp and a loose rock.
-  Wil:   {hp: 13, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}, learn: {3: [flash], 6: [rockfall]}}
-  Dagny: {hp: 16, move: 4, ap: 3, init: 3, abilities: [strike, throw, shove], growth: {hp: 3}, learn: {3: [bash], 6: [cleave]}}
+  Wil:   {hp: 13, move: 5, ap: 3, init: 6, abilities: [strike, throw, shove], growth: {hp: 2}, learn: {3: [flash], 6: [rockfall], 9: [firedamp], 13: [blast]}}
+  Dagny: {hp: 16, move: 4, ap: 3, init: 3, abilities: [strike, throw, shove], growth: {hp: 3}, learn: {3: [bash], 6: [cleave], 9: [wall], 13: [slam]}}
   slime: {hp: 8, move: 3, ap: 2, init: 2, abilities: [strike], xp: 3, coins: 1}
   wisp:  {hp: 6, move: 4, ap: 2, init: 8, abilities: [shot], xp: 4, coins: 2}
   bandit:        {hp: 10, move: 4, ap: 3, init: 4, abilities: [strike, shove], xp: 6, coins: 4}

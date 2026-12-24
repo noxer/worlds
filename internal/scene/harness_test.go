@@ -457,7 +457,7 @@ func (h *harness) enemies() []*NPC {
 func (h *harness) playBattle(b *Battle) combat.Outcome {
 	h.t.Helper()
 	pick := func(i int) {
-		for k := 0; k < 10 && b.action != i; k++ {
+		for k := 0; k < 20 && b.action != i; k++ {
 			h.press(input.Menu)
 		}
 	}

@@ -2,6 +2,7 @@ package scene
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/noxer/worlds/internal/combat"
@@ -83,8 +84,15 @@ func (e *Explore) rewardXP(xp int) {
 				levels = append(levels, now)
 			}
 			reached[now] = append(reached[now], m.Name)
-			for _, id := range e.member(m.Name).Abilities[len(before.Abilities):] {
-				learned[now] = append(learned[now], m.Name+" learns "+e.combat.Abilities[id].Name+".")
+			for _, id := range e.member(m.Name).Abilities {
+				if slices.Contains(before.Abilities, id) {
+					continue
+				}
+				text := m.Name + " learns " + e.combat.Abilities[id].Name
+				if old := e.combat.Abilities[id].Replaces; slices.Contains(before.Abilities, old) {
+					text += " (for " + e.combat.Abilities[old].Name + ")"
+				}
+				learned[now] = append(learned[now], text+".")
 			}
 		}
 	}

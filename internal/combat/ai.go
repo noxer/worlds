@@ -100,13 +100,28 @@ func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 					continue // nobody would fight on meanwhile: that never ends
 				}
 				// Healing: worth what it would give back, to those hurt.
+				// A shield: what it takes off a hit, for those with a foe
+				// about. Action points: what the friend would do with them.
 				score := 0
 				for _, o := range f.cs {
 					if !o.Down && o.Team == c.Team && (o == t || (ab.Area > 0 && f.Distance(o.Pos, t.Pos) <= ab.Area)) {
 						score += min((ab.Heal[0]+ab.Heal[1])/2, o.MaxHP-o.HP) * 2
+						if ab.Shield > 0 && o.Shield == 0 && f.nearest(c, o.Pos) <= 3 {
+							score += 2 * ab.Shield
+						}
+						if ab.Quicken > 0 && f.nearest(c, o.Pos) <= 6 {
+							score += f.perAP(o) * ab.Quicken
+						}
 					}
 				}
-				if score >= 6 && score > bestScore { // not for a scratch
+				// Not for a scratch; nor for one's own while any of it would
+				// be wasted, or a healer at the head of a file holds up
+				// everyone.
+				least := 6
+				if t == c && ab.Area == 0 {
+					least = max(least, ab.Heal[0]+ab.Heal[1])
+				}
+				if score >= least && score > bestScore {
 					best, bestScore = Action{Kind: ActUse, To: t.Pos, Ability: id}, score
 				}
 				continue
@@ -137,7 +152,7 @@ func (f *Fight) bestUse(c *Combatant, from world.Pos) (Action, bool) {
 func (f *Fight) hitScore(c *Combatant, ab Ability, t *Combatant) int {
 	lo, hi := ab.Damage[0], ab.Damage[1]
 	if lo > 0 {
-		lo, hi = max(lo+c.Power-t.Guard, 1), max(hi+c.Power-t.Guard, 1)
+		lo, hi = max(lo+c.Power-t.guard(), 1), max(hi+c.Power-t.guard(), 1)
 	}
 	score := lo + hi
 	switch {
@@ -154,7 +169,22 @@ func (f *Fight) hitScore(c *Combatant, ab Ability, t *Combatant) int {
 	if ab.Stun && !t.Stunned && !t.stunGuard {
 		score += 6
 	}
+	if ab.Expose > 0 && t.Exposed == 0 && !f.alone(c) {
+		score += 3 * ab.Expose
+	}
 	return score
+}
+
+// perAP is what a combatant's best attack is worth for each action point
+// it costs (twice the average damage, as in hitScore).
+func (f *Fight) perAP(c *Combatant) int {
+	best := 0
+	for _, id := range c.Abilities {
+		if ab := f.rules.Abilities[id]; !ab.Ally && ab.Damage[0] > 0 && ab.Push == 0 {
+			best = max(best, (ab.Damage[0]+ab.Damage[1]+2*c.Power)/ab.AP)
+		}
+	}
+	return best
 }
 
 // wayLimit bounds the search for the way to the opponents, in steps.
