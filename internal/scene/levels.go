@@ -53,7 +53,7 @@ func (e *Explore) reward(kinds []string) string {
 		got = append(got, fmt.Sprintf("%d XP", xp))
 	}
 	if coins > 0 {
-		got = append(got, fmt.Sprintf("%d coins", coins))
+		got = append(got, plural(coins, "coin"))
 	}
 	got = append(got, found...)
 	if len(got) == 0 {
@@ -105,4 +105,12 @@ func (e *Explore) rewardXP(xp int) {
 		e.toasts = append(e.toasts, toast{fmt.Sprintf("%s level %d", title, l), text})
 		e.sfx("fanfare")
 	}
+}
+
+// plural counts things: "1 coin", "2 coins".
+func plural(n int, thing string) string {
+	if n != 1 {
+		thing += "s"
+	}
+	return fmt.Sprintf("%d %s", n, thing)
 }

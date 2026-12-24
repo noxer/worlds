@@ -41,6 +41,41 @@ func (e *Explore) draymoorDoor(role string) (world.Pos, bool) {
 	return world.Pos{}, false
 }
 
+// coachHours is how long the mail coach takes.
+const coachHours = 24
+
+// coach carries the party with the mail (the dialog action "coach
+// <place>"): to the step before the inn of Draymoor or of a village, or to
+// where the game starts (the place's name is its settlement's).
+func (e *Explore) coach(place string) {
+	to, ok := e.home, false
+	if place == archiveCity {
+		to, ok = e.draymoorDoor(infra.RoleInn)
+		to.Y++
+	} else if e.infra != nil {
+		for _, s := range e.infra.Near(e.home.X, e.home.Y, 9000, infra.Village) {
+			if e.infra.Name(s) != place {
+				continue
+			}
+			ok = true
+			for _, site := range e.infra.SitesIn(s.X, s.Y, 1, 1) {
+				for _, b := range site.Buildings {
+					if b.Role == infra.RoleInn {
+						d := e.infra.Door(b)
+						to = mainPos(d.X, d.Y+1)
+					}
+				}
+			}
+		}
+	}
+	if !ok {
+		return
+	}
+	e.clock.Advance(coachHours * 60)
+	e.warpToSpawn(world.Spawn{Pos: to, Facing: world.Down, HasFacing: true}, 0)
+	e.pendingNotice = "A day and a night among the mail bags later, you climb down in " + place + "."
+}
+
 // passage carries the party by boat (the dialog action "go"): to a spawn
 // of a detail map, or ("draymoor") back to the step before Draymoor's inn.
 // It takes a couple of hours.

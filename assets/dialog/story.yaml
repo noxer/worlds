@@ -15,13 +15,57 @@ ysolde:
       lines:
         - Tobin sent you? About the thing in the Greyfell lake? Then you've seen its pearl, or heard of it.
         - A tide-pearl. They grow only in salt water, in the dark, under a great weight of sea. That creature was far from home, and something drove it up the old waterways to our hills.
-        - "The oldest record of tide-pearls is in the drowned archive under Draymoor, a great city far to the south-east, past the sea. Fifty days' walk, or a few hours by train."
+        - "The oldest record of tide-pearls is in the drowned archive under Draymoor, a great city far to the south-east, past the sea."
+        - Nobody walks that. But Wystan, by the fire there, drives the mail coach to Draymoor. Tell him I sent you.
         - If something is driving the deep things inland, the answer is in Draymoor. I would go myself, if my knees were forty years younger.
       effects: [set ysolde_seen]
     after:
       speaker: Ysolde
       lines:
-        - Draymoor, south-east, past the sea. The trains run from the cities. Mind the drowned archive; it is drowned for a reason.
+        - Draymoor, south-east, past the sea. Wystan's mail coach goes there. Mind the drowned archive; it is drowned for a reason.
+
+# Wystan drives the mail coach between Marbridge and Draymoor: no other
+# road, rail or boat joins Brookhaven's corner of the world to the city.
+wystan:
+  start: main
+  starts:
+    - {if: [flag draymoor_archive], node: again}
+    - {if: [flag ysolde_seen], node: sent}
+  nodes:
+    main:
+      speaker: Wystan
+      lines:
+        - Wystan, of the mail coach. Marbridge to Draymoor and back. Letters only, mostly. Nobody here has any business in Draymoor.
+    sent:
+      speaker: Wystan
+      lines:
+        - Ysolde sent you? Draymoor, is it? A day and a night, with fresh horses and the packet boat over the water. The post pays for the horses, so you ride free.
+      choices:
+        - text: Take us to Draymoor.
+          do: coach Draymoor
+        - text: Not yet.
+    again:
+      speaker: Wystan
+      lines:
+        - Back to Draymoor? The horses are rested, and there's room among the letters.
+      choices:
+        - text: Take us to Draymoor.
+          do: coach Draymoor
+        - text: Not yet.
+
+wystan_draymoor:
+  start: main
+  nodes:
+    main:
+      speaker: Wystan
+      lines:
+        - The coach goes back north whenever you like. A day and a night, to Marbridge, or on to Brookhaven.
+      choices:
+        - text: Take us to Marbridge.
+          do: coach Marbridge
+        - text: Take us to Brookhaven.
+          do: coach Brookhaven
+        - text: Not yet.
 
 # Maren, the last archivist of Draymoor, sits in its inn (a visitor, see
 # villages.yaml). She has the archive's key, and gives it to those who
@@ -54,12 +98,13 @@ maren:
         - "Under the archive is the sea-ward: a ring of old stone that keeps the deep things in the deep. Its heart was a tide-pearl. When the archive flooded, the ward cracked, and the pearl was lost."
         - Since then they've been creeping inland, up every river and drain. Your lake was only the start of it.
         - Put a pearl back in its heart and the ward may hold again. The water comes and goes down there; the old sluice wheels still turn, if you've the arms for them.
-        - Here. The key to the archive, the old building by the market. Mind the warden; it never left its post.
+        - Here. The key to the archive. Mind the warden; it never left its post.
+        - "Go east along the street outside, then south down the wide road. It's on the left, past the station square: a red door under the sign of a book."
       effects: [set draymoor_archive, give archive_key 1]
     waiting:
       speaker: Maren
       lines:
-        - The archive is the old building by the market. Below the stacks, the reading rooms; below them, the vault and the ward. Turn the wheels, and mind the water.
+        - "East along the street outside, then south down the wide road: a red door on the left, under the sign of a book. Below the stacks, the reading rooms; below them, the vault and the ward. Turn the wheels, and mind the water."
     mended:
       speaker: Maren
       lines:

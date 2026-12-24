@@ -157,6 +157,12 @@ func (e *Explore) pullLever(l *piece) {
 	e.story.SetFlag(leverFlag(l), l.on)
 	e.updatePuzzles()
 	e.sfx("lever")
+	for _, t := range l.targets {
+		if d := e.puzzle.byKey[t]; l.on && !d.on {
+			e.say("Clunk. Something else still holds the door.")
+			return
+		}
+	}
 	e.say("Clunk.")
 }
 
@@ -179,7 +185,7 @@ func (e *Explore) tryLock(l *piece) {
 	}
 	e.openLock(l)
 	e.sfx("unlock")
-	e.say("You unlock it with " + name + ".")
+	e.say("The key turns. (" + capitalize(name) + ")")
 }
 
 func (e *Explore) openLock(l *piece) {
@@ -322,7 +328,11 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 	case e.pieceAt(p, pzDoor) != nil:
 		e.say("The door is shut fast. There's no keyhole.")
 	case e.pieceAt(p, pzLock) != nil:
-		e.say("Locked. Press to try it.")
+		if l := e.pieceAt(p, pzLock); e.story.Count(l.keyItem) > 0 {
+			e.say("Locked, but you have the key. Press to unlock it.")
+		} else {
+			e.say("Locked. Press to try it.")
+		}
 	case e.sluiceAt(p) != nil:
 		e.say("A sluice wheel. Press to turn it.")
 	case e.pickupAt(p) != nil:

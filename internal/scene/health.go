@@ -158,7 +158,7 @@ func (e *Explore) defeated() {
 	inn := e.lastInn()
 	note := "You wake up at " + e.innName(inn) + ". Someone carried you here."
 	if lost > 0 {
-		note += fmt.Sprintf(" Your purse is %d coins lighter.", lost)
+		note += " Your purse is " + plural(lost, "coin") + " lighter."
 	}
 	e.sleepAtInn(inn, note)
 }
@@ -232,7 +232,8 @@ func (e *Explore) camp() {
 // (until the tide turns, see tides.go), "flames_home" (the fog's lights back
 // as they were, see fog.go), "fight <enemy>" (it attacks), "epilogue <ending>" (the last
 // pages, see epilogue.go), "go <map> <spawn>" (a passage to a
-// detail map's spawn; "go draymoor": to Draymoor's quay, see tidecallers.go).
+// detail map's spawn; "go draymoor": to Draymoor's quay, see tidecallers.go), "coach
+// <place>" (the mail coach to a place's inn, see there too).
 func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
 		switch {
@@ -256,6 +257,8 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.epilogue(ctx, strings.TrimPrefix(a, "epilogue "))
 		case strings.HasPrefix(a, "go "):
 			e.passage(strings.Fields(strings.TrimPrefix(a, "go ")))
+		case strings.HasPrefix(a, "coach "):
+			e.coach(strings.TrimPrefix(a, "coach "))
 		case strings.HasPrefix(a, "shop "):
 			if sh, ok := e.shops[strings.TrimPrefix(a, "shop ")]; ok {
 				ctx.Push(NewShop(e, sh))

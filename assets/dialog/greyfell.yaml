@@ -113,6 +113,7 @@ hale:
 tobin:
   start: main
   starts:
+    - {if: [item miners_lamp, flag deep_done, "!flag pearl_lead"], node: lamp_first}
     - {if: [item miners_lamp], node: lamp}
     - {if: [flag deep_done, "!flag pearl_lead"], node: pearl}
     - {if: [flag deep_done], node: after}
@@ -129,6 +130,12 @@ tobin:
         - That's Wil's lamp! You've been down to the lake? You've seen it?
         - Here, take these for your trouble. Wil will want to buy you a drink, too, if he ever stops shaking.
       effects: [take miners_lamp, give herb_tonic 3]
+    lamp_first:
+      speaker: Tobin
+      lines:
+        - That's Wil's lamp! You've been down to the lake? Here, take these for your trouble.
+      effects: [take miners_lamp, give herb_tonic 3]
+      next: pearl
     after:
       speaker: Tobin
       lines:
