@@ -13,7 +13,7 @@ tilesets:
   - tilesets/worlds.tsj   # the project's own tiles: bicycle, scooter, lamp post
   - tilesets/rpgurban.tsj # Kenney RPG Urban Pack: streets, buildings, vehicles (towns and cities)
   - tilesets/people.tsj   # the party and the story's people (tools/art/people.py)
-  - tilesets/walk.tsj     # the party walking, seen from all sides (tools/art/walk.py)
+  - tilesets/walk.tsj     # the same people walking, seen from all sides (tools/art/walk.py)
 # Hand-made patches placed on the main map. Open this file in Tiled to edit
 # the patches in context. The town straddles the east-west wrap seam.
 patches: maps/patches/main.world

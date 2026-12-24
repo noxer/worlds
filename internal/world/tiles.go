@@ -123,6 +123,16 @@ func (ts *Tilesets) Named(set, name string) (Tile, error) {
 	return makeTile(i, idx, false, false), nil
 }
 
+// NameOf returns a tile's "name" property ("" if it has none).
+func (ts *Tilesets) NameOf(t Tile) string {
+	for n, i := range ts.list[t.Set()].names {
+		if i == t.Index() {
+			return n
+		}
+	}
+	return ""
+}
+
 // MustTile is Tile for use in generator setup with known-good arguments.
 func (ts *Tilesets) MustTile(name string, index int) Tile {
 	t, err := ts.Tile(name, index)
