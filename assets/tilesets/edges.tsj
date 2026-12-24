@@ -5,11 +5,11 @@
  "name": "edges",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 1504,
+ "tilecount": 1584,
  "columns": 16,
  "image": "../tiles/edges.png",
  "imagewidth": 256,
- "imageheight": 1504,
+ "imageheight": 1584,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -21756,6 +21756,1041 @@
      "name": "name",
      "type": "string",
      "value": "paving 6"
+    }
+   ]
+  },
+  {
+   "id": 1490,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 0"
+    }
+   ]
+  },
+  {
+   "id": 1491,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 1"
+    }
+   ]
+  },
+  {
+   "id": 1492,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 2"
+    }
+   ]
+  },
+  {
+   "id": 1493,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 4"
+    }
+   ]
+  },
+  {
+   "id": 1494,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 5"
+    }
+   ]
+  },
+  {
+   "id": 1495,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 8"
+    }
+   ]
+  },
+  {
+   "id": 1496,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 9"
+    }
+   ]
+  },
+  {
+   "id": 1497,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 10"
+    }
+   ]
+  },
+  {
+   "id": 1498,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 16"
+    }
+   ]
+  },
+  {
+   "id": 1499,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 17"
+    }
+   ]
+  },
+  {
+   "id": 1500,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 18"
+    }
+   ]
+  },
+  {
+   "id": 1501,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 20"
+    }
+   ]
+  },
+  {
+   "id": 1502,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 21"
+    }
+   ]
+  },
+  {
+   "id": 1503,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 32"
+    }
+   ]
+  },
+  {
+   "id": 1504,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 33"
+    }
+   ]
+  },
+  {
+   "id": 1505,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 34"
+    }
+   ]
+  },
+  {
+   "id": 1506,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 36"
+    }
+   ]
+  },
+  {
+   "id": 1507,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 37"
+    }
+   ]
+  },
+  {
+   "id": 1508,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 40"
+    }
+   ]
+  },
+  {
+   "id": 1509,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 41"
+    }
+   ]
+  },
+  {
+   "id": 1510,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 42"
+    }
+   ]
+  },
+  {
+   "id": 1511,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 64"
+    }
+   ]
+  },
+  {
+   "id": 1512,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 65"
+    }
+   ]
+  },
+  {
+   "id": 1513,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 66"
+    }
+   ]
+  },
+  {
+   "id": 1514,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 68"
+    }
+   ]
+  },
+  {
+   "id": 1515,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 69"
+    }
+   ]
+  },
+  {
+   "id": 1516,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 72"
+    }
+   ]
+  },
+  {
+   "id": 1517,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 73"
+    }
+   ]
+  },
+  {
+   "id": 1518,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 74"
+    }
+   ]
+  },
+  {
+   "id": 1519,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 80"
+    }
+   ]
+  },
+  {
+   "id": 1520,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 81"
+    }
+   ]
+  },
+  {
+   "id": 1521,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 82"
+    }
+   ]
+  },
+  {
+   "id": 1522,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 84"
+    }
+   ]
+  },
+  {
+   "id": 1523,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 85"
+    }
+   ]
+  },
+  {
+   "id": 1524,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 128"
+    }
+   ]
+  },
+  {
+   "id": 1525,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 130"
+    }
+   ]
+  },
+  {
+   "id": 1526,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 132"
+    }
+   ]
+  },
+  {
+   "id": 1527,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 136"
+    }
+   ]
+  },
+  {
+   "id": 1528,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 138"
+    }
+   ]
+  },
+  {
+   "id": 1529,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 144"
+    }
+   ]
+  },
+  {
+   "id": 1530,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 146"
+    }
+   ]
+  },
+  {
+   "id": 1531,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 148"
+    }
+   ]
+  },
+  {
+   "id": 1532,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 160"
+    }
+   ]
+  },
+  {
+   "id": 1533,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 162"
+    }
+   ]
+  },
+  {
+   "id": 1534,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 164"
+    }
+   ]
+  },
+  {
+   "id": 1535,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 168"
+    }
+   ]
+  },
+  {
+   "id": 1536,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor 170"
+    }
+   ]
+  },
+  {
+   "id": 1537,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor plain 0"
+    }
+   ]
+  },
+  {
+   "id": 1538,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor plain 1"
+    }
+   ]
+  },
+  {
+   "id": 1539,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor plain 2"
+    }
+   ]
+  },
+  {
+   "id": 1540,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin floor plain 3"
+    }
+   ]
+  },
+  {
+   "id": 1541,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 0"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1542,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 1"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1543,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 2"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1544,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 3"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1545,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 4"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1546,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 5"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1547,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 6"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1548,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 7"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1549,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 8"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1550,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 9"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1551,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 10"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1552,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 11"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1553,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 12"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1554,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 13"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1555,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 14"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1556,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 15"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1557,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 16"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1558,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 17"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1559,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 18"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1560,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 19"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1561,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 20"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1562,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 21"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1563,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 22"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1564,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 23"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1565,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 24"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1566,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 25"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1567,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 26"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1568,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 27"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1569,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 28"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1570,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 29"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1571,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 30"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1572,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin wall 31"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1573,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin column 0"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1574,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin column 1"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1575,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ruin rubble"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
     }
    ]
   }

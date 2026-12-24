@@ -42,7 +42,7 @@
    "source": "../../tilesets/edges.tsj"
   },
   {
-   "firstgid": 2025,
+   "firstgid": 2105,
    "source": "../../tilesets/people.tsj"
   }
  ],
@@ -2636,7 +2636,7 @@
        "value": "tam_found"
       }
      ],
-     "gid": 2049
+     "gid": 2129
     },
     {
      "id": 12,

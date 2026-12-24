@@ -42,7 +42,7 @@
    "source": "../../tilesets/edges.tsj"
   },
   {
-   "firstgid": 2025,
+   "firstgid": 2105,
    "source": "../../tilesets/people.tsj"
   }
  ],
@@ -4474,7 +4474,7 @@
        "value": "colm_found"
       }
      ],
-     "gid": 2063
+     "gid": 2143
     },
     {
      "id": 20,

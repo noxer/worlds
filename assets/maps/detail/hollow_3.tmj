@@ -42,7 +42,7 @@
    "source": "../../tilesets/edges.tsj"
   },
   {
-   "firstgid": 2025,
+   "firstgid": 2105,
    "source": "../../tilesets/people.tsj"
   }
  ],
@@ -3083,7 +3083,7 @@
        "value": "king_woken"
       }
      ],
-     "gid": 2064
+     "gid": 2144
     },
     {
      "id": 14,
@@ -3112,7 +3112,7 @@
        "value": "!defeated.hollow_3_drowned_king_1,isle_end"
       }
      ],
-     "gid": 2064
+     "gid": 2144
     },
     {
      "id": 15,
@@ -3141,7 +3141,7 @@
        "value": "!hollow_slept"
       }
      ],
-     "gid": 2064
+     "gid": 2144
     },
     {
      "id": 16,

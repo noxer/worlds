@@ -1537,6 +1537,9 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       the party comes to each chapter with (`STORY_RUNS=20` for the odds);
       `TestUnasked`: jobs done before they were asked for;
    2. camping in dungeons, less experience late, more to buy.
+25. **Done.** The last of the old art: the open sea's slope from shallow to
+   deep (`tools/art/depths.py`) and the ruins, both joined up when drawn
+   (`internal/world/looks.go`). Decisions: `docs/decisions/step-25.md`.
 
 ## Asset delivery
 

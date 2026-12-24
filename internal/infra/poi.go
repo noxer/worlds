@@ -21,7 +21,7 @@ const (
 //	fence_l, fence, fence_r  a fence along a field (its left end, middle, right end)
 //	clearing         bare earth
 //	tent, logs, barrel
-//	floor_<edge>     old flagstones (edge: the sides that are the floor's border, n/e/s/w)
+//	floor            old flagstones
 //	wall             a broken stone wall
 //	campfire, column, rubble
 //	crag, cave_mouth a rocky outcrop, and the way into the cave in it
@@ -164,20 +164,7 @@ func (in *Infra) layoutPOI(s Settlement) *POILayout {
 		const n = 3
 		for dy := int64(-n); dy <= n; dy++ {
 			for dx := int64(-n); dx <= n; dx++ {
-				edge := ""
-				if dy == -n {
-					edge += "n"
-				}
-				if dx == n {
-					edge += "e"
-				}
-				if dy == n {
-					edge += "s"
-				}
-				if dx == -n {
-					edge += "w"
-				}
-				mark(dx, dy, "floor_"+edge)
+				mark(dx, dy, "floor")
 			}
 		}
 		for _, d := range [][2]int64{{-n - 1, -n - 1}, {n + 1, -n - 1}, {-n - 1, n + 1}, {n + 1, n + 1}} {

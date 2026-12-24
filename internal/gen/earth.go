@@ -121,9 +121,14 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 		}
 	}
 	e.poiNamed = map[string]world.Tile{}
-	for _, n := range []string{"campfire", "tent", "rubble", "column", "crag", "cave_mouth"} {
+	for _, n := range []string{"campfire", "tent", "crag", "cave_mouth"} {
 		if t, err2 := info.Tilesets.Named("worlds", n); err2 == nil {
 			e.poiNamed[n] = t
+		}
+	}
+	for mark, n := range map[string]string{"floor": "ruin floor 0", "wall": "ruin wall 0", "rubble": "ruin rubble", "column": "ruin column 0"} {
+		if t, err2 := info.Tilesets.Named("edges", n); err2 == nil {
+			e.poiNamed[mark] = t
 		}
 	}
 	if err != nil {
@@ -672,8 +677,8 @@ func (e *Earth) buildings(b *world.ChunkBuilder, r *region) {
 
 // poiTiles are the tiles of points of interest's marks: the ground (Tiny
 // Town index, -1: leave it), the deco (Tiny Town index; -2: Tiny Battle's
-// hut; -3: the worlds tile named like the mark; -1: none) and whether it
-// is solid.
+// hut; -3: the mark's own tile, see poiNamed; -1: none) and whether it is
+// solid. The ground can be the mark's own (-3), too.
 var poiTiles = map[string]struct {
 	ground, deco int
 	solid        bool
@@ -683,10 +688,7 @@ var poiTiles = map[string]struct {
 	"field": {25, -1, false}, "crop": {25, 17, false}, "clearing": {25, -1, false},
 	"fence_l": {-1, 80, true}, "fence": {-1, 81, true}, "fence_r": {-1, 82, true},
 	"tent": {25, -3, true}, "logs": {25, 106, true}, "barrel": {-1, 107, true},
-	"wall":   {-1, 126, true},
-	"floor_": {109, -1, false}, "floor_n": {97, -1, false}, "floor_s": {121, -1, false},
-	"floor_e": {110, -1, false}, "floor_w": {108, -1, false}, "floor_ne": {98, -1, false},
-	"floor_nw": {96, -1, false}, "floor_es": {122, -1, false}, "floor_sw": {120, -1, false},
+	"wall": {-1, -3, true}, "floor": {-3, -1, false},
 }
 
 // poi draws a point of interest: its farmhouse and its marks.
@@ -703,8 +705,11 @@ func (e *Earth) poi(b *world.ChunkBuilder, p *infra.POILayout) {
 			continue
 		}
 		x, y := int(lx), int(ly)
-		if t.ground >= 0 {
+		switch own := e.poiNamed[m.What]; {
+		case t.ground >= 0:
 			b.Set(world.LayerGround, x, y, e.townTile(t.ground))
+		case t.ground == -3 && !own.Empty():
+			b.Set(world.LayerGround, x, y, own)
 		}
 		switch {
 		case t.deco >= 0:

@@ -20,6 +20,10 @@ type Looks struct {
 	mouth   Tile                  // a crag's dark opening, over the crag
 	plain   map[groundKind][]Tile // more looks for ground with nothing round it
 	flowers Tile                  // on a meadow
+	depths  [2][256]Tile          // shallow and deep sea, by which neighbours are the other
+	ruins   [256]Tile             // a ruin's floor
+	walls   [2][16]Tile           // its walls, by where they go on (n, e, s, w); two looks
+	columns [2]Tile
 }
 
 type groundKind uint8
@@ -33,6 +37,11 @@ const (
 	groundCrag
 	groundMouth
 	groundShore // the sea's, with its grassy banks
+	groundShallow
+	groundDeep
+	groundRuin
+	groundWall
+	groundColumn
 )
 
 // NewLooks looks the tiles up; it returns nil, drawing the map as it is, for
@@ -65,12 +74,18 @@ func NewLooks(ts *Tilesets) (*Looks, error) {
 		l.kind[t] = k
 	}
 	var err error
-	for name, set := range map[string]*[256]Tile{"cobbles": &l.cobbles, "earth": &l.earth, "meadow": &l.meadow, "crag": &l.crag} {
+	if err := l.addSea(ts); err != nil {
+		return nil, err
+	}
+	if err := l.addRuins(ts); err != nil {
+		return nil, err
+	}
+	for name, set := range map[string]*[256]Tile{"cobbles": &l.cobbles, "earth": &l.earth, "meadow": &l.meadow, "crag": &l.crag, "ruin floor": &l.ruins} {
 		if *set, err = EdgeSet(ts, name); err != nil {
 			return nil, err
 		}
 	}
-	for name, k := range map[string]groundKind{"earth plain": groundEarth, "meadow plain": groundGrass} {
+	for name, k := range map[string]groundKind{"earth plain": groundEarth, "meadow plain": groundGrass, "ruin floor plain": groundRuin} {
 		for i := range 4 {
 			t, err := ts.Named("edges", fmt.Sprintf("%s %d", name, i))
 			if err != nil {
@@ -84,6 +99,54 @@ func NewLooks(ts *Tilesets) (*Looks, error) {
 	}
 	l.mouth, err = ts.Named("edges", "crag mouth")
 	return l, err
+}
+
+// addSea looks up the sea's slopes (tools/art/depths.py).
+func (l *Looks) addSea(ts *Tilesets) error {
+	if _, ok := ts.byName["depths"]; !ok {
+		return nil
+	}
+	plain, err := ts.Named("water", "battle 37")
+	if err != nil {
+		return err
+	}
+	l.kind[plain] = groundShallow
+	for _, n := range []string{"", " n", " s", " w", " e", " nw", " ne", " sw", " se", " inner nw", " inner ne", " inner sw", " inner se"} {
+		t, err := ts.Named("water", "deep"+n)
+		if err != nil {
+			return err
+		}
+		l.kind[t] = groundDeep
+	}
+	for i, n := range []string{"shallow", "deep"} {
+		for m := range 256 {
+			if l.depths[i][m], err = ts.Named("depths", fmt.Sprintf("sea %s %d", n, m)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// addRuins looks up what the ruins are made of.
+func (l *Looks) addRuins(ts *Tilesets) error {
+	for look := range 2 {
+		for m := range 16 {
+			t, err := ts.Named("edges", fmt.Sprintf("ruin wall %d", m+16*look))
+			if err != nil {
+				return err
+			}
+			l.walls[look][m] = t
+		}
+		t, err := ts.Named("edges", fmt.Sprintf("ruin column %d", look))
+		if err != nil {
+			return err
+		}
+		l.columns[look] = t
+	}
+	floor, err := ts.Named("edges", "ruin floor 0")
+	l.kind[floor], l.kind[l.walls[0][0]], l.kind[l.columns[0]] = groundRuin, groundWall, groundColumn
+	return err
 }
 
 // At returns the tile to draw for a layer at p, and one to draw over it
@@ -102,7 +165,9 @@ func (l *Looks) At(w *World, p Pos, layer int) (tile, over Tile) {
 			return is(l.kindOf(w, w.Tile(Pos{Map: p.Map, X: p.X + dx, Y: p.Y + dy}, layer)))
 		})
 	}
-	green := func(k groundKind) bool { return k == groundGrass || k == groundFlowers || k == groundShore }
+	green := func(k groundKind) bool {
+		return k == groundGrass || k == groundFlowers || k == groundShore || k == groundShallow || k == groundDeep
+	}
 	look := geom.Hash(0x6c6f6f6b, p.X, p.Y)
 	switch k {
 	case groundCobbles:
@@ -113,6 +178,34 @@ func (l *Looks) At(w *World, p Pos, layer int) (tile, over Tile) {
 			return l.plain[k][look%4], 0
 		}
 		return l.earth[m], 0
+	case groundRuin:
+		if m := beside(layer, func(k groundKind) bool { return k != groundRuin }); m != 0 {
+			return l.ruins[m], 0
+		}
+		return l.plain[k][[8]int{0, 0, 0, 1, 1, 2, 3, 3}[look%8]], 0
+	case groundWall:
+		m := 0
+		for i, d := range [4][2]int64{{0, -1}, {1, 0}, {0, 1}, {-1, 0}} {
+			if l.kind[w.Tile(Pos{Map: p.Map, X: p.X + d[0], Y: p.Y + d[1]}, layer)] == groundWall {
+				m |= 1 << i
+			}
+		}
+		return l.walls[look%2][m], 0
+	case groundColumn:
+		return l.columns[look%2], 0
+	case groundShallow, groundDeep:
+		// Anything but water (a pier, a bridge) is as deep as this is.
+		m, i := 0, int(k-groundShallow)
+		for bit, d := range edgeSteps {
+			n := l.kindOf(w, w.Tile(Pos{Map: p.Map, X: p.X + d[0], Y: p.Y + d[1]}, layer))
+			if n != k && n >= groundShore && n <= groundDeep && (k == groundDeep || n == groundDeep) {
+				m |= 1 << bit
+			}
+		}
+		if m == 0 {
+			return t, 0
+		}
+		return l.depths[i][m], 0
 	case groundCrag, groundMouth:
 		rock := l.crag[beside(layer, func(k groundKind) bool { return k != groundCrag && k != groundMouth })]
 		if k == groundMouth {
