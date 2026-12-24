@@ -103,3 +103,39 @@ func TestTobinsLamp(t *testing.T) {
 		t.Fatalf("one talk with Tobin is not enough: pearl_lead %v, %d lamps", h.e.story.Flag("pearl_lead"), h.e.story.Count("miners_lamp"))
 	}
 }
+
+// TestReadBeforeUndo: the press that puts away "The flame takes" doesn't
+// take the flame out again; the one after it does.
+func TestReadBeforeUndo(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.story.Give(flameItem, 2)
+	h.e.party.PlaceAll(onMap(kelmouthMap, 17, 13), world.Up)
+	h.tick(input.Frame{})
+	l := h.e.lampAt(onMap(kelmouthMap, 17, 12))
+	for i, lit := range []bool{true, true, false, false} {
+		h.press(input.Confirm)
+		h.tick(input.Frame{})
+		if l.lit != lit {
+			t.Fatalf("after press %d the lamp is lit: %v", i+1, l.lit)
+		}
+	}
+	// Bumping into a lamp says what a press does: that one isn't in the way.
+	h.e.fogBump(l.pos)
+	if h.press(input.Confirm); !l.lit {
+		t.Fatal("a hint swallowed the press")
+	}
+}
+
+// TestGearHint: the first thing to wear comes with where to put it on, once.
+func TestGearHint(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.story.SetFlag(openingFlag, true)
+	h.e.story.Give("herb_tonic", 1)
+	if got := h.e.gearHint(); got != "" {
+		t.Fatalf("a tonic is no gear: %q", got)
+	}
+	h.e.story.Give("leather_vest", 1)
+	if h.e.gearHint() == "" || h.e.gearHint() != "" {
+		t.Fatal("the hint about gear isn't shown once")
+	}
+}

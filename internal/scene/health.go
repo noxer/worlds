@@ -172,7 +172,7 @@ func (e *Explore) canCamp() (bool, string) {
 	case e.ride != nil:
 		return false, "Not while travelling."
 	case e.foeNear(l.Pos):
-		return false, "Not with enemies about."
+		return false, "Not with enemies this close. Step back a little."
 	case !e.hurt():
 		return false, "Everyone is fit; no need to rest."
 	}
@@ -201,13 +201,29 @@ func (e *Explore) campHint() string {
 	return " You're badly hurt: Camp, in the menu, gives the party a rest."
 }
 
+// gearHint tells of the gear page, once, in a game begun at the title: when
+// the party first gets something to wear.
+func (e *Explore) gearHint() string {
+	const shown = "hint.gear"
+	if !e.story.Flag(openingFlag) || e.story.Flag(shown) {
+		return ""
+	}
+	for id := range e.story.Items() {
+		if it := e.items[id]; it.Equip != nil {
+			e.story.SetFlag(shown, true)
+			return " Gear, in the menu, lets someone wear it."
+		}
+	}
+	return ""
+}
+
 // foeNear reports whether an enemy that would fight is close to p.
 func (e *Explore) foeNear(p world.Pos) bool {
 	for _, n := range e.npcs {
 		if n.enemy == "" || !n.active || n.Pos.Map != p.Map {
 			continue
 		}
-		if dx, dy, ok := e.w.Delta(p, n.Pos); ok && max(geom.Abs(dx), geom.Abs(dy)) <= 2*battleRadius {
+		if dx, dy, ok := e.w.Delta(p, n.Pos); ok && max(geom.Abs(dx), geom.Abs(dy)) <= battleRadius {
 			return true
 		}
 	}

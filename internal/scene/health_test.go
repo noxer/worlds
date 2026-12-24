@@ -147,7 +147,7 @@ func TestCamp(t *testing.T) {
 		t.Errorf("it is %v after camping, want 04:00", h.e.clock)
 	}
 
-	at, _ := h.w.Offset(h.enemies()[0].Pos, -12, 0)
+	at, _ := h.w.Offset(h.enemies()[0].Pos, -8, 0)
 	h.e.party.PlaceAll(at, world.Left)
 	if ok, _ := h.e.canCamp(); ok {
 		t.Error("camping next to the slimes")

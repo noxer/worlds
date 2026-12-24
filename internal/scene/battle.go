@@ -823,7 +823,7 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 		if got := e.reward(kinds); got != "" {
 			note = "The fight is won: " + got + "."
 		}
-		e.say(note + e.campHint())
+		e.say(note + e.gearHint() + e.campHint())
 		e.updateQuests()
 		return
 	}

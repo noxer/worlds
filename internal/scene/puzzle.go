@@ -159,11 +159,11 @@ func (e *Explore) pullLever(l *piece) {
 	e.sfx("lever")
 	for _, t := range l.targets {
 		if d := e.puzzle.byKey[t]; l.on && !d.on {
-			e.say("Clunk. Something else still holds the door.")
+			e.tell("Clunk. Something else still holds the door.")
 			return
 		}
 	}
-	e.say("Clunk.")
+	e.tell("Clunk.")
 }
 
 // unlockFlag is the story flag of a lock opened.
