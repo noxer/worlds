@@ -5,11 +5,11 @@
  "name": "walk",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 360,
+ "tilecount": 369,
  "columns": 9,
  "image": "../tiles/walk.png",
  "imagewidth": 144,
- "imageheight": 640,
+ "imageheight": 656,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -3610,6 +3610,96 @@
      "name": "name",
      "type": "string",
      "value": "aurren side 2"
+    }
+   ]
+  },
+  {
+   "id": 360,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan down 0"
+    }
+   ]
+  },
+  {
+   "id": 361,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan down 1"
+    }
+   ]
+  },
+  {
+   "id": 362,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan down 2"
+    }
+   ]
+  },
+  {
+   "id": 363,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan up 0"
+    }
+   ]
+  },
+  {
+   "id": 364,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan up 1"
+    }
+   ]
+  },
+  {
+   "id": 365,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan up 2"
+    }
+   ]
+  },
+  {
+   "id": 366,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan side 0"
+    }
+   ]
+  },
+  {
+   "id": 367,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan side 1"
+    }
+   ]
+  },
+  {
+   "id": 368,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wystan side 2"
     }
    ]
   }

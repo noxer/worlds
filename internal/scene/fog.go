@@ -380,17 +380,24 @@ func (e *Explore) useLamp(l *fogLamp) {
 		e.story.SetFlag("lamp."+l.key, false)
 		e.story.Give(flameItem, 1)
 		e.sfx("back")
-		e.say("You take the flame back, and the fog rolls in where it burned. " + e.flamesLeft())
+		e.tell("You take the flame back, and the fog rolls in where it burned. " + e.flamesLeft())
 	case e.story.Count(flameItem) == 0:
 		e.sfx("refuse")
-		e.say("A fog lamp, cold. You have no flame to put in it.")
+		text := "A fog lamp, cold. You have no flame to put in it."
+		for _, o := range e.lamps {
+			if o.lit && !o.fixed { // they may be a boat ride away
+				text += " A flame hearth would call back those you left burning."
+				break
+			}
+		}
+		e.say(text)
 	default:
 		l.lit = true
 		e.settleFog()
 		e.story.Take(flameItem, 1)
 		e.story.SetFlag("lamp."+l.key, true)
 		e.sfx("flame")
-		e.say("The flame takes, and the fog shrinks back from it. " + e.flamesLeft())
+		e.tell("The flame takes, and the fog shrinks back from it. " + e.flamesLeft())
 	}
 }
 
@@ -419,7 +426,7 @@ func (e *Explore) useLight(ctx *Context, p world.Pos) bool {
 			if e.relight(flip, flip) {
 				e.story.SetFlag("mirror."+m.key, m.slash != m.home)
 				e.sfx("lever")
-				e.say("The mirror tips over on its frame.")
+				e.tell("The mirror tips over on its frame.")
 			}
 			return true
 		}

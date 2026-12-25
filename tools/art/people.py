@@ -172,6 +172,8 @@ PEOPLE = [
     ("perrin", [TUNIC, FACE, FRINGE, STUBBLE], dict(skin="tan", hair=UMBER, cloth=SEA, under=WHITE, accent=BROWN)),
     ("colm", [ROBE, FACE, CURLY], dict(skin="tan", hair=UMBER, cloth=SEA, under=GOLDEN)),
     ("aurren", [ROBE, OLD_FACE, LONG, BEARD, CROWN], dict(hair=WHITE, cloth=NAVY, under=SEA, metal=YELLOW)),
+    # The mail coach's.
+    ("wystan", [COAT, FACE, SHORT, CAP, STUBBLE], dict(skin="tan", hair=GINGER, cloth=WINE, under=SAND, accent=GOLDEN)),
 ]
 COLUMNS, ROWS = 16, 4
 

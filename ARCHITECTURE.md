@@ -1035,7 +1035,7 @@ inventory, quest journal, world map, save/load.
   tile cursor, Menu cycles the action (Move, the member's abilities, End),
   Confirm does it on the cursor's tile; a tap on a tile does the same
   there, a tap on the action bar picks. With Move picked, confirming on an
-  enemy uses the first ability that reaches it. Reachable tiles and
+  enemy uses the first attack that reaches it. Reachable tiles and
   targets are tinted, everyone has a health bar, damage floats up, the
   last action is written at the top.
 - **After:** a victory removes the enemies for good (a story flag each,
@@ -1540,6 +1540,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 25. **Done.** The last of the old art: the open sea's slope from shallow to
    deep (`tools/art/depths.py`) and the ruins, both joined up when drawn
    (`internal/world/looks.go`). Decisions: `docs/decisions/step-25.md`.
+26. **Done.** The middle of the game played by hand: a mail coach to
+   Draymoor (`coach`, a dialog's `do:`), which couldn't be reached before,
+   and smaller things. Decisions: `docs/decisions/step-26.md`.
+27. **Done.** Abilities learned at levels 9 and 13, with new effects
+   (`expose`, `shield`, `quicken`, `pull`, `cure`) and abilities that take
+   an older one's place (`replaces`). Decisions: `docs/decisions/step-27.md`.
 
 ## Asset delivery
 

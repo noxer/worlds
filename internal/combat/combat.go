@@ -60,6 +60,12 @@ type Combatant struct {
 	Poison    int  // turns of poison left
 	Stunned   bool // loses its next turn
 	stunGuard bool // was stunned last turn: can't be stunned again yet
+
+	Exposed int // every hit on it does that much more...
+	Shield  int // ... or less, until
+	// the next turns of whoever saw to it (combatant IDs):
+	exposedBy, shieldBy int
+	Quick               int // action points more on its next turn
 }
 
 // Outcome is how a fight stands.
@@ -76,16 +82,21 @@ type Result struct {
 	Actor, Target int // combatant IDs; Target is -1 when nobody was hit
 	Ability       AbilityID
 	Damage        int
-	Pushed        bool      // the target was moved
-	From, To      world.Pos // of the push
-	Downed        bool      // the target went down
-	Item          string    // the name of the item used, for a treatment
-	Healed        int       // hit points the target got back
-	Revived       bool      // the target got up again
-	Cured         bool      // the target's poison is gone
-	Poisoned      bool      // the hit poisoned the target
-	Stunned       bool      // the hit stunned the target
-	Others        []Result  // an area hit: the others it landed on
+	Pushed        bool        // the target was moved
+	From, To      world.Pos   // of the push
+	Downed        bool        // the target went down
+	Item          string      // the name of the item used, for a treatment
+	Healed        int         // hit points the target got back
+	Revived       bool        // the target got up again
+	Cured         bool        // the target's poison is gone
+	Poisoned      bool        // the hit poisoned the target
+	Stunned       bool        // the hit stunned the target
+	Pulled        bool        // the target was dragged nearer, over
+	Drag          []world.Pos // these tiles
+	Exposed       bool        // hits on the target do more now
+	Shielded      bool        // hits on the target do less now
+	Quickened     int         // action points more on the target's next turn
+	Others        []Result    // an area hit: the others it landed on
 }
 
 // PoisonDamage is what poison takes as each of a poisoned combatant's
@@ -131,6 +142,7 @@ var (
 	ErrOver         = errors.New("the fight is over")
 	ErrFit          = errors.New("already in full health")
 	ErrStanding     = errors.New("still on their feet")
+	ErrQuick        = errors.New("raring to go already")
 	ErrNotDown      = errors.New("nobody down there")
 )
 
@@ -208,6 +220,14 @@ func (f *Fight) next() {
 			f.Round++
 		}
 		c := f.Active()
+		for _, o := range f.cs { // what it did for one round is over
+			if o.exposedBy == c.ID {
+				o.Exposed = 0
+			}
+			if o.shieldBy == c.ID {
+				o.Shield = 0
+			}
+		}
 		if c.Down {
 			continue
 		}
@@ -234,7 +254,7 @@ func (f *Fight) next() {
 			continue
 		}
 		c.stunGuard = false
-		c.MP, c.APLeft = c.Move, c.AP
+		c.MP, c.APLeft, c.Quick = c.Move, c.AP+c.Quick, 0
 		return
 	}
 }
@@ -385,7 +405,9 @@ func (f *Fight) canUseFrom(c *Combatant, from world.Pos, id AbilityID, target wo
 		return ErrNoTarget
 	case ab.Ally && t.Team != c.Team, !ab.Ally && t.Team == c.Team:
 		return ErrNoTarget
-	case ab.Ally && ab.Area == 0 && t.HP >= t.MaxHP:
+	case ab.Quicken > 0 && t.Quick > 0:
+		return ErrQuick
+	case ab.Ally && ab.Heal[1] > 0 && ab.Area == 0 && t.HP >= t.MaxHP && !(ab.Cure && t.Poison > 0):
 		return ErrFit
 	}
 	if d := f.Distance(from, target); d < ab.Range[0] || d > ab.Range[1] {
@@ -428,20 +450,34 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 	c.APLeft -= ab.AP
 	res := Result{Actor: c.ID, Target: t.ID, Ability: id}
 	if ab.Ally {
-		// Healing, on the target and its side round it.
-		heal := func(o *Combatant) int {
+		// Help, for the target and its side round it.
+		help := func(o *Combatant, res *Result) {
+			if ab.Shield > 0 {
+				o.Shield, o.shieldBy, res.Shielded = ab.Shield, c.ID, true
+			}
+			if ab.Quicken > 0 {
+				o.Quick, res.Quickened = ab.Quicken, ab.Quicken
+			}
+			if ab.Cure && o.Poison > 0 {
+				o.Poison, res.Cured = 0, true
+			}
+			if ab.Heal[1] == 0 {
+				return
+			}
 			h := ab.Heal[0]
 			if ab.Heal[1] > ab.Heal[0] {
 				h += f.rng.IntN(ab.Heal[1] - ab.Heal[0] + 1)
 			}
 			before := o.HP
 			o.HP = min(o.MaxHP, o.HP+h)
-			return o.HP - before
+			res.Healed = o.HP - before
 		}
-		res.Healed = heal(t)
+		help(t, &res)
 		for _, o := range f.cs {
 			if ab.Area > 0 && o != t && !o.Down && o.Team == t.Team && f.Distance(o.Pos, t.Pos) <= ab.Area {
-				res.Others = append(res.Others, Result{Actor: c.ID, Target: o.ID, Ability: id, Healed: heal(o)})
+				r := Result{Actor: c.ID, Target: o.ID, Ability: id}
+				help(o, &r)
+				res.Others = append(res.Others, r)
 			}
 		}
 		return res, nil
@@ -476,7 +512,15 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 			dmg = 0
 		}
 	}
-	f.hit(ab, t, dmg, &res)
+	for range ab.Pull {
+		q, ok := f.nearer(t.Pos, c.Pos)
+		if !ok {
+			break
+		}
+		t.Pos, res.Pulled = q, true
+		res.Drag = append(res.Drag, q)
+	}
+	f.hit(ab, t, dmg, c.ID, &res)
 	if ab.Area > 0 {
 		for _, o := range f.cs {
 			if o == t || o.Down || o.Team != t.Team || f.Distance(o.Pos, res.From) > ab.Area {
@@ -490,7 +534,7 @@ func (f *Fight) Use(id AbilityID, target world.Pos) (Result, error) {
 			if d > 0 {
 				d += c.Power
 			}
-			f.hit(ab, o, d, &r)
+			f.hit(ab, o, d, c.ID, &r)
 			res.Others = append(res.Others, r)
 		}
 	}
@@ -598,10 +642,10 @@ func (f *Fight) Treat(t Treatment, target world.Pos) (Result, error) {
 }
 
 // hit lands dmg (before the target's guard) on t, with the ability's
-// poison and stun.
-func (f *Fight) hit(ab Ability, t *Combatant, dmg int, res *Result) {
+// poison, stun and opening for others; by is who did it.
+func (f *Fight) hit(ab Ability, t *Combatant, dmg, by int, res *Result) {
 	if dmg > 0 {
-		dmg = max(dmg-t.Guard, 1)
+		dmg = max(dmg-t.guard(), 1)
 	}
 	res.Damage = min(dmg, t.HP)
 	t.HP -= res.Damage
@@ -616,6 +660,32 @@ func (f *Fight) hit(ab Ability, t *Combatant, dmg int, res *Result) {
 	if ab.Stun && !t.stunGuard && !t.Stunned {
 		t.Stunned, res.Stunned = true, true
 	}
+	if ab.Expose > 0 {
+		t.Exposed, t.exposedBy, res.Exposed = max(t.Exposed, ab.Expose), by, true
+	}
+}
+
+// guard is what is taken off a hit on it just now (less than nothing for
+// one that is exposed).
+func (c *Combatant) guard() int { return c.Guard + c.Shield - c.Exposed }
+
+// nearer returns the free tile a step from p towards to, along the longer
+// way if it can be; false if there is none.
+func (f *Fight) nearer(p, to world.Pos) (world.Pos, bool) {
+	dx, dy := f.board.Delta(p, to)
+	ways := [2][2]int64{{sign(dx), 0}, {0, sign(dy)}}
+	if geom.Abs(dx) < geom.Abs(dy) {
+		ways[0], ways[1] = ways[1], ways[0]
+	}
+	for _, w := range ways {
+		if w == [2]int64{} {
+			continue
+		}
+		if q, ok := f.board.Offset(p, w[0], w[1]); ok && f.board.Walkable(q) && f.At(q) == nil {
+			return q, true
+		}
+	}
+	return p, false
 }
 
 func sign(v int64) int64 {
@@ -639,6 +709,21 @@ func hitText(r Result) string {
 		s += ", pushed back"
 	case r.Damage > 0:
 		s += fmt.Sprintf(", %d damage", r.Damage)
+	}
+	if r.Pulled {
+		s += ", hauled in"
+	}
+	if r.Exposed {
+		s += ", wide open"
+	}
+	if r.Shielded {
+		s += ", shielded"
+	}
+	if r.Cured {
+		s += ", the poison gone"
+	}
+	if r.Quickened > 0 {
+		s += fmt.Sprintf(", %d AP more next turn", r.Quickened)
 	}
 	if r.Poisoned {
 		s += ", poisoned"

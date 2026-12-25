@@ -2,6 +2,7 @@ package combat
 
 import (
 	"fmt"
+	"slices"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -12,6 +13,7 @@ type AbilityID string
 // Ability is something a combatant can do on its turn, as data.
 type Ability struct {
 	Name   string `yaml:"name"`
+	About  string `yaml:"about"`  // what it does, for the player who picks it
 	AP     int    `yaml:"ap"`     // action points it costs
 	Range  [2]int `yaml:"range"`  // nearest and farthest target, in steps
 	Sight  bool   `yaml:"sight"`  // needs a line of sight
@@ -19,6 +21,12 @@ type Ability struct {
 	// Push moves the target that many tiles straight away; the damage
 	// then only applies if it can't move at all.
 	Push int `yaml:"push"`
+	// Pull drags the target that many tiles towards the user (it is hurt
+	// as well).
+	Pull int `yaml:"pull"`
+	// Expose: until the user's next turn every hit on the target does
+	// that much more.
+	Expose int `yaml:"expose"`
 	// Poison: a hit poisons the target for that many of its turns (it
 	// loses PoisonDamage hit points as each begins).
 	Poison int `yaml:"poison"`
@@ -32,6 +40,16 @@ type Ability struct {
 	// Heal is what it gives back (least and most).
 	Ally bool   `yaml:"ally"`
 	Heal [2]int `yaml:"heal"`
+	// Cure: it ends poison, too.
+	Cure bool `yaml:"cure"`
+	// Shield: until the user's next turn every hit on the friend does that
+	// much less (at least 1 lands).
+	Shield int `yaml:"shield"`
+	// Quicken: action points more on the friend's next turn.
+	Quicken int `yaml:"quicken"`
+	// Replaces: learning it takes that ability's place (it does all that
+	// one did).
+	Replaces AbilityID `yaml:"replaces"`
 }
 
 // Stats are a combatant's numbers.
@@ -84,7 +102,13 @@ func (r *Rules) AtLevel(c Combatant, level int) Combatant {
 	c.Power += level / 2
 	c.Abilities = append([]AbilityID(nil), c.Abilities...)
 	for l := 2; l <= level; l++ {
-		c.Abilities = append(c.Abilities, s.Learn[l]...)
+		for _, id := range s.Learn[l] {
+			if i := slices.Index(c.Abilities, r.Abilities[id].Replaces); i >= 0 {
+				c.Abilities[i] = id
+			} else {
+				c.Abilities = append(c.Abilities, id)
+			}
+		}
 	}
 	return c
 }
@@ -115,8 +139,15 @@ func LoadRules(data []byte) (*Rules, error) {
 			return nil, fmt.Errorf("combat rules: ability %q has damage %v", id, a.Damage)
 		case a.Poison < 0 || a.Area < 0:
 			return nil, fmt.Errorf("combat rules: ability %q has poison %d, area %d", id, a.Poison, a.Area)
-		case a.Heal[0] < 0 || a.Heal[1] < a.Heal[0] || (a.Ally && a.Heal[1] == 0):
+		case a.Heal[0] < 0 || a.Heal[1] < a.Heal[0] || (a.Ally && a.Heal[1] == 0 && a.Shield == 0 && a.Quicken == 0):
 			return nil, fmt.Errorf("combat rules: ability %q has heal %v", id, a.Heal)
+		case a.Pull < 0 || a.Expose < 0 || a.Shield < 0 || a.Quicken < 0 || (a.Pull > 0 && a.Push > 0):
+			return nil, fmt.Errorf("combat rules: ability %q has pull %d, expose %d, shield %d, quicken %d", id, a.Pull, a.Expose, a.Shield, a.Quicken)
+		case !a.Ally && (a.Heal[1] > 0 || a.Shield > 0 || a.Quicken > 0 || a.Cure), a.Ally && (a.Damage[1] > 0 || a.Expose > 0 || a.Pull > 0):
+			return nil, fmt.Errorf("combat rules: ability %q does to the wrong side", id)
+		}
+		if _, ok := r.Abilities[a.Replaces]; a.Replaces != "" && !ok {
+			return nil, fmt.Errorf("combat rules: ability %q replaces the unknown %q", id, a.Replaces)
 		}
 	}
 	check := func(name string, s Stats) error {

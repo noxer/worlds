@@ -509,6 +509,13 @@ func (e *Explore) say(text string) {
 	e.notice = &notice{text: text, at: l.Pos, facing: l.Facing}
 }
 
+// tell is say for what a press just did, where the next press would undo it
+// (a lamp, a lever): the next press only puts the message away.
+func (e *Explore) tell(text string) {
+	e.say(text)
+	e.notice.read = true
+}
+
 // Update implements Scene.
 func (e *Explore) Update(ctx *Context) {
 	in := ctx.Input
@@ -633,6 +640,7 @@ type notice struct {
 	speaker, text string
 	at            world.Pos
 	facing        world.Dir
+	read          bool // Confirm puts it away, and does nothing else
 }
 
 // bump shows the bump message of the object at p, if it has one.
@@ -739,6 +747,10 @@ func (e *Explore) control(ctx *Context, justArrived bool) {
 
 	if in.Pressed(input.Confirm) {
 		e.cancelPath()
+		if n := e.notice; n != nil && n.read && n.at == leader.Pos && n.facing == leader.Facing {
+			e.notice = nil
+			return
+		}
 		if front, ok := e.w.Neighbor(leader.Pos, leader.Facing); ok {
 			e.talk(ctx, front)
 		}

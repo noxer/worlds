@@ -50,8 +50,12 @@ func (d *DialogBox) layout(ctx *Context) {
 	rows := gfx.Wrap(d.r.Line(), d.boxRect().Dx()-2*boxPad)
 	d.pages = d.pages[:0]
 	for len(rows) > boxRows {
-		d.pages = append(d.pages, rows[:boxRows])
-		rows = rows[boxRows:]
+		n := boxRows
+		if len(rows) == boxRows+1 {
+			n-- // no page with a lone last row
+		}
+		d.pages = append(d.pages, rows[:n])
+		rows = rows[n:]
 	}
 	d.pages = append(d.pages, rows)
 	if d.laidOut != d.r.Line() {

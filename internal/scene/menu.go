@@ -403,18 +403,24 @@ func (m *Menu) Draw(dst *ebiten.Image) {
 		}
 		gfx.Text(dst, it.text, r.Min.X+boxPad+6, r.Min.Y-1, col)
 	}
-	// Under the menu: a message, or what the entry under the cursor is.
+	// Under the menu (beside it, if there is no room): a message, or what
+	// the entry under the cursor is.
 	msg, col := m.msg, color.Color(gfx.ColorAccent)
 	if its := m.items(); msg == "" && m.cursor < len(its) {
 		msg, col = its[m.cursor].about, gfx.ColorInk
 	}
 	if msg != "" {
+		x, y := box.Min.X, box.Max.Y+2
 		lines := gfx.Wrap(msg, dst.Bounds().Dx()-2*boxMargin-2*boxPad)
+		if y+len(lines)*gfx.LineHeight+2*boxPad-2 > dst.Bounds().Dy() {
+			x, y = box.Max.X+2, box.Min.Y
+			lines = gfx.Wrap(msg, dst.Bounds().Dx()-x-boxMargin-2*boxPad)
+		}
 		w := 0
 		for _, l := range lines {
 			w = max(w, gfx.TextWidth(l))
 		}
-		r := image.Rect(box.Min.X, box.Max.Y+2, box.Min.X+w+2*boxPad, box.Max.Y+2+len(lines)*gfx.LineHeight+2*boxPad-2)
+		r := image.Rect(x, y, x+w+2*boxPad, y+len(lines)*gfx.LineHeight+2*boxPad-2)
 		gfx.Box(dst, r)
 		for i, l := range lines {
 			gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+boxPad-2+i*gfx.LineHeight, col)

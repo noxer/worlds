@@ -441,7 +441,9 @@ func (b *Battle) show(r combat.Result) {
 	switch {
 	case r.Healed > 0 || r.Cured:
 		b.e.sfx("heal")
-	case r.Pushed:
+	case r.Shielded || r.Quickened > 0:
+		b.e.sfx("quest")
+	case r.Pushed || r.Pulled:
 		b.e.sfx("shove")
 	case r.Damage >= 6:
 		b.e.sfx("hard")
@@ -456,6 +458,8 @@ func (b *Battle) show(r combat.Result) {
 	case r.Pushed:
 		b.walk(target, []world.Pos{r.To})
 		b.popups = append(b.popups, battlePopup{"pushed", r.To, popupTicks, gfx.ColorPaper})
+	case r.Pulled:
+		b.walk(target, r.Drag)
 	}
 	for _, x := range append([]combat.Result{r}, r.Others...) {
 		at := b.f.Combatants()[x.Target].Pos
@@ -466,6 +470,12 @@ func (b *Battle) show(r combat.Result) {
 			b.popups = append(b.popups, battlePopup{fmt.Sprintf("-%d", x.Damage), at, popupTicks, gfx.ColorAccent})
 		case x.Stunned:
 			b.popups = append(b.popups, battlePopup{"stunned", at, popupTicks, gfx.ColorPaper})
+		case x.Exposed:
+			b.popups = append(b.popups, battlePopup{"exposed", at, popupTicks, gfx.ColorAccent})
+		case x.Shielded:
+			b.popups = append(b.popups, battlePopup{"shielded", at, popupTicks, battleShield})
+		case x.Quickened > 0:
+			b.popups = append(b.popups, battlePopup{fmt.Sprintf("+%d AP", x.Quickened), at, popupTicks, battleQuick})
 		}
 		switch {
 		case x.Downed:
@@ -555,10 +565,10 @@ func (b *Battle) act(p world.Pos) {
 	case a.ability != "":
 		b.use(a.ability, p)
 	default:
-		// Move; onto an enemy: the first ability that reaches it.
+		// Move; onto an enemy: the first attack that reaches it.
 		if t := b.f.At(p); t != nil && t.Team != c.Team {
 			for _, id := range c.Abilities {
-				if b.f.CanUse(id, p) == nil {
+				if b.rules.Abilities[id].Damage[1] > 0 && b.f.CanUse(id, p) == nil {
 					b.use(id, p)
 					return
 				}
@@ -734,6 +744,7 @@ func (b *Battle) playerInput(in *input.State) {
 	acts := b.actions()
 	if in.Pressed(input.Menu) {
 		b.action = (b.action + 1) % len(acts)
+		b.explain(acts[b.action])
 	}
 	if in.Pressed(input.Cancel) {
 		b.openItems(false)
@@ -754,6 +765,7 @@ func (b *Battle) playerInput(in *input.State) {
 		for i, r := range buttons {
 			if p.In(r) {
 				b.action = i
+				b.explain(acts[i])
 				switch {
 				case acts[i].run:
 					b.flee(b.ctx)
@@ -777,6 +789,13 @@ func (b *Battle) playerInput(in *input.State) {
 	}
 	if in.Pressed(input.Confirm) {
 		b.act(b.cursor)
+	}
+}
+
+// explain says what a picked ability does, in place of the log.
+func (b *Battle) explain(a battleAction) {
+	if about := b.rules.Abilities[a.ability].About; about != "" {
+		b.log = about
 	}
 }
 
@@ -823,7 +842,7 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 		if got := e.reward(kinds); got != "" {
 			note = "The fight is won: " + got + "."
 		}
-		e.say(note + e.campHint())
+		e.say(note + e.gearHint() + e.campHint())
 		e.updateQuests()
 		return
 	}
@@ -839,6 +858,8 @@ var (
 	battleReach  = color.NRGBA{0x60, 0xa0, 0xff, 0x48}
 	battleTarget = color.NRGBA{0xff, 0x50, 0x40, 0x60}
 	battleHeal   = color.NRGBA{0x58, 0xd0, 0x58, 0x60}
+	battleShield = color.NRGBA{0x8c, 0xc8, 0xf0, 0xff}
+	battleQuick  = color.NRGBA{0xf4, 0xd0, 0x58, 0xff}
 	battlePoison = color.NRGBA{0x9c, 0xd0, 0x40, 0xff}
 	battleHPBack = color.NRGBA{0x2b, 0x1d, 0x23, 0xff}
 	battleHPFoe  = color.NRGBA{0xd0, 0x48, 0x40, 0xff}
@@ -912,13 +933,24 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 		}
 		w := (bar.Dx() - 2) * m.HP / m.MaxHP
 		gfx.FillRect(dst, image.Rect(bar.Min.X+1, bar.Min.Y+1, bar.Min.X+1+w, bar.Max.Y-1), col)
-		// Marks for poison (a green drop) and a stun (a pale bar), left of
-		// the health bar.
+		// Marks: poison, a green drop left of the health bar; a stun, a pale
+		// line over it; a shield, a blue line under it; on its right end, red
+		// for one that is exposed, on its left, gold for more action points
+		// to come.
+		if m.Shield > 0 {
+			gfx.FillRect(dst, image.Rect(bar.Min.X, bar.Max.Y, bar.Max.X, bar.Max.Y+1), battleShield)
+		}
 		if m.Poison > 0 {
 			gfx.FillRect(dst, image.Rect(bar.Min.X-3, bar.Min.Y, bar.Min.X-1, bar.Max.Y), battlePoison)
 		}
 		if m.Stunned {
 			gfx.FillRect(dst, image.Rect(bar.Min.X, bar.Min.Y-3, bar.Max.X, bar.Min.Y-2), gfx.ColorPaper)
+		}
+		if m.Exposed > 0 {
+			gfx.FillRect(dst, image.Rect(bar.Max.X-4, bar.Min.Y-3, bar.Max.X, bar.Min.Y), gfx.ColorAccent)
+		}
+		if m.Quick > 0 {
+			gfx.FillRect(dst, image.Rect(bar.Min.X, bar.Min.Y-3, bar.Min.X+4, bar.Min.Y), battleQuick)
 		}
 		if m == c && (ebiten.Tick()/15)%2 == 0 {
 			gfx.FillRect(dst, image.Rect(x+6, y-10, x+10, y-7), gfx.ColorPaper)

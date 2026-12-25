@@ -2,6 +2,7 @@ package scene
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/noxer/worlds/internal/combat"
@@ -53,7 +54,7 @@ func (e *Explore) reward(kinds []string) string {
 		got = append(got, fmt.Sprintf("%d XP", xp))
 	}
 	if coins > 0 {
-		got = append(got, fmt.Sprintf("%d coins", coins))
+		got = append(got, plural(coins, "coin"))
 	}
 	got = append(got, found...)
 	if len(got) == 0 {
@@ -83,8 +84,15 @@ func (e *Explore) rewardXP(xp int) {
 				levels = append(levels, now)
 			}
 			reached[now] = append(reached[now], m.Name)
-			for _, id := range e.member(m.Name).Abilities[len(before.Abilities):] {
-				learned[now] = append(learned[now], m.Name+" learns "+e.combat.Abilities[id].Name+".")
+			for _, id := range e.member(m.Name).Abilities {
+				if slices.Contains(before.Abilities, id) {
+					continue
+				}
+				text := m.Name + " learns " + e.combat.Abilities[id].Name
+				if old := e.combat.Abilities[id].Replaces; slices.Contains(before.Abilities, old) {
+					text += " (for " + e.combat.Abilities[old].Name + ")"
+				}
+				learned[now] = append(learned[now], text+".")
 			}
 		}
 	}
@@ -105,4 +113,12 @@ func (e *Explore) rewardXP(xp int) {
 		e.toasts = append(e.toasts, toast{fmt.Sprintf("%s level %d", title, l), text})
 		e.sfx("fanfare")
 	}
+}
+
+// plural counts things: "1 coin", "2 coins".
+func plural(n int, thing string) string {
+	if n != 1 {
+		thing += "s"
+	}
+	return fmt.Sprintf("%d %s", n, thing)
 }

@@ -66,7 +66,7 @@ func (e *Explore) changesText(cs []story.Change) string {
 	}
 	var parts []string
 	if len(got) > 0 {
-		parts = append(parts, "Received: "+strings.Join(got, ", ")+".")
+		parts = append(parts, "Received: "+strings.Join(got, ", ")+"."+e.gearHint())
 	}
 	if len(gave) > 0 {
 		parts = append(parts, "Handed over: "+strings.Join(gave, ", ")+".")

@@ -177,9 +177,9 @@ func (e *Explore) turnSluice(s *sluice) {
 	e.story.SetFlag(drainedFlag(b), drained)
 	e.sfx("lever")
 	if drained {
-		e.say("The wheel groans round. Somewhere below, the water drains away.")
+		e.tell("The wheel groans round. Somewhere below, the water drains away.")
 	} else {
-		e.say("The wheel turns back. The water comes rushing in.")
+		e.tell("The wheel turns back. The water comes rushing in.")
 	}
 }
 
