@@ -164,5 +164,5 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
     for sname, (x, y, f) in (spawns or {}).items():
         assert plan[y][x] in ".,=s_", (name, sname, plan[y][x])
         objs.spawn(sname, x, y, f)
-    props = [("title", title), ("music", music)] + ([("lighting", "outdoor")] if outdoor else []) + list(more)
+    props = [("title", title), ("music", music)] + ([("lighting", "outdoor")] if outdoor else []) + [("offmap", True)] + list(more)
     tmj.write(os.path.join(outdir, name + ".tmj"), WD, H, G, ground, deco, over, objs, props)

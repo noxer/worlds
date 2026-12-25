@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
+	"sort"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -15,47 +17,111 @@ import (
 	"github.com/noxer/worlds/internal/world"
 )
 
-// WorldMap is the map of the world, opened from the pause menu. It is
-// drawn from the generator's cheap terrain preview, a few rows a frame,
-// with the settlements that suit the zoom, the names of cities and of the
-// places the party has been to, and where the party is. Arrows pan,
-// Confirm (or a tap) zooms in, Cancel zooms out and, at the widest, closes;
-// Menu closes. Buttons in the top-right corner zoom in and out and close
-// (for touch screens).
+// WorldMap is the map of the world: land and sea, settlements with their
+// names, paths, roads and railways, and where the party is. It marks no
+// goals. Finding them is up to the player, with the words of the quest log:
+// a line at the top says what the spot under the cross is in the same words
+// ("800 m north of Marbridge"), and the quests' texts can be laid over the
+// map.
+//
+// It moves with the arrows held or by dragging, and zooms by keys, the
+// wheel, two fingers or buttons. A tap puts the cross on a spot. The
+// terrain is drawn in squares, a few a frame, from the generator's cheap
+// preview (maptiles.go); the ways come from the background (infra.Chart).
 type WorldMap struct {
-	e    *Explore
-	zoom int   // index into mapZooms
-	cx   int64 // the tile at the centre of the view
-	cy   int64
-	w, h int
+	e      *Explore
+	zoom   int   // index into mapZooms
+	cx, cy int64 // the tile at the centre of the view
+	w, h   int
 
-	img    *ebiten.Image
-	pix    []byte
-	row    int  // rows of pix drawn so far
-	dirty  bool // pix needs uploading
-	marks  []mapMark
-	marked bool // marks are for the current view
+	tiles mapTiles
+	chart *infra.Chart
+	lines mapLines
+
+	places   []mapPlace // around the view, with their labels
+	placesOf mapRegion
+
+	picked bool  // the cross is on a spot picked by a tap, not the centre
+	px, py int64 // that spot
+
+	pressing bool        // the pointer went down on the map
+	moved    bool        // and has moved since: a drag, not a tap
+	down     image.Point // where
+	last     []image.Point
+	spread   float64 // two fingers: their distance at the last zoom step
+	wheel    float64 // turned since the last step
+	rest     int     // ticks before the wheel zooms again
 }
 
-// mapZooms are the tiles per pixel of each zoom level, widest first.
-var mapZooms = []int64{4096, 512, 64, 8}
+// mapZooms are the tiles (metres) per pixel of each zoom level, widest
+// first. The widest shows the whole world, but not twice.
+var mapZooms = []int64{2048, 1024, 512, 256, 128, 64, 32, 16, 8}
 
-// mapTiers is the smallest tier shown at each zoom level.
-var mapTiers = []infra.Tier{infra.Metropolis, infra.City, infra.Town, infra.Village}
+// mapStart is the zoom the map opens at the first time: the country round
+// the party, some 20 km of it.
+const mapStart = 5
 
-// mapBudget is the time per frame spent drawing the terrain.
-const mapBudget = 6 * time.Millisecond
+const (
+	mapPan     = 3  // pixels a tick with an arrow held
+	mapSnap    = 7  // pixels: a spot this close to a place's dot is the place
+	mapDragMin = 4  // pixels the pointer moves before it is a drag
+	wheelRest  = 7  // ticks between two steps of the wheel
+	mapMargin  = 96 // pixels round the view whose places are laid out too
+)
 
-type mapMark struct {
+// lowestTier is the smallest kind of place shown at a scale.
+func lowestTier(scale int64) infra.Tier {
+	switch {
+	case scale <= 128:
+		return infra.Village
+	case scale <= 512:
+		return infra.Town
+	case scale <= 1024:
+		return infra.City
+	}
+	return infra.Metropolis
+}
+
+// mapNets are the networks drawn at a scale.
+func mapNets(scale int64) []infra.Network {
+	switch {
+	case scale <= 128:
+		return []infra.Network{infra.Path, infra.Road, infra.Rail}
+	case scale <= 512:
+		return []infra.Network{infra.Road, infra.Rail}
+	case scale <= 1024:
+		return []infra.Network{infra.Rail}
+	}
+	return nil
+}
+
+// mapPlace is a settlement on the map.
+type mapPlace struct {
 	s       infra.Settlement
-	x, y    int // pixel
+	name    string
 	visited bool
+	label   image.Rectangle // relative to its dot; empty if there is no room
 }
 
-// NewWorldMap opens the map at a medium zoom, centred on the party.
+// mapRegion is a view with some margin: what the places are laid out for.
+type mapRegion struct {
+	zoom   int
+	cx, cy int64
+	w, h   int
+	ok     bool
+}
+
+// NewWorldMap opens the map centred on the party, at the zoom it had last.
 func NewWorldMap(e *Explore) *WorldMap {
 	p := e.partyOnMain()
-	return &WorldMap{e: e, zoom: 2, cx: p.X, cy: p.Y}
+	m := &WorldMap{e: e, zoom: mapStart, cx: p.X, cy: p.Y}
+	if e.mapZoom > 0 {
+		m.zoom = e.mapZoom - 1
+	}
+	if e.infra != nil {
+		m.chart = e.infra.NewChart()
+	}
+	return m
 }
 
 // partyOnMain is where the party is on the main map (inside, the last
@@ -70,218 +136,586 @@ func (e *Explore) partyOnMain() world.Pos {
 	return e.home
 }
 
+// offMap reports whether the party is somewhere the map of the world
+// doesn't show: on a coast or an island that only a boat finds.
+func (e *Explore) offMap() bool {
+	l := e.party.Leader()
+	return !l.Pos.Map.IsMain() && e.w.TemplateProps(l.Pos.Map.Template).Bool("offmap")
+}
+
 func (m *WorldMap) scale() int64 { return mapZooms[m.zoom] }
 
 // worldAt returns the tile under pixel (px, py).
 func (m *WorldMap) worldAt(px, py int) (int64, int64) {
 	z := m.scale()
-	return geom.Mod(m.cx+int64(px-m.w/2)*z, m.e.w.W), geom.Mod(m.cy+int64(py-m.h/2)*z, m.e.w.H)
+	return geom.Mod((geom.FloorDiv(m.cx, z)+int64(px-m.w/2))*z+z/2, m.e.w.W),
+		geom.Mod((geom.FloorDiv(m.cy, z)+int64(py-m.h/2))*z+z/2, m.e.w.H)
 }
 
 // pixelOf returns the pixel of tile (x, y), the shortest way round.
 func (m *WorldMap) pixelOf(x, y int64) (int, int) {
 	z := m.scale()
 	dx, dy := geom.WrapDelta(m.cx, x, m.e.w.W), geom.WrapDelta(m.cy, y, m.e.w.H)
-	return m.w/2 + int(geom.FloorDiv(dx, z)), m.h/2 + int(geom.FloorDiv(dy, z))
+	return m.w/2 + int(geom.FloorDiv(m.cx+dx, z)-geom.FloorDiv(m.cx, z)),
+		m.h/2 + int(geom.FloorDiv(m.cy+dy, z)-geom.FloorDiv(m.cy, z))
 }
 
-// reset starts drawing the view anew.
-func (m *WorldMap) reset() { m.row, m.marked = 0, false }
+// cross is the spot the line at the top speaks of: the one picked, else
+// the centre.
+func (m *WorldMap) cross() (int64, int64) {
+	if m.picked {
+		return m.px, m.py
+	}
+	return m.cx, m.cy
+}
 
-var (
-	mapDeep    = color.RGBA{46, 96, 168, 255}
-	mapShallow = color.RGBA{92, 160, 214, 255}
-	mapLand    = color.RGBA{118, 170, 92, 255}
-	mapUnknown = color.RGBA{27, 27, 40, 255}
+// pan moves the view by pixels.
+func (m *WorldMap) pan(dx, dy int) {
+	m.cx = geom.Mod(m.cx+int64(dx)*m.scale(), m.e.w.W)
+	m.cy = geom.Mod(m.cy+int64(dy)*m.scale(), m.e.w.H)
+	m.picked = false
+}
+
+// zoomBy zooms in (+1) or out (-1), keeping what is under pixel p there.
+func (m *WorldMap) zoomBy(d int, p image.Point) {
+	z := m.zoom + d
+	if z < 0 || z >= len(mapZooms) {
+		return
+	}
+	was := m.scale()
+	m.zoom = z
+	m.e.mapZoom = z + 1
+	shift := was - m.scale()
+	m.cx = geom.Mod(m.cx+int64(p.X-m.w/2)*shift, m.e.w.W)
+	m.cy = geom.Mod(m.cy+int64(p.Y-m.h/2)*shift, m.e.w.H)
+}
+
+// toParty goes back to where the party is.
+func (m *WorldMap) toParty() {
+	p := m.e.partyOnMain()
+	m.cx, m.cy, m.picked = p.X, p.Y, false
+}
+
+// The buttons, from the corner down.
+const (
+	mapClose = iota
+	mapIn
+	mapOut
+	mapHome
+	mapNotes
+	mapButtons
 )
+
+func mapButton(w, k int) image.Rectangle {
+	return cornerButton(w, 0).Add(image.Pt(0, k*(buttonSize+buttonMargin)))
+}
 
 // Update implements Scene.
 func (m *WorldMap) Update(ctx *Context) {
 	in := ctx.Input
-	if ctx.W != m.w || ctx.H != m.h || m.pix == nil {
-		m.w, m.h = ctx.W, ctx.H
-		m.pix = make([]byte, 4*m.w*m.h)
-		m.img = ensureImage(m.img, m.w, m.h)
-		m.reset()
+	m.w, m.h = ctx.W, ctx.H
+	centre := image.Pt(m.w/2, m.h/2)
+	if in.Pressed(input.Menu) || in.Pressed(input.Cancel) || in.Pressed(input.Map) {
+		ctx.Play("back")
+		m.close(ctx)
+		return
 	}
 	switch {
-	case in.Pressed(input.Menu):
-		ctx.Pop()
-		return
-	case in.Pressed(input.Cancel):
-		if m.zoom == 0 {
-			ctx.Pop()
-			return
-		}
-		m.zoom--
-		m.reset()
-	case in.Pressed(input.Confirm) && m.zoom < len(mapZooms)-1:
-		m.zoom++
-		m.reset()
+	case in.Pressed(input.ZoomIn):
+		m.zoomBy(1, centre)
+	case in.Pressed(input.ZoomOut):
+		m.zoomBy(-1, centre)
+	case in.Pressed(input.Confirm):
+		m.nextNote()
+	case in.Pressed(input.Ride):
+		m.toParty()
 	}
-	if p, ok := in.Tap(); ok {
-		// The buttons in the corner: close, wider, closer; elsewhere a tap
-		// zooms in on that spot.
+	for _, d := range []struct {
+		a      input.Action
+		dx, dy int
+	}{{input.Left, -mapPan, 0}, {input.Right, mapPan, 0}, {input.Up, 0, -mapPan}, {input.Down, 0, mapPan}} {
+		if in.Held(d.a) {
+			m.pan(d.dx, d.dy)
+		}
+	}
+	m.rest = max(m.rest-1, 0)
+	if p, turned := in.Wheel(); turned != 0 {
+		m.wheel += turned
+		if m.rest == 0 && math.Abs(m.wheel) >= 0.5 {
+			m.zoomBy(int(math.Copysign(1, m.wheel)), p)
+			m.wheel, m.rest = 0, wheelRest
+		}
+	} else if m.rest == 0 {
+		m.wheel = 0
+	}
+	if m.pointer(ctx) {
+		return
+	}
+	m.layout()
+	m.tiles.render(m)
+	if m.chart != nil {
+		m.lines.update(m)
+	}
+}
+
+func (m *WorldMap) close(ctx *Context) {
+	if m.chart != nil {
+		m.chart.Stop()
+	}
+	m.tiles.clear()
+	ctx.Pop()
+}
+
+// pointer handles the mouse and fingers: buttons, dragging, two fingers
+// and taps. It reports whether the map was closed.
+func (m *WorldMap) pointer(ctx *Context) bool {
+	in := ctx.Input
+	if p, ok := in.Tap(); ok && !m.pressing {
+		for k := range mapButtons {
+			if !p.In(mapButton(m.w, k)) {
+				continue
+			}
+			centre := image.Pt(m.w/2, m.h/2)
+			switch k {
+			case mapClose:
+				m.close(ctx)
+				return true
+			case mapIn:
+				m.zoomBy(1, centre)
+			case mapOut:
+				m.zoomBy(-1, centre)
+			case mapHome:
+				m.toParty()
+			case mapNotes:
+				m.nextNote()
+			}
+			return false
+		}
+		if r, _ := m.noteBox(); p.In(r) {
+			m.nextNote()
+			return false
+		}
+		m.pressing, m.moved, m.down, m.last, m.spread = true, false, p, []image.Point{p}, 0
+	}
+	if !m.pressing {
+		return false
+	}
+	pts := in.Points()
+	if len(pts) == 0 { // let go
+		m.pressing = false
+		if !m.moved {
+			m.pick(m.down)
+		}
+		return false
+	}
+	mid := pts[0]
+	if len(pts) > 1 {
+		m.moved = true
+		mid = pts[0].Add(pts[1]).Div(2)
+		dist := math.Hypot(float64(pts[0].X-pts[1].X), float64(pts[0].Y-pts[1].Y))
 		switch {
-		case p.In(cornerButton(m.w, 0)):
-			ctx.Pop()
+		case m.spread == 0:
+			m.spread = max(dist, 1)
+		case dist > 1.5*m.spread:
+			m.zoomBy(1, mid)
+			m.spread *= 2
+		case dist < m.spread/1.5:
+			m.zoomBy(-1, mid)
+			m.spread /= 2
+		}
+	} else {
+		m.spread = 0
+		if d := mid.Sub(m.down); max(d.X, -d.X, d.Y, -d.Y) >= mapDragMin {
+			m.moved = true
+		}
+	}
+	if len(pts) != len(m.last) { // a finger came or went: go on from here
+		m.last = append(m.last[:0], pts...)
+		return false
+	}
+	was := m.last[0]
+	if len(m.last) > 1 {
+		was = m.last[0].Add(m.last[1]).Div(2)
+	}
+	if m.moved && mid != was {
+		m.pan(was.X-mid.X, was.Y-mid.Y)
+	}
+	if m.moved {
+		m.last = append(m.last[:0], pts...)
+	}
+	return false
+}
+
+// pick puts the cross on the spot at a pixel, on the place itself if its
+// dot or name is there.
+func (m *WorldMap) pick(p image.Point) {
+	m.picked = true
+	m.px, m.py = m.worldAt(p.X, p.Y)
+	for _, pl := range m.places {
+		x, y := m.pixelOf(pl.s.X, pl.s.Y)
+		if p.In(pl.label.Add(image.Pt(x, y))) {
+			m.px, m.py = pl.s.X, pl.s.Y
 			return
-		case p.In(cornerButton(m.w, 1)):
-			if m.zoom > 0 {
-				m.zoom--
-				m.reset()
-			}
-		case p.In(cornerButton(m.w, 2)):
-			if m.zoom < len(mapZooms)-1 {
-				m.zoom++
-				m.reset()
-			}
-		case m.zoom < len(mapZooms)-1:
-			m.cx, m.cy = m.worldAt(p.X, p.Y)
-			m.zoom++
-			m.reset()
 		}
 	}
-	if d, ok := in.Dir(); ok && in.DirPressed() {
-		dx, dy := d.Delta()
-		step := int64(m.w/4) * m.scale()
-		if dy != 0 {
-			step = int64(m.h/4) * m.scale()
-		}
-		m.cx, m.cy = geom.Mod(m.cx+int64(dx)*step, m.e.w.W), geom.Mod(m.cy+int64(dy)*step, m.e.w.H)
-		m.reset()
-	}
-	m.render()
-	if !m.marked {
-		m.mark()
+	if pl := m.placeNear(m.px, m.py); pl != nil {
+		m.px, m.py = pl.s.X, pl.s.Y
 	}
 }
 
-// render draws terrain rows until the frame's budget is spent.
-func (m *WorldMap) render() {
-	if m.row >= m.h {
-		return
+// placeNear returns the place whose dot is within mapSnap pixels.
+func (m *WorldMap) placeNear(x, y int64) *mapPlace {
+	pl, d := m.nearest(x, y)
+	if r := mapSnap * m.scale(); pl == nil || d > r*r {
+		return nil
 	}
-	t0 := time.Now()
-	for m.row < m.h && time.Since(t0) < mapBudget {
-		for px := 0; px < m.w; px++ {
-			c := mapUnknown
-			x, y := m.worldAt(px, m.row)
-			if t, ok := m.e.w.Preview(x, y); ok {
-				switch t {
-				case world.Deep:
-					c = mapDeep
-				case world.Shallow:
-					c = mapShallow
-				default:
-					c = mapLand
-				}
-			}
-			i := 4 * (m.row*m.w + px)
-			m.pix[i], m.pix[i+1], m.pix[i+2], m.pix[i+3] = c.R, c.G, c.B, 255
-		}
-		m.row++
-	}
-	// Rows not drawn yet stay dark.
-	for i := 4 * m.row * m.w; i < len(m.pix); i += 4 {
-		m.pix[i], m.pix[i+1], m.pix[i+2], m.pix[i+3] = mapUnknown.R, mapUnknown.G, mapUnknown.B, 255
-	}
-	m.dirty = true
+	return pl
 }
 
-// mark finds the settlements in view.
-func (m *WorldMap) mark() {
-	m.marked = true
-	m.marks = m.marks[:0]
-	if m.e.infra == nil {
-		return
+func (m *WorldMap) nearest(x, y int64) (best *mapPlace, d2 int64) {
+	for k := range m.places {
+		s := m.places[k].s
+		dx, dy := geom.WrapDelta(x, s.X, m.e.w.W), geom.WrapDelta(y, s.Y, m.e.w.H)
+		if d := dx*dx + dy*dy; best == nil || d < d2 {
+			best, d2 = &m.places[k], d
+		}
 	}
+	return best, d2
+}
+
+// reading says what the cross is on and where that is from the party, in
+// the words of the quest log.
+func (m *WorldMap) reading() []string {
+	x, y := m.cross()
+	p := m.e.partyOnMain()
+	dx, dy := geom.WrapDelta(p.X, x, m.e.w.W), geom.WrapDelta(p.Y, y, m.e.w.H)
+	if r := 2 * m.scale(); dx*dx+dy*dy <= r*r {
+		return m.youAre()
+	}
+	away := m.e.compass(p.X, p.Y, x, y) + " of you"
+	if m.e.offMap() {
+		away = ""
+	}
+	first := ""
+	if pl := m.placeNear(x, y); pl != nil {
+		first = pl.name + ", a " + pl.s.ID.Tier.String()
+		if pl.visited {
+			first += " you know"
+		}
+	} else if pl, _ := m.nearest(x, y); pl != nil {
+		first = m.e.compass(pl.s.X, pl.s.Y, x, y) + " of " + pl.name
+	}
+	var out []string
+	for _, l := range []string{first, away} {
+		if l != "" {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// youAre says where the party is.
+func (m *WorldMap) youAre() []string {
+	e := m.e
+	l := e.party.Leader()
+	title := ""
+	if !l.Pos.Map.IsMain() {
+		title = e.w.TemplateProps(l.Pos.Map.Template).String("title")
+	}
+	if e.offMap() {
+		return []string{title + " is not on this map.", "You set out from here."}
+	}
+	p := e.partyOnMain()
+	out := []string{"You are here."}
+	if e.infra == nil {
+		return out
+	}
+	var best infra.Settlement
+	d := int64(-1)
+	for _, r := range []int64{4000, 20000, 60000} {
+		for _, s := range e.infra.Near(p.X, p.Y, r, infra.Village) {
+			if d2 := e.dist2(p, mainPos(s.X, s.Y)); d < 0 || d2 < d {
+				best, d = s, d2
+			}
+		}
+		if d >= 0 {
+			break
+		}
+	}
+	switch r := best.Radius + visitedMargin; {
+	case d < 0:
+	case d <= r*r:
+		out[0] = "You are in " + e.infra.Name(best) + "."
+	default:
+		out[0] = "You are " + e.compass(best.X, best.Y, p.X, p.Y) + " of " + e.infra.Name(best) + "."
+	}
+	return out
+}
+
+// mapNote is a quest's (or a job's) text for reading over the map.
+type mapNote struct{ title, text string }
+
+// notes are the quests and jobs under way.
+func (e *Explore) notes() []mapNote {
+	var out []mapNote
+	for _, q := range e.quests.Journal(e.story) {
+		if !q.Done && q.Stage != nil {
+			out = append(out, mapNote{q.Quest.Name, q.Stage.Text})
+		}
+	}
+	names, texts := e.jobEntries()
+	for i := range names {
+		out = append(out, mapNote{names[i], texts[i]})
+	}
+	return out
+}
+
+// nextNote shows the next quest's text; after the last, none.
+func (m *WorldMap) nextNote() {
+	ns := m.e.notes()
+	for k, n := range ns {
+		if n.title == m.e.mapNote {
+			m.e.mapNote = ""
+			if k+1 < len(ns) {
+				m.e.mapNote = ns[k+1].title
+			}
+			return
+		}
+	}
+	m.e.mapNote = ""
+	if len(ns) > 0 {
+		m.e.mapNote = ns[0].title
+	}
+}
+
+// noteBox is the box of the quest text on show and its lines, the first of
+// them the title; empty if none is.
+func (m *WorldMap) noteBox() (image.Rectangle, []string) {
+	ns := m.e.notes()
+	for k, n := range ns {
+		if n.title != m.e.mapNote {
+			continue
+		}
+		lines := []string{n.title}
+		if len(ns) > 1 {
+			lines[0] = fmt.Sprintf("%s (%d/%d)", n.title, k+1, len(ns))
+		}
+		w := min(mapButton(m.w, 0).Min.X-2*boxMargin, 420) // clear of the buttons
+		lines = append(lines, gfx.Wrap(n.text, w-2*boxPad)...)
+		h := len(lines)*gfx.LineHeight + 2*boxPad - 4
+		y := m.h - gfx.LineHeight - 4
+		return image.Rect(boxMargin, y-h, boxMargin+w, y), lines
+	}
+	return image.Rectangle{}, nil
+}
+
+// layout finds the places in and round the view and room for their names,
+// once for some distance round, so that names stay where they are while the
+// map moves.
+func (m *WorldMap) layout() {
 	z := m.scale()
-	vw, vh := int64(m.w)*z, int64(m.h)*z
-	x0, y0 := m.worldAt(0, 0)
-	if vw >= m.e.w.W {
-		x0, vw = 0, m.e.w.W
+	r := m.placesOf
+	if r.ok && r.zoom == m.zoom && r.w == m.w && r.h == m.h &&
+		geom.Abs(geom.WrapDelta(r.cx, m.cx, m.e.w.W)) < mapMargin*z/2 &&
+		geom.Abs(geom.WrapDelta(r.cy, m.cy, m.e.w.H)) < mapMargin*z/2 {
+		return
 	}
-	if vh >= m.e.w.H {
-		y0, vh = 0, m.e.w.H
+	m.placesOf = mapRegion{zoom: m.zoom, cx: m.cx, cy: m.cy, w: m.w, h: m.h, ok: true}
+	m.places = m.places[:0]
+	in := m.e.infra
+	if in == nil {
+		return
 	}
-	lowest := mapTiers[m.zoom]
-	if m.zoom > 0 {
-		lowest = infra.Village // the places visited show at every zoom but the widest
-	}
-	for _, s := range m.e.infra.InRect(x0, y0, vw, vh, lowest) {
-		px, py := m.pixelOf(s.X, s.Y)
-		if px < 0 || py < 0 || px >= m.w || py >= m.h {
-			continue
-		}
+	vw, vh := min(int64(m.w+2*mapMargin)*z, m.e.w.W), min(int64(m.h+2*mapMargin)*z, m.e.w.H)
+	x0, y0 := geom.Mod(m.cx-vw/2, m.e.w.W), geom.Mod(m.cy-vh/2, m.e.w.H)
+	m.chart.Ask(x0, y0, vw, vh, mapNets(z)...)
+	low := lowestTier(z)
+	for _, s := range in.InRect(x0, y0, vw, vh, min(low, infra.Town)) {
 		_, visited := m.e.visited[s.ID]
-		if !visited && s.ID.Tier < mapTiers[m.zoom] {
-			continue
+		if s.ID.Tier >= low || visited && z <= 512 {
+			m.places = append(m.places, mapPlace{s: s, name: in.Name(s), visited: visited})
 		}
-		m.marks = append(m.marks, mapMark{s: s, x: px, y: py, visited: visited})
+	}
+	// The places visited have their names first, then the biggest.
+	sort.SliceStable(m.places, func(i, j int) bool {
+		a, b := m.places[i], m.places[j]
+		if a.visited != b.visited {
+			return a.visited
+		}
+		return a.s.ID.Tier > b.s.ID.Tier
+	})
+	taken := make([]image.Rectangle, 0, 2*len(m.places))
+	at := make([]image.Point, len(m.places))
+	for k, pl := range m.places {
+		x, y := m.pixelOf(pl.s.X, pl.s.Y)
+		at[k] = image.Pt(x, y)
+		taken = append(taken, dotOf(pl).Add(at[k]).Inset(-1))
+	}
+	for k := range m.places {
+		w, h := gfx.TextWidth(m.places[k].name)+3, gfx.LineHeight-1
+		for _, r := range []image.Rectangle{
+			image.Rect(-w/2, 5, w-w/2, 5+h),   // under the dot
+			image.Rect(-w/2, -4-h, w-w/2, -4), // over it
+			image.Rect(6, -h/2, 6+w, h-h/2),   // right of it
+			image.Rect(-5-w, -h/2, -5, h-h/2), // left of it
+		} {
+			if q := r.Add(at[k]); !overlaps(taken, q) {
+				m.places[k].label = r
+				taken = append(taken, q)
+				break
+			}
+		}
 	}
 }
+
+// dotOf is a place's dot, bigger for bigger places, round (0, 0).
+func dotOf(pl mapPlace) image.Rectangle {
+	r := 1
+	switch pl.s.ID.Tier {
+	case infra.Town, infra.City:
+		r = 2
+	case infra.Metropolis:
+		r = 3
+	}
+	return image.Rect(-r, -r, r+1, r+1)
+}
+
+var (
+	mapLabel = color.RGBA{0xf4, 0xe9, 0xd2, 0xd0}
+	mapBar   = color.RGBA{0x1b, 0x1b, 0x28, 0xff}
+)
 
 // Draw implements Scene.
 func (m *WorldMap) Draw(dst *ebiten.Image) {
-	if m.img == nil {
+	if m.w == 0 {
 		return
 	}
-	if m.dirty {
-		m.img.WritePixels(m.pix)
-		m.dirty = false
-	}
-	dst.DrawImage(m.img, nil)
-	// Settlements: bigger for bigger places; visited ones ringed.
-	var labels []image.Rectangle
-	for _, mk := range m.marks {
-		r := map[infra.Tier]int{infra.Town: 1, infra.City: 1, infra.Metropolis: 2}[mk.s.ID.Tier]
-		dot := image.Rect(mk.x-r-1, mk.y-r-1, mk.x+r+2, mk.y+r+2)
-		if mk.visited {
-			gfx.FillRect(dst, dot.Inset(-1), gfx.ColorAccent)
-		}
-		gfx.FillRect(dst, dot, gfx.ColorInk)
-		gfx.FillRect(dst, dot.Inset(1), gfx.ColorPaper)
-	}
-	for _, mk := range m.marks {
-		// Names by zoom: metropolises always, cities from the second zoom,
-		// towns from the third, villages close up; places visited always.
-		if !mk.visited && int(mk.s.ID.Tier) < int(mapTiers[0])-m.zoom {
+	m.tiles.draw(m, dst)
+	m.lines.draw(dst)
+	view := dst.Bounds()
+	for _, pl := range m.places {
+		x, y := m.pixelOf(pl.s.X, pl.s.Y)
+		dot := dotOf(pl).Add(image.Pt(x, y))
+		if !dot.Overlaps(view) {
 			continue
 		}
-		name := m.e.infra.Name(mk.s)
-		w := gfx.TextWidth(name)
-		r := image.Rect(mk.x-w/2-1, mk.y+4, mk.x+w/2+2, mk.y+4+gfx.LineHeight)
-		if r.Min.X < 0 || r.Max.X > m.w || r.Max.Y > m.h-gfx.LineHeight-2 || overlaps(labels, r) {
-			continue
-		}
-		labels = append(labels, r)
-		gfx.FillRect(dst, r, color.RGBA{0xf4, 0xe9, 0xd2, 0xc0})
-		col := gfx.ColorInk
-		if mk.visited {
+		gfx.FillRect(dst, dot.Inset(-1), gfx.ColorInk)
+		col := color.Color(gfx.ColorPaper)
+		if pl.visited {
 			col = gfx.ColorAccent
 		}
-		gfx.Text(dst, name, r.Min.X+1, r.Min.Y-1, col)
+		gfx.FillRect(dst, dot, col)
 	}
-	// The party, with a blinking ring.
+	for _, pl := range m.places {
+		x, y := m.pixelOf(pl.s.X, pl.s.Y)
+		r := pl.label.Add(image.Pt(x, y))
+		if pl.label.Empty() || !r.Overlaps(view) {
+			continue
+		}
+		gfx.FillRect(dst, r, mapLabel)
+		col := gfx.ColorInk
+		if pl.visited {
+			col = gfx.ColorAccent
+		}
+		gfx.Text(dst, pl.name, r.Min.X+2, r.Min.Y-1, col)
+	}
+	m.drawParty(dst)
+	m.drawCross(dst)
+	m.drawReading(dst)
+	m.drawBar(dst)
+	if r, lines := m.noteBox(); len(lines) > 0 {
+		gfx.Box(dst, r)
+		for i, l := range lines {
+			col := gfx.ColorInk
+			if i == 0 {
+				col = gfx.ColorAccent
+			}
+			gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+boxPad-3+i*gfx.LineHeight, col)
+		}
+	}
+	for k, icon := range [mapButtons]buttonIcon{iconClose, iconPlus, iconMinus, iconHome, iconLog} {
+		gfx.FillRect(dst, mapButton(m.w, k), gfx.ColorPaper) // solid: names run under them
+		drawButton(dst, mapButton(m.w, k), icon)
+	}
+}
+
+// drawParty draws the party with a blinking ring.
+func (m *WorldMap) drawParty(dst *ebiten.Image) {
 	p := m.e.partyOnMain()
 	px, py := m.pixelOf(p.X, p.Y)
 	if (ebiten.Tick()/20)%2 == 0 {
-		gfx.FillRect(dst, image.Rect(px-3, py-3, px+4, py+4), gfx.ColorPaper)
+		gfx.FillRect(dst, image.Rect(px-4, py-4, px+5, py+5), gfx.ColorPaper)
 	}
-	gfx.FillRect(dst, image.Rect(px-2, py-2, px+3, py+3), gfx.ColorInk)
-	gfx.FillRect(dst, image.Rect(px-1, py-1, px+2, py+2), gfx.ColorAccent)
-	// The scale and the keys.
+	gfx.FillRect(dst, image.Rect(px-3, py-3, px+4, py+4), gfx.ColorInk)
+	gfx.FillRect(dst, image.Rect(px-2, py-2, px+3, py+3), gfx.ColorAccent)
+	gfx.FillRect(dst, image.Rect(px, py, px+1, py+1), gfx.ColorPaper)
+}
+
+// drawCross draws the cross on the spot the reading is of, unless that is
+// the party's own.
+func (m *WorldMap) drawCross(dst *ebiten.Image) {
+	x, y := m.cross()
+	px, py := m.pixelOf(x, y)
+	p := m.e.partyOnMain()
+	if ax, ay := m.pixelOf(p.X, p.Y); max(px-ax, ax-px, py-ay, ay-py) <= 2 {
+		return
+	}
+	for _, c := range []struct {
+		grow int
+		col  color.Color
+	}{{1, gfx.ColorInk}, {0, gfx.ColorPaper}} {
+		for _, r := range []image.Rectangle{
+			image.Rect(px-8, py, px-3, py+1), image.Rect(px+4, py, px+9, py+1),
+			image.Rect(px, py-8, px+1, py-3), image.Rect(px, py+4, px+1, py+9),
+		} {
+			gfx.FillRect(dst, r.Inset(-c.grow), c.col)
+		}
+	}
+}
+
+func (m *WorldMap) drawReading(dst *ebiten.Image) {
+	var lines []string
+	for _, l := range m.reading() {
+		lines = append(lines, gfx.Wrap(l, mapButton(m.w, 0).Min.X-2*boxMargin-2*boxPad)...)
+	}
+	if len(lines) == 0 {
+		return
+	}
+	w := 0
+	for _, l := range lines {
+		w = max(w, gfx.TextWidth(l))
+	}
+	r := image.Rect(boxMargin, boxMargin, boxMargin+w+2*boxPad, boxMargin+len(lines)*gfx.LineHeight+2*boxPad-4)
+	gfx.Box(dst, r)
+	for i, l := range lines {
+		gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+boxPad-3+i*gfx.LineHeight, gfx.ColorInk)
+	}
+}
+
+// drawBar draws the scale and the keys along the bottom.
+func (m *WorldMap) drawBar(dst *ebiten.Image) {
 	bar := image.Rect(0, m.h-gfx.LineHeight-2, m.w, m.h)
-	gfx.FillRect(dst, bar, color.RGBA{0x1b, 0x1b, 0x28, 0xd0})
-	gfx.Text(dst, fmt.Sprintf("1 px = %s  Enter + Esc -  Tab close", mapDistance(m.scale())),
-		3, bar.Min.Y, gfx.ColorPaper)
-	if m.row < m.h {
-		gfx.Text(dst, "...", m.w-24, bar.Min.Y, gfx.ColorPaper)
+	gfx.FillRect(dst, bar, mapBar)
+	length, px := scaleBar(m.scale())
+	y := bar.Min.Y + 9
+	gfx.FillRect(dst, image.Rect(4, y, 4+px, y+1), gfx.ColorPaper)
+	for _, x := range []int{4, 4 + px - 1} {
+		gfx.FillRect(dst, image.Rect(x, y-4, x+1, y+1), gfx.ColorPaper)
 	}
-	drawButton(dst, cornerButton(m.w, 0), iconClose)
-	drawButton(dst, cornerButton(m.w, 1), iconMinus)
-	drawButton(dst, cornerButton(m.w, 2), iconPlus)
+	gfx.Text(dst, mapDistance(length), 4+px+4, bar.Min.Y, gfx.ColorPaper)
+	const keys = "+ -  Enter quests  R you"
+	gfx.Text(dst, keys, m.w-gfx.TextWidth(keys)-4, bar.Min.Y, gfx.ColorPaper)
+}
+
+// scaleBar picks a round length whose bar is 25 to 65 pixels long.
+func scaleBar(scale int64) (length int64, px int) {
+	for unit := int64(100); ; unit *= 10 {
+		for _, k := range []int64{1, 2, 5} {
+			if n := k * unit / scale; n >= 25 {
+				return k * unit, int(n)
+			}
+		}
+	}
 }
 
 func overlaps(rs []image.Rectangle, r image.Rectangle) bool {
@@ -293,10 +727,13 @@ func overlaps(rs []image.Rectangle, r image.Rectangle) bool {
 	return false
 }
 
-// mapDistance writes a length in tiles (metres) for the scale bar.
+// mapDistance writes a round length in tiles (metres).
 func mapDistance(tiles int64) string {
 	if tiles >= 1000 {
-		return fmt.Sprintf("%.1f km", float64(tiles)/1000)
+		return fmt.Sprintf("%d km", tiles/1000)
 	}
 	return fmt.Sprintf("%d m", tiles)
 }
+
+// mapBudget is the time per frame spent drawing the terrain.
+const mapBudget = 6 * time.Millisecond

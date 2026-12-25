@@ -31,11 +31,11 @@ func TestTouchOnly(t *testing.T) {
 		t.Fatalf("no map (top: %T)", h.top())
 	}
 	z := wm.zoom
-	h.tapAt(centre(cornerButton(320, 1)))
+	h.tapAt(centre(mapButton(320, mapOut)))
 	if wm.zoom != z-1 {
 		t.Errorf("zoom %d after the minus button, want %d", wm.zoom, z-1)
 	}
-	h.tapAt(centre(cornerButton(320, 2)))
+	h.tapAt(centre(mapButton(320, mapIn)))
 	if wm.zoom != z {
 		t.Errorf("zoom %d after the plus button, want %d", wm.zoom, z)
 	}

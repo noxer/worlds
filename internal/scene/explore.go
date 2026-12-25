@@ -128,6 +128,8 @@ type kit struct {
 type progress struct {
 	story      *story.State                  // flags and items (see storystate.go)
 	visited    map[infra.ID]infra.Settlement // places the party has been to
+	mapZoom    int                           // the world map's zoom when last open, plus 1
+	mapNote    string                        // the quest whose text lies over the map
 	wounds     map[string]int                // hit points missing, by member (see health.go)
 	xp         map[string]int                // experience, by member (see levels.go)
 	gear       map[string]map[string]string  // member -> slot -> item worn (see equipment.go)
@@ -552,6 +554,11 @@ func (e *Explore) Update(ctx *Context) {
 		ctx.Push(NewMenu(e, e.saves))
 		return
 	}
+	if in.Pressed(input.Map) {
+		e.cancelPath()
+		ctx.Push(NewWorldMap(e))
+		return
+	}
 
 	// Taps are accepted while walking; the new goal is picked up as soon as
 	// the leader reaches the next tile.
@@ -559,6 +566,11 @@ func (e *Explore) Update(ctx *Context) {
 		if p.In(cornerButton(ctx.W, 0)) { // the menu button
 			e.cancelPath()
 			ctx.Push(NewMenu(e, e.saves))
+			return
+		}
+		if p.In(cornerButton(ctx.W, 1)) { // the map button
+			e.cancelPath()
+			ctx.Push(NewWorldMap(e))
 			return
 		}
 		e.tapAt(p)
@@ -1224,6 +1236,7 @@ func (e *Explore) Draw(dst *ebiten.Image) {
 	e.drawToast(dst)
 	if e.camLock == nil && !e.atTitle { // not in a fight, where there is no menu
 		drawButton(dst, cornerButton(dst.Bounds().Dx(), 0), iconMenu)
+		drawButton(dst, cornerButton(dst.Bounds().Dx(), 1), iconMap)
 	}
 	if e.fade != 0 {
 		a := float64(fadeTicks-geom.Abs(e.fade)) / fadeTicks

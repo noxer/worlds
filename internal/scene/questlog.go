@@ -75,7 +75,7 @@ func (e *Explore) drawToast(dst *ebiten.Image) {
 	}
 	t := e.toasts[0]
 	w := dst.Bounds().Dx()
-	maxW := w - 2*(buttonSize+2*buttonMargin) // clear of the corner button, both sides alike
+	maxW := w - 4*(buttonSize+buttonMargin) // clear of the corner buttons, both sides alike
 	lines := gfx.Wrap(t.title, maxW-2*boxPad)
 	nTitle := len(lines)
 	if t.text != "" {

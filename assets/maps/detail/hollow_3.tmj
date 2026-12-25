@@ -22,6 +22,11 @@
    "name": "music",
    "type": "string",
    "value": "hollow"
+  },
+  {
+   "name": "offmap",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [

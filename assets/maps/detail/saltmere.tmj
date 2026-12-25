@@ -24,6 +24,11 @@
    "value": "village"
   },
   {
+   "name": "offmap",
+   "type": "bool",
+   "value": true
+  },
+  {
    "name": "lighting",
    "type": "string",
    "value": "outdoor"

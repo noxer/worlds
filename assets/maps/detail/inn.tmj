@@ -22,6 +22,11 @@
    "name": "morning",
    "type": "string",
    "value": "Morning. Marta's knock wakes you; the room smells of bread."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "value": "The Sleeping Bee"
   }
  ],
  "tilesets": [

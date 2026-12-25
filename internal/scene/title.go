@@ -24,7 +24,7 @@ const (
 	titleSong     = "country"
 	openingDialog = "opening"
 	openingFlag   = "opening" // set by a new game; the first quest starts with it
-	howToPlay     = "Walk with the arrow keys and talk with Enter, or tap where you want to go. M, or the corner button, opens the menu."
+	howToPlay     = "Walk with the arrow keys and talk with Enter, or tap where you want to go. M opens the map and Tab the menu, or the buttons in the corner."
 )
 
 // Title is the title screen.

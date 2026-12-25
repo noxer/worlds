@@ -67,5 +67,7 @@ if DOOR == "-":  # a generated place's: back out of the door the party came in b
     objs.way_back(4, 8)
 else:
     objs.warp("exit", 4, 8, EXIT_MAP, DOOR)
-props = [("inn", TITLE), ("morning", MORNING)] + ([("generated", True)] if DOOR == "-" else [])
+props = [("inn", TITLE), ("morning", MORNING)] + ([("generated", True)] if DOOR == "-" else [("title", TITLE[0].upper() + TITLE[1:])])
+if EXIT_MAP != "main":  # in a town that is not on the map of the world
+    props.append(("offmap", True))
 tmj.write(out, W, H, G, ground, deco, objects=objs, properties=props)

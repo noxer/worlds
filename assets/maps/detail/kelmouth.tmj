@@ -27,6 +27,11 @@
    "name": "lighting",
    "type": "string",
    "value": "outdoor"
+  },
+  {
+   "name": "offmap",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [

@@ -29,6 +29,11 @@
    "value": "outdoor"
   },
   {
+   "name": "offmap",
+   "type": "bool",
+   "value": true
+  },
+  {
    "name": "morning",
    "type": "string",
    "value": "Morning, by Hedda's fire. The sea breathes in and out round the isle."

@@ -24,6 +24,10 @@ const (
 	Cancel
 	Menu
 	Ride
+	// Map opens and closes the map of the world.
+	Map
+	ZoomIn
+	ZoomOut
 	Debug
 	// DebugTime skips an hour while the debug overlay is on.
 	DebugTime
@@ -43,14 +47,19 @@ const (
 )
 
 var keys = [NumActions][]ebiten.Key{
-	Up:           {ebiten.KeyArrowUp, ebiten.KeyW},
-	Down:         {ebiten.KeyArrowDown, ebiten.KeyS},
-	Left:         {ebiten.KeyArrowLeft, ebiten.KeyA},
-	Right:        {ebiten.KeyArrowRight, ebiten.KeyD},
-	Confirm:      {ebiten.KeySpace, ebiten.KeyEnter, ebiten.KeyE, ebiten.KeyZ},
-	Cancel:       {ebiten.KeyEscape, ebiten.KeyBackspace, ebiten.KeyX},
-	Menu:         {ebiten.KeyTab, ebiten.KeyM},
-	Ride:         {ebiten.KeyR},
+	Up:      {ebiten.KeyArrowUp, ebiten.KeyW},
+	Down:    {ebiten.KeyArrowDown, ebiten.KeyS},
+	Left:    {ebiten.KeyArrowLeft, ebiten.KeyA},
+	Right:   {ebiten.KeyArrowRight, ebiten.KeyD},
+	Confirm: {ebiten.KeySpace, ebiten.KeyEnter, ebiten.KeyE, ebiten.KeyZ},
+	Cancel:  {ebiten.KeyEscape, ebiten.KeyBackspace, ebiten.KeyX},
+	Menu:    {ebiten.KeyTab},
+	Ride:    {ebiten.KeyR},
+	Map:     {ebiten.KeyM},
+	// Keys are places on a US keyboard: + and - sit elsewhere on others (a
+	// German one has them on ] and /).
+	ZoomIn:       {ebiten.KeyEqual, ebiten.KeyBracketRight, ebiten.KeyNumpadAdd, ebiten.KeyPageUp},
+	ZoomOut:      {ebiten.KeyMinus, ebiten.KeySlash, ebiten.KeyNumpadSubtract, ebiten.KeyPageDown},
 	Debug:        {ebiten.KeyF3, ebiten.KeyI, ebiten.KeyBackquote}, // I: browsers take F3, and ` is a dead key on some layouts
 	DebugTime:    {ebiten.KeyN},
 	DebugTravel:  {ebiten.KeyT},
@@ -66,6 +75,9 @@ var pads = [NumActions][]ebiten.StandardGamepadButton{
 	Cancel:  {ebiten.StandardGamepadButtonRightRight},
 	Menu:    {ebiten.StandardGamepadButtonCenterRight},
 	Ride:    {ebiten.StandardGamepadButtonRightTop},
+	Map:     {ebiten.StandardGamepadButtonCenterLeft},
+	ZoomIn:  {ebiten.StandardGamepadButtonFrontTopRight},
+	ZoomOut: {ebiten.StandardGamepadButtonFrontTopLeft},
 }
 
 var dirActions = [4]struct {
@@ -81,6 +93,13 @@ type Frame struct {
 	Held   [NumActions]bool
 	Tap    image.Point
 	Tapped bool
+	// Points are where the mouse button or fingers are down now (at most
+	// two fingers count).
+	Points []image.Point
+	// Cursor is the mouse pointer, and Wheel how far its wheel turned
+	// (positive: away from the user).
+	Cursor image.Point
+	Wheel  float64
 }
 
 // State is the input state of the current tick.
@@ -95,6 +114,11 @@ type State struct {
 
 	tap    image.Point
 	tapped bool
+	points []image.Point
+	cursor image.Point
+	wheel  float64
+
+	down []ebiten.TouchID // touches down, reused
 
 	// ToLogical converts a pointer position on the screen to game pixels.
 	// Nil means they are the same.
@@ -116,6 +140,7 @@ func (s *State) Apply(f Frame) {
 		s.held[a] = h
 	}
 	s.tap, s.tapped = f.Tap, f.Tapped
+	s.points, s.cursor, s.wheel = f.Points, f.Cursor, f.Wheel
 }
 
 func (s *State) sample() Frame {
@@ -142,8 +167,25 @@ func (s *State) sample() Frame {
 	if len(s.touch) > 0 {
 		f.Tap, f.Tapped = image.Pt(ebiten.TouchPosition(s.touch[0])), true
 	}
-	if f.Tapped && s.ToLogical != nil {
-		f.Tap = s.ToLogical(f.Tap)
+	f.Cursor = image.Pt(ebiten.CursorPosition())
+	_, f.Wheel = ebiten.Wheel()
+	s.down = ebiten.AppendTouchIDs(s.down[:0])
+	for k, id := range s.down {
+		if k < 2 {
+			f.Points = append(f.Points, image.Pt(ebiten.TouchPosition(id)))
+		}
+	}
+	if len(f.Points) == 0 && ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+		f.Points = append(f.Points, f.Cursor)
+	}
+	if s.ToLogical != nil {
+		if f.Tapped {
+			f.Tap = s.ToLogical(f.Tap)
+		}
+		f.Cursor = s.ToLogical(f.Cursor)
+		for k := range f.Points {
+			f.Points[k] = s.ToLogical(f.Points[k])
+		}
 	}
 	return f
 }
@@ -192,3 +234,10 @@ func (s *State) Tap() (image.Point, bool) { return s.tap, s.tapped }
 
 // ConsumeTap marks this tick's tap as handled.
 func (s *State) ConsumeTap() { s.tapped = false }
+
+// Points returns where the mouse button or up to two fingers are down.
+func (s *State) Points() []image.Point { return s.points }
+
+// Wheel returns where the mouse pointer is and how far its wheel turned
+// this tick (positive: away from the user).
+func (s *State) Wheel() (image.Point, float64) { return s.cursor, s.wheel }

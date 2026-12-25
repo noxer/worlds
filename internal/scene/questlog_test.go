@@ -1,9 +1,13 @@
 package scene
 
 import (
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/noxer/worlds/internal/gfx"
+	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/save"
 )
@@ -69,8 +73,8 @@ func TestMeadowQuest(t *testing.T) {
 	if got := h.e.toasts; len(got) != 1 || got[0].title != "Quest completed: Slimes in the meadow" || got[0].text != "Received: Coin x10." {
 		t.Fatalf("banners after reporting: %+v", got)
 	}
-	if its := journal(); its[0].text != "Slimes in the meadow (done)" {
-		t.Fatalf("the journal when done: %+v", its[0])
+	if its := journal(); !its[0].off || its[1].text != "Completed (1)" {
+		t.Fatalf("the journal when done: %+v", its)
 	}
 	// The elder doesn't pay twice.
 	h.speakWith("elder")
@@ -91,5 +95,89 @@ func TestMeadowQuest(t *testing.T) {
 	h.runUntil("loading", 200, func() bool { return h.e.fade == 0 })
 	if h.e.story.Flag("quest.meadow_slimes.done") || !h.e.story.Flag("quest.meadow_slimes.clear") || h.e.story.Count("coin") != 0 {
 		t.Fatalf("after loading: %d coins, flags %v", h.e.story.Count("coin"), h.e.story.Flags())
+	}
+}
+
+// TestQuestsSayWhere: with no markers, the quests' texts have to say where
+// to go. Each names a place; the distances and directions they give are
+// the map's own; and each fits on the smallest screen, over the map and
+// under the journal.
+func TestQuestsSayWhere(t *testing.T) {
+	h := newBattleHarness(t)
+	e := h.e
+	p := h.leader().Pos
+	at := map[string]infra.Settlement{}
+	for _, s := range e.infra.Near(p.X, p.Y, 60_000, infra.Village) {
+		name := e.infra.Name(s)
+		if old, ok := at[name]; !ok || e.dist2(p, mainPos(s.X, s.Y)) < e.dist2(p, mainPos(old.X, old.Y)) {
+			at[name] = s
+		}
+	}
+	places := []string{"Brookhaven", "Willow Meadow", "Greyfell", "Marbridge", "Draymoor", "Saltmere", "Kelmouth", "Wolf Rocks",
+		"Hollow Isle", "Hallow", "king's hall", "ringers' hall"}
+	where := regexp.MustCompile(`([\d.]+ k?m [a-z-]+) of ([A-Z][a-z]+)`)
+	told := map[string]bool{}
+	m := NewWorldMap(e)
+	m.w, m.h = 320, 180
+	for _, q := range e.quests {
+		for _, st := range q.Stages {
+			id := q.ID + "." + st.ID
+			if !slices.ContainsFunc(places, func(p string) bool { return strings.Contains(st.Text, p) }) {
+				t.Errorf("%s names no place: %q", id, st.Text)
+			}
+			for _, f := range where.FindAllStringSubmatchIndex(st.Text, -1) {
+				how, from := st.Text[f[2]:f[3]], at[st.Text[f[4]:f[5]]]
+				// Whichever place it is that lies there: the last one named before.
+				to, last := "", -1
+				for _, name := range places {
+					if k := strings.LastIndex(st.Text[:f[0]], name); k > last {
+						to, last = name, k
+					}
+				}
+				if got := e.compass(from.X, from.Y, at[to].X, at[to].Y); to == "" || got != how {
+					t.Errorf("%s says %s is %q, the map %q", id, to, how, got)
+				}
+				told[to] = true
+			}
+			lines := gfx.Wrap(st.Text, mapButton(m.w, 0).Min.X-2*boxMargin-2*boxPad)
+			if n := (len(lines)+1)*gfx.LineHeight + 2*boxPad; n > 125 {
+				t.Errorf("%s: %d lines, too many over the map", id, len(lines))
+			}
+		}
+	}
+	for _, name := range []string{"Greyfell", "Marbridge", "Draymoor"} {
+		if !told[name] {
+			t.Errorf("no quest says how far %s is, and which way", name)
+		}
+	}
+}
+
+// TestLongJournal: with more quests than fit, the list scrolls with the
+// cursor, and what is said about each stays on the screen.
+func TestLongJournal(t *testing.T) {
+	h := newBattleHarness(t)
+	for _, q := range h.e.quests {
+		h.e.story.SetFlag("quest."+q.ID, true)
+	}
+	h.press(input.Menu)
+	h.menuTo("Quests")
+	m := h.top().(*Menu)
+	its := m.items()
+	if len(its) != len(h.e.quests)+1 {
+		t.Fatalf("%d entries for %d quests", len(its), len(h.e.quests))
+	}
+	for k := range its {
+		if m.cursor != k {
+			t.Fatalf("the cursor is on %d, not %d", m.cursor, k)
+		}
+		box, rows := m.rects()
+		under := 0
+		if a := its[k].about; a != "" {
+			under = len(gfx.Wrap(a, 320-2*boxMargin-2*boxPad))*gfx.LineHeight + 2*boxPad
+		}
+		if rows[k].Empty() || box.Max.Y+under > 180 {
+			t.Errorf("%q: row %v, box %v, %d pixels to say underneath", its[k].text, rows[k], box, under)
+		}
+		h.press(input.Down)
 	}
 }

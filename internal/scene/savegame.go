@@ -188,7 +188,7 @@ func (e *Explore) placeName() string {
 		if t := e.w.TemplateProps(l.Pos.Map.Template).String("title"); t != "" {
 			return t
 		}
-		return string(l.Pos.Map.Template)
+		l = &entity.Actor{Pos: e.partyOnMain()} // a house or a vehicle: where it is
 	}
 	if e.infra != nil {
 		best := int64(-1)
