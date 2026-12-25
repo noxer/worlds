@@ -22,6 +22,16 @@
    "name": "morning",
    "type": "string",
    "value": "Morning, or near enough. A bell is tolling somewhere down by the water."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "value": "The Lantern Rest"
+  },
+  {
+   "name": "offmap",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [

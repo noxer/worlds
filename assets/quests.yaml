@@ -2,13 +2,18 @@
 # and moves on stage by stage as the stages' conditions come to hold. The
 # conditions and effects are those of dialogs (package story). Progress is
 # kept as flags: quest.<id>, quest.<id>.<stage>, quest.<id>.done.
+#
+# The texts are all the player has to find the way with: there are no
+# markers. So each names its place, and one on the map of the world comes
+# with "<distance> <direction> of <another place>", in the words the map
+# uses for the spot under its cross (TestQuestsSayWhere checks them).
 
 - id: arrival
   name: An Empty Purse
   start: [flag opening]
   stages:
     - id: elder
-      text: The money has run out. Ask the elder, by the well in Brookhaven, whether there is work.
+      text: "The money has run out. Ask the elder, by the well in the middle of Brookhaven, whether there is work."
       done: [flag slime_job]
   effects: []
 
@@ -17,10 +22,10 @@
   start: [flag slime_job]
   stages:
     - id: clear
-      text: Clear the slimes and the wisp out of the east field of Willow Meadow.
+      text: "Clear the slimes and the wisp out of Willow Meadow, just outside Brookhaven to the east. They keep to its east field."
       done: [flag defeated.slime_1, flag defeated.slime_2, flag defeated.wisp_1]
     - id: report
-      text: Tell Elder Osric the field is clear.
+      text: "Tell Elder Osric, by the well in Brookhaven, that the field is clear."
       done: [flag slime_job_done]
   effects: [give coin 10]
 
@@ -29,13 +34,13 @@
   start: [flag hilde_job]
   stages:
     - id: bandits
-      text: Search the old cellar under Willow Meadow (the hatch in its north-west corner) for whoever took Hilde's crate.
+      text: "Someone took Hilde's crate. Search the old cellar under Willow Meadow, just east of Brookhaven: the hatch is in the meadow's north-west corner."
       done: [flag defeated.bandit_1, flag defeated.bandit_2, flag defeated.bandit_3]
     - id: crate
-      text: The bandits are beaten. Find Hilde's crate in the cellar's back room.
+      text: "The bandits are beaten. Find Hilde's crate in the back room of the cellar under Willow Meadow."
       done: [flag taken.cellar/hilde_crate]
     - id: back
-      text: Bring the crate back to Hilde at her forge.
+      text: "Bring the crate back to Hilde. Her forge is the red-roofed house in the north-west of Brookhaven."
       done: [flag crate_back]
   effects: [give coin 20]
 
@@ -44,13 +49,13 @@
   start: [flag pearl_lead]
   stages:
     - id: ysolde
-      text: Tobin says the lake horror did not belong to our hills. Ask Ysolde at the inn in Marbridge, east of Brookhaven, about it.
+      text: "Tobin says the lake horror did not belong to our hills. Ask Ysolde about it, in the inn at Marbridge, 2.8 km east of Brookhaven."
       done: [flag ysolde_seen]
     - id: draymoor
-      text: "Ysolde says tide-pearls come from the drowned archive under Draymoor, a city far to the south-east, past the sea. Wystan, in Marbridge's inn, drives the mail coach there. Ask in Draymoor's inn about the archive."
+      text: "Tide-pearls come from the drowned archive under Draymoor, a city 46 km south-east of Marbridge, past the sea. Wystan, in Marbridge's inn, drives the mail coach there. Ask in Draymoor's inn about the archive."
       done: [flag draymoor_archive]
     - id: archive
-      text: "Maren, the last archivist, gave you the key to the archive: east along the street from the inn, then south down the wide road, a red door under the sign of a book. Below it, past the drowned stacks, is the sea-ward that kept the deep things in the sea. Take the pearl down to it."
+      text: "Maren gave you the archive's key. From Draymoor's inn: east along the street, then south down the wide road, a red door on the left under the sign of a book. Take the pearl down to the sea-ward, below the drowned stacks."
       done: [flag ward_mended]
     - id: maren
       text: The sea-ward is mended, the pearl at its heart. Tell Maren in Draymoor's inn.
@@ -62,7 +67,7 @@
   start: [flag wil_joined]
   stages:
     - id: find
-      text: Wil left his father's pick by the lake in the Drowned Hollow when he fled. Find it.
+      text: "Wil left his father's pick by the lake in the Drowned Hollow when he fled. That is the cave below Greyfell's mine, the Greyfell Deep. Find the pick."
       done: [item fathers_pick]
   effects: []
 
@@ -71,17 +76,17 @@
   start: [flag deep_job]
   stages:
     - id: hale
-      text: Go to Greyfell, south of Brookhaven (the carrier's cart leaves from the south gate), and find Hale, the mine's foreman.
+      text: "Find Hale, the mine's foreman, in Greyfell, 2.9 km south of Brookhaven. The carrier's cart goes there from Brookhaven's south gate. The mine is at Greyfell's south end."
       done: [flag hale_key]
     - id: deep
-      text: Hale gave you the key to the Greyfell Deep. Go down through the mine and find what came up out of the cave below.
+      text: "Hale gave you the key to the Greyfell Deep, the mine at the south end of Greyfell. Go down through it and find what came up out of the cave below."
       done: [flag defeated.cave_lake_horror_1]
     - id: report
-      text: The thing in the lake is dead. Tell Hale the Deep is safe again.
+      text: "The thing in the lake is dead. Tell Hale, at the mine in Greyfell, that the Deep is safe again."
       done: [flag deep_done]
       effects: [give coin 80]
     - id: tobin
-      text: Hale says old Tobin, in Greyfell, will want to hear about the thing in the lake.
+      text: "Hale says old Tobin will want to hear about the thing in the lake. He sits by the well in the middle of Greyfell."
       done: [flag pearl_lead]
   effects: []
 
@@ -90,13 +95,13 @@
   start: [flag tide_lead]
   stages:
     - id: saltmere
-      text: "Maren found chisel marks on the ward: it was broken by hand, and an old ledger names the Tidecallers. Ask in Saltmere, a fishing town along the coast. Fenn, in Draymoor's inn, will row you there."
+      text: "The ward was broken by hand, and an old ledger names the Tidecallers. Ask in Saltmere, a fishing town along the coast that is on no big map. Fenn, in Draymoor's inn, will row you there."
       done: [flag ilse_met]
     - id: gullet
-      text: "Ilse, Saltmere's harbourmaster, has seen boats with sea-green sails off the Gullet, the sea caves under the town. The Gullet can only be reached across the flats at low tide."
+      text: "Ilse has seen boats with sea-green sails off the Gullet, the sea caves under Saltmere's east cliff. They can only be reached at low tide, across the flats in the south-east of the town."
       done: [flag defeated.gullet_2_high_caller_1]
     - id: maren
-      text: Morwen, the high caller, is beaten, and the second ward is safe. Tell Maren in Draymoor's inn.
+      text: "Morwen, the high caller, is beaten, and the second ward is safe. Tell Maren in Draymoor's inn. Fenn's boat is at the west end of Saltmere's quay."
       done: [flag tide_told]
   effects: [give coin 150]
 
@@ -105,10 +110,10 @@
   start: [flag tam_missing]
   stages:
     - id: find
-      text: Bryony's son Tam went into the Gullet at low tide after crabs and never came back. Find him.
+      text: "Bryony's son Tam went into the Gullet, the sea caves under Saltmere, at low tide after crabs, and never came back. Find him."
       done: [flag tam_found]
     - id: home
-      text: Tam is on his way home. Tell Bryony in Saltmere.
+      text: "Tam is on his way home. Tell Bryony, by the houses in the north of Saltmere."
       done: [flag tam_thanked]
   effects: [give coin 40, give honey_cake 3]
 
@@ -118,26 +123,26 @@
   start: [flag kel_lead]
   stages:
     - id: odalys
-      text: A letter from Kelmouth. Its ward has failed, fog lies on the harbour, and the sea is in the streets. Fenn, in Draymoor's inn, will row you there. Find Odalys, the lamplighter.
+      text: "Kelmouth's ward has failed: fog lies on the harbour, and the sea is in the streets. Fenn, in Draymoor's inn, will row you there. Find Odalys, the lamplighter, by the houses behind the quay."
       done: [flag flames_given]
     - id: ward
-      text: Odalys gave you two everburning flames. Light your way through the low quarter's fog, down the undercroft, and find Kelmouth's ward.
+      text: "Odalys gave you two everburning flames. Light your way south through the fog of Kelmouth's low quarter to the undercroft's stair, in its east, and find the ward below."
       done: [flag kelmouth_ward_seen]
     - id: pearl
-      text: The ward's pearl has been cut out and carried off. Tell Odalys.
+      text: "The ward's pearl has been cut out and carried off. Tell Odalys, up in Kelmouth."
       done: [flag wolf_lead]
     - id: rocks
-      text: A boat with sea-green sails went out to the Wolf Rocks. Fenn, on Kelmouth's quay, will row you there. Find whoever has the pearl.
+      text: "A boat with sea-green sails went out to the Wolf Rocks. Fenn, at the west end of Kelmouth's quay, will row you there. Find whoever has the pearl."
       done: [flag defeated.wolf_cave_fog_caller_1]
     - id: mend
-      text: Corvane is beaten, and you have Kelmouth's pearl. Put it back in the ward. Odalys's key opens the lamplighters' stair, behind the quay.
+      text: "Corvane is beaten, and you have Kelmouth's pearl. Fenn waits in the west of the Wolf Rocks. Put the pearl back in the ward: Odalys's key opens the lamplighters' stair, behind Kelmouth's quay."
       done: [flag kelmouth_mended]
     - id: home
-      text: The ward glows and the fog is lifting. Tell Odalys.
+      text: "The ward glows and the fog is lifting. Tell Odalys, up in Kelmouth."
       done: [flag kel_thanked]
       effects: [give coin 200]
     - id: maren
-      text: Odalys would like Maren to know how it ended. She is in Draymoor's inn; Fenn will row you back.
+      text: "Odalys would like Maren to know how it ended. She is in Draymoor's inn; Fenn, on Kelmouth's quay, will row you back."
       done: [flag hollow_lead]
   effects: []
 
@@ -146,10 +151,10 @@
   start: [flag keeper_missing]
   stages:
     - id: find
-      text: Nessa's father, Aldous, kept the great lamp on the Wolf Rocks. Nobody has heard from him since the fog came. Look for him.
+      text: "Nessa's father, Aldous, kept the great lamp on the Wolf Rocks. Nobody has heard from him since the fog came. Fenn, on Kelmouth's quay, rows there."
       done: [flag keeper_found]
     - id: home
-      text: Aldous is alive, and on his way home. Tell Nessa in Kelmouth.
+      text: "Aldous is alive, and on his way home. Tell Nessa, by the houses behind Kelmouth's quay."
       done: [flag keeper_thanked]
   effects: [give coin 60, give herb_tonic 2]
 
@@ -158,7 +163,7 @@
   start: [flag box_wanted]
   stages:
     - id: find
-      text: Merrow had to leave a strongbox behind when the low quarter flooded, at the end of a street that turns off to the west. Bring it back.
+      text: "Merrow had to leave a strongbox behind when Kelmouth's low quarter flooded, at the end of a street that turns off to the west. Bring it back."
       done: [flag box_returned]
   effects: [give coin 60, give smelling_salts 1]
 
@@ -170,22 +175,22 @@
       text: Corvane wrote of a door under the Hollow Isle, which is on no chart. Maren is looking. Sleep on it, then ask her again in Draymoor's inn.
       done: [flag isle_lead]
     - id: isle
-      text: The Hollow Isle was cut out of every chart. Fenn, in Draymoor's inn, has the bearing. See who lives there.
+      text: "The Hollow Isle was cut out of every chart. Fenn, in Draymoor's inn, has the bearing and will row you there. See who lives there."
       done: [flag hedda_met]
     - id: door
-      text: The ringers' door, north on the isle, opens to a tune on the isle's three bells. A shell on the west beach remembers it.
+      text: "The ringers' door, in the crag in the north of the Hollow Isle, opens to a tune on the isle's three bells. A shell on the west beach remembers it."
       done: [flag peal.hollow_isle/peal_1]
     - id: sabeth
-      text: Go down through drowned Hallow to the ringers' hall, and stop Sabeth, who is waking the king with lies.
+      text: "Go down through the drowned streets of Hallow to their east end and the ringers' hall, and stop Sabeth, who is waking the king with lies."
       done: [flag defeated.hollow_2_tide_mother_1]
     - id: king
-      text: Sabeth is beaten, and you have her key. It opens the king's hall, and the short stair from the isle. Go to King Aurren.
+      text: "Sabeth is beaten, and you have her key. It opens the king's hall, at the east end of the ringers' hall, and the short stair to it in the north of the Hollow Isle. Go to King Aurren."
       done: [flag defeated.hollow_3_drowned_king_1]
     - id: choice
-      text: Aurren is awake, and himself again. Speak with him, and decide.
+      text: "Aurren is awake in the king's hall, and himself again. Speak with him, and decide."
       done: [flag isle_end]
     - id: home
-      text: It is done. Maren has come to the isle.
+      text: "It is done. Maren has come to the Hollow Isle, and waits near the houses by the south beach."
       done: [flag isle_told]
   effects: [give coin 400]
 
@@ -209,10 +214,10 @@
   start: [flag hedda_met]
   stages:
     - id: read
-      text: Three stones carry the names of everyone who lived in Hallow. One is by Hedda's house, one in the streets below, one in the ringers' hall. Read them.
+      text: "Three stones carry the names of everyone who lived in Hallow. One is by Hedda's house on the Hollow Isle, one in the streets of Hallow below, one in the ringers' hall. Read them."
       done: [flag name_1, flag name_2, flag name_3]
     - id: tell
-      text: Say the names to Hedda.
+      text: "Say the names to Hedda, by her house on the Hollow Isle."
       done: [flag names_told]
   effects: [give coin 100]
 
@@ -221,9 +226,9 @@
   start: [flag perrin_met]
   stages:
     - id: find
-      text: Perrin's brother Colm went down into Hallow with the Tidecallers. He hides when he's frightened. Look for a door that has no reason to be shut.
+      text: "Perrin's brother Colm went down into the streets of Hallow with the Tidecallers. He hides when he's frightened. Look for a door that has no reason to be shut."
       done: [flag colm_found]
     - id: home
-      text: Colm is on his way up. Tell Perrin.
+      text: "Colm is on his way up. Tell Perrin, on the south-west beach of the Hollow Isle."
       done: [flag perrin_thanked]
   effects: [give coin 80, give antidote 1]

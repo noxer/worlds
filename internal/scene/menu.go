@@ -42,6 +42,7 @@ const (
 	menuLoad
 	menuItems
 	menuQuests
+	menuDone     // the quests completed
 	menuUse      // an item from the Items page: on whom
 	menuGear     // whose equipment
 	menuGearSlot // a member's slots
@@ -62,14 +63,18 @@ func (m *Menu) items() []menuItem {
 	switch m.page {
 	case menuQuests:
 		var out []menuItem
+		done := 0
 		for _, q := range m.e.quests.Journal(m.e.story) {
-			it := menuItem{text: q.Quest.Name, about: "Completed."}
-			if q.Done {
-				it.text += " (done)"
-			} else if q.Stage != nil {
-				it.about = q.Stage.Text
+			if q.Done || q.Stage == nil {
+				done++
+				continue
 			}
-			out = append(out, it)
+			name := q.Quest.Name
+			out = append(out, menuItem{text: name, about: q.Stage.Text, do: func(m *Menu, ctx *Context) {
+				m.e.mapNote = name // to read it over the map
+				ctx.Pop()
+				ctx.Push(NewWorldMap(m.e))
+			}})
 		}
 		names, texts := m.e.jobEntries()
 		for i := range names {
@@ -87,9 +92,20 @@ func (m *Menu) items() []menuItem {
 			}})
 		}
 		if len(out) == 0 {
-			out = append(out, menuItem{text: "- none yet -", off: true})
+			out = append(out, menuItem{text: "- none now -", off: true})
+		}
+		if done > 0 {
+			out = append(out, menuItem{text: fmt.Sprintf("Completed (%d)", done), do: func(m *Menu, ctx *Context) { m.open(menuDone) }})
 		}
 		return append(out, menuItem{text: "Back", do: func(m *Menu, ctx *Context) { m.open(menuMain) }})
+	case menuDone:
+		var out []menuItem
+		for _, q := range m.e.quests.Journal(m.e.story) {
+			if q.Done || q.Stage == nil {
+				out = append(out, menuItem{text: q.Quest.Name})
+			}
+		}
+		return append(out, menuItem{text: "Back", do: func(m *Menu, ctx *Context) { m.open(menuQuests) }})
 	case menuItems:
 		var out []menuItem
 		for _, it := range m.e.itemList() {
@@ -241,6 +257,9 @@ func (m *Menu) open(p menuPage) {
 	if p == menuUse || p == menuGear || p == menuGearSlot || p == menuGearPick {
 		return
 	}
+	if p == menuDone {
+		return
+	}
 	if p == menuItems || p == menuQuests {
 		if its := m.items(); its[0].off {
 			m.cursor = 1 // nothing to list: on Back
@@ -300,12 +319,38 @@ func capitalize(s string) string {
 
 // title is the heading of the page.
 func (m *Menu) title() string {
-	return map[menuPage]string{menuMain: "Menu", menuSave: "Save to", menuLoad: "Load from", menuItems: "Items", menuQuests: "Quests",
+	return map[menuPage]string{menuMain: "Menu", menuSave: "Save to", menuLoad: "Load from", menuItems: "Items", menuQuests: "Quests", menuDone: "Completed",
 		menuUse: "Use " + m.e.itemName(m.using) + " on", menuGear: "Gear", menuGearSlot: m.who + "'s gear",
 		menuGearPick: capitalize(m.slot) + " for " + m.who}[m.page]
 }
 
-// rects returns the menu's box and its rows.
+// window returns which of the entries are on the screen: all, if there is
+// room for them and for what is said about them underneath, else those
+// round the cursor.
+func (m *Menu) window(its []menuItem) (from, to int) {
+	if m.page == menuMain || m.h == 0 {
+		return 0, len(its)
+	}
+	room := m.h - 2*boxMargin - 2*boxPad - 4
+	about := 0
+	for _, it := range its {
+		if it.about != "" {
+			about = max(about, len(gfx.Wrap(it.about, m.w-2*boxMargin-2*boxPad)))
+		}
+	}
+	if about > 0 {
+		room -= about*gfx.LineHeight + 2*boxPad + 2
+	}
+	n := max(room/gfx.LineHeight-1, 3)
+	if n >= len(its) {
+		return 0, len(its)
+	}
+	from = min(max(m.cursor-n/2, 0), len(its)-n)
+	return from, from + n
+}
+
+// rects returns the menu's box and its rows (empty for entries scrolled
+// out of sight).
 func (m *Menu) rects() (box image.Rectangle, rows []image.Rectangle) {
 	its := m.items()
 	w := gfx.TextWidth(m.title())
@@ -313,10 +358,15 @@ func (m *Menu) rects() (box image.Rectangle, rows []image.Rectangle) {
 		w = max(w, gfx.TextWidth(it.text))
 	}
 	w += 2*boxPad + 8
-	h := (len(its)+1)*gfx.LineHeight + 2*boxPad + 4
+	from, to := m.window(its)
+	h := (to-from+1)*gfx.LineHeight + 2*boxPad + 4
 	box = image.Rect(boxMargin, boxMargin, boxMargin+w, boxMargin+h)
 	for i := range its {
-		y := box.Min.Y + boxPad + gfx.LineHeight + 4 + i*gfx.LineHeight
+		if i < from || i >= to {
+			rows = append(rows, image.Rectangle{})
+			continue
+		}
+		y := box.Min.Y + boxPad + gfx.LineHeight + 4 + (i-from)*gfx.LineHeight
 		rows = append(rows, image.Rect(box.Min.X, y, box.Max.X, y+gfx.LineHeight))
 	}
 	return box, rows
@@ -327,6 +377,11 @@ func (m *Menu) Update(ctx *Context) {
 	in := ctx.Input
 	m.w, m.h = ctx.W, ctx.H
 	its := m.items()
+	if in.Pressed(input.Map) {
+		ctx.Pop()
+		ctx.Push(NewWorldMap(m.e))
+		return
+	}
 	if in.Pressed(input.Cancel) || in.Pressed(input.Menu) {
 		ctx.Play("back")
 		switch m.page {
@@ -334,6 +389,8 @@ func (m *Menu) Update(ctx *Context) {
 			ctx.Pop()
 		case menuUse:
 			m.open(menuItems)
+		case menuDone:
+			m.open(menuQuests)
 		case menuGearSlot:
 			m.open(menuGear)
 		case menuGearPick:
@@ -391,8 +448,21 @@ func (m *Menu) Draw(dst *ebiten.Image) {
 	gfx.Box(dst, box)
 	title := m.title()
 	gfx.Text(dst, title, box.Min.X+boxPad, box.Min.Y+boxPad-1, gfx.ColorAccent)
-	for i, it := range m.items() {
+	its := m.items()
+	if from, to := m.window(its); to-from < len(its) { // arrows where there is more
+		x := box.Max.X - boxPad - gfx.TextWidth("^")
+		if from > 0 {
+			gfx.Text(dst, "^", x, rows[from].Min.Y-1, gfx.ColorMuted)
+		}
+		if to < len(its) {
+			gfx.Text(dst, "v", x, rows[to-1].Min.Y-1, gfx.ColorMuted)
+		}
+	}
+	for i, it := range its {
 		r := rows[i]
+		if r.Empty() {
+			continue
+		}
 		col := gfx.ColorInk
 		switch {
 		case it.off:
@@ -406,7 +476,7 @@ func (m *Menu) Draw(dst *ebiten.Image) {
 	// Under the menu (beside it, if there is no room): a message, or what
 	// the entry under the cursor is.
 	msg, col := m.msg, color.Color(gfx.ColorAccent)
-	if its := m.items(); msg == "" && m.cursor < len(its) {
+	if msg == "" && m.cursor < len(its) {
 		msg, col = its[m.cursor].about, gfx.ColorInk
 	}
 	if msg != "" {

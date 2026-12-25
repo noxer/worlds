@@ -1251,14 +1251,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
       in the user's config directory on desktop, `localStorage` in the
       browser; tests for the format, both file and memory stores, a save
       and load through the menu, and no saving on a journey;
-   2. **done:** the world map (Menu, Map; `scene/worldmap.go`): drawn
-      from the generator's terrain preview a few rows a frame (6 ms), at
-      4096, 512, 64 and 8 tiles a pixel (the whole world to a few
-      streets); metropolises, then cities, towns and villages as the zoom
-      allows, with names by size, the places visited at every zoom but the
-      widest (ringed, their names in red), and the party; arrows pan,
-      Confirm or a tap zooms in, Cancel zooms out or closes; a test of the
-      drawing, zoom, marks and panning;
+   2. **done:** the world map (M, or Menu, Map; `scene/worldmap.go`; as it
+      is since step 28): squares of the generator's terrain preview, a few
+      a frame (6 ms), at 2048 down to 8 tiles a pixel in steps of two;
+      metropolises, then cities, towns and villages as the zoom allows,
+      with their names, the places visited in red; paths, roads and
+      railways from the background; a cross and what it is on;
    3. **done:** the party screen (Menu, Party; `scene/partyscreen.go`):
       each member with their portrait, the first leading; pick two (keys
       or taps) to swap them; a new leader takes the leader's tile and the
@@ -1267,7 +1265,7 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 
    On touch screens (and with a mouse): a half-transparent menu button
    is always in the top-right corner while exploring; the world map has
-   plus, minus and close buttons there; a tap beside the menu goes back
+   its own buttons there; a tap beside the menu goes back
    or closes it (`scene/buttons.go`; a test drives it all with taps).
 8. A first playable quest: one short quest in Brookhaven that uses every
    pillar once (talk, explore, a puzzle, a fight, a reward), each system
@@ -1546,6 +1544,11 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 27. **Done.** Abilities learned at levels 9 and 13, with new effects
    (`expose`, `shield`, `quicken`, `pull`, `cure`) and abilities that take
    an older one's place (`replaces`). Decisions: `docs/decisions/step-27.md`.
+28. **Done.** Finding the way with the map and the quest log, without
+   markers: the map of the world anew (`scene/worldmap.go`,
+   `scene/maptiles.go`, `infra/chart.go`), quest texts that say where, and
+   tests that every place can be reached. Decisions:
+   `docs/decisions/step-28.md`.
 
 ## Asset delivery
 

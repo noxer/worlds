@@ -28,6 +28,10 @@ On Linux, desktop builds need the X11/GL headers, for example:
 | Talk / confirm | Space, Enter, E, Z | A | click an NPC or sign |
 | Ride bike / get off | R | Y | click your leader |
 | Cancel | Esc, X | B | |
+| Menu | Tab (or Esc) | Start | the corner button |
+| Map | M | Back / Select | the button beside it |
+| On the map: move, zoom | arrows (held), + and - or Page Up/Down | d-pad, shoulder buttons | drag, wheel, two fingers |
+| On the map: read the quests, back to you | Enter, R | A, Y | buttons; tap a spot to read what it is |
 | Debug overlay | F3 or I | | |
 | Skip an hour (with the overlay) | N | | |
 | Jump to the nearest village, town, city (station door), home (with the overlay) | T | | |

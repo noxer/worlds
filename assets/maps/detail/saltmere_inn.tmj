@@ -22,6 +22,16 @@
    "name": "morning",
    "type": "string",
    "value": "Morning. Gulls on the roof, and the sea loud below the window."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "value": "The Gull's Rest"
+  },
+  {
+   "name": "offmap",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [

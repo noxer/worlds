@@ -137,7 +137,7 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 	}
 	sort.Slice(cands, func(a, b int) bool { return poiKey(cands[a]) < poiKey(cands[b]) })
 	p := cands[seedHash(h, 7)%uint64(len(cands))]
-	where := e.compass(s.S.X, s.S.Y, p.S.X, p.S.Y)
+	where := e.compass(s.S.X, s.S.Y, p.S.X, p.S.Y) + " of " + e.infra.Name(s.S)
 	item, text := "stolen_goods", fmt.Sprintf("Bandits robbed a cart and took the goods to their camp, %s. Bring them back.", where)
 	if p.Kind == infra.POIRuin {
 		item, text = "old_relic", fmt.Sprintf("A relic lies in the old ruin %s. Fetch it for the village archive. Mind what lives there.", where)
@@ -219,7 +219,10 @@ func (e *Explore) compass(x0, y0, x1, y1 int64) string {
 	dirs := []string{"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"}
 	k := int(math.Round(math.Atan2(float64(dy), float64(dx))/(math.Pi/4)+8)) % 8
 	dist := fmt.Sprintf("%d m", (d+50)/100*100)
-	if d >= 1000 {
+	switch {
+	case d >= 10_000:
+		dist = fmt.Sprintf("%d km", (d+500)/1000)
+	case d >= 1000:
 		dist = fmt.Sprintf("%.1f km", float64(d)/1000)
 	}
 	return dist + " " + dirs[k]
@@ -443,7 +446,8 @@ func (e *Explore) jobEntries() (names, texts []string) {
 		switch {
 		case j.Kind == jobDeliver:
 			names = append(names, "Job: a parcel for "+j.Target)
-			texts = append(texts, fmt.Sprintf("Carry the parcel from %s to %s. %d coins, %d XP on delivery.", j.From, j.Target, j.Coins, j.XP))
+			texts = append(texts, fmt.Sprintf("Carry the parcel to %s, %s of %s. %d coins, %d XP on delivery.",
+				j.Target, e.compass(j.FromX, j.FromY, j.TX, j.TY), j.From, j.Coins, j.XP))
 		case j.Kind == jobBeast && !j.Done:
 			names = append(names, "Bounty: "+j.BeastName)
 			texts = append(texts, j.Text)

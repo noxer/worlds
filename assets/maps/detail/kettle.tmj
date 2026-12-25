@@ -22,6 +22,11 @@
    "name": "morning",
    "type": "string",
    "value": "Morning. Odo is singing in the kitchen, badly; the stew is already on."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "value": "The Copper Kettle"
   }
  ],
  "tilesets": [

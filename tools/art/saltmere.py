@@ -145,7 +145,8 @@ def build(name, lv, title, music, lighting=None, warps=(), tides=None, chests=No
         obj(tname, "tide", x0, y0, (), None, x1 - x0 + 1, y1 - y0 + 1)
     for sname, (x, y, f) in (spawns or {}).items():
         obj(sname, "spawn", x, y, [("facing", "string", f)])
-    props = [{"name": "title", "type": "string", "value": title}, {"name": "music", "type": "string", "value": music}]
+    props = [{"name": "title", "type": "string", "value": title}, {"name": "music", "type": "string", "value": music},
+             {"name": "offmap", "type": "bool", "value": True}]
     if lighting:
         props.append({"name": "lighting", "type": "string", "value": lighting})
     layer = lambda i, n, data, **kw: dict({"id": i, "name": n, "type": "tilelayer", "visible": True, "opacity": 1,

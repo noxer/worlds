@@ -26,6 +26,9 @@ const (
 	iconPlus
 	iconMinus
 	iconClose
+	iconMap  // a map with its folds
+	iconHome // a dot in a ring: back to the party
+	iconLog  // lines of writing
 )
 
 var (
@@ -57,6 +60,26 @@ func drawButton(dst *ebiten.Image, r image.Rectangle, icon buttonIcon) {
 		bar(-1, -5, 1, 6)
 	case iconMinus:
 		bar(-5, -1, 6, 1)
+	case iconMap:
+		bar(-6, -5, 7, -4)
+		bar(-6, 5, 7, 6)
+		for _, x := range []int{-6, -2, 2, 6} {
+			bar(x, -4, x+1, 5)
+		}
+		bar(-4, 1, -3, 3) // a way across it
+		bar(0, -1, 1, 1)
+		bar(4, -3, 5, -1)
+	case iconHome:
+		bar(-1, -1, 2, 2)
+		bar(-2, -5, 3, -4)
+		bar(-2, 5, 3, 6)
+		bar(-5, -2, -4, 3)
+		bar(5, -2, 6, 3)
+	case iconLog:
+		for _, y := range []int{-5, -2, 1, 4} {
+			bar(-5, y, -3, y+1)
+			bar(-2, y, 6, y+1)
+		}
 	case iconClose:
 		for k := -4; k <= 4; k++ {
 			bar(k, k, k+2, k+2)
