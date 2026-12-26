@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/noxer/worlds/internal/infra"
@@ -168,8 +169,14 @@ func TestKelmouth(t *testing.T) {
 	h.step(kelmouthMap, 12, 11, input.Up, "kelmouth_2")
 	h.e.touchWard(w)
 	flag(w.flag)
-	if len(h.e.fogged) != 0 || h.w.Solid(street) || h.w.Terrain(street) != world.Land {
-		t.Fatalf("Kelmouth isn't clear and dry: %d tiles in fog, terrain %v", len(h.e.fogged), h.w.Terrain(street))
+	fogged := 0
+	for p := range h.e.fogged {
+		if strings.HasPrefix(string(p.Map.Template), "kelmouth") {
+			fogged++
+		}
+	}
+	if fogged != 0 || h.w.Solid(street) || h.w.Terrain(street) != world.Land {
+		t.Fatalf("Kelmouth isn't clear and dry: %d tiles in fog, terrain %v", fogged, h.w.Terrain(street))
 	}
 	h.step("kelmouth_2", 26, 5, input.Up, kelmouthMap)
 	h.speakWith("odalys")

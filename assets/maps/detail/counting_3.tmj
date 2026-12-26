@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 13,
+ "nextobjectid": 14,
  "properties": [
   {
    "name": "title",
@@ -2623,7 +2623,7 @@
       {
        "name": "to_spawn",
        "type": "string",
-       "value": "entrance"
+       "value": "back"
       }
      ]
     },
@@ -2884,6 +2884,24 @@
        "name": "facing",
        "type": "string",
        "value": "right"
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "name": "back",
+     "type": "spawn",
+     "x": 352,
+     "y": 80,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "down"
       }
      ]
     }

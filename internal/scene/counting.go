@@ -9,10 +9,11 @@ import "github.com/noxer/worlds/internal/world"
 // tools/art/counting.py). The stair is there from the start, but shut until
 // Maren has told of it: it needs the word that she found.
 
+const countingMap world.MapID = "counting_1"
+
 const (
-	countingMap  world.MapID = "counting_1"
-	countingTold             = "count_lead" // Maren told of the house
-	countingIn               = "count_house"
+	countingTold = "count_lead" // Maren told of the house
+	countingIn   = "count_house"
 )
 
 // enterCounting goes down the old stair.

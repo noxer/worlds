@@ -152,6 +152,8 @@ func TestEveryPlaceHasAWayIn(t *testing.T) {
 	}
 	// Into the archive by its building in Draymoor (TestArchiveDirections).
 	leads["main"] = append(leads["main"], "archive_1")
+	// Down the old stair in the ruin south of Glenminster (TestCounting).
+	leads["main"] = append(leads["main"], string(countingMap))
 	reached := map[string]bool{"main": true}
 	for queue := []string{"main"}; len(queue) > 0; queue = queue[1:] {
 		for _, to := range leads[queue[0]] {

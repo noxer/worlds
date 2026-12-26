@@ -17,7 +17,7 @@ CLOSED = "count_closed"   # the flag that ends it: the fog goes for good
 # north wall is kept by a shell in the waiting room, east. The west door
 # has no shell, only a rule on the wall: the riddle.
 lv = Level(40, 26)
-lv.fill(2, 17, 8, 22).put(5, 23, "O").put(2, 18, "H").fill(9, 19, 10, 20)
+lv.fill(2, 17, 8, 22).put(5, 23, "O").put(7, 15, "X").put(7, 16, "_").put(2, 18, "H").fill(9, 19, 10, 20)
 lv.fill(11, 12, 24, 22)
 lv.put(17, 11, "d").fill(13, 4, 22, 10).put(21, 5, ">")
 lv.fill(25, 17, 26, 18).fill(27, 13, 35, 21)
@@ -27,7 +27,8 @@ for x, y in ((13, 20), (23, 13), (23, 21), (28, 20), (14, 9), (21, 9)):
     lv.put(x, y, "F")
 lv.put(15, 20, "y").put(19, 16, "g").put(30, 16, "y").put(31, 18, "g").put(16, 6, "g").put(18, 5, "y").put(8, 8, "g")
 build("counting_1", lv, "The counting house", "archive",
-      warps={(21, 5): ("counting_2", "arrival")},
+      warps={(21, 5): ("counting_2", "arrival"), (7, 15): ("counting_3", "back")},
+      locks=[(7, 16, "back_key")],
       chests=[("bailiffs_plate", "A suit of iron on a stand, sealed and never served. You break the seal. Nothing happens. You had half expected something."),
               ("cordial", "The waiting room's cupboard: one bottle, put by for a visitor who was expected in the spring, four hundred years ago.")],
       notes=["counting_note_riddle", "counting_note_rules"],
@@ -36,7 +37,7 @@ build("counting_1", lv, "The counting house", "archive",
       bells=[(18, 20, "dawn"), (12, 14, "tide"), (21, 13, "night"), (27, 16, "hearth")],
       peals=[(18, 11, "tide,dawn,night,dawn", "door_1"), (13, 11, "dawn,tide,hearth,night", "door_2")],
       echoes=[(31, 12, 1, "back")],
-      spawns={"entrance": (5, 21, "up"), "stairs_top": (20, 5, "left")})
+      spawns={"entrance": (5, 21, "up"), "back": (7, 17, "down"), "stairs_top": (20, 5, "left")})
 
 # --- The tide books -----------------------------------------------------------------
 # A lighthouse's light in the hall sends its beam to a mirror; down, a
@@ -80,10 +81,10 @@ for x, y in ((7, 8), (24, 8), (7, 13), (24, 13), (11, 16), (20, 16), (13, 5), (1
     lv.put(x, y, "F")
 lv.put(15, 6, "N").put(15, 8, "Q").put(18, 8, "y").put(12, 14, "g").put(20, 13, "y").put(26, 6, "K").put(5, 16, "N")
 build("counting_3", lv, "The strongroom", "hollow",
-      warps={(12, 23): ("counting_2", "stairs_top"), (22, 3): ("counting_1", "entrance")},
+      warps={(12, 23): ("counting_2", "stairs_top"), (22, 3): ("counting_1", "back")},
       locks=[(22, 4, "back_key")],
       chests=[("smelling_salts", "The petty cash. It has been counted so often that the coins are smooth. Beside them, a bottle of salts for the faint of heart.")],
       notes=["counting_book", "counting_note_clerk"],
       hides={(15, 8): "!count_called", (18, 8): "!count_called"},
       npcs=[("reckoner", 15, 8, "reckoner", "reckoner", "down", "count_called")],
-      spawns={"arrival": (13, 23, "right")})
+      spawns={"arrival": (13, 23, "right"), "back": (22, 5, "down")})
