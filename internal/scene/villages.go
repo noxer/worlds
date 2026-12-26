@@ -120,6 +120,7 @@ var villageObjects = func() map[string]villageObject {
 			talk: func(e *Explore, ctx *Context, p world.Pos, _ string) { e.noticeBoard(ctx, p) },
 		},
 		"cave_mouth":   {bump: func(e *Explore, p world.Pos, _ string) { e.enterCave(p) }},
+		"old_stair":    {bump: func(e *Explore, p world.Pos, _ string) { e.enterCounting(p) }},
 		"town_archive": {bump: func(e *Explore, p world.Pos, _ string) { e.enterArchive(p) }},
 	}
 }()

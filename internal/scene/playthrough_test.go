@@ -327,4 +327,37 @@ func playStory(t *testing.T, wil bool, run int) {
 		t.Errorf("lost %d fights", losses)
 	}
 	t.Logf("%d fights lost, %d rests on the way", losses, rests)
+
+	// After the end: the counting house, then a great beast of each kind.
+	losses, rests = 0, 0
+	h.e.story.Give("hallow_crown", 1)
+	h.e.story.SetFlag("isle_end", true)
+	h.e.healAll()
+	wearBest("kelmouth")
+	level("counting_1")
+	wearBest("")
+	level("counting_2")
+	wearBest("")
+	level("counting_3") // the clerks before the desk
+	h.e.story.SetFlag("count_called", true)
+	level("counting_3")
+	status("the counting house")
+	x, y := h.e.home.X-5400, h.e.home.Y-300
+	for !func() bool { _, ok := h.e.wildSpots(x, y, 3); return ok }() {
+		x++
+	}
+	for _, g := range h.e.wild.Great {
+		wearBest("")
+		if h.e.hurt() {
+			h.e.camp()
+		}
+		spots, _ := h.e.wildSpots(x, y, 1+len(g.With))
+		h.e.placeGroup(wildGroup{key: "great " + g.Kind, spots: spots, kinds: append([]string{g.Kind}, g.With...)})
+		fight("great "+g.Kind, h.npc("wild_great "+g.Kind+"_0"))
+	}
+	status("after the end")
+	if losses > 4 {
+		t.Errorf("lost %d fights after the end", losses)
+	}
+	t.Logf("%d fights lost after the end", losses)
 }

@@ -5,8 +5,22 @@
 fenn:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_fenn"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_fenn"], node: end_freed}
     - {if: [flag tide_lead], node: lead}
   nodes:
+    end_slept:
+      speaker: Fenn
+      lines:
+        - I've rowed out there twice since, just to sit. You can hear him breathe, if the wind's right. Best company I've had in a boat.
+      effects: [set told_fenn]
+      next: lead
+    end_freed:
+      speaker: Fenn
+      lines:
+        - You should see it. Washing on the lines! I told my father he needn't row round it any more. He went out and looked at it for an hour, and then he rowed round it.
+      effects: [set told_fenn]
+      next: lead
     main:
       speaker: Fenn
       lines:
@@ -61,8 +75,21 @@ fenn_saltmere:
 ilse:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_ilse"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_ilse"], node: end_freed}
     - {if: [flag ilse_met], node: again}
   nodes:
+    end_slept:
+      speaker: Ilse
+      lines:
+        - "High water at six. I've written it in the book, and next to it, \"with thanks\". That's all the poetry you'll get out of me."
+      effects: [set told_ilse]
+    end_freed:
+      speaker: Ilse
+      lines:
+        - We lost two boats' lengths of the quay on Tuesday. An honest storm, out of the west, no malice in it. I'd forgotten the difference.
+        - Nobody's cursed you. Well. One man. His hat went.
+      effects: [set told_ilse]
     main:
       speaker: Ilse
       lines:
@@ -84,10 +111,22 @@ ilse:
 bryony:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_bryony"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_bryony"], node: end_freed}
     - {if: [flag tam_thanked], node: after}
     - {if: [flag tam_found], node: thanks}
     - {if: [flag tam_missing], node: waiting}
   nodes:
+    end_slept:
+      speaker: Bryony
+      lines:
+        - Tam wants to be a ringer. He's told the whole town that he'll go out to that isle and learn it from the old woman. I said ask me when you're twelve.
+      effects: [set told_bryony]
+    end_freed:
+      speaker: Bryony
+      lines:
+        - Tam's got a house picked out, on Hallow. He's nine. It has crabs in it. He says that's why.
+      effects: [set told_bryony]
     main:
       speaker: Bryony
       lines:
@@ -127,7 +166,22 @@ tam_home:
 # Wenna's chandlery.
 wenna:
   start: main
+  starts:
+    - {if: [flag hollow_slept, "!flag told_wenna"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_wenna"], node: end_freed}
   nodes:
+    end_slept:
+      speaker: Wenna
+      lines:
+        - Rope, lamp oil, candles. And bells! Little ones, for the window. Everybody wants to ring him something.
+      effects: [set told_wenna]
+      next: main
+    end_freed:
+      speaker: Wenna
+      lines:
+        - Anchors. I've sold every anchor I had. People have remembered what the sea is like.
+      effects: [set told_wenna]
+      next: main
     main:
       speaker: Wenna
       lines:

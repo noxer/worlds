@@ -1,6 +1,10 @@
 package infra
 
-import "github.com/noxer/worlds/internal/geom"
+import (
+	"slices"
+
+	"github.com/noxer/worlds/internal/geom"
+)
 
 // Points of interest: the smallest settlements, out in the country, each a
 // farm, a bandit camp, a ruin or a cave's mouth. Their layouts are small and fixed in shape,
@@ -24,6 +28,7 @@ const (
 //	floor            old flagstones
 //	wall             a broken stone wall
 //	campfire, column, rubble
+//	old_stair        a stair down among a ruin's flagstones (Config.Stairs)
 //	crag, cave_mouth a rocky outcrop, and the way into the cave in it
 type Mark struct {
 	X, Y int64 // normalised
@@ -182,6 +187,9 @@ func (in *Infra) layoutPOI(s Settlement) *POILayout {
 					}
 				}
 			}
+		}
+		if slices.Contains(in.stairs, [2]int64{s.ID.CX, s.ID.CY}) {
+			mark(2, -2, "old_stair")
 		}
 		if q := at(0, -1); ok(q) {
 			p.Chest, p.HasChest = q, true

@@ -81,12 +81,22 @@ fenn_rocks:
 odalys:
   start: main
   starts:
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
     - {if: [flag kel_thanked], node: after}
     - {if: [flag kelmouth_mended], node: mended}
     - {if: [flag wolf_lead], node: rocks}
     - {if: [flag kelmouth_ward_seen], node: stolen}
     - {if: [flag flames_given], node: again}
   nodes:
+    end_slept:
+      speaker: Odalys
+      lines:
+        - I light a lamp at the ringers' door when I row over. He'll not see it. That isn't what lamps are for.
+    end_freed:
+      speaker: Odalys
+      lines:
+        - Eleven lamps lit in Hallow last night. I counted them from the quay, and then I counted them again.
     main:
       speaker: Odalys
       lines:
@@ -129,10 +139,22 @@ odalys:
 nessa:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_nessa"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_nessa"], node: end_freed}
     - {if: [flag keeper_thanked], node: after}
     - {if: [flag keeper_found], node: thanks}
     - {if: [flag keeper_missing], node: waiting}
   nodes:
+    end_slept:
+      speaker: Nessa
+      lines:
+        - The sea lies so flat now, you can see the Wolf Rocks' lamp twice, once in the water. Father says it's twice the work.
+      effects: [set told_nessa]
+    end_freed:
+      speaker: Nessa
+      lines:
+        - Father says there's real weather again, so there's need of a real lamp again. I've lost the argument. He's never been so happy.
+      effects: [set told_nessa]
     main:
       speaker: Nessa
       lines:
@@ -175,10 +197,24 @@ aldous_home:
 merrow:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_merrow"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_merrow"], node: end_freed}
     - {if: [flag box_returned], node: shop}
     - {if: [item merrows_box 1], node: box}
     - {if: [flag box_wanted], node: shop}
   nodes:
+    end_slept:
+      speaker: Merrow
+      lines:
+        - You'll have heard, they've named a street after you. It's the one with the drain. But it's a good drain.
+      effects: [set told_merrow]
+      next: shop
+    end_freed:
+      speaker: Merrow
+      lines:
+        - Merrow and Daughters and Granddaughters! We're opening on Hallow. Boots, mostly, to begin with.
+      effects: [set told_merrow]
+      next: shop
     main:
       speaker: Merrow
       lines:
@@ -203,7 +239,22 @@ merrow:
 # The Lantern Rest.
 kelmouth_innkeeper:
   start: main
+  starts:
+    - {if: [flag hollow_slept, "!flag told_kelmouth_innkeeper"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_kelmouth_innkeeper"], node: end_freed}
   nodes:
+    end_slept:
+      speaker: Bess
+      lines:
+        - The one who kept a door shut for all of us. We leave a mug out for him, last thing. It's always empty in the morning, but that's the cat.
+      effects: [set told_kelmouth_innkeeper]
+      next: main
+    end_freed:
+      speaker: Bess
+      lines:
+        - Storm took the sign last week, lantern and all. First storm in six hundred years, they say. I stood out in it like a girl.
+      effects: [set told_kelmouth_innkeeper]
+      next: main
     main:
       speaker: Bess
       lines:

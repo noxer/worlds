@@ -178,6 +178,8 @@ type Config struct {
 	// Reserved are names no settlement gets: places of the story that are
 	// not on the main map.
 	Reserved []string
+	// Stairs are the ruins (cells of points of interest) with a stair down.
+	Stairs [][2]int64
 	// Share lets Infras made with the same seed, size and hand-made places
 	// share their routes, which take the longest to find: tests build the
 	// same world many times over. Only for a Relief that follows from the
@@ -199,6 +201,7 @@ type Infra struct {
 	avoid     []Rect
 	prefabs   []PrefabSpec
 	reserved  []string
+	stairs    [][2]int64
 
 	namesOnce sync.Once
 	names     nameList // made when first asked for
@@ -262,6 +265,7 @@ func New(cfg Config) (*Infra, error) {
 		avoid:    cfg.Avoid,
 		prefabs:  cfg.Prefabs,
 		reserved: cfg.Reserved,
+		stairs:   cfg.Stairs,
 		sites:    map[ID]*Site{},
 		piers:    map[ID]Pier{},
 		cities:   map[ID]*CityPlan{},

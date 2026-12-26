@@ -52,6 +52,7 @@ var villagers = []int{86, 88, 98, 111, 87}
 const (
 	cityLines    = 8 // dialogs crowd_city_1 ...
 	villageLines = 5 // dialogs crowd_village_1 ...
+	endingLines  = 5 // dialogs crowd_slept_1 ... and crowd_freed_1 ...
 )
 
 // updateCrowd brings people in, moves them, and lets them go.
@@ -128,6 +129,10 @@ func (e *Explore) bringSomeone() {
 		} else {
 			n.Sprite = spriteOf(villagers[c.rng.IntN(len(villagers))])
 			n.Dialog = "crowd_village_" + strconv.Itoa(1+c.rng.IntN(villageLines))
+		}
+		// Once the story is over, some have heard how it ended.
+		if ending := e.ending(); ending != "" && c.rng.IntN(3) == 0 {
+			n.Dialog = "crowd_" + ending + "_" + strconv.Itoa(1+c.rng.IntN(endingLines))
 		}
 		if e.dialogs[n.Dialog] == nil {
 			n.Dialog = ""

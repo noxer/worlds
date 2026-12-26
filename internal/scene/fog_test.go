@@ -244,6 +244,12 @@ func TestFogSolvable(t *testing.T) {
 		{"wolf_rocks", "landing", 2, nil, map[string][2]int64{"cave": {30, 13}, "keeper": {6, 10}, "harpoon": {26, 18}, "chest": {28, 25}}, "cave keeper harpoon chest"},
 		{"wolf_cave", "arrival", 1, nil, map[string][2]int64{"boss": {29, 10}}, ""},
 		{"wolf_cave", "arrival", 2, nil, map[string][2]int64{"boss": {29, 10}, "chest": {23, 19}}, "boss chest"},
+		{"counting_1", "entrance", 1, nil, map[string][2]int64{"door": {17, 11}, "shell": {31, 12}}, ""},
+		{"counting_1", "entrance", 2, nil, map[string][2]int64{"door": {17, 11}, "west": {12, 11}, "shell": {31, 12}, "hearth": {28, 14}, "tide": {12, 14},
+			"night": {22, 12}, "riddle": {34, 14}, "chest": {34, 20}}, "door west shell hearth tide night riddle chest"},
+		{"counting_2", "arrival", 0, nil, map[string][2]int64{"salt": {22, 2}, "gallery": {30, 5}}, ""},
+		{"counting_2", "arrival", 2, nil, map[string][2]int64{"first": {25, 22}, "tide": {28, 23}, "salt": {22, 2}, "chest": {15, 3},
+			"gallery": {30, 5}, "night": {31, 14}}, "first tide salt chest gallery night"},
 	} {
 		h := newBattleHarness(t)
 		sp, ok := h.w.Spawn(c.m, c.spawn)

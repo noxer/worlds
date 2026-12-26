@@ -84,6 +84,7 @@ JOBS = [
     Job("saltmere.py", Out(D)),
     Job("kelmouth.py", Out(D)),
     Job("hollow.py", Out(D)),
+    Job("counting.py", Out(D)),
 ]
 
 # Maps made (or last edited) by hand in Tiled: no generator writes them, so

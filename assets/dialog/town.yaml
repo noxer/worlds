@@ -16,9 +16,25 @@ opening:
 elder:
   start: hello
   starts:
+    - {if: [flag hollow_slept, "!flag told_elder"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_elder"], node: end_freed}
     - {if: [flag quest.meadow_slimes.clear, "!flag slime_job_done"], node: reward}
     - {if: [flag met_elder], node: back}
   nodes:
+    end_slept:
+      speaker: Elder Osric
+      lines:
+        - They say you went under the sea and came to terms with a king. And left him sleeping, and a bell to be rung for him once a year.
+        - Brookhaven has no bell worth the name. We've asked Hilde for one. We'd like to join in.
+      effects: [set told_elder]
+      next: hello_again
+    end_freed:
+      speaker: Elder Osric
+      lines:
+        - They say you went under the sea and told a king he could go home. There was a time I'd have called that a tall story. There was a time I thought four was a large company.
+        - I'm told there'll be weather, now. Well. Bees don't mind weather, if you warn them.
+      effects: [set told_elder]
+      next: hello_again
     hello:
       speaker: Elder Osric
       lines:
@@ -87,7 +103,20 @@ elder:
 
 guard:
   start: main
+  starts:
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
   nodes:
+    end_slept:
+      speaker: Guard Rolf
+      lines:
+        - You're the ones who rang the king to sleep? And I told you it was too quiet round here.
+        - The notice boards want people like you. Giants, they say. Wyrms. Every board has its great bounty now, and nobody in this village is taking them down.
+    end_freed:
+      speaker: Guard Rolf
+      lines:
+        - You're the ones who let the sea go? We heard the wind get up that night, and we're nowhere near it.
+        - It's shaken things loose, too. Giants, wyrms. Every notice board has a great bounty on it now, and nobody in this village is taking them down.
     main:
       speaker: Guard Rolf
       lines:
@@ -111,11 +140,24 @@ locked_door:
 smith:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_smith"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_smith"], node: end_freed}
     - {if: [flag quest.hilde_delivery.done, flag deep_done], node: copper}
     - {if: [flag quest.hilde_delivery.done], node: done}
     - {if: [item crate], node: handover}
     - {if: [flag hilde_job], node: waiting}
   nodes:
+    end_slept:
+      speaker: Hilde
+      lines:
+        - A bell, Osric wants. For a king asleep under the sea. Do you know what I know about bells? Nothing. It's coming along beautifully.
+      effects: [set told_smith]
+    end_freed:
+      speaker: Hilde
+      lines:
+        - So he got up and went home. Good. Nobody should have to work a shift like that.
+        - They're after glass and nails, on that island of theirs. Forty houses' worth. I've had to hire a boy.
+      effects: [set told_smith]
     main:
       speaker: Hilde
       lines:
@@ -177,7 +219,18 @@ smith:
 
 lina:
   start: main
+  starts:
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
   nodes:
+    end_slept:
+      speaker: Lina
+      lines:
+        - Square in the morning, Hilde's at noon, the pond after. And at dusk I hum the lullaby. Everybody does. You could set a clock by us.
+    end_freed:
+      speaker: Lina
+      lines:
+        - Square in the morning, Hilde's at noon, and then... I don't know! I might go and see the sea. Somebody told me it's got a new town in it.
     main:
       speaker: Lina
       lines:
@@ -193,7 +246,22 @@ inn_sign:
 
 innkeeper:
   start: main
+  starts:
+    - {if: [flag hollow_slept, "!flag told_innkeeper"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_innkeeper"], node: end_freed}
   nodes:
+    end_slept:
+      speaker: Marta
+      lines:
+        - Hush, he's asleep. That's what the guests say now when they come in late, and then they laugh. It's a nice sort of joke.
+      effects: [set told_innkeeper]
+      next: main
+    end_freed:
+      speaker: Marta
+      lines:
+        - Two families in last night, on their way to that island that came up. With hens. I told them it's damp. They said so are the hens.
+      effects: [set told_innkeeper]
+      next: main
     main:
       speaker: Marta
       lines:

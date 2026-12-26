@@ -1,0 +1,128 @@
+# The counting house (after the story's end, step 30): the Reckoner, the book,
+# and what there is to read. Maren's part is in story.yaml.
+
+reckoner:
+  start: slept
+  starts:
+    - {if: [flag hollow_freed], node: freed}
+  nodes:
+    slept:
+      speaker: The Reckoner
+      lines:
+        - (It doesn't look up. Four hands turn four pages.) One king, lying down. Received, and entered. The sea keeps off the coast, as agreed.
+        - One king lasts six hundred years. After that he wears through. The next falls due in the spring. A king, or the same weight in other people.
+        - "(It turns the book round for you to see.) The names are pencilled in already. They were the last to touch him, so it seemed only fair."
+      next: ask
+    freed:
+      speaker: The Reckoner
+      lines:
+        - (It doesn't look up. Four hands turn four pages.) One king, withdrawn. So the sum is short. It has never been short.
+        - Nobody has told me that the bargain is over. Nobody has told me anything for six hundred years. Until somebody signs for it, it is owed.
+        - "(It turns the book round for you to see.) One king, or the same weight in other people. The names are pencilled in already. They let him go, so it seemed only fair."
+      next: ask
+    ask:
+      speaker: The Reckoner
+      lines:
+        - Do you wish to dispute the entry?
+      choices:
+        - text: "Those are our names."
+          next: yours
+        - text: "Nobody owes you anything. Close the book."
+          next: close
+        - text: "We'll come back."
+    yours:
+      speaker: The Reckoner
+      lines:
+        - Yes. I like to get the spelling right. Is it one N in Dagny, or two?
+      choices:
+        - text: "Close the book."
+          next: close
+        - text: "We'll come back."
+    close:
+      speaker: The Reckoner
+      lines:
+        - (All four hands stop.) I don't know how it closes. I was never told. I was only told to keep it.
+        - You will have to be struck out. I am sorry. It is a very neat page.
+      effects: [set count_called]
+      choices:
+        - text: Stand together!
+          do: fight counting_3_reckoner_1
+
+# The book on its desk: closing it is what ends the count.
+counting_book:
+  start: guarded
+  starts:
+    - {if: [flag count_closed], node: closed}
+    - {if: [flag defeated.counting_3_reckoner_1, flag hollow_freed], node: freed}
+    - {if: [flag defeated.counting_3_reckoner_1], node: slept}
+  nodes:
+    guarded:
+      speaker: The book
+      lines:
+        - You can't get near it. There is a hand on every page.
+    slept:
+      speaker: The book
+      lines:
+        - "Six hundred years of waves, in columns. At the foot of the last page: \"One king. To be renewed in the spring.\" And then your names, in pencil, beautifully spelled."
+        - There is a pen in the inkwell. It's still wet.
+      choices:
+        - text: "Write in it, and close it."
+          next: write
+        - text: Leave it for now.
+    freed:
+      speaker: The book
+      lines:
+        - "Six hundred years of waves, in columns. At the foot of the last page: \"One king. Withdrawn. Balance owing.\" And then your names, in pencil, beautifully spelled."
+        - There is a pen in the inkwell. It's still wet.
+      choices:
+        - text: "Write in it, and close it."
+          next: write_freed
+        - text: Leave it for now.
+    write:
+      speaker: The book
+      lines:
+        - "You rub out the names first. Then you write: \"He stays because he wants to. Nobody follows him. Paid.\" You blot it, and close the cover. It takes two of you."
+        - It's very quiet. All over the house, one after another, the beads stop clicking.
+      effects: [set count_closed]
+    write_freed:
+      speaker: The book
+      lines:
+        - "You rub out the names first. Then you write: \"He went home. Nobody follows him. Paid.\" You blot it, and close the cover. It takes two of you."
+        - It's very quiet. All over the house, one after another, the beads stop clicking.
+      effects: [set count_closed]
+    closed:
+      speaker: The book
+      lines:
+        - Shut. Somebody has left a ring on the cover, from a cup of tea. It might have been there for years.
+
+counting_note_rules:
+  start: main
+  nodes:
+    main:
+      speaker: A notice, framed
+      lines:
+        - "RULES OF THE HOUSE. One: the count is kept. Two: visitors will wait. Three: the shell in the waiting room repeats what it is told, but clerks being clerks, it begins with the last item."
+counting_note_riddle:
+  start: main
+  nodes:
+    main:
+      speaker: A clerk's desk diary
+      lines:
+        - "They've sealed the west door again, and no shell for it, so I write it down the way we learned it at school."
+        - "What wakes the clerk. What brings the boats in. What the clerk goes home to, or did once. What he hasn't seen the end of since he came down here."
+counting_note_ebb:
+  start: main
+  nodes:
+    main:
+      speaker: The book of ebbs
+      lines:
+        - "To call the ebb into the gallery, ring all five. The shell by the south room has how it begins, and the shell in this wall how it ends."
+        - "It is bad manners to leave it out for long."
+counting_note_clerk:
+  start: main
+  nodes:
+    main:
+      speaker: A clerk's letter, never sent
+      lines:
+        - "Dear Mother. The Archivist says it is only for a year or two, till the sea is used to it. The new head of the office is very exact. It doesn't stop for supper."
+        - "I asked it who tells us when we're done. It wrote the question down, and gave it a number."

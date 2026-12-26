@@ -121,7 +121,7 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 		}
 	}
 	e.poiNamed = map[string]world.Tile{}
-	for _, n := range []string{"campfire", "tent", "crag", "cave_mouth"} {
+	for _, n := range []string{"campfire", "tent", "crag", "cave_mouth", "old_stair"} {
 		if t, err2 := info.Tilesets.Named("worlds", n); err2 == nil {
 			e.poiNamed[n] = t
 		}
@@ -193,7 +193,7 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 		for _, p := range info.Patches {
 			avoid = append(avoid, infra.Rect{X: p.X, Y: p.Y, W: p.W, H: p.H})
 		}
-		if e.infra, err = infra.New(infra.Config{Seed: info.Seed, W: info.W, H: info.H, Relief: e, Fixed: fixed, Avoid: avoid, Prefabs: specs, Reserved: info.Names, Share: true}); err != nil {
+		if e.infra, err = infra.New(infra.Config{Seed: info.Seed, W: info.W, H: info.H, Relief: e, Fixed: fixed, Avoid: avoid, Prefabs: specs, Reserved: info.Names, Stairs: info.Stairs, Share: true}); err != nil {
 			return nil, err
 		}
 	}
@@ -684,7 +684,7 @@ var poiTiles = map[string]struct {
 	solid        bool
 }{
 	"campfire": {25, -3, true}, "rubble": {-1, -3, true}, "column": {-1, -3, true},
-	"crag": {-1, -3, true}, "cave_mouth": {-1, -3, true},
+	"crag": {-1, -3, true}, "cave_mouth": {-1, -3, true}, "old_stair": {-1, -3, true},
 	"field": {25, -1, false}, "crop": {25, 17, false}, "clearing": {25, -1, false},
 	"fence_l": {-1, 80, true}, "fence": {-1, 81, true}, "fence_r": {-1, 82, true},
 	"tent": {25, -3, true}, "logs": {25, 106, true}, "barrel": {-1, 107, true},
@@ -727,8 +727,8 @@ func (e *Earth) poi(b *world.ChunkBuilder, p *infra.POILayout) {
 		if t.solid {
 			b.Block(x, y)
 		}
-		if m.What == "cave_mouth" {
-			b.Bump(x, y, "cave_mouth")
+		if m.What == "cave_mouth" || m.What == "old_stair" {
+			b.Bump(x, y, m.What)
 		}
 	}
 }

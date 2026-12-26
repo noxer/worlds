@@ -3022,6 +3022,81 @@
      "value": "tide mother"
     }
    ]
+  },
+  {
+   "id": 108,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hill giant"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "moon hart"
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "marsh wyrm"
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tallyman"
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "bailiff"
+    }
+   ]
+  },
+  {
+   "id": 237,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "reckoner"
+    }
+   ]
+  },
+  {
+   "id": 127,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "old_stair"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
   }
  ]
 }

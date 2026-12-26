@@ -232,3 +232,22 @@
       text: "Colm is on his way up. Tell Perrin, on the south-west beach of the Hollow Isle."
       done: [flag perrin_thanked]
   effects: [give coin 80, give antidote 1]
+
+# After the story's end.
+- id: count
+  name: The Last Page
+  start: [flag count_lead]
+  stages:
+    - id: house
+      text: "The bargain with the sea had a keeper, and nobody told it to stop. The counting house is a ruin 1.1 km south of Glenminster, which is 5.8 km west of Brookhaven. A black stair goes down among its flagstones."
+      done: [flag count_house]
+    - id: reckoner
+      text: "Somebody is still turning pages, down in the counting house south of Glenminster. Go down through the tide books to the strongroom. Bring flames for the lamps; the hearth by the door has any that you left elsewhere."
+      done: [flag defeated.counting_3_reckoner_1]
+    - id: book
+      text: "The Reckoner is beaten. Its book lies on the desk in the strongroom, at the bottom of the counting house, and it is still open."
+      done: [flag count_closed]
+    - id: maren
+      text: "The count is closed. Tell Maren, in Draymoor's inn. The back stair of the strongroom goes straight up to the door."
+      done: [flag count_told]
+  effects: [give coin 500]

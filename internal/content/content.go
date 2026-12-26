@@ -22,16 +22,17 @@ import (
 
 // WorldFile is the format of world.yaml.
 type WorldFile struct {
-	Seed      uint64   `yaml:"seed"`
-	Width     int64    `yaml:"width"`
-	Height    int64    `yaml:"height"`
-	Generator string   `yaml:"generator"`
-	Tilesets  []string `yaml:"tilesets"`
-	Patches   string   `yaml:"patches"`
-	Details   string   `yaml:"details"`
-	Pool      string   `yaml:"pool"`
-	Prefabs   string   `yaml:"prefabs"`
-	Start     string   `yaml:"start"`
+	Seed      uint64     `yaml:"seed"`
+	Width     int64      `yaml:"width"`
+	Height    int64      `yaml:"height"`
+	Generator string     `yaml:"generator"`
+	Tilesets  []string   `yaml:"tilesets"`
+	Patches   string     `yaml:"patches"`
+	Details   string     `yaml:"details"`
+	Pool      string     `yaml:"pool"`
+	Prefabs   string     `yaml:"prefabs"`
+	Stairs    [][2]int64 `yaml:"stairs"`
+	Start     string     `yaml:"start"`
 }
 
 // Content is everything loaded from the assets.
@@ -73,7 +74,7 @@ func LoadWith(fsys fs.FS, opt Options) (*Content, error) {
 	}
 	cfg := world.Config{
 		Seed: wf.Seed, Width: wf.Width, Height: wf.Height,
-		Tilesets: wf.Tilesets, Patches: wf.Patches, Details: wf.Details, Pool: wf.Pool, Prefabs: wf.Prefabs,
+		Tilesets: wf.Tilesets, Patches: wf.Patches, Details: wf.Details, Pool: wf.Pool, Prefabs: wf.Prefabs, Stairs: wf.Stairs,
 	}
 	if wf.Generator != "" {
 		if cfg.Generator, err = gen.ByName(wf.Generator); err != nil {

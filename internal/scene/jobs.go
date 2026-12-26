@@ -45,9 +45,10 @@ type job struct {
 	Coins, XP  int
 	Done       bool // the deed is done, the pay waits at the board (clear, fetch, beast)
 	TakenTicks int64
-	Item       string // fetch: what to bring back
-	Beast      string // beast: its kind (combat rules)
-	BeastName  string // and its name
+	Item       string   // fetch: what to bring back
+	Beast      string   // beast: its kind (combat rules)
+	BeastName  string   // and its name
+	With       []string `json:",omitempty"` // beast: the company it keeps
 }
 
 // jobsOffered are the jobs a village's board offers today.
@@ -119,7 +120,67 @@ func (e *Explore) jobsOffered(s *place) []job {
 	} else if j, ok := e.beastJob(s, h, vk, day); ok {
 		out = append(out, j)
 	}
+	if e.story.Flag(storyOver) {
+		if j, ok := e.greatJob(s, vk, day); ok {
+			out = append(out, j)
+		}
+	}
 	return out
+}
+
+// Once the story of the wards is over, every board has a great bounty as
+// well: a beast for a strong party, with company, from the same few
+// wherever the board is. There is a new one every greatDays days.
+const (
+	storyOver = "isle_end"
+	greatDays = 3
+)
+
+// greatJob is a great beast to hunt, 500 m to 2 km from the board. Its id
+// has the last day it is up, so that it is forgotten only after that.
+func (e *Explore) greatJob(s *place, vk string, day int64) (job, bool) {
+	if len(e.wild.Great) == 0 {
+		return job{}, false
+	}
+	day += greatDays - 1 - day%greatDays
+	h := seedHash(e.w.Seed, 0x677274, s.S.ID.CX, s.S.ID.CY, day) // "grt"
+	b := e.wild.Great[h%uint64(len(e.wild.Great))]
+	x, y, ok := e.beastSpot(s, h, 500, 1500, 1+len(b.With))
+	if !ok {
+		return job{}, false
+	}
+	id := fmt.Sprintf("%s:%d:3", vk, day)
+	xp, coins := 0, 0
+	for _, k := range append([]string{b.Kind}, b.With...) {
+		xp, coins = xp+e.combat.Combatants[k].XP, coins+e.combat.Combatants[k].Coins
+	}
+	name := e.beastName(h >> 8)
+	return job{ID: id, Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
+		Target: "beast:" + id, TX: x, TY: y, Beast: b.Kind, BeastName: name, With: b.With,
+		Text:  fmt.Sprintf("Great bounty: %s, %s, seen %s of %s. Not alone. Not for beginners.", name, b.What, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
+		Coins: 2*coins + 50, XP: xp / 2}, true
+}
+
+// beastName is a beast's name, picked by h.
+func (e *Explore) beastName(h uint64) string {
+	first, title := e.wild.BeastNames.First, e.wild.BeastNames.Title
+	return first[h%uint64(len(first))] + " " + title[(h>>8)%uint64(len(title))]
+}
+
+// beastSpot finds room for n beasts in open country, from "from" to
+// from+span tiles from a place.
+func (e *Explore) beastSpot(s *place, h uint64, from, span uint64, n int) (x, y int64, ok bool) {
+	for k := int64(0); k < 16; k++ {
+		hk := seedHash(h, 50+k)
+		ang := float64(hk%3600) / 3600 * 2 * math.Pi
+		d := float64(from + (hk>>16)%span)
+		x := geom.Mod(s.S.X+int64(d*math.Cos(ang)), e.w.W)
+		y := geom.Mod(s.S.Y+int64(d*math.Sin(ang)), e.w.H)
+		if spots, ok := e.wildSpots(x, y, n); ok {
+			return spots[0].X, spots[0].Y, true
+		}
+	}
+	return 0, 0, false
 }
 
 // fetchJob is a camp's stolen goods or a ruin's relic to bring back, from
@@ -150,26 +211,17 @@ func (e *Explore) fetchJob(s *place, h uint64, vk string, day int64) (job, bool)
 
 // beastJob is a named beast to hunt, 300 m to 1.2 km from the board.
 func (e *Explore) beastJob(s *place, h uint64, vk string, day int64) (job, bool) {
-	for k := int64(0); k < 16; k++ {
-		hk := seedHash(h, 50+k)
-		ang := float64(hk%3600) / 3600 * 2 * math.Pi
-		d := 300 + float64((hk>>16)%900)
-		x := geom.Mod(s.S.X+int64(d*math.Cos(ang)), e.w.W)
-		y := geom.Mod(s.S.Y+int64(d*math.Sin(ang)), e.w.H)
-		spots, ok := e.wildSpots(x, y, 1)
-		if !ok {
-			continue
-		}
-		b := e.wild.Tiers[e.poiTier(x, y)].Beast
-		first, title := e.wild.BeastNames.First, e.wild.BeastNames.Title
-		name := first[hk%uint64(len(first))] + " " + title[(hk>>8)%uint64(len(title))]
-		st := e.combat.Combatants[b.Kind]
-		return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
-			Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: spots[0].X, TY: spots[0].Y, Beast: b.Kind, BeastName: name,
-			Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.What, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
-			Coins: 2*st.Coins + 20, XP: st.XP/2 + 10}, true
+	x, y, ok := e.beastSpot(s, h, 300, 900, 1)
+	if !ok {
+		return job{}, false
 	}
-	return job{}, false
+	b := e.wild.Tiers[e.poiTier(x, y)].Beast
+	name := e.beastName(seedHash(h, 50))
+	st := e.combat.Combatants[b.Kind]
+	return job{ID: fmt.Sprintf("%s:%d:2", vk, day), Kind: jobBeast, From: e.infra.Name(s.S), FromX: s.Board.X, FromY: s.Board.Y,
+		Target: "beast:" + fmt.Sprintf("%s:%d", vk, day), TX: x, TY: y, Beast: b.Kind, BeastName: name,
+		Text:  fmt.Sprintf("Bounty: %s, %s, seen %s of %s.", name, b.What, e.compass(s.S.X, s.S.Y, x, y), e.infra.Name(s.S)),
+		Coins: 2*st.Coins + 20, XP: st.XP/2 + 10}, true
 }
 
 // jobShort says what a job is in a few words, for the board's choices.
@@ -271,8 +323,12 @@ func (e *Explore) noticeBoard(ctx *Context, p world.Pos) {
 		lines = append(lines, fmt.Sprintf("(You have %d jobs already.)", maxJobs))
 	}
 	choices = append(choices, dialog.Choice{Text: "Leave it."})
+	pages := []string{strings.Join(lines, " ")}
+	if n := len(lines); n > 3 { // a great bounty: a page of its own
+		pages = []string{strings.Join(lines[:3], " "), strings.Join(lines[3:], " ")}
+	}
 	d := &dialog.Dialog{ID: "notice_board", Start: "main", Nodes: map[string]*dialog.Node{
-		"main": {Speaker: e.infra.Name(s.S) + " notice board", Lines: []string{strings.Join(lines, " ")}, Choices: choices},
+		"main": {Speaker: e.infra.Name(s.S) + " notice board", Lines: pages, Choices: choices},
 	}}
 	run := dialog.NewRunner(d)
 	ctx.Push(NewDialogBox(run, func() {
@@ -391,10 +447,16 @@ func (e *Explore) jobThings() {
 			if e.hasNPC("wild_"+j.Target+"_0") || e.wildBeaten[j.Target] != 0 {
 				continue
 			}
-			at := world.Pos{Map: world.Main, X: j.TX, Y: j.TY}
-			e.placeGroup(wildGroup{key: j.Target, spots: []world.Pos{at}, kinds: []string{j.Beast}})
+			spots := []world.Pos{{Map: world.Main, X: j.TX, Y: j.TY}}
+			if len(j.With) > 0 {
+				var ok bool
+				if spots, ok = e.wildSpots(j.TX, j.TY, 1+len(j.With)); !ok {
+					continue // somebody stands there; next time
+				}
+			}
+			e.placeGroup(wildGroup{key: j.Target, spots: spots, kinds: append([]string{j.Beast}, j.With...)})
 			for _, n := range e.npcs {
-				if n.wild == j.Target {
+				if n.wild == j.Target && n.enemy == j.Beast {
 					n.title = j.BeastName
 				}
 			}

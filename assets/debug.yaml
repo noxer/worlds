@@ -32,6 +32,23 @@ hollow:
     Wil: [fathers_pick, mail_shirt]
   swap: true
 
+# After the story (the king asleep): the counting house, at level 16.
+counting:
+  flags: [deep_done, pearl_lead, ysolde_seen, draymoor_archive, archive_open, ward_mended, pearl_told, tide_lead,
+    ilse_met, defeated.gullet_2_high_caller_1, tide_told, kel_lead, flames_given, kelmouth_ward_seen, wolf_lead,
+    defeated.wolf_cave_fog_caller_1, kelmouth_mended, kel_thanked, hollow_lead, hollow_rested, isle_lead, hedda_met,
+    defeated.hollow_2_tide_mother_1, defeated.hollow_3_drowned_king_1, king_woken, isle_end, hollow_slept, isle_told,
+    isle_left, count_lead]
+  give: {herb_tonic: 8, antidote: 4, cordial: 4, smelling_salts: 3, flame: 2, coin: 900}
+  level: 16
+  gear:
+    Ari: [oathkeeper, warden_scale]
+    Bryn: [fogpiercer, callers_circlet]
+    Cato: [riptide_spear, kings_mantle]
+    Dagny: [harpoon, ringers_mail]
+    Wil: [whalebone_maul, lamplighters_coat]
+  swap: true
+
 kelmouth:
   flags: [deep_done, pearl_lead, ysolde_seen, draymoor_archive, archive_open, ward_mended, pearl_told, tide_lead,
     ilse_met, defeated.gullet_2_high_caller_1, tide_told, kel_lead]

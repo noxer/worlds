@@ -82,6 +82,21 @@ abilities:
   long_wait:  {name: Six hundred years, ap: 3, range: [1, 4], sight: true, damage: [8, 10], area: 1}
   tidewall:   {name: Wall of water, ap: 2, range: [2, 5], sight: true, damage: [8, 10], push: 2}
   smother:    {name: Smother, ap: 3, range: [1, 3], sight: true, damage: [6, 8], area: 1}
+  # The great beasts (jobs.go), after the story.
+  boulder:   {name: Boulder, ap: 3, range: [2, 6], sight: true, damage: [10, 13], area: 1}
+  stomp:     {name: Stomp, ap: 2, range: [1, 1], damage: [14, 17]}
+  antlers:   {name: Antlers of light, ap: 2, range: [1, 1], damage: [13, 16]}
+  moonlight: {name: Cold moonlight, ap: 2, range: [2, 6], sight: true, damage: [10, 12]}
+  constrict: {name: Coils, ap: 2, range: [1, 2], sight: true, damage: [14, 17]}
+  miasma:    {name: Marsh breath, ap: 3, range: [1, 4], sight: true, damage: [6, 8], area: 1, poison: 3}
+  # The counting house.
+  red_ink:   {name: Red ink, ap: 2, range: [2, 5], sight: true, damage: [10, 12], poison: 3}
+  round_up:  {name: Rounded up, ap: 3, range: [0, 3], ally: true, heal: [10, 14]}
+  distrain:  {name: Distraint, ap: 2, range: [1, 1], damage: [12, 14]}
+  shackle:   {name: Shackle, ap: 3, range: [1, 2], sight: true, damage: [8, 10], stun: true}
+  strike_out: {name: Struck out, ap: 2, range: [1, 2], sight: true, damage: [15, 17]}
+  interest:  {name: Six hundred years' interest, ap: 3, range: [1, 4], sight: true, damage: [8, 10], area: 1}
+  overdue:   {name: Overdue, ap: 1, range: [1, 6], sight: true, damage: [2, 3], expose: 3}
 
 # hp: health; move: tiles per turn; ap: action points per turn; init:
 # initiative (higher goes first). Party members: growth: what each level
@@ -149,6 +164,17 @@ combatants:
   tide_mother:    {hp: 340, move: 4, ap: 3, init: 7, guard: 2, boss: true, abilities: [springtide, lie, hook], xp: 80, coins: 150,
                    drops: [hollow_key]}
   drowned_king:   {hp: 460, move: 3, ap: 4, init: 6, guard: 3, boss: true, abilities: [kingsword, long_wait, tidewall], xp: 80}
+  # The great beasts of the great bounties: for a party past the story's
+  # end, each with company (wild.yaml).
+  hill_giant: {hp: 380, move: 3, ap: 3, init: 4, guard: 3, boss: true, abilities: [stomp, boulder], xp: 90, coins: 70, drops: [giants_maul]}
+  moon_hart:  {hp: 320, move: 7, ap: 3, init: 11, guard: 2, boss: true, abilities: [antlers, moonlight], xp: 90, coins: 70, drops: [hartbow]}
+  marsh_wyrm: {hp: 410, move: 4, ap: 3, init: 6, guard: 3, boss: true, abilities: [constrict, miasma], xp: 90, coins: 70, drops: [wyrmtooth]}
+  # The counting house: tallymen (who strike from afar and set each other's
+  # sums right), bailiffs (slow, iron all over), and the Reckoner.
+  tallyman: {hp: 62, move: 4, ap: 3, init: 7, guard: 2, abilities: [red_ink, round_up], xp: 14, coins: 14}
+  bailiff:  {hp: 88, move: 3, ap: 3, init: 4, guard: 4, abilities: [distrain, shackle], xp: 15, coins: 16}
+  reckoner: {hp: 500, move: 3, ap: 4, init: 8, guard: 3, boss: true, abilities: [strike_out, interest, overdue], xp: 150, coins: 300,
+             drops: [reckoners_seal, back_key]}
   lake_horror: {hp: 110, move: 3, ap: 3, init: 4, guard: 2, boss: true, abilities: [claw, sweep, spit], xp: 50, coins: 40,
                 drops: [lakeshell_mail, pale_pearl]}
 

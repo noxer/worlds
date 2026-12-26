@@ -26,5 +26,9 @@ pool: maps/pool
 # Prefabs: hand-made pieces (houses, gardens, the well) that the generator
 # places in villages.
 prefabs: maps/prefabs
+# Ruins with a stair down among their flagstones, by the cell of their point
+# of interest: the counting house, 1.1 km south of Glenminster
+# (internal/scene/counting.go).
+stairs: [[1018, 188]]
 # Where a new game starts (a spawn on the main map).
 start: start
