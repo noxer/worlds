@@ -193,7 +193,7 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 		for _, p := range info.Patches {
 			avoid = append(avoid, infra.Rect{X: p.X, Y: p.Y, W: p.W, H: p.H})
 		}
-		if e.infra, err = infra.New(infra.Config{Seed: info.Seed, W: info.W, H: info.H, Relief: e, Fixed: fixed, Avoid: avoid, Prefabs: specs, Share: true}); err != nil {
+		if e.infra, err = infra.New(infra.Config{Seed: info.Seed, W: info.W, H: info.H, Relief: e, Fixed: fixed, Avoid: avoid, Prefabs: specs, Reserved: info.Names, Share: true}); err != nil {
 			return nil, err
 		}
 	}

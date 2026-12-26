@@ -401,7 +401,13 @@ func Load(fsys fs.FS, cfg Config) (*World, error) {
 	}
 	w.prefabs = prefabs
 	if cfg.Generator != nil {
-		g, err := cfg.Generator(GenInfo{Tilesets: w.tilesets, W: w.W, H: w.H, Seed: w.Seed, Patches: w.Patches(), Prefabs: prefabs})
+		var names []string
+		for _, id := range w.Templates() {
+			if t := w.TemplateProps(id).String("title"); t != "" {
+				names = append(names, t)
+			}
+		}
+		g, err := cfg.Generator(GenInfo{Tilesets: w.tilesets, W: w.W, H: w.H, Seed: w.Seed, Patches: w.Patches(), Prefabs: prefabs, Names: names})
 		if err != nil {
 			return nil, fmt.Errorf("generator: %w", err)
 		}

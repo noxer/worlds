@@ -106,6 +106,7 @@ type GenInfo struct {
 	Seed     uint64
 	Patches  []PatchInfo // the hand-made patches (not the pool)
 	Prefabs  []*Prefab   // pieces for generators to place, sorted by name
+	Names    []string    // titles of the detail maps: names that are taken
 }
 
 // Generator produces the procedural base of main-map chunks. It must be a

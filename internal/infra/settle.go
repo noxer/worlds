@@ -175,6 +175,9 @@ type Config struct {
 	// Prefabs are the pieces village layouts place (Building.Prefab
 	// indexes this list).
 	Prefabs []PrefabSpec
+	// Reserved are names no settlement gets: places of the story that are
+	// not on the main map.
+	Reserved []string
 	// Share lets Infras made with the same seed, size and hand-made places
 	// share their routes, which take the longest to find: tests build the
 	// same world many times over. Only for a Relief that follows from the
@@ -195,6 +198,10 @@ type Infra struct {
 	titles    map[ID]string // names of hand-made settlements
 	avoid     []Rect
 	prefabs   []PrefabSpec
+	reserved  []string
+
+	namesOnce sync.Once
+	names     nameList // made when first asked for
 
 	mu       sync.Mutex
 	cells    map[ID]cellResult
@@ -254,6 +261,7 @@ func New(cfg Config) (*Infra, error) {
 		titles:   map[ID]string{},
 		avoid:    cfg.Avoid,
 		prefabs:  cfg.Prefabs,
+		reserved: cfg.Reserved,
 		sites:    map[ID]*Site{},
 		piers:    map[ID]Pier{},
 		cities:   map[ID]*CityPlan{},
