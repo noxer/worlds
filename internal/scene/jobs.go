@@ -229,11 +229,11 @@ func (e *Explore) jobShort(j job) string {
 	switch j.Kind {
 	case jobClear:
 		if g, ok := e.wildByKey(j.Target); ok {
-			return "Deal with the " + groupWord(g.kinds)
+			return "Fight the " + groupWord(g.kinds)
 		}
-		return "Deal with the creatures"
+		return "Fight the creatures"
 	case jobDeliver:
-		return "Take the parcel to " + j.Target
+		return "Parcel to " + j.Target
 	case jobFetch:
 		if j.Item == "old_relic" {
 			return "Fetch the relic"
@@ -244,6 +244,18 @@ func (e *Explore) jobShort(j job) string {
 	}
 	return "A job"
 }
+
+// boardChoice is a job among a board's choices, with its pay, as short as
+// it has to be for the smallest screen: a beast by its first name.
+func boardChoice(short string, coins int) string {
+	pay := fmt.Sprintf(": %d coins", coins)
+	if len(short+pay) > boardWidth && strings.HasPrefix(short, "Hunt ") {
+		short, _, _ = strings.Cut(short, " the ")
+	}
+	return short + pay
+}
+
+const boardWidth = 36 // letters that fit beside each other among the choices
 
 // wildByKey returns the group of a cell key ("<cx>,<cy>").
 func (e *Explore) wildByKey(key string) (wildGroup, bool) {
@@ -274,7 +286,7 @@ func (e *Explore) compass(x0, y0, x1, y1 int64) string {
 	switch {
 	case d >= 10_000:
 		dist = fmt.Sprintf("%d km", (d+500)/1000)
-	case d >= 1000:
+	case d >= 950: // (never "1000 m")
 		dist = fmt.Sprintf("%.1f km", float64(d)/1000)
 	}
 	return dist + " " + dirs[k]
@@ -307,13 +319,13 @@ func (e *Explore) noticeBoard(ctx *Context, p world.Pos) {
 		}
 	}
 	for k, j := range offered {
-		lines = append(lines, j.Text)
+		lines = append(lines, fmt.Sprintf("%s (%d coins, %d XP)", j.Text, j.Coins, j.XP))
 		switch {
 		case e.jobHeld(j.ID):
 			lines[len(lines)-1] += " (Taken.)"
 		case len(e.jobs) >= maxJobs:
 		default:
-			choices = append(choices, dialog.Choice{Text: fmt.Sprintf("%s (%d coins, %d XP)", e.jobShort(j), j.Coins, j.XP), Do: fmt.Sprintf("take %d", k)})
+			choices = append(choices, dialog.Choice{Text: boardChoice(e.jobShort(j), j.Coins), Do: fmt.Sprintf("take %d", k)})
 		}
 	}
 	if len(lines) == 0 {

@@ -23,9 +23,10 @@ lv.put(17, 11, "d").fill(13, 4, 22, 10).put(21, 5, ">")
 lv.fill(25, 17, 26, 18).fill(27, 13, 35, 21)
 lv.put(12, 11, "d").fill(6, 5, 11, 10).put(12, 10, "_")
 lv.put(7, 6, "K").put(34, 20, "K").put(34, 14, "N").put(3, 21, "N")
-for x, y in ((13, 20), (23, 13), (23, 21), (28, 20), (14, 9), (21, 9)):
+for x, y in ((13, 20), (23, 13), (23, 21), (28, 20), (21, 9)):
     lv.put(x, y, "F")
-lv.put(15, 20, "y").put(19, 16, "g").put(30, 16, "y").put(31, 18, "g").put(16, 6, "g").put(18, 5, "y").put(8, 8, "g")
+lv.fill(13, 4, 16, 4, "L").fill(13, 8, 15, 8, "L").fill(28, 13, 30, 13, "L").fill(8, 5, 11, 5, "L")
+lv.put(15, 20, "y").put(17, 19, "g").put(30, 16, "y").put(31, 18, "g").put(16, 6, "g").put(18, 5, "y").put(8, 8, "g")
 build("counting_1", lv, "The counting house", "archive",
       warps={(21, 5): ("counting_2", "arrival"), (7, 15): ("counting_3", "back")},
       locks=[(7, 16, "back_key")],
@@ -51,8 +52,9 @@ lv.fill(18, 21, 21, 22).fill(16, 23, 30, 25).put(31, 24, "E")
 lv.fill(14, 2, 24, 4).fill(19, 5, 21, 5)
 lv.put(26, 9, "d").fill(27, 6, 31, 15).fill(32, 6, 37, 15, "w").fill(38, 6, 42, 15).put(41, 8, ">")
 lv.put(15, 3, "K").put(39, 14, "K").put(28, 7, "N")
-for x, y in ((12, 7), (24, 19), (12, 19), (24, 7), (17, 25), (42, 15)):
+for x, y in ((24, 19), (24, 7), (17, 25), (42, 15)):
     lv.put(x, y, "F")
+lv.fill(11, 6, 15, 6, "L").fill(11, 9, 14, 9, "L").fill(11, 19, 14, 19, "L").fill(23, 16, 25, 16, "L").fill(38, 6, 40, 6, "L")
 lv.put(13, 14, "y").put(16, 17, "g").put(29, 25, "y").put(28, 24, "g").put(17, 2, "g").put(30, 12, "g").put(29, 14, "y").put(40, 11, "y")
 build("counting_2", lv, "The tide books", "archive",
       warps={(2, 13): ("counting_1", "stairs_top"), (41, 8): ("counting_3", "arrival")},
@@ -77,8 +79,9 @@ build("counting_2", lv, "The tide books", "archive",
 lv = Level(32, 26)
 lv.fill(12, 21, 19, 24).put(12, 23, "<").fill(15, 18, 16, 20)
 lv.fill(4, 5, 27, 17).put(22, 3, "X").put(22, 4, "_")
-for x, y in ((7, 8), (24, 8), (7, 13), (24, 13), (11, 16), (20, 16), (13, 5), (18, 5)):
-    lv.put(x, y, "F")
+for y in (7, 10, 13):   # the shelves, in rows on both sides of the desk
+    lv.fill(6, y, 9, y, "L").fill(22, y, 25, y, "L")
+lv.fill(11, 5, 13, 5, "L").fill(17, 5, 19, 5, "L").put(10, 15, "F").put(21, 16, "F")
 lv.put(15, 6, "N").put(15, 8, "Q").put(18, 8, "y").put(12, 14, "g").put(20, 13, "y").put(26, 6, "K").put(5, 16, "N")
 build("counting_3", lv, "The strongroom", "hollow",
       warps={(12, 23): ("counting_2", "stairs_top"), (22, 3): ("counting_1", "back")},

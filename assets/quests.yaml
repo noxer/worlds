@@ -242,7 +242,7 @@
       text: "The bargain with the sea had a keeper, and nobody told it to stop. The counting house is a ruin 1.1 km south of Glenminster, which is 5.8 km west of Brookhaven. A black stair goes down among its flagstones."
       done: [flag count_house]
     - id: reckoner
-      text: "Somebody is still turning pages, down in the counting house south of Glenminster. Go down through the tide books to the strongroom. Bring flames for the lamps; the hearth by the door has any that you left elsewhere."
+      text: "Somebody is still turning pages in the counting house south of Glenminster. Go down to its strongroom. The hearth by the door calls home any flames you left elsewhere."
       done: [flag defeated.counting_3_reckoner_1]
     - id: book
       text: "The Reckoner is beaten. Its book lies on the desk in the strongroom, at the bottom of the counting house, and it is still open."

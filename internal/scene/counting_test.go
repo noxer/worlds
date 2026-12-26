@@ -133,6 +133,11 @@ func TestCounting(t *testing.T) {
 			h.e.party.PlaceAll(onMap("counting_3", 15, 7), world.Up)
 			h.speakAt(onMap("counting_3", 15, 6), "Write in it")
 			flag("quest.count.book")
+			for p := range h.e.fogged {
+				if strings.HasPrefix(string(p.Map.Template), "counting") {
+					t.Fatal("fog in the counting house after the book is closed")
+				}
+			}
 			h.e.tryLock(h.e.pieceAt(onMap("counting_3", 22, 4), pzLock))
 			h.step("counting_3", 22, 4, input.Up, "counting_1")
 			h.step("counting_1", 5, 22, input.Down, world.MainMap)

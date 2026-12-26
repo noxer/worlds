@@ -5,6 +5,7 @@ its people, enemies and puzzle pieces. A plan's characters:
   _ s floor        . grass      T tree        , cobbles     = stone street
   # wall           C crag       ~ sea         w a street that floods (basins)
   p paving in it   f campfire
+  L bookshelf
   B boat           F rubble     H flame hearth              N lectern (notes)
   R ward (2x2)     K chest      d door (of a puzzle)        E light-stone
   M X < > ways out (warps)      O the way back out to the open country
@@ -91,6 +92,8 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
                 deco[i] = W("rubble")
             elif c == "f":
                 deco[i] = W("campfire")
+            elif c == "L":
+                deco[i] = W("bookshelf")
             elif c == "B":
                 deco[i] = W("boat")
             elif c == "H":
@@ -167,6 +170,10 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
     for sname, x, y, dialog in stones:
         objs.sign(sname, x, y, dialog)
         deco[y * WD + x] = GRAVE
+    taken = set()   # nothing stands on anything else
+    for x, y, *_ in [*lamps, *beacons, *mirrors, *bells, *peals, *echoes, *(s[1:] for s in (*signs, *stones))]:
+        assert (x, y) not in taken and plan[y][x] not in {*KINDS, *"KNFLfHEdTMXO<>"}, (name, x, y, plan[y][x])
+        taken.add((x, y))
     for sname, (x, y, f) in (spawns or {}).items():
         assert plan[y][x] in ".,=s_", (name, sname, plan[y][x])
         objs.spawn(sname, x, y, f)
