@@ -114,7 +114,12 @@ func TestQuestsSayWhere(t *testing.T) {
 		}
 	}
 	places := []string{"Brookhaven", "Willow Meadow", "Greyfell", "Marbridge", "Draymoor", "Saltmere", "Kelmouth", "Wolf Rocks",
-		"Hollow Isle", "Hallow", "king's hall", "ringers' hall"}
+		"Hollow Isle", "Hallow", "king's hall", "ringers' hall", "Glenminster", "counting house"}
+	for _, p := range e.infra.POIsIn(p.X-9000, p.Y-9000, 18_000, 18_000) {
+		if slices.ContainsFunc(p.Marks, func(m infra.Mark) bool { return m.What == "old_stair" }) {
+			at["counting house"] = p.S
+		}
+	}
 	where := regexp.MustCompile(`([\d.]+ k?m [a-z-]+) of ([A-Z][a-z]+)`)
 	told := map[string]bool{}
 	m := NewWorldMap(e)

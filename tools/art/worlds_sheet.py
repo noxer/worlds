@@ -1304,6 +1304,135 @@ def drowned_king():
     d.line((14, 1, 14, 11), fill=(220, 236, 236, 255))
     return t
 
+# --- after the story: great beasts, and the counting house ----------------------------
+def hill_giant():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((2, 6, 13, 13), fill=INK)
+    d.rectangle((3, 7, 12, 12), fill=(150, 118, 92, 255))
+    d.rectangle((3, 10, 12, 12), fill=(96, 122, 62, 255))               # a kilt of turf
+    d.point(((4, 9), (7, 9), (11, 9)), fill=(136, 166, 84, 255))
+    d.rectangle((4, 0, 11, 7), fill=INK)
+    d.rectangle((5, 2, 10, 6), fill=(184, 148, 116, 255))
+    d.rectangle((5, 1, 10, 2), fill=(96, 122, 62, 255))                 # grass for hair
+    d.line((6, 6, 9, 6), fill=(236, 226, 206, 255))
+    d.point(((6, 4), (9, 4)), fill=INK)
+    d.rectangle((0, 7, 3, 11), fill=INK)
+    d.rectangle((1, 8, 2, 10), fill=(184, 148, 116, 255))
+    d.ellipse((10, 5, 15, 11), fill=INK)                                # a boulder
+    d.ellipse((11, 6, 14, 10), fill=STONE)
+    d.rectangle((3, 13, 6, 15), fill=INK)
+    d.rectangle((9, 13, 12, 15), fill=INK)
+    d.line((4, 14, 5, 14), fill=(184, 148, 116, 255))
+    d.line((10, 14, 11, 14), fill=(184, 148, 116, 255))
+    return t
+def moon_hart():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    coat, shade = (226, 232, 246, 255), (166, 178, 212, 255)
+    d.rectangle((5, 7, 14, 12), fill=INK)
+    d.rectangle((6, 8, 13, 11), fill=coat)
+    d.line((6, 11, 13, 11), fill=shade)
+    d.point((14, 7), fill=coat)
+    for x in (6, 9, 12):
+        d.line((x, 12, x, 15), fill=INK, width=2)
+        d.line((x, 12, x, 14), fill=shade)
+    d.polygon(((3, 5), (7, 5), (8, 10), (5, 10)), fill=INK)
+    d.rectangle((5, 6, 6, 9), fill=coat)
+    d.rectangle((1, 4, 6, 8), fill=INK)
+    d.rectangle((2, 5, 5, 7), fill=coat)
+    d.point((4, 5), fill=(80, 150, 236, 255))
+    d.point((2, 7), fill=INK)
+    for pts in (((2, 4), (1, 2), (1, 0)), ((1, 2), (3, 1)), ((5, 4), (7, 2), (7, 0)), ((7, 2), (9, 1))):   # antlers of light
+        d.line(pts, fill=GLOW)
+    return t
+def marsh_wyrm():
+    t = blank()
+    d = ImageDraw.Draw(t)
+    skin, belly, dark = (92, 124, 66, 255), (196, 196, 118, 255), (62, 86, 52, 255)
+    d.ellipse((4, 8, 15, 15), fill=INK)                                 # a coil
+    d.ellipse((5, 9, 14, 14), fill=skin)
+    d.ellipse((8, 10, 12, 13), fill=INK)
+    d.line((6, 13, 13, 13), fill=dark)
+    d.rectangle((3, 4, 8, 12), fill=INK)
+    d.rectangle((4, 5, 7, 11), fill=skin)
+    d.line((4, 6, 4, 11), fill=belly)
+    d.rectangle((0, 0, 9, 6), fill=INK)
+    d.rectangle((1, 1, 8, 4), fill=skin)
+    d.line((1, 5, 6, 5), fill=belly)
+    d.point(((2, 6), (4, 6)), fill=(250, 250, 250, 255))
+    d.point((4, 2), fill=(255, 214, 72, 255))
+    d.point(((7, 1), (8, 3), (6, 8), (10, 10), (13, 11)), fill=dark)
+    d.point(((9, 7), (9, 5)), fill=(196, 92, 72, 255))
+    return t
+def tallyman():
+    """A clerk of the counting house: a long black coat, a white face, an abacus."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.polygon(((5, 6), (10, 6), (13, 15), (2, 15)), fill=INK)
+    d.polygon(((6, 7), (9, 7), (11, 14), (4, 14)), fill=(66, 58, 84, 255))
+    d.line((7, 7, 7, 14), fill=(104, 92, 126, 255))
+    d.rectangle((4, 0, 11, 7), fill=INK)
+    d.rectangle((5, 2, 10, 6), fill=(232, 228, 214, 255))
+    d.rectangle((4, 1, 11, 2), fill=(66, 58, 84, 255))
+    d.rectangle((6, 4, 6, 5), fill=INK)
+    d.rectangle((9, 4, 9, 5), fill=INK)
+    d.rectangle((9, 8, 15, 13), fill=INK)
+    d.rectangle((10, 9, 14, 12), fill=(196, 150, 96, 255))
+    d.point(((10, 9), (12, 9), (13, 9), (11, 11), (14, 11)), fill=(198, 60, 52, 255))
+    return t
+def bailiff():
+    """Iron all over, and a chain."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((2, 6, 13, 13), fill=INK)
+    d.rectangle((3, 7, 12, 12), fill=(86, 84, 104, 255))
+    d.line((3, 7, 12, 7), fill=(136, 134, 156, 255))
+    d.rectangle((6, 8, 9, 11), fill=(198, 60, 52, 255))                 # a seal
+    d.point(((7, 9), (8, 10)), fill=(250, 206, 176, 255))
+    d.rectangle((4, 0, 11, 7), fill=INK)
+    d.rectangle((5, 1, 10, 6), fill=(136, 134, 156, 255))
+    d.rectangle((5, 3, 10, 4), fill=INK)
+    d.point(((6, 3), (9, 3)), fill=(255, 150, 90, 255))
+    for y in (6, 8, 10, 12):
+        d.point(((14, y), (15, y + 1)), fill=(196, 206, 214, 255))
+    d.rectangle((0, 8, 2, 12), fill=INK)
+    d.line((1, 9, 1, 11), fill=(136, 134, 156, 255))
+    d.rectangle((3, 13, 6, 15), fill=INK)
+    d.rectangle((9, 13, 12, 15), fill=INK)
+    return t
+def reckoner():
+    """The keeper of the count: a tall thing of ink and paper with too many hands."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    paper, ink = (236, 230, 208, 255), (44, 36, 66, 255)
+    d.polygon(((4, 5), (11, 5), (15, 15), (0, 15)), fill=INK)
+    d.polygon(((5, 6), (10, 6), (13, 14), (2, 14)), fill=ink)
+    for x, y in ((0, 5), (13, 5), (0, 9), (13, 9)):                     # its pages, a hand to each
+        d.rectangle((x, y, x + 2, y + 3), fill=INK)
+        d.rectangle((x, y, x + 2, y + 2), fill=paper)
+        d.point((x + 1, y + 1), fill=(198, 60, 52, 255))
+    d.rectangle((4, 0, 11, 7), fill=INK)
+    d.rectangle((5, 1, 10, 6), fill=paper)
+    d.line((5, 3, 10, 3), fill=(120, 110, 130, 255))
+    d.rectangle((7, 2, 8, 4), fill=INK)                                 # one eye
+    d.point((8, 2), fill=GLOW)
+    d.line((6, 5, 9, 5), fill=(198, 60, 52, 255))
+    d.line((7, 8, 7, 13), fill=BRASS_HI)
+    d.point(((6, 10), (8, 12)), fill=BRASS_HI)
+    return t
+def old_stair():
+    """A stair down among flagstones."""
+    t = blank()
+    d = ImageDraw.Draw(t)
+    d.rectangle((0, 0, 15, 15), fill=INK)
+    d.rectangle((1, 1, 14, 14), fill=STONE)
+    d.rectangle((2, 2, 13, 14), fill=INK)
+    for k, y in enumerate((11, 8, 5)):                                  # darker as it goes down
+        c = 130 - 34 * k
+        d.rectangle((3 + k, y, 12 - k, y + 1), fill=(c, c, c + 14, 255))
+    return t
+
 # --- the registry ---------------------------------------------------------------------
 SOLID = tmj.prop("solid", True)
 NAME = object()   # where the name goes among a tile's properties, when not first
@@ -1482,6 +1611,14 @@ TILES = [
     Slot(14, "drowned knight", drowned_knight),
     Slot(15, "bell wraith", bell_wraith),
     Slot(87, "tide mother", P(cultist, (30, 74, 104, 255), (232, 196, 72, 255), staff=True, crown=True)),
+    # After the story: the great beasts, and the counting house.
+    Slot(108, "hill giant", hill_giant),
+    Slot(109, "moon hart", moon_hart),
+    Slot(110, "marsh wyrm", marsh_wyrm),
+    Slot(111, "tallyman", tallyman),
+    Slot(219, "bailiff", bailiff),
+    Slot(237, "reckoner", reckoner),
+    Slot(127, "old_stair", old_stair, SOLID),
 ]
 
 def check(tiles):

@@ -1549,6 +1549,12 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    `scene/maptiles.go`, `infra/chart.go`), quest texts that say where, and
    tests that every place can be reached. Decisions:
    `docs/decisions/step-28.md`.
+29. **Done.** Every place has its own name (`infra/names.go`). Decisions:
+   `docs/decisions/step-29.md`.
+30. **Done.** Life after the ending: people speak of the ending chosen, great
+   bounties (`scene/jobs.go`), and the counting house, a dungeon that nobody
+   has to do (`scene/counting.go`, `tools/art/counting.py`). Decisions:
+   `docs/decisions/step-30.md`.
 
 ## Asset delivery
 

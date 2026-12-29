@@ -1,6 +1,8 @@
 package scene
 
 import (
+	"maps"
+	"slices"
 	"testing"
 
 	"github.com/noxer/worlds/internal/gfx"
@@ -61,6 +63,21 @@ func TestChoicesFit(t *testing.T) {
 			if got := (len(n.Choices) + 1) * gfx.LineHeight; got > room {
 				t.Errorf("%s/%s: %d choices are too many", id, name, len(n.Choices))
 			}
+		}
+	} // The notice boards' too: every beast, name and group there may be.
+	short := []string{"Parcel to Abcdefghijklm", "Fetch the stolen goods"}
+	for _, k := range slices.Sorted(maps.Keys(h.e.wild.Sprites)) {
+		short = append(short, h.e.jobShort(job{Kind: jobClear}), "Fight the "+groupWord([]string{k}))
+	}
+	for _, first := range h.e.wild.BeastNames.First {
+		for _, title := range h.e.wild.BeastNames.Title {
+			short = append(short, h.e.jobShort(job{Kind: jobBeast, BeastName: first + " " + title}))
+		}
+	}
+	for _, s := range short {
+		c := boardChoice(s, 999)
+		if got := gfx.TextWidth(c) + 2*boxMargin + 2*boxPad + 8; got > w {
+			t.Errorf("a notice board: %q is %d wide", c, got)
 		}
 	}
 }

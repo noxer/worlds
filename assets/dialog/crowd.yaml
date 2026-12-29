@@ -79,3 +79,65 @@ crowd_village_5:
     main:
       lines:
         - Watch your step, the lanes get muddy after rain.
+
+# Once the story is over: by its ending (see crowd.go).
+crowd_slept_1:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Do you know the lullaby? Dawn, Tide, Hearth... My youngest won't sleep without it now.
+crowd_slept_2:
+  start: main
+  nodes:
+    main:
+      lines:
+        - They say there's a king asleep under the sea, and that's why it's so calm. Well, it's calm.
+crowd_slept_3:
+  start: main
+  nodes:
+    main:
+      lines:
+        - I'm saving up to go to Hallow, for the ringing. Once a year, they say. The boats will be full.
+crowd_slept_4:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Somebody ought to stay up for him, I said. Somebody does, she said.
+crowd_slept_5:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Haven't I seen you... No. They'd be taller.
+crowd_freed_1:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Did you feel that wind? Straight off the sea. My grandmother never felt a wind like it.
+crowd_freed_2:
+  start: main
+  nodes:
+    main:
+      lines:
+        - There's a whole town come up out of the sea. With chimneys! My cousin's gone to look.
+crowd_freed_3:
+  start: main
+  nodes:
+    main:
+      lines:
+        - The tide tables are all wrong, and nobody seems to mind.
+crowd_freed_4:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Hallow, it's called. They want people who can glaze a window and don't mind crabs.
+crowd_freed_5:
+  start: main
+  nodes:
+    main:
+      lines:
+        - Haven't I seen you... No. They'd be taller.

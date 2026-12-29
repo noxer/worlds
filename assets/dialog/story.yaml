@@ -3,9 +3,21 @@
 ysolde:
   start: main
   starts:
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
     - {if: [flag pearl_lead, "!flag ysolde_seen"], node: pearl}
     - {if: [flag ysolde_seen], node: after}
   nodes:
+    end_slept:
+      speaker: Ysolde
+      lines:
+        - Sit. Tell me the whole of it, from the lake to the lullaby. I've waited all my life for a story with the end still on.
+        - ...And he smiled? Leave that in. They'll say you made it up. Leave it in.
+    end_freed:
+      speaker: Ysolde
+      lines:
+        - Sit. Tell me the whole of it, from the lake to the wet footprints. I've waited all my life for a story with the end still on.
+        - ...And after the square they were dry? Oh, that's good. No, don't explain it.
     main:
       speaker: Ysolde
       lines:
@@ -29,9 +41,23 @@ ysolde:
 wystan:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_wystan"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_wystan"], node: end_freed}
     - {if: [flag draymoor_archive], node: again}
     - {if: [flag ysolde_seen], node: sent}
   nodes:
+    end_slept:
+      speaker: Wystan
+      lines:
+        - Busy times. Everybody's writing to somebody on the coast, to ask if it's true. Half of them write to him, care of the sea. I take those down to the water myself.
+      effects: [set told_wystan]
+      next: again
+    end_freed:
+      speaker: Wystan
+      lines:
+        - Busy times. There's a Hallow on the post roads again, first since anybody's great-grandfather. I'd like to see the letterbox.
+      effects: [set told_wystan]
+      next: again
     main:
       speaker: Wystan
       lines:
@@ -74,6 +100,11 @@ maren:
   start: main
   starts:
     - {if: [flag ward_mended, "!flag pearl_told"], node: mended}
+    - {if: [flag count_told], node: count_over}
+    - {if: [flag count_closed, flag hollow_freed], node: count_done_freed}
+    - {if: [flag count_closed], node: count_done}
+    - {if: [flag count_lead], node: count_waiting}
+    - {if: [flag isle_told], node: count}
     - {if: [flag isle_end], node: isle_over}
     - {if: [flag isle_lead], node: isle_waiting}
     - {if: [flag hollow_rested], node: isle_found}
@@ -170,6 +201,37 @@ maren:
       lines:
         - I've drawn it back in. Every chart, by hand. "Hallow," with its proper name, and the names of everyone who lived there.
         - It'll take me years. It ought to.
+    count:
+      speaker: Maren
+      lines:
+        - I've drawn it back in. Every chart, by hand. "Hallow," with its proper name, and the names of everyone who lived there. It'll take me years. It ought to.
+        - But I found something in the binding of the oldest one. The bargain with the sea had a keeper. The first archivists built a counting house, well inland, where the sea couldn't lean on it, and set somebody there to keep the count of what was owed.
+        - There's a letter that says "the Reckoner is to go on until it is told to stop." And I've been through every paper in this city, and nobody ever told it.
+        - "It's a ruin now, 1.1 km south of Glenminster, and that's 5.8 km west of your Brookhaven. There's a black door at the bottom of a stair. It asks who it is that owes. The word is \"nobody\"."
+        - You needn't. You've done enough for ten. But I'd not go to sleep on a debt that somebody else is still adding up. Take the lamplighters' flames, if you go, and be ready for worse than Sabeth.
+      effects: [set count_lead]
+    count_waiting:
+      speaker: Maren
+      lines:
+        - "The ruin 1.1 km south of Glenminster, west of Brookhaven. Wystan's coach will take you as far as Brookhaven. The word for the door is \"nobody\". I do hope that it's true."
+    count_done:
+      speaker: Maren
+      lines:
+        - "\"He stays because he wants to.\" You wrote that? In ink? Then it's the best line in the whole archive."
+        - Do you know what's changed? Nothing at all. The sea's still flat, and he's still asleep. Only now he can get up. If he ever likes, he can get up, and nobody has to take his place.
+        - There. I've put the first archivists' names in the index, too. All of them. I thought I'd be angry.
+      effects: [set count_told]
+    count_done_freed:
+      speaker: Maren
+      lines:
+        - "\"He went home.\" You wrote that? In ink? Then it's the best line in the whole archive."
+        - Do you know, I think that's what the wind was looking for, these last weeks. It's dropped. It's only wind now.
+        - There. I've put the first archivists' names in the index, too. All of them. I thought I'd be angry.
+      effects: [set count_told]
+    count_over:
+      speaker: Maren
+      lines:
+        - Closed, signed and shelved. I've started a new book. It has nothing in it yet but your names, and I spelled them myself.
 
 # The archive's notes, on lecterns.
 archive_note_stacks:

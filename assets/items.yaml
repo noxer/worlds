@@ -203,6 +203,38 @@ hallow_crown:
   name: Crown of Hallow
   text: Lighter than it looks, now that nobody has to wear it. Anyone may.
   equip: {slot: armour, guard: 2, hp: 32}
+giants_maul:
+  name: Giant's toothpick
+  text: To the giant it was a toothpick. To Wil it is a maul, and the best he will ever swing.
+  equip: {slot: weapon, power: 6, who: [Wil]}
+  price: 320
+hartbow:
+  name: Hartbow
+  text: Strung between a moon hart's antlers. It hums on clear nights. For Bryn.
+  equip: {slot: weapon, power: 6, who: [Bryn]}
+  price: 320
+wyrmtooth:
+  name: Wyrmtooth spear
+  text: A marsh wyrm's longest tooth on an ash shaft. It never quite dries. For Cato.
+  equip: {slot: weapon, power: 6, who: [Cato]}
+  price: 320
+bailiffs_plate:
+  name: Bailiff's plate
+  text: Iron, with a red seal on the breast that nobody dares break. Too heavy for Bryn.
+  equip: {slot: armour, guard: 4, hp: 14, who: [Ari, Cato, Dagny, Wil]}
+  price: 300
+last_word:
+  name: Last Word
+  text: A sword with a line of small writing along the blade. It says "and no more." Ari or Dagny can wield it.
+  equip: {slot: weapon, power: 6, who: [Ari, Dagny]}
+  price: 320
+reckoners_seal:
+  name: Reckoner's seal
+  text: Red wax on a black ribbon. Blows that ought to land think better of it. Anyone can wear it.
+  equip: {slot: armour, guard: 3, hp: 26}
+back_key:
+  name: Counting house key
+  text: It opens the back stair of the counting house, from the strongroom straight up to the door.
 miners_lamp:
   name: Miner's lamp
   text: A brass lamp from a miner's pack, left in the Drowned Hollow. Someone will want it back.

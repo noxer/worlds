@@ -189,6 +189,10 @@ func (e *Explore) ringBell(b *bell) {
 		e.story.SetFlag(woken.flag, true)
 	}
 	e.updatePuzzles()
+	if woken.flag != "" { // water and fog may have waited for it
+		e.restoreWater()
+		e.settleFog()
+	}
 	e.updateQuests()
 	e.sfx("unlock")
 	text := tuneText(woken.tune) + ". The carved bells answer, and stone grinds aside."

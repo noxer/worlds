@@ -85,6 +85,9 @@ func TestReachability(t *testing.T) {
 		if strings.HasPrefix(string(id), "hollow_") {
 			continue // by Fenn's boat, and by its bells (scene's TestHollow)
 		}
+		if strings.HasPrefix(string(id), "counting_") {
+			continue // by the old stair, after the story's end (scene's TestCounting)
+		}
 		g := firstWalkable(t, w, world.Pos{Map: world.Detail(id)}, 64)
 		if inGreyfell[id] {
 			if !reachable(w, p, greyfell.Pos, g) {

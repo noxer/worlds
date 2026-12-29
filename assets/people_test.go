@@ -30,8 +30,8 @@ func TestPeopleHaveTheirOwnLooks(t *testing.T) {
 			continue
 		}
 		speaker := d.Nodes[d.Start].Speaker
-		if speaker == "Passenger" {
-			continue // nobody in particular
+		if speaker == "Passenger" || o.Name == "reckoner" {
+			continue // nobody in particular; no person at all
 		}
 		if sheet := ts.Get(o.Tile.Set()).Name; sheet != "people" {
 			t.Errorf("%s (%s) is on the sheet %s", o.Name, speaker, sheet)

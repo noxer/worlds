@@ -18,11 +18,13 @@ import (
 type storyNote struct {
 	st      *story.State
 	changes []story.Change
+	set     bool // whether it set a flag
 }
 
 func (n *storyNote) All(conds []string) bool { return n.st.All(conds) }
 
 func (n *storyNote) Apply(effect string) {
+	n.set = n.set || strings.HasPrefix(effect, "set ")
 	if c := n.st.Apply(effect); c.N != 0 {
 		n.changes = append(n.changes, c)
 	}
@@ -37,6 +39,10 @@ func (e *Explore) converse(ctx *Context, d *dialog.Dialog) {
 		e.dialogActions(ctx, run)
 		if text := e.changesText(note.changes); text != "" {
 			e.say(text)
+		}
+		if note.set { // fog and water may wait for a flag it set
+			e.restoreWater()
+			e.settleFog()
 		}
 		e.updateQuests() // what was said may start or move on a quest
 	}))

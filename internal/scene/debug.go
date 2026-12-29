@@ -234,7 +234,15 @@ func (e *Explore) debugChapter() {
 		saltmereMap: {"gullet_1", "entrance"}, "gullet_1": {"gullet_2", "arrival"},
 		kelmouthMap: {"kelmouth_1", "entrance"}, "kelmouth_1": {"kelmouth_2", "arrival"},
 		"kelmouth_2": {"wolf_rocks", "landing"}, "wolf_rocks": {"wolf_cave", "arrival"},
-		"hollow_isle": {"hollow_1", "arrival"}, "hollow_1": {"hollow_2", "arrival"}, "hollow_2": {"hollow_3", "arrival"}}
+		"hollow_isle": {"hollow_1", "arrival"}, "hollow_1": {"hollow_2", "arrival"}, "hollow_2": {"hollow_3", "arrival"},
+		"counting_1": {"counting_2", "arrival"}, "counting_2": {"counting_3", "arrival"}}
+	if here == "hollow_3" { // the end of the story: the counting house, after it
+		if p, ok := e.presets["counting"]; ok {
+			e.applyPreset(p)
+			e.passage([]string{string(countingMap), "entrance"})
+		}
+		return
+	}
 	if here == "wolf_cave" { // the end of Kelmouth's: the Hollow Isle's
 		if p, ok := e.presets["hollow"]; ok {
 			e.applyPreset(p)

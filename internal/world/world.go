@@ -31,6 +31,9 @@ type Config struct {
 	// Prefabs is a directory of prefabs (*.tmj): hand-made pieces such as
 	// houses that generators place in villages and towns.
 	Prefabs string
+	// Stairs are the ruins with a stair down, by their cells (passed on to
+	// the generator).
+	Stairs [][2]int64
 	// Generator creates the procedural generator once tilesets are loaded.
 	// Nil means the main map is empty (void) outside patches.
 	Generator func(GenInfo) (Generator, error)
@@ -401,7 +404,13 @@ func Load(fsys fs.FS, cfg Config) (*World, error) {
 	}
 	w.prefabs = prefabs
 	if cfg.Generator != nil {
-		g, err := cfg.Generator(GenInfo{Tilesets: w.tilesets, W: w.W, H: w.H, Seed: w.Seed, Patches: w.Patches(), Prefabs: prefabs})
+		var names []string
+		for _, id := range w.Templates() {
+			if t := w.TemplateProps(id).String("title"); t != "" {
+				names = append(names, t)
+			}
+		}
+		g, err := cfg.Generator(GenInfo{Tilesets: w.tilesets, W: w.W, H: w.H, Seed: w.Seed, Patches: w.Patches(), Prefabs: prefabs, Names: names, Stairs: cfg.Stairs})
 		if err != nil {
 			return nil, fmt.Errorf("generator: %w", err)
 		}

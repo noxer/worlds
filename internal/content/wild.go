@@ -16,6 +16,7 @@ import (
 // distance from the start (package scene places it).
 type Wild struct {
 	Tiers      []WildTier               `yaml:"tiers"`
+	Great      []GreatBeast             `yaml:"great"`   // the great beasts, hunted once the story is over
 	Sprites    map[string]entity.Sprite `yaml:"sprites"` // every kind's look
 	BeastNames struct {
 		First []string `yaml:"first"`
@@ -39,6 +40,13 @@ type WildTier struct {
 		Kind string `yaml:"kind"`
 		What string `yaml:"what"` // the words for it ("a dread bat")
 	} `yaml:"beast"`
+}
+
+// GreatBeast is a beast for a strong party, and the company it keeps.
+type GreatBeast struct {
+	Kind string   `yaml:"kind"`
+	What string   `yaml:"what"`
+	With []string `yaml:"with"`
 }
 
 // Lair is a camp's or ruin's guards and chest.
@@ -111,6 +119,12 @@ func loadWild(data []byte, rules *combat.Rules, items map[string]story.Item, set
 		kind(what+" beast", t.Beast.Kind)
 		if t.Beast.What == "" {
 			errs = append(errs, fmt.Errorf("%s: the beast has no words", what))
+		}
+	}
+	for _, g := range w.Great {
+		groups("great beast", [][]string{append([]string{g.Kind}, g.With...)})
+		if g.What == "" {
+			errs = append(errs, fmt.Errorf("great beast %s has no words", g.Kind))
 		}
 	}
 	for k, s := range w.Sprites {

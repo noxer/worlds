@@ -62,10 +62,22 @@ quartermaster:
 hale:
   start: main
   starts:
+    - {if: [flag hollow_slept, "!flag told_hale"], node: end_slept}
+    - {if: [flag hollow_freed, "!flag told_hale"], node: end_freed}
     - {if: [flag deep_done], node: done}
     - {if: [flag quest.greyfell_deep.deep], node: thanks}
     - {if: [flag hale_key], node: waiting}
   nodes:
+    end_slept:
+      speaker: Hale
+      lines:
+        - Six hundred years down there in the dark, holding a door, and nobody came to say the shift was over. We've put a chair by the shaft for him. It's daft. The men like it.
+      effects: [set told_hale]
+    end_freed:
+      speaker: Hale
+      lines:
+        - Six hundred years down in the dark, and you were the ones who told him the shift was over. There's not a man in this mine who hasn't raised a cup to that.
+      effects: [set told_hale]
     main:
       speaker: Hale
       lines:
@@ -116,8 +128,18 @@ tobin:
     - {if: [item miners_lamp, flag deep_done, "!flag pearl_lead"], node: lamp_first}
     - {if: [item miners_lamp], node: lamp}
     - {if: [flag deep_done, "!flag pearl_lead"], node: pearl}
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
     - {if: [flag deep_done], node: after}
   nodes:
+    end_slept:
+      speaker: Tobin
+      lines:
+        - A king under the sea, and he's real. Grandfather never got that one, the old liar. I'll have to put it in for him.
+    end_freed:
+      speaker: Tobin
+      lines:
+        - The lake's gone clear, did you hear? Whatever was driving things up the old waterways, it's stopped. Grandfather would've been furious. Nothing left to warn people about.
     main:
       speaker: Tobin
       lines:
@@ -150,7 +172,18 @@ tobin:
 
 brannock:
   start: main
+  starts:
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
   nodes:
+    end_slept:
+      speaker: Widow Brannock
+      lines:
+        - No clicking under the ground these nights. Only somebody humming, now and then. I've stopped minding the hill.
+    end_freed:
+      speaker: Widow Brannock
+      lines:
+        - No clicking under the ground these nights. I lie awake and listen for it. Isn't that silly? It's hard to stop.
     main:
       speaker: Widow Brannock
       lines:
@@ -160,8 +193,18 @@ brannock:
 pip:
   start: main
   starts:
+    - {if: [flag hollow_slept], node: end_slept}
+    - {if: [flag hollow_freed], node: end_freed}
     - {if: [flag deep_done], node: after}
   nodes:
+    end_slept:
+      speaker: Pip
+      lines:
+        - Is it true he's got a crown and he sleeps in it? I tried it with a saucepan. It hurts your ears.
+    end_freed:
+      speaker: Pip
+      lines:
+        - Did the king really just walk home? All wet? When I'm big I'm going to live on his island. Hale says nobody's allowed. Hale hasn't even been!
     after:
       speaker: Pip
       lines:

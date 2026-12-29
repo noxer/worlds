@@ -96,11 +96,15 @@ func TestEcho(t *testing.T) {
 // can be woken: its bells are in reach before its door opens, and so are
 // echoes that give its whole tune, or else a note in writing (riddles).
 func TestBellsSolvable(t *testing.T) {
-	riddles := map[string]bool{"hollow_2/peal_2": true, "hollow_3/peal_1": true}
+	riddles := map[string]bool{"hollow_2/peal_2": true, "hollow_3/peal_1": true, "counting_1/peal_2": true}
 	h := newBattleHarness(t)
 	h.quiet()
 	h.e.story.Give("hollow_key", 1)
-	for m, spawn := range map[world.MapID]string{"hollow_isle": "landing", "hollow_1": "arrival", "hollow_2": "arrival", "hollow_3": "arrival"} {
+	h.e.story.Give("back_key", 1)
+	h.lightTheEye()
+	clearFog(h.e) // the way through it is TestFogSolvable's
+	for m, spawn := range map[world.MapID]string{"hollow_isle": "landing", "hollow_1": "arrival", "hollow_2": "arrival", "hollow_3": "arrival",
+		"counting_1": "entrance", "counting_2": "arrival", "counting_3": "arrival"} {
 		sp, ok := h.w.Spawn(m, spawn)
 		if !ok {
 			t.Fatalf("%s: no spawn %s", m, spawn)

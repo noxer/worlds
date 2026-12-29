@@ -43,6 +43,14 @@ tiers:
       loot: {coins: 90, item: mail_shirt}
     beast: {kind: ogre, what: an ogre}
 
+# The great beasts of the notice boards' great bounties, wherever the board
+# is, once the story of the wards is over: for a party of level 16 and up.
+# with: the company it keeps.
+great:
+  - {kind: hill_giant, what: a hill giant, with: [ogre, ogre]}
+  - {kind: moon_hart, what: a moon hart that has turned on people, with: [fog_hound, fog_hound]}
+  - {kind: marsh_wyrm, what: a marsh wyrm, with: [broodmother, broodmother]}
+
 # The kinds' looks: a tile of a sheet (a tileset's name).
 sprites:
   slime:         {sheet: tinydungeon, index: 108}
@@ -58,6 +66,10 @@ sprites:
   dread_bat:   {sheet: worlds, index: 183}
   broodmother: {sheet: worlds, index: 184}
   ogre:        {sheet: worlds, index: 185}
+  fog_hound:   {sheet: worlds, index: 215}
+  hill_giant:  {sheet: worlds, index: 108}
+  moon_hart:   {sheet: worlds, index: 109}
+  marsh_wyrm:  {sheet: worlds, index: 110}
 
 # A named beast is called "<first> <title>", both picked by the seed.
 beast_names:

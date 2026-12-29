@@ -1,12 +1,15 @@
-"""What the hand-planned chapters on the coast share (kelmouth.py, hollow.py):
+"""What the hand-planned chapters on the coast share (kelmouth.py, hollow.py,
+counting.py):
 Level, a plan of characters, and build(), which writes it as a Tiled map with
 its people, enemies and puzzle pieces. A plan's characters:
   _ s floor        . grass      T tree        , cobbles     = stone street
   # wall           C crag       ~ sea         w a street that floods (basins)
   p paving in it   f campfire
+  L bookshelf
   B boat           F rubble     H flame hearth              N lectern (notes)
   R ward (2x2)     K chest      d door (of a puzzle)        E light-stone
-  M X < > ways out (warps)      and the enemies of KINDS"""
+  M X < > ways out (warps)      O the way back out to the open country
+  and the enemies of KINDS"""
 import os, random, sys
 import edges, tmj
 
@@ -26,7 +29,8 @@ CHEST, STEPS, GRAVE = DUNGEON + 89, DUNGEON + 37, DUNGEON + 65
 RED = {"roof": [53, 54, 54, 55], "wall": [65, 66, 68, 67], "door": [77, 89, 91, 80]}
 BLUE = {"roof": [49, 50, 50, 51], "wall": [61, 62, 64, 63], "door": [73, 85, 86, 76]}
 KINDS = {"h": "fog_hound", "l": "drowned_sailor", "t": "tidecaller", "a": "tide_adept", "G": "fogmaw", "Z": "fog_caller",
-         "k": "drowned_knight", "b": "bell_wraith", "S": "tide_mother", "A": "drowned_king"}
+         "k": "drowned_knight", "b": "bell_wraith", "S": "tide_mother", "A": "drowned_king",
+         "y": "tallyman", "g": "bailiff", "Q": "reckoner"}
 # Floor and wall (sets of edges.py), by a map's style.
 STYLES = {"cellar": ("flags", "brick"), "cave": ("cave floor", "cave"), "rocks": ("beach", "cave")}
 # What the ground is, by the plan's characters (else floor).
@@ -88,6 +92,8 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
                 deco[i] = W("rubble")
             elif c == "f":
                 deco[i] = W("campfire")
+            elif c == "L":
+                deco[i] = W("bookshelf")
             elif c == "B":
                 deco[i] = W("boat")
             elif c == "H":
@@ -100,6 +106,9 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
                 deco[i] = W("door open") if c in "MX" else STEPS
                 to_map, to_spawn = warps[x, y]
                 objs.warp(f"to_{to_map}_{x}_{y}", x, y, to_map, to_spawn)
+            elif c == "O":
+                deco[i] = W("door open")
+                objs.way_back(x, y)
             elif c == "K":
                 item, text = chests[count("K") - 1]
                 objs.pickup(f"chest_{counts['K']}", x, y, CHEST, item, text)
@@ -136,7 +145,7 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
         objs.sign(sname, x, y, dialog)
         deco[y * WD + x] = SIGNPOST
     for nname, x, y, dialog, sprite, facing, hide in npcs:
-        objs.npc(nname, x, y, tmj.person(G, sprite), dialog, facing, **({"hide_if": hide} if hide else {}))
+        objs.npc(nname, x, y, W(sprite) if sprite in KINDS.values() else tmj.person(G, sprite), dialog, facing, **({"hide_if": hide} if hide else {}))
     for k, (x0, y0, x1, y1, until) in enumerate(basins):
         objs.rect(f"basin_{k + 1}", "basin", x0, y0, x1 - x0 + 1, y1 - y0 + 1, until=until)
     for k, (x0, y0, x1, y1, until) in enumerate(fogs):
@@ -161,6 +170,10 @@ def build(name, lv, title, music, style="cellar", outdoor=False, warps={}, chest
     for sname, x, y, dialog in stones:
         objs.sign(sname, x, y, dialog)
         deco[y * WD + x] = GRAVE
+    taken = set()   # nothing stands on anything else
+    for x, y, *_ in [*lamps, *beacons, *mirrors, *bells, *peals, *echoes, *(s[1:] for s in (*signs, *stones))]:
+        assert (x, y) not in taken and plan[y][x] not in {*KINDS, *"KNFLfHEdTMXO<>"}, (name, x, y, plan[y][x])
+        taken.add((x, y))
     for sname, (x, y, f) in (spawns or {}).items():
         assert plan[y][x] in ".,=s_", (name, sname, plan[y][x])
         objs.spawn(sname, x, y, f)
