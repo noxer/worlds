@@ -5,11 +5,11 @@
  "name": "walk",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 369,
+ "tilecount": 450,
  "columns": 9,
  "image": "../tiles/walk.png",
  "imagewidth": 144,
- "imageheight": 656,
+ "imageheight": 800,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -3700,6 +3700,816 @@
      "name": "name",
      "type": "string",
      "value": "wystan side 2"
+    }
+   ]
+  },
+  {
+   "id": 369,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly down 0"
+    }
+   ]
+  },
+  {
+   "id": 370,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly down 1"
+    }
+   ]
+  },
+  {
+   "id": 371,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly down 2"
+    }
+   ]
+  },
+  {
+   "id": 372,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly up 0"
+    }
+   ]
+  },
+  {
+   "id": 373,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly up 1"
+    }
+   ]
+  },
+  {
+   "id": 374,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly up 2"
+    }
+   ]
+  },
+  {
+   "id": 375,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly side 0"
+    }
+   ]
+  },
+  {
+   "id": 376,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly side 1"
+    }
+   ]
+  },
+  {
+   "id": 377,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "tilly side 2"
+    }
+   ]
+  },
+  {
+   "id": 378,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow down 0"
+    }
+   ]
+  },
+  {
+   "id": 379,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow down 1"
+    }
+   ]
+  },
+  {
+   "id": 380,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow down 2"
+    }
+   ]
+  },
+  {
+   "id": 381,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow up 0"
+    }
+   ]
+  },
+  {
+   "id": 382,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow up 1"
+    }
+   ]
+  },
+  {
+   "id": 383,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow up 2"
+    }
+   ]
+  },
+  {
+   "id": 384,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow side 0"
+    }
+   ]
+  },
+  {
+   "id": 385,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow side 1"
+    }
+   ]
+  },
+  {
+   "id": 386,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "harrow side 2"
+    }
+   ]
+  },
+  {
+   "id": 387,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit down 0"
+    }
+   ]
+  },
+  {
+   "id": 388,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit down 1"
+    }
+   ]
+  },
+  {
+   "id": 389,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit down 2"
+    }
+   ]
+  },
+  {
+   "id": 390,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit up 0"
+    }
+   ]
+  },
+  {
+   "id": 391,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit up 1"
+    }
+   ]
+  },
+  {
+   "id": 392,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit up 2"
+    }
+   ]
+  },
+  {
+   "id": 393,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit side 0"
+    }
+   ]
+  },
+  {
+   "id": 394,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit side 1"
+    }
+   ]
+  },
+  {
+   "id": 395,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "merrit side 2"
+    }
+   ]
+  },
+  {
+   "id": 396,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith down 0"
+    }
+   ]
+  },
+  {
+   "id": 397,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith down 1"
+    }
+   ]
+  },
+  {
+   "id": 398,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith down 2"
+    }
+   ]
+  },
+  {
+   "id": 399,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith up 0"
+    }
+   ]
+  },
+  {
+   "id": 400,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith up 1"
+    }
+   ]
+  },
+  {
+   "id": 401,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith up 2"
+    }
+   ]
+  },
+  {
+   "id": 402,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith side 0"
+    }
+   ]
+  },
+  {
+   "id": 403,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith side 1"
+    }
+   ]
+  },
+  {
+   "id": 404,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "aldith side 2"
+    }
+   ]
+  },
+  {
+   "id": 405,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin down 0"
+    }
+   ]
+  },
+  {
+   "id": 406,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin down 1"
+    }
+   ]
+  },
+  {
+   "id": 407,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin down 2"
+    }
+   ]
+  },
+  {
+   "id": 408,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin up 0"
+    }
+   ]
+  },
+  {
+   "id": 409,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin up 1"
+    }
+   ]
+  },
+  {
+   "id": 410,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin up 2"
+    }
+   ]
+  },
+  {
+   "id": 411,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin side 0"
+    }
+   ]
+  },
+  {
+   "id": 412,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin side 1"
+    }
+   ]
+  },
+  {
+   "id": 413,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "borin side 2"
+    }
+   ]
+  },
+  {
+   "id": 414,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella down 0"
+    }
+   ]
+  },
+  {
+   "id": 415,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella down 1"
+    }
+   ]
+  },
+  {
+   "id": 416,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella down 2"
+    }
+   ]
+  },
+  {
+   "id": 417,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella up 0"
+    }
+   ]
+  },
+  {
+   "id": 418,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella up 1"
+    }
+   ]
+  },
+  {
+   "id": 419,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella up 2"
+    }
+   ]
+  },
+  {
+   "id": 420,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella side 0"
+    }
+   ]
+  },
+  {
+   "id": 421,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella side 1"
+    }
+   ]
+  },
+  {
+   "id": 422,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pella side 2"
+    }
+   ]
+  },
+  {
+   "id": 423,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran down 0"
+    }
+   ]
+  },
+  {
+   "id": 424,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran down 1"
+    }
+   ]
+  },
+  {
+   "id": 425,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran down 2"
+    }
+   ]
+  },
+  {
+   "id": 426,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran up 0"
+    }
+   ]
+  },
+  {
+   "id": 427,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran up 1"
+    }
+   ]
+  },
+  {
+   "id": 428,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran up 2"
+    }
+   ]
+  },
+  {
+   "id": 429,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran side 0"
+    }
+   ]
+  },
+  {
+   "id": 430,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran side 1"
+    }
+   ]
+  },
+  {
+   "id": 431,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "halloran side 2"
+    }
+   ]
+  },
+  {
+   "id": 432,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna down 0"
+    }
+   ]
+  },
+  {
+   "id": 433,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna down 1"
+    }
+   ]
+  },
+  {
+   "id": 434,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna down 2"
+    }
+   ]
+  },
+  {
+   "id": 435,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna up 0"
+    }
+   ]
+  },
+  {
+   "id": 436,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna up 1"
+    }
+   ]
+  },
+  {
+   "id": 437,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna up 2"
+    }
+   ]
+  },
+  {
+   "id": 438,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna side 0"
+    }
+   ]
+  },
+  {
+   "id": 439,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna side 1"
+    }
+   ]
+  },
+  {
+   "id": 440,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "jonna side 2"
+    }
+   ]
+  },
+  {
+   "id": 441,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper down 0"
+    }
+   ]
+  },
+  {
+   "id": 442,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper down 1"
+    }
+   ]
+  },
+  {
+   "id": 443,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper down 2"
+    }
+   ]
+  },
+  {
+   "id": 444,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper up 0"
+    }
+   ]
+  },
+  {
+   "id": 445,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper up 1"
+    }
+   ]
+  },
+  {
+   "id": 446,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper up 2"
+    }
+   ]
+  },
+  {
+   "id": 447,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper side 0"
+    }
+   ]
+  },
+  {
+   "id": 448,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper side 1"
+    }
+   ]
+  },
+  {
+   "id": 449,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vesper side 2"
     }
    ]
   }

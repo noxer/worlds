@@ -275,11 +275,19 @@ innkeeper:
         - text: We can't afford it.
           if: ["!item coin 5"]
           next: broke
+        - text: What do people talk about?
+          next: news
         - text: Not tonight.
     sleep:
       speaker: Marta
       lines:
         - Sleep well. I'll knock at seven.
+    news:
+      speaker: Marta
+      lines:
+        - There's a show with a tent on the path to Marbridge. Nine hundred metres, and you'll hear them before you see them. They've a bear, it says on the bill.
+        - And if you're going the other way, to Redbridge, go by day. Old Harrow's mill is on that path. It grinds at night, and there's nobody in it.
+      effects: [set show_lead, set mill_lead]
     broke:
       speaker: Marta
       lines:

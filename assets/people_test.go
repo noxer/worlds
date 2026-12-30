@@ -33,7 +33,11 @@ func TestPeopleHaveTheirOwnLooks(t *testing.T) {
 		if speaker == "Passenger" || o.Name == "reckoner" {
 			continue // nobody in particular; no person at all
 		}
-		if sheet := ts.Get(o.Tile.Set()).Name; sheet != "people" {
+		sheet := ts.Get(o.Tile.Set()).Name
+		if sheet == "country" {
+			continue // a bear, or a stone
+		}
+		if sheet != "people" {
 			t.Errorf("%s (%s) is on the sheet %s", o.Name, speaker, sheet)
 			continue
 		}

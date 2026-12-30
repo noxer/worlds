@@ -33,6 +33,9 @@ stock:
 visitors:
   - {place: Marbridge, name: ysolde, dialog: ysolde, look: ysolde}
   - {place: Marbridge, name: wystan, dialog: wystan, look: wystan}
+  - {place: Garwick, name: aldith, dialog: aldith, look: aldith}
+  - {place: Redbridge, name: merrit, dialog: merrit, look: merrit}
+  - {place: Redbridge, name: borin, dialog: borin, look: borin}
   - {place: Draymoor, name: maren, dialog: maren, look: maren}
   - {place: Draymoor, name: fenn, dialog: fenn, look: fenn}
   - {place: Draymoor, name: wystan, dialog: wystan_draymoor, look: wystan}

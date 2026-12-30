@@ -251,3 +251,64 @@
       text: "The count is closed. Tell Maren, in Draymoor's inn. The back stair of the strongroom goes straight up to the door."
       done: [flag count_told]
   effects: [give coin 500]
+
+# Small stories out in the country (dialog/country.yaml).
+- id: mill
+  name: The Fortieth Sack
+  start: [flag mill_lead]
+  stages:
+    - id: tilly
+      text: "Harrow's mill, 1.7 km west of Brookhaven on the path to Redbridge, grinds at night with nobody in it. Ask at the cottage beside it."
+      done: [flag tilly_key]
+    - id: harrow
+      text: "Tilly gave you the key to Harrow's mill, 1.7 km west of Brookhaven. Her grandfather's ghost works there from dusk until six in the morning. Speak with him."
+      done: [flag harrow_met]
+    - id: loft
+      text: "Old Harrow owes Redbridge a sack of flour. It should be in the loft of Harrow's mill. The door to the ladder opens when there is weight on both scales."
+      done: [flag taken.mill_2/last_sack]
+    - id: merrit
+      text: "The fortieth sack is for Merrit. She sits in the inn at Redbridge, 3.7 km north-west of Brookhaven. Look round the loft well before you go."
+      done: [flag merrit_seen]
+    - id: rest
+      text: "Tell Old Harrow that Merrit has her flour. He is in Harrow's mill, 1.7 km west of Brookhaven, after dark."
+      done: [flag harrow_rest]
+    - id: thanks
+      text: "The mill has stopped. Tell Tilly, at the cottage beside Harrow's mill."
+      done: [flag tilly_thanked]
+  effects: [give coin 40]
+
+- id: stone
+  name: The Stone That Walks
+  start: [flag stone_lead]
+  stages:
+    - id: reeves
+      text: "Garwick and Redbridge quarrel over the Moot Stone, which never stays where it was. Hear both reeves: Aldith in the inn at Garwick, Borin in the inn at Redbridge, 2.7 km east of Garwick."
+      done: [flag aldith_heard, flag borin_heard]
+    - id: night
+      text: "Each reeve says that the other side moves the stone by night. Watch the Moot Stone after dark. It stands 800 m east of Garwick, by the path."
+      done: [flag grumm_met]
+    - id: grumm
+      text: "The Moot Stone is a troll called Grumm, on his way home. He is awake at night, 800 m east of Garwick. Decide with him: should he go, or stay? He likes honey cake."
+      done: [flag grumm_settled]
+    - id: tell
+      text: "Tell one of the reeves what became of the Moot Stone: Aldith in the inn at Garwick, or Borin in the inn at Redbridge."
+      done: [flag moot_market]
+  effects: []
+
+- id: bear
+  name: The Dancing Bear
+  start: [flag show_lead]
+  stages:
+    - id: halloran
+      text: "A travelling show has its tent up 900 m east of Brookhaven, by the path to Marbridge. See what there is to see. Halloran runs it."
+      done: [flag bear_job]
+    - id: jonna
+      text: "Halloran's bear is gone. Ask Jonna, by the empty cage at the travelling show, 900 m east of Brookhaven."
+      done: [flag jonna_told]
+    - id: wood
+      text: "Jonna let the bear out. She will be in the bee wood, 1.1 km south-east of Brookhaven, and men with nets are after her. See to them, and find the bear."
+      done: [flag bear_found]
+    - id: tell
+      text: "Tell Halloran about the bear. The travelling show is 900 m east of Brookhaven. Jonna will want to hear about it too."
+      done: [flag bear_told]
+  effects: []

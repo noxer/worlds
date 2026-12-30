@@ -186,6 +186,7 @@ type waterState struct {
 	floods     *floodTiles       // their tiles, once there are any (see edges.go)
 	sluices    []*sluice
 	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
+	sails      []world.Pos        // the windmills' (see night.go)
 	wards      []*ward            // the sea-wards (see archive.go)
 }
 
@@ -337,6 +338,8 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 		case "ward_glow": // a whole ward that only glows, until its flag is set
 			e.wards = append(e.wards, &ward{pos: o.Pos, flag: o.Props.String("until"), glow: true})
+		case "sails":
+			e.sails = append(e.sails, o.Pos)
 		case "tide_stone":
 			if e.tideStones == nil {
 				e.tideStones = map[world.Pos]bool{}
@@ -1365,6 +1368,7 @@ func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY
 	ds = append(ds, e.pickupDrawables(m, alpha)...)
 	ds = append(ds, e.fogDrawables(m, alpha)...)
 	ds = append(ds, e.bellDrawables(m, alpha)...)
+	ds = append(ds, e.sailDrawables(m, alpha)...)
 	sort.SliceStable(ds, func(i, j int) bool {
 		if ds[i].y != ds[j].y {
 			return ds[i].y < ds[j].y

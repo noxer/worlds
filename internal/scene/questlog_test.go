@@ -10,6 +10,7 @@ import (
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/save"
+	"github.com/noxer/worlds/internal/world"
 )
 
 // TestMeadowQuest: the elder gives the job, the slimes are beaten, the
@@ -114,11 +115,19 @@ func TestQuestsSayWhere(t *testing.T) {
 		}
 	}
 	places := []string{"Brookhaven", "Willow Meadow", "Greyfell", "Marbridge", "Draymoor", "Saltmere", "Kelmouth", "Wolf Rocks",
-		"Hollow Isle", "Hallow", "king's hall", "ringers' hall", "Glenminster", "counting house"}
+		"Hollow Isle", "Hallow", "king's hall", "ringers' hall", "Glenminster", "counting house",
+		"Garwick", "Redbridge", "Harrow's mill", "Moot Stone", "travelling show", "bee wood"}
 	for _, p := range e.infra.POIsIn(p.X-9000, p.Y-9000, 18_000, 18_000) {
 		if slices.ContainsFunc(p.Marks, func(m infra.Mark) bool { return m.What == "old_stair" }) {
 			at["counting house"] = p.S
 		}
+	}
+	for name, patch := range map[string]world.MapID{"Harrow's mill": "mill", "Moot Stone": "moot", "travelling show": "show", "bee wood": "wood"} {
+		o, ok := h.w.PatchOrigin(patch)
+		if !ok {
+			t.Fatalf("no patch %s", patch)
+		}
+		at[name] = infra.Settlement{X: o.X + 12, Y: o.Y + 10}
 	}
 	where := regexp.MustCompile(`([\d.]+ k?m [a-z-]+) of ([A-Z][a-z]+)`)
 	told := map[string]bool{}

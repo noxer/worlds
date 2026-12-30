@@ -22,7 +22,8 @@ def hexa(s): return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
 # Colours: (light, dark).
-SKIN = {"fair": ("f7c282", "e19a65"), "tan": ("e4a672", "bd6c4a"), "brown": ("b86f50", "8f4d3f"), "deep": ("8f5a48", "6b3d3a")}
+SKIN = {"fair": ("f7c282", "e19a65"), "tan": ("e4a672", "bd6c4a"), "brown": ("b86f50", "8f4d3f"), "deep": ("8f5a48", "6b3d3a"),
+        "ghost": ("cfe6ee", "9cc3d4")}
 RED, ORANGE, YELLOW = ("e4534b", "b03a42"), ("f28a3c", "c8642f"), ("fbc750", "dc9436")
 GREEN, FOREST, SEA = ("63b85a", "3e8948"), ("3e8948", "2a6350"), ("45c4a8", "2b8f86")
 BLUE, NAVY, SKY = ("4a86cf", "33609c"), ("40598c", "2e4068"), ("7cc4e8", "4f97c8")
@@ -174,6 +175,17 @@ PEOPLE = [
     ("aurren", [ROBE, OLD_FACE, LONG, BEARD, CROWN], dict(hair=WHITE, cloth=NAVY, under=SEA, metal=YELLOW)),
     # The mail coach's.
     ("wystan", [COAT, FACE, SHORT, CAP, STUBBLE], dict(skin="tan", hair=GINGER, cloth=WINE, under=SAND, accent=GOLDEN)),
+    # Out in the country: the mill, the Moot Stone, the travelling show.
+    ("tilly", [SKIRT_APRON, FACE, TAIL], dict(hair=BROWN, cloth=SKY, under=WHITE)),
+    ("harrow", [APRON, OLD_FACE, BALD, LONG_BEARD[:4]], dict(skin="ghost", hair=("e8f4f8", "b4d4e0"), cloth=("a9cfdd", "7fafc2"),
+                                                             under=("dcecf2", "a9cfdd"), legs=("9cc3d4", "7fafc2"), boots=("7fafc2", "7fafc2"))),
+    ("merrit", [DRESS, OLD_FACE, KERCHIEF, SHAWL], dict(skin="tan", hair=GREY, cloth=BROWN, under=BROWN, accent=FOREST)),
+    ("aldith", [COAT, FACE, BRAIDS, SASH], dict(hair=GINGER, cloth=FOREST, under=WHITE, accent=GOLDEN)),
+    ("borin", [COAT, FACE, PARTED, MOUSTACHE, SASH], dict(skin="tan", hair=BLACK, cloth=RED, under=WHITE, accent=WHITE)),
+    ("pella", [SKIRT_APRON, FACE, BOB], dict(skin="deep", hair=UMBER, cloth=ORANGE, under=SAND)),
+    ("halloran", [COAT, FACE, SHORT, WIDE, MOUSTACHE], dict(hair=BLACK, cloth=RED, under=GOLDEN, accent=BLACK)),
+    ("jonna", [OVERALLS, FACE, CURLY, SCARF], dict(skin="brown", hair=BLACK, cloth=WHITE, under=GREEN, accent=ORANGE)),
+    ("vesper", [ROBE, OLD_FACE, HOOD], dict(skin="brown", hair=WHITE, cloth=PURPLE, under=GOLDEN, accent=WINE)),
 ]
 COLUMNS, ROWS = 16, 4
 

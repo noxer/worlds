@@ -113,8 +113,9 @@ The result of resolving a chunk:
   | `pool` | an area where pool patches (below) may be placed |
   | `road_end` | a gate on the patch border where generated paths and roads arrive (see Infrastructure) |
 
-  Patch properties: `surround` and `margin` (below), and `settlement` (a
-  tier: the patch is a hand-made settlement, see Infrastructure).
+  Patch properties: `surround` and `margin` (below), `settlement` (a
+  tier: the patch is a hand-made settlement, see Infrastructure), and
+  `wayside` (it was put beside a path, so ways don't go round it).
 
 - **Surroundings:** a patch can set `surround: land` or `surround: ocean`
   with a `margin` (tiles, default 8). Within the margin the generator puts
@@ -1555,6 +1556,10 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    bounties (`scene/jobs.go`), and the counting house, a dungeon that nobody
    has to do (`scene/counting.go`, `tools/art/counting.py`). Decisions:
    `docs/decisions/step-30.md`.
+31. **Done.** Small stories off the path, each with a decision: a mill, a
+   walking stone, a travelling show (`tools/art/countryside.py`,
+   `dialog/country.yaml`), and night as a story flag (`scene/night.go`).
+   Decisions: `docs/decisions/step-31.md`.
 
 ## Asset delivery
 

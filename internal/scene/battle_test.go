@@ -2,6 +2,7 @@ package scene
 
 import (
 	"image"
+	"slices"
 	"strings"
 	"testing"
 
@@ -14,9 +15,9 @@ import (
 // party fights them through the battle screen's own controls and wins.
 func TestMeadowFight(t *testing.T) {
 	h := newBattleHarness(t)
-	foes := h.enemies()
+	foes := slices.DeleteFunc(h.enemies(), func(n *NPC) bool { return h.e.dist2(n.Pos, h.e.home) > 100*100 })
 	if len(foes) != 3 {
-		t.Fatalf("%d enemies in the world, want the meadow's 3", len(foes))
+		t.Fatalf("%d enemies near home, want the meadow's 3", len(foes))
 	}
 	for _, n := range foes {
 		if h.w.Solid(n.Pos) || h.w.Terrain(n.Pos) != world.Land {
