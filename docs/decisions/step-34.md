@@ -42,5 +42,7 @@ Still going on: so far played by hand as far as the archive under Draymoor.
 - Tam is ten at every point of the story.
 - A waiting vehicle leaves soon after the party is aboard, a tap on its door
   gets off, and whoever rests in a seat is woken and set down on arrival.
+- A crate on its plate can no longer be pushed one step too far, where it would
+  be stuck.
 - An enemy behind a wall no longer keeps the party from camping.
 - Nobody is said to sit by a fire in an inn that has none.
