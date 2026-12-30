@@ -12,11 +12,11 @@ fenn_kelmouth:
       lines:
         - Look at that. Water, sky, and a line between them. Where to?
       choices:
-        - text: Row us to the Wolf Rocks.
-          do: go wolf_rocks landing
-          next: off_clear
         - text: Row us back to Draymoor.
           do: go draymoor
+          next: off_clear
+        - text: Row us to the Wolf Rocks.
+          do: go wolf_rocks landing
           next: off_clear
         - text: Not yet.
     off_clear:

@@ -29,18 +29,18 @@ fenn:
       speaker: Fenn
       lines:
         - Where to? Two hours with a fair wind. My boat's at the quay below.
-      choices:
-        - text: Row us to Saltmere.
-          do: go saltmere quay
-          next: off
-        - text: Row us to Kelmouth.
-          if: [flag kel_lead]
-          do: go kelmouth quay
-          next: kelmouth
+      choices: # the latest place first: that is where the story leads
         - text: Row us to the Hollow Isle.
           if: [flag isle_lead]
           do: go hollow_isle landing
           next: isle
+        - text: Row us to Kelmouth.
+          if: [flag kel_lead]
+          do: go kelmouth quay
+          next: kelmouth
+        - text: Row us to Saltmere.
+          do: go saltmere quay
+          next: off
         - text: Not yet.
     isle:
       speaker: Fenn

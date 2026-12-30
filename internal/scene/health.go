@@ -378,7 +378,8 @@ func (e *Explore) camp() {
 		cur, mx := e.hp(m.Name)
 		e.setHP(m.Name, max(cur, int(math.Ceil(float64(mx)*campHeals))))
 	}
-	e.say(fmt.Sprintf("You make camp and rest for %d hours.", campHours))
+	e.tell(fmt.Sprintf("You make camp and rest for %d hours.", campHours))
+	e.rested = true
 }
 
 // dialogActions carries out the actions a story dialog asked for (see
@@ -401,6 +402,7 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 				inn = world.Detail(innMap)
 			}
 			e.sleepAtInn(inn, "")
+			e.rested = true
 		case strings.HasPrefix(a, "join "):
 			e.recruit(strings.TrimPrefix(a, "join "))
 		case a == "timetable": // of the cart stop close by

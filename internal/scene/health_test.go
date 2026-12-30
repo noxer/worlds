@@ -315,6 +315,7 @@ func TestStore(t *testing.T) {
 // afterwards ends there too, not in Brookhaven; the save keeps it.
 func TestLastInn(t *testing.T) {
 	h := newBattleHarness(t)
+	h.e.story.SetFlag("talk.first", true) // the friends' talk after the night has its own test
 	h.e.story.Give("coin", 20)
 	h.speakWith("kettle_keeper", "A bed for the night")
 	h.runUntil("waking up", 300, func() bool { return h.e.fade == 0 && h.e.warp == nil })

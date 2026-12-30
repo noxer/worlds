@@ -208,6 +208,7 @@ type moment struct {
 	// block input and disappears when the leader moves or turns away.
 	notice        *notice
 	pendingNotice string  // shown when the fade is over
+	rested        bool    // the party has just rested, and may have something to say
 	toasts        []toast // banners waiting to be shown; the first is on show
 	toastAge      int     // ticks the first banner has been shown
 	stack         *Stack  // the scenes this one is in, since its first update
@@ -555,6 +556,9 @@ func (e *Explore) Update(ctx *Context) {
 			ctx.Push(b)
 			return
 		}
+	}
+	if e.talkAfterRest(ctx) {
+		return
 	}
 	if in.Pressed(input.Menu) || in.Pressed(input.Cancel) {
 		e.cancelPath()

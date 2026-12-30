@@ -144,7 +144,7 @@ perrin:
     home:
       speaker: Perrin
       lines:
-        - He walked up out of the ground and asked me what was for supper. I could have killed him.
+        - He walked up out of the ground with a crab on his sleeve. I said, you're frightened of those. He said, I've met worse now.
         - Here. It's what they paid us. We don't want it.
       effects: [set perrin_met, set perrin_thanked]
     after:
@@ -285,6 +285,43 @@ aurren_beaten:
         - text: "You've held it long enough. Go."
           next: free_sure
         - text: Let us think.
+          if: [flag wil_joined]
+          next: think_wil
+        - text: Let us think.
+          if: ["!flag wil_joined"]
+          next: think
+    # What the others think. They don't agree, and none of them is wrong.
+    think_wil:
+      speaker: Wil
+      lines:
+        - My father used to say that nobody thanks a pit prop, they only lean on it. I'd say he's been leaned on long enough. But I've never lost a house to the sea.
+      next: think
+    think:
+      speaker: Dagny
+      lines:
+        - Somebody has to hold the door sometimes. He's offering, and this time he knows what for. It's his to give. I'd let him.
+      next: think_2
+    think_2:
+      speaker: Bryn
+      lines:
+        - And in another six hundred years? They'll cut him out of the charts again. It's what people do. I'd let him go, and take the weather as it comes.
+      next: think_3
+    think_3:
+      speaker: Cato
+      lines:
+        - I can mend most things. Not this one. Somebody pays for it, either way. Only, this time somebody was asked.
+        - It's you he's looking at, Ari.
+      next: decide
+    decide:
+      speaker: Aurren
+      lines:
+        - Good friends, and they don't agree. That's how I knew mine were good. Well?
+      choices:
+        - text: "Sleep. We'll ring for you, every year."
+          next: sleep_sure
+        - text: "You've held it long enough. Go."
+          next: free_sure
+        - text: Not yet.
     sleep_sure:
       speaker: Aurren
       lines:
@@ -346,7 +383,7 @@ ending_freed:
       speaker: The King Goes Home
       lines:
         - He stood up, and it took a while. Then he walked past you up the long stair, touching the walls, naming the rooms.
-        - Behind you the great ward went dark, and did not break. It only stopped, like a held breath let go.
+        - Behind you the great ward went dark, and did not break. It only stopped, the way a long noise stops, and you notice how quiet it is.
         - The sea went out that night, and out, and out. In the morning there were roofs in the hollow of the isle, and streets between them, shining.
         - Nobody saw where he went. There were wet footprints as far as the square, and after that they were dry.
         - Thank you for playing. The story of the wards ends here. The world goes on, and so can you.

@@ -1,6 +1,8 @@
 # Step 34: the story played by hand, and a player's report
 
-Still going on: so far played by hand as far as the Gullet under Saltmere.
+Still going on: so far played by hand as far as the fog of Kelmouth. From there
+to the endings the texts and directions were read through in order; the dungeons
+themselves were played by hand in steps 24 and 26.
 
 ## Reported from a phone
 
@@ -33,6 +35,18 @@ Still going on: so far played by hand as far as the Gullet under Saltmere.
   won is still hurt the next time: 12% fewer hit points for each fight won, up
   to three. The first three defeats each come with a tip.
 
+## The party had no voice
+
+Apart from Wil's own scene, Ari's friends didn't say a word in the whole story.
+
+- **After a rest** (a camp or an inn) they talk, once in each part of the story
+  (`assets/dialog/party.yaml`, `partytalk.go`): seven short scenes, and the
+  last one depends on the ending. A part that is over isn't talked about any
+  more.
+- **At the king's bed**, "Let us think" only closed the conversation. Now each
+  of them says what they would do. They don't agree, and then he asks again.
+- Two turns of phrase came twice at big moments; one of each is new.
+
 ## Smaller
 
 - Something new to wear is put on by whoever it helps most, and the message
@@ -48,3 +62,6 @@ Still going on: so far played by hand as far as the Gullet under Saltmere.
 - Nobody is said to sit by a fire in an inn that has none.
 - The tide stone says what waiting there leads to, high water or low.
 - Wil can wear mail and hide; the texts only ever said Bryn couldn't.
+- Fenn offers the place the story leads to first, not the one just finished.
+- The press that puts away the camp's message does nothing else any more (it
+  turned the sluice wheel the party was standing at).
