@@ -391,7 +391,7 @@ func (e *Explore) camp() {
 // pages, see epilogue.go), "go <map> <spawn>" (a passage to a
 // detail map's spawn; "go draymoor": to Draymoor's quay, see tidecallers.go), "coach
 // <place>" (the mail coach to a place's inn, see there too), "lift <place>" (a
-// cart, to a place nearer by).
+// cart, to a place nearer by), "road <what> <key>" (see roadside.go).
 func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
 		switch {
@@ -420,6 +420,8 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.pendingBattle = e.npcByName(strings.TrimPrefix(a, "fight "))
 		case strings.HasPrefix(a, "epilogue "):
 			e.epilogue(ctx, strings.TrimPrefix(a, "epilogue "))
+		case strings.HasPrefix(a, "road "):
+			e.roadAction(ctx, strings.Fields(a)[1:])
 		case strings.HasPrefix(a, "go "):
 			e.passage(strings.Fields(strings.TrimPrefix(a, "go ")))
 		case strings.HasPrefix(a, "lift "):

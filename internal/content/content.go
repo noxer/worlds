@@ -48,6 +48,7 @@ type Content struct {
 
 	Wild     Wild                   // the open country's enemies and loot (wild.yaml)
 	Villages Villages               // the generated places' people and shops (villages.yaml)
+	Roads    Roads                  // what there is beside the roads (roads.yaml)
 	Debug    map[string]DebugPreset // the debug keys' chapter starts, by id (debug.yaml)
 }
 
@@ -177,6 +178,13 @@ func LoadWith(fsys fs.FS, opt Options) (*Content, error) {
 	}
 	if err != nil {
 		return nil, fmt.Errorf("villages.yaml: %w", err)
+	}
+	data, err = readOptional(fsys, "roads.yaml")
+	if err == nil && data != nil {
+		c.Roads, err = loadRoads(data, items, w.Tilesets())
+	}
+	if err != nil {
+		return nil, fmt.Errorf("roads.yaml: %w", err)
 	}
 	data, err = readOptional(fsys, "debug.yaml")
 	if err == nil && data != nil {

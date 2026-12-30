@@ -56,7 +56,7 @@ func (e *Explore) lookOut() {
 	l := e.party.Leader()
 	board := battleBoard{e: e}
 	for _, n := range e.npcs {
-		if !n.active || n.enemy == "" || n.Pos.Map != l.Pos.Map || e.fogged[n.Pos] {
+		if !n.active || n.enemy == "" || n.busy || n.Pos.Map != l.Pos.Map || e.fogged[n.Pos] {
 			continue
 		}
 		dx, dy, ok := e.w.Delta(n.Pos, l.Pos)

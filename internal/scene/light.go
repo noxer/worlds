@@ -28,6 +28,9 @@ func (e *Explore) ambient() sim.Ambient {
 	case world.Dark:
 		return sim.Night
 	}
+	if e.party.Leader().Pos.Map.IsMain() {
+		return e.outdoorLight()
+	}
 	return sim.LightAt(e.clock.Minutes())
 }
 
@@ -77,7 +80,7 @@ func (e *Explore) drawLight(m world.MapRef, w, h int) bool {
 		return false
 	}
 	e.lightImg = ensureImage(e.lightImg, w, h)
-	e.fillLight(e.lightImg, amb, append(e.lightsInView(m, e.camX, e.camY, int64(w), int64(h)), e.beamLights(m)...))
+	e.fillLight(e.lightImg, amb, append(e.lightsInView(m, e.camX, e.camY, int64(w), int64(h)), append(e.beamLights(m), e.roadLights(m)...)...))
 	return true
 }
 

@@ -171,7 +171,7 @@ func (e *Explore) drawTurned(screen *ebiten.Image, r viewRect, place ebiten.GeoM
 		}
 	}
 	// The vehicle is lit; outside it is as dark as the hour.
-	amb := sim.LightAt(e.clock.Minutes())
+	amb := e.outdoorLight()
 	var spots []lightSpot
 	camX, camY := (x0-int64(n))*tile, (y0-int64(n))*tile
 	if amb != sim.Daylight {
@@ -375,6 +375,9 @@ func (e *Explore) clearWindows(dst *ebiten.Image, id world.MapID, alpha float64)
 	}
 	s, heading, _ := e.viewTrack(alpha)
 	sky, amb := e.aboveClouds(alpha), sim.LightAt(e.clock.Minutes())
+	if !sky {
+		amb = e.outdoorLight()
+	}
 	mw, mh, _ := e.w.Size(world.Detail(id))
 	for cy := range mh {
 		for cx := range mw {

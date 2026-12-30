@@ -5,11 +5,11 @@
  "name": "country",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 128,
+ "tilecount": 144,
  "columns": 16,
  "image": "../tiles/country.png",
  "imagewidth": 256,
- "imageheight": 128,
+ "imageheight": 144,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -1525,6 +1525,111 @@
      "name": "name",
      "type": "string",
      "value": "boards floury"
+    }
+   ]
+  },
+  {
+   "id": 127,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "handcart 0,0"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "handcart 1,0"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "handcart broken 0,0"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "handcart broken 1,0"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "loose wheel"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "milestone"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "parcel"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
     }
    ]
   }

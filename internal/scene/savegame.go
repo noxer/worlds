@@ -61,6 +61,7 @@ func (e *Explore) Snapshot() (save.State, error) {
 		st.Back = &[2]int64{e.back.X, e.back.Y}
 	}
 	st.Wild = e.wildSave()
+	st.Roads = maps.Clone(e.roadDone)
 	ids := make([]infra.ID, 0, len(e.visited))
 	for id := range e.visited {
 		ids = append(ids, id)
@@ -154,6 +155,7 @@ func (e *Explore) Restore(st save.State) error {
 		e.back = world.Pos{Map: world.Main, X: st.Back[0], Y: st.Back[1]}
 	}
 	e.wildBeaten = maps.Clone(st.Wild)
+	e.roadDone = maps.Clone(st.Roads)
 	// The wild groups, keepers and locals are placed afresh.
 	e.removeNPCs(func(n *NPC) bool { return n.wild != "" || n.keeper || n.local })
 	e.restorePickups()

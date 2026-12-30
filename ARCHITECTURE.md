@@ -1099,6 +1099,7 @@ assets/              embedded content: tiles, tilesets, patches, detail maps,
                      what the scene generates (wild.yaml: the wild's
                      tiers, sprites and beasts; villages.yaml: keepers,
                      inns, stock, visitors and generated dialogs;
+                     roads.yaml: what is met beside the roads;
                      debug.yaml: the debug chapter starts); content
                      validation test
 internal/
@@ -1562,6 +1563,9 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    zooms freely, a smooth view out of the vehicles, a softer landing after a
    lost fight, and a party that talks (`scene/partytalk.go`). Decisions:
    `docs/decisions/step-34.md`.
+35. **Done.** Life on the long roads: people, carts, camps, parcels and
+   milestones beside the ways (`scene/roadside.go`), and storms
+   (`scene/weather.go`). Decisions: `docs/decisions/step-35.md`.
 
 ## Asset delivery
 

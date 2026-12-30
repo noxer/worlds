@@ -26,7 +26,7 @@ func TestGeneratedContent(t *testing.T) {
 		return string(b)
 	}
 	sets := c.World.Tilesets()
-	wild, villages, debug := read("wild.yaml"), read("villages.yaml"), read("debug.yaml")
+	wild, villages, debug, roads := read("wild.yaml"), read("villages.yaml"), read("debug.yaml"), read("roads.yaml")
 	for _, tc := range []struct {
 		file, old, new, want string
 	}{
@@ -46,6 +46,10 @@ func TestGeneratedContent(t *testing.T) {
 		{"villages", "next: broke", "next: brok", `unknown node "brok"`},
 		{"villages", "Welcome to {shop}.", "Welcome to {shopp}.", "unknown {placeholder}"},
 		{"villages", "a camp {dir} of", "a camp {way} of", "unknown {placeholder}"},
+		{"roads", "always: [honey_cake,", "always: [honey_pie,", `"honey_pie" isn't an item with a price`},
+		{"roads", "  milestone:\n    start: main", "  milestones:\n    start: main", `no "milestone"`},
+		{"roads", "carter_looks: [85,", "carter_looks: [99999,", "has no tile 99999"},
+		{"roads", "for {to}, {todir}. There's", "for {too}, {todir}. There's", "unknown {placeholder}"},
 		{"debug", "coin: 150", "coins: 150", `give 150 "coins"`},
 		{"debug", "Ari: [iron_sword, lakeshell_mail]", "Ari: [iron_sword, herb_tonic]", `"herb_tonic" isn't worn`},
 		{"debug", "Wil: [fathers_pick, leather_vest]\n\n", "Will: [fathers_pick, leather_vest]\n\n", `unknown member "Will"`},
@@ -57,6 +61,8 @@ func TestGeneratedContent(t *testing.T) {
 			src = wild
 		case "villages":
 			src = villages
+		case "roads":
+			src = roads
 		default:
 			src = debug
 		}
@@ -69,6 +75,8 @@ func TestGeneratedContent(t *testing.T) {
 			_, err = loadWild(data, c.Combat, c.Items, sets)
 		case "villages":
 			_, err = loadVillages(data, c.Items, c.Dialogs, sets)
+		case "roads":
+			_, err = loadRoads(data, c.Items, sets)
 		default:
 			_, err = loadDebug(data, c.Items, c.Combat)
 		}
