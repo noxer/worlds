@@ -1,6 +1,6 @@
 # Step 34: the story played by hand, and a player's report
 
-Still going on: so far played by hand as far as the archive under Draymoor.
+Still going on: so far played by hand as far as the Gullet under Saltmere.
 
 ## Reported from a phone
 
@@ -46,3 +46,5 @@ Still going on: so far played by hand as far as the archive under Draymoor.
   be stuck.
 - An enemy behind a wall no longer keeps the party from camping.
 - Nobody is said to sit by a fire in an inn that has none.
+- The tide stone says what waiting there leads to, high water or low.
+- Wil can wear mail and hide; the texts only ever said Bryn couldn't.
