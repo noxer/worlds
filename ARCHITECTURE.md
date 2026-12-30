@@ -1563,6 +1563,8 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
 32. **Done.** Comfortable on a phone: everything to tap as big as a finger
    (`scene/touch.go`), and a page that can be installed and played offline
    (`web/`). Decisions: `docs/decisions/step-32.md`.
+33. **Done.** Played as a new player: the bicycles told of, carts for the
+   small stories, a fight made easier. Decisions: `docs/decisions/step-33.md`.
 
 ## Asset delivery
 

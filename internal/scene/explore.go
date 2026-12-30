@@ -1,10 +1,12 @@
 package scene
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"sort"
 	"time"
 
@@ -598,6 +600,7 @@ func (e *Explore) Update(ctx *Context) {
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
 		e.updateTides()
+		e.rideHint()
 		e.updatePOIs()
 		e.jobThings()
 		e.updateJobs()
@@ -874,12 +877,43 @@ func (e *Explore) goTo(target world.Pos) {
 		}
 		e.riding = true
 	}
-	// Say why nothing happens, unless the spot itself is plainly blocked
-	// (a tree, a wall, deep water).
+	// Say why nothing happens; if the spot itself is plainly blocked (a
+	// tree, a wall, deep water), walk up to it.
 	if e.fogged[target] {
 		e.say("Nothing to be seen there but fog.")
 	} else if e.canArrive(target) || e.npcAt(target) != nil {
 		e.say("There's no way there.")
+	} else {
+		e.goBeside(target)
+	}
+}
+
+// goBeside walks to the free tile nearest to target, if there is one close
+// by and the party isn't as near already.
+func (e *Explore) goBeside(target world.Pos) {
+	const within = 3
+	type spot struct {
+		p world.Pos
+		d int64
+	}
+	var spots []spot
+	l := e.party.Leader()
+	here := e.dist2(l.Pos, target)
+	for dy := int64(-within); dy <= within; dy++ {
+		for dx := int64(-within); dx <= within; dx++ {
+			p, ok := e.w.Offset(target, dx, dy)
+			if d := dx*dx + dy*dy; ok && d < here && e.canArrive(p) && e.w.WarpAt(p) == nil {
+				spots = append(spots, spot{p, d})
+			}
+		}
+	}
+	slices.SortStableFunc(spots, func(a, b spot) int {
+		return cmp.Or(cmp.Compare(a.d, b.d), cmp.Compare(e.dist2(l.Pos, a.p), e.dist2(l.Pos, b.p)))
+	})
+	for _, s := range spots[:min(len(spots), 8)] {
+		if e.tryGoTo(s.p) {
+			return
+		}
 	}
 }
 

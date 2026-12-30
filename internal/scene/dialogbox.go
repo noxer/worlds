@@ -2,6 +2,7 @@ package scene
 
 import (
 	"image"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -29,7 +30,8 @@ type DialogBox struct {
 	pageIdx int
 	shown   int // characters revealed on the current page
 	cursor  int
-	laidOut string // line the pages were built for
+	laidOut string          // line the pages were built for
+	asked   map[string]bool // choices taken in this talk
 }
 
 // NewDialogBox creates a dialog box. onDone runs after it closes.
@@ -68,6 +70,11 @@ func (d *DialogBox) layout(ctx *Context) {
 	d.pages = append(d.pages, rows)
 	if d.laidOut != d.r.Line() {
 		d.pageIdx, d.shown, d.cursor = 0, 0, 0
+		// Back at a question: on the first answer not given yet.
+		cs := d.r.Choices()
+		if k := slices.IndexFunc(cs, func(c dialog.Choice) bool { return !d.asked[c.Text] }); k > 0 {
+			d.cursor = k
+		}
 	}
 	d.pageIdx = min(d.pageIdx, len(d.pages)-1)
 	d.page = d.pages[d.pageIdx]
@@ -149,6 +156,10 @@ func (d *DialogBox) Update(ctx *Context) {
 			d.cursor = (d.cursor + 1) % len(cs)
 			ctx.Play("move")
 		}
+		if in.Pressed(input.Cancel) { // to the way out, the last one
+			d.cursor = len(cs) - 1
+			ctx.Play("move")
+		}
 		if p, ok := in.Tap(); ok {
 			for i, r := range d.choiceRects()[1:] {
 				if p.In(r) {
@@ -178,6 +189,10 @@ func (d *DialogBox) Update(ctx *Context) {
 
 func (d *DialogBox) choose(ctx *Context) {
 	ctx.Play("ok")
+	if d.asked == nil {
+		d.asked = map[string]bool{}
+	}
+	d.asked[d.r.Choices()[d.cursor].Text] = true
 	d.r.Choose(d.cursor)
 	d.after(ctx)
 }

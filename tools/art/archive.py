@@ -207,7 +207,7 @@ lv.put(5, 8, "B").put(7, 4, "W").put(14, 12, "W")
 lv.fill(4, 2, 9, 2, "H").fill(13, 2, 26, 2, "H").put(19, 2, ".")
 lv.fill(16, 5, 19, 5, "H").fill(22, 5, 25, 5, "H").fill(16, 9, 19, 9, "H").fill(22, 9, 25, 9, "H")
 lv.put(2, 6, "N").put(20, 7, "N").put(8, 8, "F").put(24, 12, "F").put(17, 11, "g").put(3, 3, "g")
-lv.put(2, 8, "k").put(7, 7, "c").put(20, 4, "e").put(24, 11, "c").put(18, 7, "k").put(25, 7, "e")
+lv.put(2, 8, "k").put(7, 7, "c").put(20, 4, "e").put(24, 11, "c").put(18, 7, "k")
 build("archive_2", lv, "The drowned archive: the reading rooms",
       warps=[("archive_1", "stairs_top"), ("archive_3", "arrival")],
       sluices=["west_pool", "east_pool"],

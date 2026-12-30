@@ -24,8 +24,10 @@ const (
 	titleSong     = "country"
 	openingDialog = "opening"
 	openingFlag   = "opening" // set by a new game; the first quest starts with it
-	howToPlay     = "Walk with the arrow keys and talk with Enter, or tap where you want to go. M opens the map and Tab the menu, or the buttons in the corner."
-	howToTouch    = "Tap where you want to go, or hold your finger there to keep walking. Tap people and things to use them, and yourself to ride. The map and the menu are in the corner."
+	howToPlay     = "Walk with the arrow keys and talk with Enter, or tap where you want to go."
+	howToTouch    = "Tap where you want to go, or hold your finger there to keep walking. Tap people and things to use them."
+	howToMenu     = "M opens the map and Tab the menu, or the buttons in the corner."
+	howToButtons  = "The map and the menu are in the corner."
 )
 
 // Title is the title screen.
@@ -107,11 +109,11 @@ func (e *Explore) begin(ctx *Context) {
 		m.Place(at, world.Down)
 	}
 	// A banner, not a notice: that would go with the first step.
-	how := toast{"How to play", howToPlay}
+	walk, menu := howToPlay, howToMenu
 	if touchSize > 0 {
-		how.text = howToTouch
+		walk, menu = howToTouch, howToButtons
 	}
-	e.toasts = append(e.toasts, how)
+	e.toasts = append(e.toasts, toast{"How to play", walk}, toast{"", menu})
 	e.fade = -fadeTicks // out of the black of the pages
 	if d := e.dialogs[openingDialog]; d != nil {
 		n := d.Nodes[d.Start]

@@ -115,6 +115,7 @@ def moot(out):
     p.objs.npc("moot_stone", 11, 8, country("moot stone"), dialog="moot_stone", hide_if="night,stone_gone")
     p.objs.npc("grumm", 11, 8, country("stone troll"), dialog="grumm", hide_if="!night,stone_gone")
     p.objs.sign("moot_hollow", 11, 8, "moot_hollow")      # where it stood
+    p.objs.spawn("moot_step", 11, 5, "down")
     p.sign(14, 3, "moot_sign")
     # The market, once the two villages have made peace.
     p.objs.npc("stall_1", 9, 6, country("stall red"), hide_if="!moot_market")

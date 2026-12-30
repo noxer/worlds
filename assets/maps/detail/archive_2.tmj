@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 22,
+ "nextobjectid": 21,
  "properties": [
   {
    "name": "title",
@@ -1973,30 +1973,6 @@
     },
     {
      "id": 10,
-     "name": "archive_2_brine_eel_2",
-     "type": "npc",
-     "x": 400,
-     "y": 128,
-     "width": 16,
-     "height": 16,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "enemy",
-       "type": "string",
-       "value": "brine_eel"
-      },
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "down"
-      }
-     ],
-     "gid": 210
-    },
-    {
-     "id": 11,
      "name": "archive_2_drowned_clerk_2",
      "type": "npc",
      "x": 32,
@@ -2020,7 +1996,7 @@
      "gid": 211
     },
     {
-     "id": 12,
+     "id": 11,
      "name": "crate_1",
      "type": "block",
      "x": 80,
@@ -2033,7 +2009,7 @@
      "gid": 167
     },
     {
-     "id": 13,
+     "id": 12,
      "name": "archive_2_silt_crab_2",
      "type": "npc",
      "x": 384,
@@ -2057,7 +2033,7 @@
      "gid": 209
     },
     {
-     "id": 14,
+     "id": 13,
      "name": "sluice_2",
      "type": "sluice",
      "x": 224,
@@ -2075,7 +2051,7 @@
      ]
     },
     {
-     "id": 15,
+     "id": 14,
      "name": "plate_1",
      "type": "plate",
      "x": 80,
@@ -2094,7 +2070,7 @@
      "gid": 165
     },
     {
-     "id": 16,
+     "id": 15,
      "name": "door_1",
      "type": "door",
      "x": 240,
@@ -2107,7 +2083,7 @@
      "gid": 168
     },
     {
-     "id": 17,
+     "id": 16,
      "name": "chest_1",
      "type": "pickup",
      "x": 400,
@@ -2131,7 +2107,7 @@
      "gid": 346
     },
     {
-     "id": 18,
+     "id": 17,
      "name": "west_pool",
      "type": "basin",
      "x": 32,
@@ -2143,7 +2119,7 @@
      "properties": []
     },
     {
-     "id": 19,
+     "id": 18,
      "name": "east_pool",
      "type": "basin",
      "x": 272,
@@ -2155,7 +2131,7 @@
      "properties": []
     },
     {
-     "id": 20,
+     "id": 19,
      "name": "arrival",
      "type": "spawn",
      "x": 32,
@@ -2173,7 +2149,7 @@
      ]
     },
     {
-     "id": 21,
+     "id": 20,
      "name": "stairs_top",
      "type": "spawn",
      "x": 144,

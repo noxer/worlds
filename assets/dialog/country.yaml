@@ -55,7 +55,15 @@ tilly:
         - Shall I put the kettle on, until it's dark?
       choices:
         - {text: "We'll wait here until it's dark.", if: ["!flag night"], do: wait_night}
+        - {text: "Can you take us to Redbridge?", next: cart}
         - {text: "We'll go in now."}
+    cart:
+      speaker: Tilly
+      lines:
+        - I've a cart, and nothing to put on it. Hop up.
+      choices:
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "Not yet."}
     met:
       speaker: Tilly
       lines:
@@ -66,6 +74,10 @@ tilly:
       speaker: Tilly
       lines:
         - Merrit, at Redbridge. She's still there! She sits in the inn there, by the wall, and tells people about the winter the snow came up to the sills.
+        - It's a long way with a sack on your back. I'll take you, if you like.
+      choices:
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "Not yet."}
     tell_him:
       speaker: Tilly
       lines:
@@ -87,7 +99,10 @@ tilly:
     open:
       speaker: Tilly
       lines:
-        - Mind the flour. We grind by day now, like other people.
+        - Mind the flour. We grind by day now, like other people. The cart's going over to Redbridge, if you want to come.
+      choices:
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "Not today."}
 
 mill_note:
   start: main
@@ -157,6 +172,7 @@ merrit:
       choices:
         - {text: "Harrow, the miller?", next: miller}
         - {text: "Any news in Redbridge?", next: news}
+        - {text: "Is there a cart going south?", next: nephew}
         - {text: "Good day to you."}
     miller:
       speaker: Merrit
@@ -183,18 +199,29 @@ merrit:
         - (After a while.) And he's been up there every night since, has he? Grinding.
         - You tell him I know. You tell him I'm angry. And then you tell him forty years is long enough.
       effects: [take last_sack, take false_weights, set merrit_truth, set merrit_seen, set harrow_met]
+      next: nephew
     hush:
       speaker: Merrit
       lines:
         - Forty years! Well. That's the carters for you.
         - You tell him, if there's anyone to tell, that it came. And that he was an honest man. I'll see to it that people hear that.
       effects: [take last_sack, set merrit_hush, set merrit_seen, set harrow_met]
+      next: nephew
+    nephew:
+      speaker: Merrit
+      lines:
+        - My nephew's cart goes down past the mill, and on to Brookhaven. He'll take you, if I tell him to.
+      choices:
+        - {text: "To the mill, please.", do: lift mill_step}
+        - {text: "To Brookhaven, please.", do: lift Brookhaven}
+        - {text: "We'll make our own way."}
     after_hush:
       speaker: Merrit
       lines:
         - I've made a loaf of it. It's dreadful. I'm eating it anyway. An honest man, I tell them all.
       choices:
         - {text: "There's something you should see.", if: ["!flag harrow_rest"], next: truth_late}
+        - {text: "Is your nephew's cart about?", next: nephew}
         - {text: "Good day to you."}
     truth_late:
       speaker: Merrit
@@ -202,14 +229,21 @@ merrit:
         - (She weighs one in her hand, and turns it over, and sees.) A tenth light. You might have said so before I made the loaf.
         - (After a while.) My mother thought she was counting wrong. You tell him I know. You tell him I'm angry. And then you tell him forty years is long enough.
       effects: [take false_weights, clear merrit_hush, set merrit_truth]
+      next: nephew
     after_truth:
       speaker: Merrit
       lines:
         - Tilly sends a sack every month now. We weigh it, and she laughs, and it's always a bit over.
+      choices:
+        - {text: "Is your nephew's cart about?", next: nephew}
+        - {text: "Good day to you."}
     after:
       speaker: Merrit
       lines:
         - I've made a loaf of it. It's dreadful. I'm eating it anyway. An honest man, I tell them all.
+      choices:
+        - {text: "Is your nephew's cart about?", next: nephew}
+        - {text: "Good day to you."}
 
 # --- The Moot Stone ---------------------------------------------------------
 moot_sign:
@@ -336,7 +370,11 @@ aldith:
     ask:
       speaker: Reeve Aldith
       lines:
-        - "Watch it yourselves, one night. It's 800 m east of here, on the path. You'll see: Redbridge men, with poles."
+        - "Watch it yourselves, one night. It's 800 m east of here, on the path. You'll see: Redbridge men, with poles. My cart will take you there, or over to Redbridge, if you must."
+      choices:
+        - {text: "To the stone, please.", do: lift moot_step}
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "We'll see."}
     gone:
       speaker: Reeve Aldith
       lines:
@@ -384,7 +422,11 @@ borin:
     ask:
       speaker: Reeve Borin
       lines:
-        - "Go and sit by it, one night. It's on the path, 800 m this side of Garwick. Rollers, mark my words."
+        - "Go and sit by it, one night. It's on the path, 800 m this side of Garwick. Rollers, mark my words. My cart will take you, or to Garwick, if you want to hear them lie."
+      choices:
+        - {text: "To the stone, please.", do: lift moot_step}
+        - {text: "To Garwick, please.", do: lift Garwick}
+        - {text: "We'll see."}
     gone:
       speaker: Reeve Borin
       lines:
@@ -583,7 +625,7 @@ vesper:
     stone:
       speaker: Madame Vesper
       lines:
-        - "A stone that isn't where it was. Two villages with one quarrel. (She opens one eye.) That's Garwick and Redbridge, up in the north-west. They nearly put us off the market. Ask at the inns, if you like shouting."
+        - "A stone that isn't where it was. Two villages with one quarrel. (She opens one eye.) That's Garwick and Redbridge, up in the north-west. They nearly put us off the market. Ask at the inns, if you like shouting. There's a girl at the old mill who drives to Redbridge."
       effects: [set stone_lead]
       next: main
     bear:

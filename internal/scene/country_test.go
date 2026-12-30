@@ -297,3 +297,71 @@ func TestCountryOutOfOrder(t *testing.T) {
 	h.speakWith("aldith")
 	h.wantFlags("quest.stone.done")
 }
+
+// TestLifts: everybody who offers the party a cart takes it there, and
+// nobody has to walk the story's long ways twice.
+func TestLifts(t *testing.T) {
+	h := newBattleHarness(t)
+	h.quiet()
+	h.setTime(12, 0)
+	h.e.story.SetFlag("opening", true)
+	arrive := func(where string, at world.Pos, within int64) {
+		t.Helper()
+		h.runUntil("off the cart in "+where, 400, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+		h.tick(input.Frame{})
+		if p := h.leader().Pos; h.w.Solid(p) || h.e.dist2(p, at) > within*within {
+			t.Errorf("the cart to %s stops at %v", where, p)
+		}
+	}
+	red, _ := h.e.innStep("Redbridge")
+	gar, _ := h.e.innStep("Garwick")
+	h.speakWith("tilly", "We'll look into it", "Can you take us", "To Redbridge")
+	arrive("Redbridge", red, 0)
+	h.atInn("Redbridge")
+	h.speakWith("borin", "To Garwick")
+	arrive("Garwick", gar, 0)
+	h.atInn("Garwick")
+	h.speakWith("aldith", "To the stone")
+	arrive("the stone", h.inPatch("moot", 11, 5), 0)
+	h.atInn("Garwick")
+	h.speakWith("aldith", "To Redbridge")
+	arrive("Redbridge", red, 0)
+	h.atInn("Redbridge")
+	h.speakWith("merrit", "Is there a cart", "To the mill")
+	arrive("the mill", h.inPatch("mill", 12, 10), 0)
+	h.atInn("Redbridge")
+	h.speakWith("merrit", "Is there a cart", "To Brookhaven")
+	arrive("Brookhaven", h.e.home, 0)
+}
+
+// TestRideHint: a new player is told of the bicycles on the first long way.
+func TestRideHint(t *testing.T) {
+	h := newBattleHarness(t)
+	h.quiet()
+	h.e.story.SetFlag("opening", true)
+	wait := func() {
+		for range 120 {
+			h.tick(input.Frame{})
+		}
+	}
+	told := func() bool {
+		for _, x := range h.e.toasts {
+			if x.title == "The bicycles" {
+				return true
+			}
+		}
+		return false
+	}
+	wait()
+	if told() {
+		t.Fatal("told at home")
+	}
+	h.e.party.PlaceAll(h.inPatch("mill", 12, 15), world.Down)
+	wait()
+	if !told() {
+		t.Fatal("not told on the way")
+	}
+	if !h.e.story.Flag("hint.ride") {
+		t.Error("told again and again")
+	}
+}

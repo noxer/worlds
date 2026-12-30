@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 8,
+ "nextobjectid": 9,
  "properties": [
   {
    "name": "surround",
@@ -1487,6 +1487,24 @@
     },
     {
      "id": 4,
+     "name": "moot_step",
+     "type": "spawn",
+     "x": 176,
+     "y": 80,
+     "width": 16,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 5,
      "name": "moot_sign",
      "type": "sign",
      "x": 224,
@@ -1504,7 +1522,7 @@
      ]
     },
     {
-     "id": 5,
+     "id": 6,
      "name": "stall_1",
      "type": "npc",
      "x": 144,
@@ -1528,7 +1546,7 @@
      "gid": 695
     },
     {
-     "id": 6,
+     "id": 7,
      "name": "stall_2",
      "type": "npc",
      "x": 224,
@@ -1552,7 +1570,7 @@
      "gid": 696
     },
     {
-     "id": 7,
+     "id": 8,
      "name": "pella",
      "type": "npc",
      "x": 224,

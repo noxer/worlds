@@ -231,3 +231,43 @@ func TestLeaving(t *testing.T) {
 		t.Error("not saved")
 	}
 }
+
+// TestAskedAlready: back at the elder's questions, the cursor is on one not
+// asked yet, so that pressing on comes to an end.
+func TestAskedAlready(t *testing.T) {
+	h := newBattleHarness(t)
+	h.quiet()
+	h.talkTo("elder")
+	for range 4000 {
+		if h.top() == Scene(h.e) {
+			return
+		}
+		h.press(input.Confirm)
+	}
+	t.Fatal("pressing on goes round in circles")
+}
+
+// TestTapSolid: a tap on something solid walks up to it.
+func TestTapSolid(t *testing.T) {
+	h := newBattleHarness(t)
+	h.quiet()
+	h.e.party.PlaceAll(h.inPatch("mill", 12, 13), world.Right)
+	h.tick(input.Frame{})
+	tree := h.inPatch("mill", 4, 6)
+	if !h.w.Solid(tree) {
+		t.Fatal("no tree there")
+	}
+	h.e.goTo(tree)
+	h.runUntil("a walk", 2000, func() bool { return !h.e.hasGoal && !h.leader().Moving() })
+	if d := h.e.dist2(h.leader().Pos, tree); d != 1 {
+		t.Errorf("stops %d tiles (squared) from the tree", d)
+	}
+	at := h.leader().Pos
+	h.e.goTo(tree) // there already
+	for range 60 {
+		h.tick(input.Frame{})
+	}
+	if h.leader().Pos != at {
+		t.Error("walks round the tree")
+	}
+}
