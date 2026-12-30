@@ -2,6 +2,7 @@ package scene
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/geom"
@@ -108,7 +109,13 @@ func (e *Explore) cartHint() {
 	}
 	if st, ok := e.cartStopNear(5); ok && len(st.edges) > 0 {
 		e.story.SetFlag(shown, true)
-		e.toasts = append(e.toasts, toast{"The cart stop", e.cartNews(st) + " At the board with the wheel you can wait for it."})
+		text := e.cartNews(st)
+		if strings.Contains(text, " is out") {
+			text += " At the board with the wheel you can wait for it."
+		} else {
+			text += " Walk up to it to get in."
+		}
+		e.toasts = append(e.toasts, toast{"The cart stop", text})
 	}
 }
 
@@ -153,6 +160,10 @@ func (e *Explore) vehicleTalk(ctx *Context, p world.Pos) bool {
 		if !c.st.Moving {
 			e.board(c.line, c.st.ToB)
 		}
+		return true
+	}
+	if isVehicleExit(e.bumps[p]) {
+		e.leaveVehicle(false)
 		return true
 	}
 	if rank, ok := e.ranks[p]; ok && p.Map.IsMain() {

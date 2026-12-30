@@ -696,17 +696,8 @@ than a fixed tile.
   skips, can play as a short scene with the window view instead of
   real-time travel.
 
-**Window view.** While inside, the main map scrolls past the vehicle:
-- Cells marked as *exterior view* (a layer property, used for windows, the
-  open sides of a deck, or the void around a small boat) show the main map as
-  a backdrop.
-- The backdrop camera follows the exterior position, smoothed per pixel. Its
-  scroll direction is mapped through the interior's `forward` property: a
-  train whose interior is drawn left-to-right shows the landscape sliding
-  left, whichever way the train actually travels.
-- Aircraft render the backdrop at a reduced scale with cloud layers.
-- Interior and exterior sizes are not consistent on purpose: the backdrop is
-  a view, not geometry.
+**The world outside.** While inside, the main map turns and passes round the
+vehicle, whose inside stands still (see "The world outside" under the trains).
 
 **In the code.** Package `transit` knows where a line's vehicle is at any
 time (`transit/line.go`: a `Line` with a `Kind`). In the scene, what
@@ -743,14 +734,21 @@ scene's vehicle state is the embedded `vehicleState`.
   …"), or before departure back at the start; when the train sets off
   back, everyone is put off. Confirming at a seat offers to rest until the
   next station. Leaving puts the party at the station's front door.
-- **Window view:** window tiles have transparent glass; behind them, the
-  main map is drawn around the train's place, the windows side by side
-  like a panorama. Near stations (150 tiles) that is the real place; at
-  speed, the real place would be a blur, so the track passes at 0.6 tiles
-  per tick instead, cutting back to the real place as the train slows into
-  the station. Chunk streaming follows the view.
-- Not yet: the `forward` mapping of the scroll direction, tickets, several
-  trains per line, buses, taxis and aircraft.
+- **The world outside** (`vehicleview.go`, all vehicles): all round the
+  vehicle and through its windows (transparent glass) shows the main map
+  round the vehicle's place, in one piece. The inside never moves and always
+  heads to the right; the picture of the world is turned under it
+  (`drawTurned`). `viewAt` evens out the line: the place is the mean of the
+  track 4 tiles either way, the angle that from the 12 tiles behind to the 12
+  ahead, less close to the stops, so bends are taken in an arc. Trees, lamps
+  and signs stay upright and are drawn on the turned ground (`standsUp`: a
+  tall tile with its top, a bush, or anything with nothing built beside it);
+  houses and fences turn with it. At night it has its own light map; the
+  vehicle is lit. Near stations (150 tiles) the place is the real one; at
+  speed, that would be a blur, so the track passes at 0.6 tiles per tick
+  instead, fading over to the real place as the train slows into the
+  station. Chunk streaming follows the view.
+- Not yet: tickets, several trains per line.
 
 **Ferries (implemented: `transit`, `infra/ferry.go`, `scene/vehicles.go`).**
 - **Routes:** a sea lane between two harbours with piers is a ferry line.
@@ -782,12 +780,9 @@ scene's vehicle state is the embedded `vehicleState`.
   with a rounded stern and a pointed bow (sea beyond the railing), a
   wheelhouse with a funnel amidships, benches (rest until the other harbour), a passenger and a
   deckhand, two gangways (`ferry_exit`: up at sea; at a pier, down onto the
-  pier beside the ferry). The sea round the deck is the real world: the
-  whole screen behind the deck shows the strip along the route, unrolled
-  like the train's window view (the ferry sails to the right; each row
-  above the deck's middle is a tile further to port, each below to
-  starboard; past the route's ends, straight on). At a pier the real
-  harbour shows, at sea the passing water at a calm pace.
+  pier beside the ferry). The sea round the deck is the real world: at a
+  pier the harbour, at sea the passing water at a calm pace; past the
+  route's ends it goes straight on.
 
 **Buses (implemented: `transit`, `infra/bus.go`, `scene/vehicles.go`).**
 - **Lines:** every road edge between two towns (or bigger, or hand-made
@@ -808,8 +803,7 @@ scene's vehicle state is the embedded `vehicleState`.
 - **Exterior and interior:** two tiles, front and back, in line like the
   ferry; the `bus` detail map (`tools/art/bus_interior.py`) reuses the
   carriage tiles: seats (rest until the next stop), a driver, a passenger,
-  windows along the top and a windscreen at the front showing the road
-  passing (the window view; the windscreen looks out by its row), and two
+  windows along the top and a windscreen at the front, and two
   doors (`bus_exit`).
 
 **Taxis (implemented: `scene/taxis.go`, `transit.NewTaxi`).**
@@ -822,8 +816,7 @@ scene's vehicle state is the embedded `vehicleState`.
   all within 30 km, nearest first, six at most, with their distance.
   No fares yet (there is no money).
 - **The trip:** a one-off line from the rank to the drop-off, ahead along
-  the road's axis and then across (one corner, so the window view stays
-  exact), leaving after 2 real seconds at about 1,000 tiles a game minute
+  the road's axis and then across (one corner), leaving after 2 real seconds at about 1,000 tiles a game minute
   (60 km/h). It is ridden like the others, in the `taxi` detail map
   (`tools/art/taxi_interior.py`): a back seat (rest until there), the
   driver, windows and a windscreen with the way passing, doors
@@ -855,8 +848,8 @@ scene's vehicle state is the embedded `vehicleState`.
 - **Cabin:** the `plane` detail map (`tools/art/plane_interior.py`): rows
   of seats either side of the aisle (rest until landing), an attendant, a
   passenger, the locked cockpit, windows along both sides and the door at
-  the back (`plane_exit`; it opens at the gate). Near the airports the
-  windows show the real place (the apron, the runway); at cruise, the sky
+  the back (`plane_exit`; it opens at the gate). The world shows only through
+  the windows: near the airports the real place (the apron, the runway); at cruise, the sky
   with clouds drifting past.
 
 **Simulation.**

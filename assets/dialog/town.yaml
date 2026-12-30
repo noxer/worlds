@@ -218,7 +218,7 @@ smith:
       speaker: Hilde
       lines:
         - Copper! A cartload from Greyfell this morning, the first in a month. Jory says I've you to thank. I'll not forget it.
-        - The forge is open, as ever. Better stock, now there's metal to work.
+        - The forge is open, as ever. And I'm not melting down old nails any more.
       choices:
         - text: Show us what you have.
           do: shop forge

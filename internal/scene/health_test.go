@@ -401,3 +401,19 @@ func TestRun(t *testing.T) {
 		t.Fatal("ran from the lake horror")
 	}
 }
+
+// TestCampBehindWall: an enemy behind a wall doesn't keep the party from
+// camping, one in the same room does.
+func TestCampBehindWall(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.setHP("Ari", 1)
+	at := func(x, y int64) world.Pos { return world.Pos{Map: world.Detail("archive_1"), X: x, Y: y} }
+	h.e.party.PlaceAll(at(13, 3), world.Down) // the stair's room, next to the clerk's
+	if ok, why := h.e.canCamp(); !ok {
+		t.Errorf("by the stair: %s", why)
+	}
+	h.e.party.PlaceAll(at(18, 3), world.Down)
+	if ok, _ := h.e.canCamp(); ok {
+		t.Error("camped right in front of the clerk")
+	}
+}

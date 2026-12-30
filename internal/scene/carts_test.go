@@ -72,14 +72,11 @@ func TestCartJourney(t *testing.T) {
 		h.e.party.PlaceAll(above, world.Down)
 	}
 	h.press(input.Confirm)
-	h.choose("rest")
-	h.tick(input.Frame{})
-	h.tick(input.Frame{})
-	if !h.e.ride.arrived || h.e.notice == nil || !strings.Contains(h.e.notice.text, "Greyfell") {
-		t.Fatalf("not arrived at Greyfell: %+v, notice %+v", h.e.ride, h.e.notice)
-	}
-	h.e.leaveVehicle(false)
+	h.choose("rest") // and off, on arrival
 	h.runUntil("getting off", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Greyfell") {
+		t.Errorf("woken with %+v", h.e.notice)
+	}
 	p := h.leader().Pos
 	if h.w.Solid(p) || h.w.Terrain(p) != world.Land {
 		t.Errorf("off at %v: not walkable land", p)
@@ -123,6 +120,18 @@ func TestTapCart(t *testing.T) {
 	}
 	h.e.goTo(p)
 	h.runUntil("getting in", 2000, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == cartMap })
+	if st := h.e.ride.line.At(float64(h.e.clock.Ticks())); st.Until-h.e.clock.Ticks() > boardingTicks {
+		t.Errorf("it stands there for %d ticks more", st.Until-h.e.clock.Ticks())
+	}
+	// And one on its tailboard, before it leaves, gets off.
+	for q, id := range h.e.bumps {
+		if q.Map == h.leader().Pos.Map && isVehicleExit(id) {
+			h.e.goTo(q)
+			h.runUntil("getting off", 400, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+			return
+		}
+	}
+	t.Error("no tailboard")
 }
 
 // TestCartStopFound: whoever comes to the south gate while the cart is out

@@ -945,6 +945,9 @@ func (e *Explore) tryGoTo(target world.Pos) bool {
 	if c, ok := e.vehicleAt(target); ok && !c.st.Moving {
 		isSign = true // tapping a waiting cart, train, bus or ferry gets in
 	}
+	if isVehicleExit(e.bumps[target]) {
+		isSign = true // and tapping its doors from inside gets off
+	}
 	if _, ok := e.w.Bump(target); ok {
 		isSign = true // tapping a generated door walks up to it
 	}
@@ -1234,7 +1237,7 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 	e.camX, e.camY = int64(ix)-m, int64(iy)-m
 	mp := e.party.Leader().Pos.Map
 	e.groundImg.Fill(gfx.ColorVoid)
-	e.drawVehicleView(e.groundImg, mp.Template, alpha)
+	e.clearWindows(e.groundImg, mp.Template, alpha)
 	e.drawLayers(e.groundImg, mp, false)
 	e.overImg.Clear()
 	e.drawLayers(e.overImg, mp, true)
@@ -1251,6 +1254,7 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 		op.GeoM.Translate(float64(offX)+math.Round((ix-cx-float64(m))*s), float64(offY)+math.Round((iy-cy-float64(m))*s))
 		screen.DrawImage(img, op)
 	}
+	e.drawOutside(screen, mp.Template, s, float64(offX), float64(offY), cx, cy, alpha)
 	layer(e.groundImg, ebiten.BlendSourceOver)
 	e.drawActors(screen, mp, s, float64(offX), float64(offY), alpha)
 	layer(e.overImg, ebiten.BlendSourceOver)

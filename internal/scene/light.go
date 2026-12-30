@@ -77,12 +77,19 @@ func (e *Explore) drawLight(m world.MapRef, w, h int) bool {
 		return false
 	}
 	e.lightImg = ensureImage(e.lightImg, w, h)
-	e.lightImg.Fill(color.RGBA{uint8(amb.R*255 + 0.5), uint8(amb.G*255 + 0.5), uint8(amb.B*255 + 0.5), 0xff})
+	e.fillLight(e.lightImg, amb, append(e.lightsInView(m, e.camX, e.camY, int64(w), int64(h)), e.beamLights(m)...))
+	return true
+}
+
+// fillLight fills a light map with the ambient light and the glow of the
+// light sources.
+func (e *Explore) fillLight(dst *ebiten.Image, amb sim.Ambient, spots []lightSpot) {
+	dst.Fill(color.RGBA{uint8(amb.R*255 + 0.5), uint8(amb.G*255 + 0.5), uint8(amb.B*255 + 0.5), 0xff})
 	dark := amb.Darkness()
 	if dark <= 0 {
-		return true
+		return
 	}
-	for _, s := range append(e.lightsInView(m, e.camX, e.camY, int64(w), int64(h)), e.beamLights(m)...) {
+	for _, s := range spots {
 		g := e.glow(s.Radius)
 		r := float64(g.Bounds().Dx()) / 2
 		op := &ebiten.DrawImageOptions{}
@@ -90,9 +97,20 @@ func (e *Explore) drawLight(m world.MapRef, w, h int) bool {
 		// The glow is premultiplied white; scaling it by the light's colour
 		// and blending source-over moves the ambient towards that colour.
 		op.ColorScale.Scale(s.R*dark, s.G*dark, s.B*dark, dark)
-		e.lightImg.DrawImage(g, op)
+		dst.DrawImage(g, op)
 	}
-	return true
+}
+
+// lightAt is the light fillLight gives the point (x, y).
+func lightAt(amb sim.Ambient, spots []lightSpot, x, y float64) (r, g, b float32) {
+	r, g, b = amb.R, amb.G, amb.B
+	dark := amb.Darkness()
+	for _, s := range spots {
+		if a := float32(glowAt(math.Hypot(x-s.x, y-s.y)/(s.Radius*tile))) * dark; a > 0 {
+			r, g, b = r+(s.R-r)*a, g+(s.G-g)*a, b+(s.B-b)*a
+		}
+	}
+	return r, g, b
 }
 
 // glow returns the glow image of a light radius in tiles: full light in

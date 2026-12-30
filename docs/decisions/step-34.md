@@ -1,6 +1,6 @@
 # Step 34: the story played by hand, and a player's report
 
-Still going on: so far played by hand up to the lake horror under Greyfell.
+Still going on: so far played by hand as far as the archive under Draymoor.
 
 ## Reported from a phone
 
@@ -15,6 +15,15 @@ Still going on: so far played by hand up to the lake horror under Greyfell.
   glide. The terrain is still drawn at nine levels of detail and scaled to
   what the view needs; names are laid out again now and then on the way,
   not on every frame.
+
+- **The world outside a moving vehicle looked chopped up.** It was laid out
+  column by column along the route, as if that were straight, so nothing
+  wider than a tile stayed whole in a bend. Now it is one picture of the real
+  map that turns smoothly under the vehicle's inside, which stays still
+  (`viewAt`, `drawTurned`). Turned trees would lie on their side, so trees,
+  lamps and signs stay upright. Houses do turn: their fronts are part of
+  them. It shows all round trains, buses and taxis as well, not only in their
+  windows, and it is dark at night.
 
 ## After a lost fight
 
@@ -31,3 +40,7 @@ Still going on: so far played by hand up to the lake horror under Greyfell.
 - A tap on a waiting cart, train, bus or ferry gets in.
 - The bicycles are told of on the open road, not in a village.
 - Tam is ten at every point of the story.
+- A waiting vehicle leaves soon after the party is aboard, a tap on its door
+  gets off, and whoever rests in a seat is woken and set down on arrival.
+- An enemy behind a wall no longer keeps the party from camping.
+- Nobody is said to sit by a fire in an inn that has none.

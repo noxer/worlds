@@ -113,16 +113,13 @@ func TestFerryJourney(t *testing.T) {
 	above, _ = h.w.Neighbor(bench, world.Up)
 	h.e.party.PlaceAll(above, world.Down)
 	h.press(input.Confirm)
-	h.choose("rest")
-	h.tick(input.Frame{})
-	h.tick(input.Frame{})
-	if !h.e.ride.arrived || h.e.notice == nil || !strings.Contains(h.e.notice.text, in.Name(r.to)) {
-		t.Fatalf("not arrived at %s: %+v, notice %+v", in.Name(r.to), h.e.ride, h.e.notice)
-	}
+	h.choose("rest") // and off, on arrival
 
 	// Ashore on the other pier.
-	h.e.leaveVehicle(false)
 	h.runUntil("going ashore", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, in.Name(r.to)) {
+		t.Errorf("woken with %+v", h.e.notice)
+	}
 	other, _ := in.Harbour(r.to)
 	p = h.leader().Pos
 	if h.w.Solid(p) || h.w.Terrain(p) != world.Land {

@@ -70,16 +70,13 @@ func TestTrainJourney(t *testing.T) {
 	below, _ := h.w.Neighbor(seat, world.Down)
 	h.e.party.PlaceAll(below, world.Up)
 	h.press(input.Confirm)
-	h.choose("rest")
-	h.tick(input.Frame{})
-	h.tick(input.Frame{})
-	if !h.e.ride.arrived || h.e.notice == nil || !strings.Contains(h.e.notice.text, in.Name(r.to)) {
-		t.Fatalf("not arrived at %s: %+v, notice %+v", in.Name(r.to), h.e.ride, h.e.notice)
-	}
+	h.choose("rest") // and off, on arrival
 
 	// Off at the destination's station door.
-	h.e.leaveVehicle(false)
 	h.runUntil("getting off", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, in.Name(r.to)) {
+		t.Errorf("woken with %+v", h.e.notice)
+	}
 	if p := h.leader().Pos; !in.InStation(r.to, p.X, p.Y) || h.w.Solid(p) {
 		t.Errorf("got off at %v, not on %s's platforms", p, in.Name(r.to))
 	}

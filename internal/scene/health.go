@@ -349,14 +349,21 @@ func (e *Explore) inVillage(p world.Pos) bool {
 // Willow Meadow.
 const rideHintAt = 90
 
-// foeNear reports whether an enemy that would fight is close to p.
+// foeNear reports whether an enemy that would fight is close to p, and can
+// walk there: one behind a wall doesn't count.
 func (e *Explore) foeNear(p world.Pos) bool {
+	var open map[world.Pos]bool
 	for _, n := range e.npcs {
 		if n.enemy == "" || !n.active || n.Pos.Map != p.Map {
 			continue
 		}
 		if dx, dy, ok := e.w.Delta(p, n.Pos); ok && max(geom.Abs(dx), geom.Abs(dy)) <= battleRadius {
-			return true
+			if open == nil {
+				open = e.openGround(p, 2*battleRadius)
+			}
+			if open[n.Pos] {
+				return true
+			}
 		}
 	}
 	return false
