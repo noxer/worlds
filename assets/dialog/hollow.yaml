@@ -322,14 +322,30 @@ aurren_beaten:
         - text: "You've held it long enough. Go."
           next: free_sure
         - text: Not yet.
+    wait:
+      speaker: Aurren
+      lines:
+        - Take your time. I've got rather good at waiting.
+      choices:
+        - text: "Sleep. We'll ring for you, every year."
+          next: sleep_sure
+        - text: "You've held it long enough. Go."
+          next: free_sure
+        - text: Let us think.
+          if: [flag wil_joined]
+          next: think_wil
+        - text: Let us think.
+          if: ["!flag wil_joined"]
+          next: think
     sleep_sure:
       speaker: Aurren
       lines:
-        - You're sure? I'll not ask twice. I'm very tired.
+        - You're sure? I'm very tired. I'd not get up again to be polite.
       choices:
         - text: "We're sure. Sleep."
           next: sleep
-        - text: Let us think.
+        - text: No. Wait.
+          next: wait
     free_sure:
       speaker: Aurren
       lines:
@@ -337,7 +353,8 @@ aurren_beaten:
       choices:
         - text: "We're sure. You're free."
           next: free
-        - text: Let us think.
+        - text: No. Wait.
+          next: wait
     sleep:
       speaker: Aurren
       lines:

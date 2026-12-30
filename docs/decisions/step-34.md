@@ -1,8 +1,8 @@
 # Step 34: the story played by hand, and a player's report
 
-Still going on: so far played by hand as far as the fog of Kelmouth. From there
-to the endings the texts and directions were read through in order; the dungeons
-themselves were played by hand in steps 24 and 26.
+Played by hand from the start as far as the fog of Kelmouth, and the king's bed
+with both endings. What lies between was read through in order, texts and
+directions; its dungeons were played by hand in steps 24 and 26.
 
 ## Reported from a phone
 
@@ -17,7 +17,6 @@ themselves were played by hand in steps 24 and 26.
   glide. The terrain is still drawn at nine levels of detail and scaled to
   what the view needs; names are laid out again now and then on the way,
   not on every frame.
-
 - **The world outside a moving vehicle looked chopped up.** It was laid out
   column by column along the route, as if that were straight, so nothing
   wider than a tile stayed whole in a bend. Now it is one picture of the real
@@ -45,6 +44,7 @@ Apart from Wil's own scene, Ari's friends didn't say a word in the whole story.
   more.
 - **At the king's bed**, "Let us think" only closed the conversation. Now each
   of them says what they would do. They don't agree, and then he asks again.
+- He can be told "No. Wait." without the talk being over.
 - Two turns of phrase came twice at big moments; one of each is new.
 
 ## Smaller
