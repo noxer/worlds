@@ -531,7 +531,7 @@ func (e *Explore) roadAction(ctx *Context, args []string) {
 		done()
 		x.kind = "fixed"
 		pay(14+8*tier, 4+2*tier)
-		e.roadDialog(x, "cart_fixed")
+		e.roadDialog(x, "robbed_done")
 	case "fire":
 		if x.kind != "camp" {
 			return

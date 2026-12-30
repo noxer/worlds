@@ -48,7 +48,7 @@ var RoadVars = []string{"{name}", "{hello}", "{wet}", "{news}", "{rumour}", "{ta
 	"{to}", "{todir}", "{key}", "{shop}"}
 
 // roadDialogs are the dialogs roads.yaml must have.
-var roadDialogs = []string{"traveller", "cart", "cart_fixed", "cart_lift", "robbed", "robbed_after", "peddler", "camp",
+var roadDialogs = []string{"traveller", "cart", "cart_fixed", "cart_lift", "robbed", "robbed_after", "robbed_done", "peddler", "camp",
 	"camp_after", "parcel", "milestone"}
 
 // loadRoads reads and checks roads.yaml.
