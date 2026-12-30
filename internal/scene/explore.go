@@ -186,6 +186,7 @@ type waterState struct {
 	floods     *floodTiles       // their tiles, once there are any (see edges.go)
 	sluices    []*sluice
 	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
+	holding    int                // ticks a finger has led the party (see touch.go)
 	sails      []world.Pos        // the windmills' (see night.go)
 	wards      []*ward            // the sea-wards (see archive.go)
 }
@@ -539,6 +540,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.clock.Advance(60)
 	}
 	if e.fade != 0 {
+		e.holding = 0
 		e.updateFade()
 		e.updateCamera(ctx)
 		return
@@ -576,8 +578,12 @@ func (e *Explore) Update(ctx *Context) {
 			ctx.Push(NewWorldMap(e))
 			return
 		}
-		e.tapAt(p)
+		if !e.tapToast(p, ctx.W, ctx.H) {
+			e.tapAt(p)
+			e.holding = 1
+		}
 	}
+	e.followFinger(in)
 
 	if l := e.party.Leader(); l.Pos.Map.IsMain() {
 		e.lastMain = l.Pos
@@ -841,6 +847,7 @@ func (e *Explore) tapAt(p image.Point) {
 			}
 		}
 	}
+	target = e.nearTap(p, target)
 	if l := e.party.Leader(); target == l.Pos && !l.Moving() {
 		// Tapping the leader gets on or off the bikes.
 		e.cancelPath()

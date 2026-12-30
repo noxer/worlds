@@ -2,47 +2,83 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Worlds</title>
+  <meta name="description" content="A small role-playing game in a very large world.">
+  <meta name="theme-color" content="#1b1b28">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <!-- iPhones: on the home screen it opens without the browser's bars. -->
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Worlds">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1b28; }
-    #status { color: #f4e9d2; font: 14px monospace; padding: 16px; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden; background: #1b1b28;
+      overscroll-behavior: none; touch-action: none;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    #status {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      color: #f4e9d2; font: 16px monospace; text-align: center; padding: 16px; box-sizing: border-box;
+    }
+    #status img { width: 96px; image-rendering: pixelated; }
+    #bar { width: min(260px, 70vw); height: 10px; border: 2px solid #f4e9d2; }
+    #bar div { width: 0; height: 100%; background: #e8c458; }
+    #status button { font: inherit; padding: 12px 24px; background: #f4e9d2; color: #2b1d23; border: 0; }
   </style>
 </head>
 <body>
-  <div id="status">Loading…</div>
-  <script src="wasm_exec.js"></script>
+  <div id="status">
+    <img src="icon-192.png" alt="">
+    <div id="text">Loading…</div>
+    <div id="bar"><div></div></div>
+  </div>
+  <script src="wasm_exec.js?v=@VERSION@"></script>
   <script>
     // Keep the browser from acting on keys the game uses (F3: find next).
     window.addEventListener("keydown", (e) => { if (e.key === "F3") e.preventDefault(); }, true);
-    const status = document.getElementById("status");
+    const status = document.getElementById("status"), text = document.getElementById("text");
+    const fill = document.querySelector("#bar div");
+    const size = @SIZE@; // of the game, unpacked; filled in by the Makefile
     const go = new Go();
     (async () => {
-      // Download with progress (the game is several megabytes), then start.
-      const res = await fetch("worlds.wasm");
+      const res = await fetch("worlds.wasm?v=@VERSION@");
       if (!res.ok) throw new Error("download failed: " + res.status);
-      // A compressed download's length isn't the game's size: then show
-      // only what has arrived.
-      const total = res.headers.get("content-encoding") ? 0 : Number(res.headers.get("content-length")) || 0;
+      // Compiled while it arrives, with the progress shown.
       const reader = res.body.getReader();
-      const parts = [];
       let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        parts.push(value);
-        got += value.length;
-        status.textContent = "Downloading the game… " + (got / 1048576).toFixed(1) + " MB" +
-          (total > got ? " of " + (total / 1048576).toFixed(1) + " MB" : "");
-      }
-      status.textContent = "Starting…";
-      const bytes = new Uint8Array(got);
-      let at = 0;
-      for (const p of parts) { bytes.set(p, at); at += p.length; }
-      const r = await WebAssembly.instantiate(bytes, go.importObject);
+      const counted = new ReadableStream({
+        async pull(c) {
+          const { done, value } = await reader.read();
+          if (done) { text.textContent = "Starting…"; c.close(); return; }
+          got += value.length;
+          fill.style.width = Math.min(100, 100 * got / size) + "%";
+          c.enqueue(value);
+        },
+        cancel(why) { return reader.cancel(why); },
+      });
+      const body = new Response(counted, { headers: { "Content-Type": "application/wasm" } });
+      const r = WebAssembly.instantiateStreaming
+        ? await WebAssembly.instantiateStreaming(body, go.importObject)
+        : await WebAssembly.instantiate(await body.arrayBuffer(), go.importObject);
       status.remove();
-      go.run(r.instance);
-    })().catch((e) => { status.textContent = "Failed to start: " + e; });
+      // Kept for playing without a connection. Only now, so that the game
+      // itself comes first (the worker finds it in the browser's cache).
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
+      }
+      await go.run(r.instance);
+    })().catch((e) => {
+      if (!status.isConnected) throw e;
+      text.textContent = "The game didn't start: " + e.message;
+      const again = document.createElement("button");
+      again.textContent = "Try again";
+      again.onclick = () => location.reload();
+      status.append(again);
+    });
   </script>
 </body>
 </html>

@@ -32,6 +32,7 @@ type Menu struct {
 	slot    string        // menuGearPick: the slot
 	msg     string        // a message under the menu (an error)
 	w, h    int
+	view    listView
 }
 
 type menuPage int
@@ -50,10 +51,11 @@ const (
 )
 
 type menuItem struct {
-	text  string
-	do    func(m *Menu, ctx *Context)
-	off   bool   // shown greyed out, can't be chosen
-	about string // shown under the menu while the cursor is on it
+	text   string
+	do     func(m *Menu, ctx *Context)
+	off    bool   // shown greyed out, can't be chosen
+	usable bool   // an item that does something outside a fight
+	about  string // shown under the menu while the cursor is on it
 }
 
 // NewMenu creates the pause menu over the exploration scene.
@@ -119,6 +121,7 @@ func (m *Menu) items() []menuItem {
 			mi := menuItem{text: text, about: about}
 			if u := m.e.items[it.id].Use; u != nil {
 				id := it.id
+				mi.usable = !u.Revive && u.Heal > 0
 				mi.do = func(m *Menu, ctx *Context) {
 					if u.Revive || u.Heal == 0 {
 						m.msg = "Only in a fight."
@@ -324,52 +327,37 @@ func (m *Menu) title() string {
 		menuGearPick: capitalize(m.slot) + " for " + m.who}[m.page]
 }
 
-// window returns which of the entries are on the screen: all, if there is
-// room for them and for what is said about them underneath, else those
-// round the cursor.
-func (m *Menu) window(its []menuItem) (from, to int) {
-	if m.page == menuMain || m.h == 0 {
-		return 0, len(its)
-	}
-	room := m.h - 2*boxMargin - 2*boxPad - 4
-	about := 0
+// layout lays the menu out on the screen.
+func (m *Menu) layout() listLayout {
+	its := m.items()
+	w := gfx.TextWidth(m.title())
+	var abouts []string
 	for _, it := range its {
-		if it.about != "" {
-			about = max(about, len(gfx.Wrap(it.about, m.w-2*boxMargin-2*boxPad)))
+		w = max(w, gfx.TextWidth(it.text))
+		abouts = append(abouts, it.about)
+	}
+	w += 2*boxPad + 8
+	if m.page == menuMain {
+		h := 0 // always all of it
+		if touchSize > 0 {
+			h = m.h
 		}
+		return m.view.lay(len(its), m.cursor, w, 0, m.w, h, 2)
 	}
-	if about > 0 {
-		room -= about*gfx.LineHeight + 2*boxPad + 2
-	}
-	n := max(room/gfx.LineHeight-1, 3)
-	if n >= len(its) {
-		return 0, len(its)
-	}
-	from = min(max(m.cursor-n/2, 0), len(its)-n)
-	return from, from + n
+	return m.view.lay(len(its), m.cursor, w, aboutLines(m.w, abouts), m.w, m.h, 1)
 }
 
 // rects returns the menu's box and its rows (empty for entries scrolled
 // out of sight).
 func (m *Menu) rects() (box image.Rectangle, rows []image.Rectangle) {
-	its := m.items()
-	w := gfx.TextWidth(m.title())
-	for _, it := range its {
-		w = max(w, gfx.TextWidth(it.text))
-	}
-	w += 2*boxPad + 8
-	from, to := m.window(its)
-	h := (to-from+1)*gfx.LineHeight + 2*boxPad + 4
-	box = image.Rect(boxMargin, boxMargin, boxMargin+w, boxMargin+h)
-	for i := range its {
-		if i < from || i >= to {
-			rows = append(rows, image.Rectangle{})
-			continue
-		}
-		y := box.Min.Y + boxPad + gfx.LineHeight + 4 + (i-from)*gfx.LineHeight
-		rows = append(rows, image.Rect(box.Min.X, y, box.Max.X, y+gfx.LineHeight))
-	}
-	return box, rows
+	l := m.layout()
+	return l.box, l.rows
+}
+
+// readFirst reports whether a finger's first tap on an entry only shows
+// what it is.
+func (m *Menu) readFirst(i int, it menuItem) bool {
+	return touchSize > 0 && i != m.cursor && it.about != "" && (m.page == menuItems || m.page == menuGearPick)
 }
 
 // Update implements Scene.
@@ -416,9 +404,20 @@ func (m *Menu) Update(ctx *Context) {
 		step(1)
 	}
 	if p, ok := in.Tap(); ok {
-		box, rows := m.rects()
+		l := m.layout()
+		if c, ok := l.page(p, m.cursor); ok {
+			ctx.Play("move")
+			m.cursor = c
+			return
+		}
+		box, rows := l.box, l.rows
 		for i, r := range rows {
 			if p.In(r) && !its[i].off {
+				if m.readFirst(i, its[i]) {
+					ctx.Play("move")
+					m.cursor, m.msg = i, ""
+					return
+				}
 				m.cursor = i
 				if its[i].do != nil {
 					ctx.Play("ok")
@@ -444,20 +443,12 @@ func (m *Menu) Update(ctx *Context) {
 
 // Draw implements Scene.
 func (m *Menu) Draw(dst *ebiten.Image) {
-	box, rows := m.rects()
+	l := m.layout()
+	box, rows := l.box, l.rows
 	gfx.Box(dst, box)
 	title := m.title()
 	gfx.Text(dst, title, box.Min.X+boxPad, box.Min.Y+boxPad-1, gfx.ColorAccent)
 	its := m.items()
-	if from, to := m.window(its); to-from < len(its) { // arrows where there is more
-		x := box.Max.X - boxPad - gfx.TextWidth("^")
-		if from > 0 {
-			gfx.Text(dst, "^", x, rows[from].Min.Y-1, gfx.ColorMuted)
-		}
-		if to < len(its) {
-			gfx.Text(dst, "v", x, rows[to-1].Min.Y-1, gfx.ColorMuted)
-		}
-	}
 	for i, it := range its {
 		r := rows[i]
 		if r.Empty() {
@@ -469,31 +460,26 @@ func (m *Menu) Draw(dst *ebiten.Image) {
 			col = gfx.ColorMuted
 		case i == m.cursor:
 			col = gfx.ColorAccent
-			gfx.Text(dst, ">", r.Min.X+boxPad-2, r.Min.Y-1, col)
+			gfx.Text(dst, ">", r.Min.X+boxPad-2, rowTextY(r), col)
 		}
-		gfx.Text(dst, it.text, r.Min.X+boxPad+6, r.Min.Y-1, col)
+		gfx.Text(dst, it.text, r.Min.X+boxPad+6, rowTextY(r), col)
 	}
 	// Under the menu (beside it, if there is no room): a message, or what
 	// the entry under the cursor is.
 	msg, col := m.msg, color.Color(gfx.ColorAccent)
 	if msg == "" && m.cursor < len(its) {
 		msg, col = its[m.cursor].about, gfx.ColorInk
-	}
-	if msg != "" {
-		x, y := box.Min.X, box.Max.Y+2
-		lines := gfx.Wrap(msg, dst.Bounds().Dx()-2*boxMargin-2*boxPad)
-		if y+len(lines)*gfx.LineHeight+2*boxPad-2 > dst.Bounds().Dy() {
-			x, y = box.Max.X+2, box.Min.Y
-			lines = gfx.Wrap(msg, dst.Bounds().Dx()-x-boxMargin-2*boxPad)
-		}
-		w := 0
-		for _, l := range lines {
-			w = max(w, gfx.TextWidth(l))
-		}
-		r := image.Rect(x, y, x+w+2*boxPad, y+len(lines)*gfx.LineHeight+2*boxPad-2)
-		gfx.Box(dst, r)
-		for i, l := range lines {
-			gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+boxPad-2+i*gfx.LineHeight, col)
+		if touchSize > 0 && msg != "" && its[m.cursor].do != nil {
+			switch m.page {
+			case menuItems:
+				if its[m.cursor].usable {
+					msg += " Tap again to use it."
+				}
+			case menuGearPick:
+				msg += " Tap again to choose."
+			}
 		}
 	}
+	l.drawMore(dst)
+	l.drawAbout(dst, msg, col)
 }

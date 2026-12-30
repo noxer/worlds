@@ -1560,6 +1560,9 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    walking stone, a travelling show (`tools/art/countryside.py`,
    `dialog/country.yaml`), and night as a story flag (`scene/night.go`).
    Decisions: `docs/decisions/step-31.md`.
+32. **Done.** Comfortable on a phone: everything to tap as big as a finger
+   (`scene/touch.go`), and a page that can be installed and played offline
+   (`web/`). Decisions: `docs/decisions/step-32.md`.
 
 ## Asset delivery
 

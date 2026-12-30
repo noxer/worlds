@@ -14,7 +14,7 @@ import (
 // world map.
 
 const (
-	buttonSize   = 18
+	buttonMin    = 18 // see buttonSize
 	buttonMargin = 4
 )
 
@@ -29,6 +29,8 @@ const (
 	iconMap  // a map with its folds
 	iconHome // a dot in a ring: back to the party
 	iconLog  // lines of writing
+	iconUp
+	iconDown
 )
 
 var (
@@ -40,8 +42,8 @@ var (
 // cornerButton returns the k-th button from the top-right corner of a
 // screen w pixels wide (0 is the corner, 1 left of it, ...).
 func cornerButton(w, k int) image.Rectangle {
-	x1 := w - buttonMargin - k*(buttonSize+buttonMargin)
-	return image.Rect(x1-buttonSize, buttonMargin, x1, buttonMargin+buttonSize)
+	x1 := w - buttonMargin - k*buttonStep()
+	return image.Rect(x1-buttonSize(), buttonMargin, x1, buttonMargin+buttonSize())
 }
 
 // drawButton draws a button with its icon.
@@ -49,7 +51,10 @@ func drawButton(dst *ebiten.Image, r image.Rectangle, icon buttonIcon) {
 	gfx.FillRect(dst, r, buttonEdge)
 	gfx.FillRect(dst, r.Inset(1), buttonFill)
 	c := r.Min.Add(image.Pt(r.Dx()/2, r.Dy()/2))
-	bar := func(x0, y0, x1, y1 int) { gfx.FillRect(dst, image.Rect(c.X+x0, c.Y+y0, c.X+x1, c.Y+y1), buttonInk) }
+	n := max(1, r.Dx()/14) // icons are drawn 14 pixels wide
+	bar := func(x0, y0, x1, y1 int) {
+		gfx.FillRect(dst, image.Rect(c.X+n*x0, c.Y+n*y0, c.X+n*x1, c.Y+n*y1), buttonInk)
+	}
 	switch icon {
 	case iconMenu:
 		for _, y := range []int{-5, -1, 3} {
@@ -79,6 +84,14 @@ func drawButton(dst *ebiten.Image, r image.Rectangle, icon buttonIcon) {
 		for _, y := range []int{-5, -2, 1, 4} {
 			bar(-5, y, -3, y+1)
 			bar(-2, y, 6, y+1)
+		}
+	case iconUp, iconDown:
+		for k := range 5 {
+			y := k - 2
+			if icon == iconDown {
+				y = 2 - k
+			}
+			bar(-k, y, k+1, y+1)
 		}
 	case iconClose:
 		for k := -4; k <= 4; k++ {

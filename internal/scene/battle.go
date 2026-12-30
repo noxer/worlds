@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"slices"
 	"sort"
 	"strings"
 
@@ -40,7 +41,6 @@ const (
 	battlePause   = 24 // ticks after an ability, to read what happened
 	popupTicks    = 50
 	cursorRepeat  = 8 // ticks between cursor steps while a direction is held
-	battleBarH    = 2*gfx.LineHeight + 8
 	battleButtonW = 8
 )
 
@@ -605,17 +605,17 @@ func (b *Battle) endTurn() {
 // barRects returns the action bar's panel and its buttons: a line of
 // text, then the buttons in as many rows as the screen's width needs.
 func (b *Battle) barRects() (bar image.Rectangle, buttons []image.Rectangle) {
-	const rowH = gfx.LineHeight + 5
+	rowH := max(gfx.LineHeight+5, touchSize)
 	x, row := boxMargin, 0
 	for _, a := range b.actions() {
 		w := gfx.TextWidth(a.label) + 2*battleButtonW
 		if x > boxMargin && x+w > b.w-boxMargin {
 			x, row = boxMargin, row+1
 		}
-		buttons = append(buttons, image.Rect(x, row*rowH, x+w, row*rowH+gfx.LineHeight+3))
+		buttons = append(buttons, image.Rect(x, row*rowH, x+w, (row+1)*rowH-2))
 		x += w + 3
 	}
-	h := battleBarH + row*rowH
+	h := gfx.LineHeight + 3 + (row+1)*rowH
 	bar = image.Rect(0, b.h-h, b.w, b.h)
 	for i := range buttons {
 		buttons[i] = buttons[i].Add(image.Pt(0, bar.Min.Y+gfx.LineHeight+3))
@@ -628,6 +628,41 @@ func (b *Battle) tileAt(p image.Point) (world.Pos, bool) {
 	m := b.f.Active().Pos.Map
 	return b.e.w.Normalize(world.Pos{Map: m,
 		X: geom.FloorDiv(b.e.camX+int64(p.X), tile), Y: geom.FloorDiv(b.e.camY+int64(p.Y), tile)})
+}
+
+// meant returns the tile a tap is for: the one under it, or, if there is
+// nothing to do there, one that a finger may have missed narrowly.
+func (b *Battle) meant(p image.Point, a battleAction) (world.Pos, bool) {
+	t, ok := b.tileAt(p)
+	if touchSize == 0 || !ok {
+		return t, ok
+	}
+	var may []world.Pos
+	switch {
+	case a.ability != "":
+		may = b.f.Targets(a.ability)
+	case a.item != "":
+		may = b.f.Patients(b.treatment(a.item))
+	default:
+		for _, r := range b.f.Reachable() {
+			may = append(may, r.Pos)
+		}
+		for _, m := range b.f.Combatants() {
+			if !m.Down {
+				may = append(may, m.Pos)
+			}
+		}
+	}
+	if slices.Contains(may, t) {
+		return t, true
+	}
+	if q, ok := nearest(p, may, func(q world.Pos) image.Rectangle {
+		x, y := b.e.screen(q.Map, q.X*tile, q.Y*tile)
+		return image.Rect(x, y, x+tile, y+tile)
+	}); ok {
+		return q, true
+	}
+	return t, true
 }
 
 // Update implements Scene.
@@ -715,6 +750,9 @@ func (b *Battle) hint(c *combat.Combatant) {
 	} else if at != b.hinted {
 		st.SetFlag(hintFlag+"2", true)
 		b.log = "Every attack costs the AP beside its name. Choose one below, or with M, then a red tile. End passes the turn."
+		if touchSize > 0 {
+			b.log = "Every attack costs the AP beside its name. Tap one below, then a red tile. End passes the turn."
+		}
 	}
 }
 
@@ -780,7 +818,7 @@ func (b *Battle) playerInput(in *input.State) {
 			}
 		}
 		if bar, _ := b.barRects(); p.Y < bar.Min.Y {
-			if t, ok := b.tileAt(p); ok {
+			if t, ok := b.meant(p, acts[min(b.action, len(acts)-1)]); ok {
 				b.cursor = t
 				b.act(t)
 			}
@@ -994,6 +1032,6 @@ func (b *Battle) Draw(dst *ebiten.Image) {
 		}
 		gfx.FillRect(dst, r, gfx.ColorInk)
 		gfx.FillRect(dst, r.Inset(1), fill)
-		gfx.Text(dst, a.label, r.Min.X+battleButtonW, r.Min.Y+1, ink)
+		gfx.Text(dst, a.label, r.Min.X+battleButtonW, r.Min.Y+(r.Dy()-gfx.LineHeight)/2, ink)
 	}
 }

@@ -24,7 +24,8 @@ type PartyScreen struct {
 	w, h   int
 }
 
-const partyRowH = 20
+// partyRowH is the height of a member's row.
+func partyRowH() int { return max(20, touchSize) }
 
 // NewPartyScreen opens the party screen.
 func NewPartyScreen(e *Explore) *PartyScreen { return &PartyScreen{e: e, picked: -1} }
@@ -38,11 +39,11 @@ func (s *PartyScreen) rects() (box image.Rectangle, rows []image.Rectangle) {
 	}
 	w += gfx.TextWidth("   Lv 00  HP 00/00")
 	w = max(w+2*boxPad+28, gfx.TextWidth(partyHint)+2*boxPad)
-	h := gfx.LineHeight + 4 + n*partyRowH + gfx.LineHeight + 2*boxPad
+	h := gfx.LineHeight + 4 + n*partyRowH() + gfx.LineHeight + 2*boxPad
 	box = image.Rect(boxMargin, boxMargin, boxMargin+w, boxMargin+h)
 	for i := range n {
-		y := box.Min.Y + boxPad + gfx.LineHeight + 4 + i*partyRowH
-		rows = append(rows, image.Rect(box.Min.X+2, y, box.Max.X-2, y+partyRowH))
+		y := box.Min.Y + boxPad + gfx.LineHeight + 4 + i*partyRowH()
+		rows = append(rows, image.Rect(box.Min.X+2, y, box.Max.X-2, y+partyRowH()))
 	}
 	return box, rows
 }
@@ -124,32 +125,33 @@ func (s *PartyScreen) Draw(dst *ebiten.Image) {
 	gfx.Text(dst, "Party", box.Min.X+boxPad, box.Min.Y+boxPad-1, gfx.ColorAccent)
 	for i, m := range s.e.party.Members {
 		r := rows[i]
+		y := r.Min.Y + (r.Dy()-20)/2
 		if i == s.picked {
 			gfx.FillRect(dst, r, gfx.ColorMuted)
 		}
 		col := gfx.ColorInk
 		if i == s.cursor {
 			col = gfx.ColorAccent
-			gfx.Text(dst, ">", r.Min.X+boxPad-4, r.Min.Y+3, col)
+			gfx.Text(dst, ">", r.Min.X+boxPad-4, y+3, col)
 		}
 		// The portrait: the member's standing sprite, facing down.
 		if img := s.portrait(m); img != nil {
 			op := &ebiten.DrawImageOptions{}
-			op.GeoM.Translate(float64(r.Min.X+boxPad+6), float64(r.Min.Y+2))
+			op.GeoM.Translate(float64(r.Min.X+boxPad+6), float64(y+2))
 			dst.DrawImage(img, op)
 		}
 		name := m.Name
 		if i == 0 {
 			name += "  leads"
 		}
-		gfx.Text(dst, name, r.Min.X+boxPad+26, r.Min.Y+3, col)
+		gfx.Text(dst, name, r.Min.X+boxPad+26, y+3, col)
 		if cur, mx := s.e.hp(m.Name); mx > 0 {
 			hp := fmt.Sprintf("Lv %d  HP %d/%d", s.e.level(m.Name), cur, mx)
 			var hcol color.Color = col
 			if cur < mx && i != s.cursor {
 				hcol = battleHPFoe // hurt
 			}
-			gfx.Text(dst, hp, r.Max.X-boxPad-gfx.TextWidth(hp), r.Min.Y+3, hcol)
+			gfx.Text(dst, hp, r.Max.X-boxPad-gfx.TextWidth(hp), y+3, hcol)
 		}
 	}
 	gfx.Text(dst, partyHint, box.Min.X+boxPad, box.Max.Y-boxPad-gfx.LineHeight+1, gfx.ColorMuted)

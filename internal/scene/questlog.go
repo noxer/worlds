@@ -66,18 +66,16 @@ func (e *Explore) tickToasts() {
 	}
 }
 
-// drawToast draws the banner on show, centred at the top;
-// not under a dialog, a menu or a fight, where it would only stand still in
-// front of whoever is talking.
-func (e *Explore) drawToast(dst *ebiten.Image) {
-	if len(e.toasts) == 0 || e.stack != nil && e.stack.top() != Scene(e) {
-		return
-	}
+// layoutToast lays the banner on show out on a screen of w x h: its lines,
+// how many of them are its title's, and its box.
+func (e *Explore) layoutToast(w, h int) (lines []string, nTitle int, r image.Rectangle) {
 	t := e.toasts[0]
-	w := dst.Bounds().Dx()
-	maxW := w - 4*(buttonSize+buttonMargin) // clear of the corner buttons, both sides alike
-	lines := gfx.Wrap(t.title, maxW-2*boxPad)
-	nTitle := len(lines)
+	maxW, top := w-4*buttonStep(), boxMargin // clear of the corner buttons, both sides alike
+	if touchSize > 0 && w < h {
+		maxW, top = w-2*boxMargin, buttonStep()+boxMargin // upright: under them
+	}
+	lines = gfx.Wrap(t.title, maxW-2*boxPad)
+	nTitle = len(lines)
 	if t.text != "" {
 		lines = append(lines, gfx.Wrap(t.text, maxW-2*boxPad)...)
 	}
@@ -86,7 +84,29 @@ func (e *Explore) drawToast(dst *ebiten.Image) {
 		bw = max(bw, gfx.TextWidth(l))
 	}
 	bw += 2 * boxPad
-	r := image.Rect((w-bw)/2, boxMargin, (w+bw)/2, boxMargin+len(lines)*gfx.LineHeight+2*boxPad-4)
+	return lines, nTitle, image.Rect((w-bw)/2, top, (w+bw)/2, top+len(lines)*gfx.LineHeight+2*boxPad-4)
+}
+
+// tapToast puts the banner away if a tap is on it.
+func (e *Explore) tapToast(p image.Point, w, h int) bool {
+	if len(e.toasts) == 0 {
+		return false
+	}
+	if _, _, r := e.layoutToast(w, h); !p.In(r) {
+		return false
+	}
+	e.toasts, e.toastAge = e.toasts[1:], 0
+	return true
+}
+
+// drawToast draws the banner on show, centred at the top;
+// not under a dialog, a menu or a fight, where it would only stand still in
+// front of whoever is talking.
+func (e *Explore) drawToast(dst *ebiten.Image) {
+	if len(e.toasts) == 0 || e.stack != nil && e.stack.top() != Scene(e) {
+		return
+	}
+	lines, nTitle, r := e.layoutToast(dst.Bounds().Dx(), dst.Bounds().Dy())
 	gfx.Box(dst, r)
 	for i, l := range lines {
 		col := gfx.ColorInk

@@ -48,6 +48,7 @@ JOBS = [
     Job("people.py", Out("assets/tiles/people.png"), Out("assets/tilesets/people.tsj"), sheet=True),
     Job("walk.py", Out("assets/tiles/walk.png"), Out("assets/tilesets/walk.tsj"), sheet=True),
     Job("country.py", Out("assets/tiles/country.png"), Out("assets/tilesets/country.tsj"), sheet=True),
+    Job("icon.py", "assets/tiles", Out("web"), sheet=True),
     # Prefabs; urban.py also rewrites rpgurban.tsj's tile properties in place.
     Job("prefabs.py", Out("assets/maps/prefabs")),
     Job("urban.py", Out("assets/tilesets/rpgurban.tsj"), Out("assets/maps/prefabs"),
