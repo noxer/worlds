@@ -1,10 +1,12 @@
 package scene
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"sort"
 	"time"
 
@@ -186,6 +188,8 @@ type waterState struct {
 	floods     *floodTiles       // their tiles, once there are any (see edges.go)
 	sluices    []*sluice
 	tideStones map[world.Pos]bool // where the tide can be read and waited for (see tides.go)
+	holding    int                // ticks a finger has led the party (see touch.go)
+	sails      []world.Pos        // the windmills' (see night.go)
 	wards      []*ward            // the sea-wards (see archive.go)
 }
 
@@ -337,6 +341,8 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 			}
 		case "ward_glow": // a whole ward that only glows, until its flag is set
 			e.wards = append(e.wards, &ward{pos: o.Pos, flag: o.Props.String("until"), glow: true})
+		case "sails":
+			e.sails = append(e.sails, o.Pos)
 		case "tide_stone":
 			if e.tideStones == nil {
 				e.tideStones = map[world.Pos]bool{}
@@ -536,6 +542,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.clock.Advance(60)
 	}
 	if e.fade != 0 {
+		e.holding = 0
 		e.updateFade()
 		e.updateCamera(ctx)
 		return
@@ -573,8 +580,12 @@ func (e *Explore) Update(ctx *Context) {
 			ctx.Push(NewWorldMap(e))
 			return
 		}
-		e.tapAt(p)
+		if !e.tapToast(p, ctx.W, ctx.H) {
+			e.tapAt(p)
+			e.holding = 1
+		}
 	}
+	e.followFinger(in)
 
 	if l := e.party.Leader(); l.Pos.Map.IsMain() {
 		e.lastMain = l.Pos
@@ -589,6 +600,7 @@ func (e *Explore) Update(ctx *Context) {
 	if e.clock.Ticks()%60 == 0 {
 		e.updateWild()
 		e.updateTides()
+		e.rideHint()
 		e.updatePOIs()
 		e.jobThings()
 		e.updateJobs()
@@ -838,6 +850,7 @@ func (e *Explore) tapAt(p image.Point) {
 			}
 		}
 	}
+	target = e.nearTap(p, target)
 	if l := e.party.Leader(); target == l.Pos && !l.Moving() {
 		// Tapping the leader gets on or off the bikes.
 		e.cancelPath()
@@ -864,12 +877,43 @@ func (e *Explore) goTo(target world.Pos) {
 		}
 		e.riding = true
 	}
-	// Say why nothing happens, unless the spot itself is plainly blocked
-	// (a tree, a wall, deep water).
+	// Say why nothing happens; if the spot itself is plainly blocked (a
+	// tree, a wall, deep water), walk up to it.
 	if e.fogged[target] {
 		e.say("Nothing to be seen there but fog.")
 	} else if e.canArrive(target) || e.npcAt(target) != nil {
 		e.say("There's no way there.")
+	} else {
+		e.goBeside(target)
+	}
+}
+
+// goBeside walks to the free tile nearest to target, if there is one close
+// by and the party isn't as near already.
+func (e *Explore) goBeside(target world.Pos) {
+	const within = 3
+	type spot struct {
+		p world.Pos
+		d int64
+	}
+	var spots []spot
+	l := e.party.Leader()
+	here := e.dist2(l.Pos, target)
+	for dy := int64(-within); dy <= within; dy++ {
+		for dx := int64(-within); dx <= within; dx++ {
+			p, ok := e.w.Offset(target, dx, dy)
+			if d := dx*dx + dy*dy; ok && d < here && e.canArrive(p) && e.w.WarpAt(p) == nil {
+				spots = append(spots, spot{p, d})
+			}
+		}
+	}
+	slices.SortStableFunc(spots, func(a, b spot) int {
+		return cmp.Or(cmp.Compare(a.d, b.d), cmp.Compare(e.dist2(l.Pos, a.p), e.dist2(l.Pos, b.p)))
+	})
+	for _, s := range spots[:min(len(spots), 8)] {
+		if e.tryGoTo(s.p) {
+			return
+		}
 	}
 }
 
@@ -1365,6 +1409,7 @@ func (e *Explore) drawActors(screen *ebiten.Image, m world.MapRef, s, offX, offY
 	ds = append(ds, e.pickupDrawables(m, alpha)...)
 	ds = append(ds, e.fogDrawables(m, alpha)...)
 	ds = append(ds, e.bellDrawables(m, alpha)...)
+	ds = append(ds, e.sailDrawables(m, alpha)...)
 	sort.SliceStable(ds, func(i, j int) bool {
 		if ds[i].y != ds[j].y {
 			return ds[i].y < ds[j].y

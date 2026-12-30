@@ -47,12 +47,15 @@ JOBS = [
     Job("edges.py", Out("assets/tiles/edges.png"), Out("assets/tilesets/edges.tsj"), sheet=True),
     Job("people.py", Out("assets/tiles/people.png"), Out("assets/tilesets/people.tsj"), sheet=True),
     Job("walk.py", Out("assets/tiles/walk.png"), Out("assets/tilesets/walk.tsj"), sheet=True),
+    Job("country.py", Out("assets/tiles/country.png"), Out("assets/tilesets/country.tsj"), sheet=True),
+    Job("icon.py", "assets/tiles", Out("web"), sheet=True),
     # Prefabs; urban.py also rewrites rpgurban.tsj's tile properties in place.
     Job("prefabs.py", Out("assets/maps/prefabs")),
     Job("urban.py", Out("assets/tilesets/rpgurban.tsj"), Out("assets/maps/prefabs"),
         seed=["assets/tilesets/rpgurban.tsj"]),
     # Patches.
     Job("greyfell.py", Out("assets/maps/patches/greyfell.tmj")),
+    Job("countryside.py", Out("assets/maps/patches"), Out(D)),
     # Interiors: inn.py OUT [KEEPER DOOR TITLE MORNING SPRITE EXIT_MAP]; "-" for KEEPER
     # and DOOR makes a generated place's (a keeper spawn, a way_back exit).
     Job("inn.py", Out(D + "/inn.tmj")),

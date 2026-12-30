@@ -29,6 +29,34 @@
    "y": 3146240,
    "width": 576,
    "height": 448
+  },
+  {
+   "fileName": "mill.tmj",
+   "x": -27616,
+   "y": 3099216,
+   "width": 480,
+   "height": 352
+  },
+  {
+   "fileName": "moot.tmj",
+   "x": -70688,
+   "y": 3045312,
+   "width": 384,
+   "height": 288
+  },
+  {
+   "fileName": "show.tmj",
+   "x": 14304,
+   "y": 3100672,
+   "width": 512,
+   "height": 320
+  },
+  {
+   "fileName": "wood.tmj",
+   "x": 15504,
+   "y": 3109296,
+   "width": 480,
+   "height": 384
   }
  ]
 }

@@ -2,6 +2,7 @@ package scene
 
 import (
 	"image"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -29,7 +30,8 @@ type DialogBox struct {
 	pageIdx int
 	shown   int // characters revealed on the current page
 	cursor  int
-	laidOut string // line the pages were built for
+	laidOut string          // line the pages were built for
+	asked   map[string]bool // choices taken in this talk
 }
 
 // NewDialogBox creates a dialog box. onDone runs after it closes.
@@ -37,8 +39,16 @@ func NewDialogBox(r *dialog.Runner, onDone func()) *DialogBox {
 	return &DialogBox{r: r, onDone: onDone}
 }
 
+// lines is how many lines the box has: more on a phone held upright.
+func (d *DialogBox) lines() int {
+	if d.h > d.w {
+		return boxRows + 2
+	}
+	return boxRows
+}
+
 func (d *DialogBox) boxRect() image.Rectangle {
-	h := boxRows*gfx.LineHeight + 2*boxPad
+	h := d.lines()*gfx.LineHeight + 2*boxPad
 	return image.Rect(boxMargin, d.h-boxMargin-h, d.w-boxMargin, d.h-boxMargin)
 }
 
@@ -49,9 +59,9 @@ func (d *DialogBox) layout(ctx *Context) {
 	d.w, d.h = ctx.W, ctx.H
 	rows := gfx.Wrap(d.r.Line(), d.boxRect().Dx()-2*boxPad)
 	d.pages = d.pages[:0]
-	for len(rows) > boxRows {
-		n := boxRows
-		if len(rows) == boxRows+1 {
+	for len(rows) > d.lines() {
+		n := d.lines()
+		if len(rows) == n+1 {
 			n-- // no page with a lone last row
 		}
 		d.pages = append(d.pages, rows[:n])
@@ -60,6 +70,11 @@ func (d *DialogBox) layout(ctx *Context) {
 	d.pages = append(d.pages, rows)
 	if d.laidOut != d.r.Line() {
 		d.pageIdx, d.shown, d.cursor = 0, 0, 0
+		// Back at a question: on the first answer not given yet.
+		cs := d.r.Choices()
+		if k := slices.IndexFunc(cs, func(c dialog.Choice) bool { return !d.asked[c.Text] }); k > 0 {
+			d.cursor = k
+		}
 	}
 	d.pageIdx = min(d.pageIdx, len(d.pages)-1)
 	d.page = d.pages[d.pageIdx]
@@ -86,21 +101,33 @@ func (d *DialogBox) choices() []dialog.Choice {
 	return d.r.Choices()
 }
 
+// choiceLines wraps a choice to the box's width.
+func (d *DialogBox) choiceLines(text string) []string {
+	return gfx.Wrap(text, d.boxRect().Dx()-2*boxPad-8)
+}
+
+// choiceRects returns the choices' panel, above the box, and its rows.
 func (d *DialogBox) choiceRects() []image.Rectangle {
 	cs := d.r.Choices()
-	w := 0
+	box := d.boxRect()
+	rowH := max(gfx.LineHeight, min(rowHeight(), (box.Min.Y-4-2*boxPad)/max(len(cs), 1)))
+	w, h := 0, 2*boxPad
+	rects := make([]image.Rectangle, 1, len(cs)+1)
 	for _, c := range cs {
-		w = max(w, gfx.TextWidth(c.Text))
+		lines := d.choiceLines(c.Text)
+		for _, l := range lines {
+			w = max(w, gfx.TextWidth(l))
+		}
+		row := max(rowH, len(lines)*gfx.LineHeight)
+		rects = append(rects, image.Rect(0, h-boxPad, 0, h-boxPad+row))
+		h += row
 	}
 	w += 2*boxPad + 8
-	h := len(cs)*gfx.LineHeight + 2*boxPad
-	box := d.boxRect()
 	outer := image.Rect(box.Max.X-w, box.Min.Y-h-2, box.Max.X, box.Min.Y-2)
-	rects := make([]image.Rectangle, len(cs)+1)
 	rects[0] = outer
 	for i := range cs {
-		y := outer.Min.Y + boxPad + i*gfx.LineHeight
-		rects[i+1] = image.Rect(outer.Min.X, y, outer.Max.X, y+gfx.LineHeight)
+		r := &rects[i+1]
+		*r = image.Rect(outer.Min.X, outer.Min.Y+r.Min.Y, outer.Max.X, outer.Min.Y+r.Max.Y)
 	}
 	return rects
 }
@@ -127,6 +154,10 @@ func (d *DialogBox) Update(ctx *Context) {
 		}
 		if in.Pressed(input.Down) {
 			d.cursor = (d.cursor + 1) % len(cs)
+			ctx.Play("move")
+		}
+		if in.Pressed(input.Cancel) { // to the way out, the last one
+			d.cursor = len(cs) - 1
 			ctx.Play("move")
 		}
 		if p, ok := in.Tap(); ok {
@@ -158,6 +189,10 @@ func (d *DialogBox) Update(ctx *Context) {
 
 func (d *DialogBox) choose(ctx *Context) {
 	ctx.Play("ok")
+	if d.asked == nil {
+		d.asked = map[string]bool{}
+	}
+	d.asked[d.r.Choices()[d.cursor].Text] = true
 	d.r.Choose(d.cursor)
 	d.after(ctx)
 }
@@ -214,13 +249,16 @@ func (d *DialogBox) Draw(dst *ebiten.Image) {
 		rects := d.choiceRects()
 		gfx.Box(dst, rects[0])
 		for i, c := range cs {
-			r := rects[i+1]
+			r, lines := rects[i+1], d.choiceLines(c.Text)
+			y := r.Min.Y - 1 + (r.Dy()-len(lines)*gfx.LineHeight)/2
 			col := gfx.ColorInk
 			if i == d.cursor {
 				col = gfx.ColorAccent
-				gfx.Text(dst, ">", r.Min.X+boxPad-2, r.Min.Y-1, col)
+				gfx.Text(dst, ">", r.Min.X+boxPad-2, y, col)
 			}
-			gfx.Text(dst, c.Text, r.Min.X+boxPad+6, r.Min.Y-1, col)
+			for k, l := range lines {
+				gfx.Text(dst, l, r.Min.X+boxPad+6, y+k*gfx.LineHeight, col)
+			}
 		}
 	}
 }

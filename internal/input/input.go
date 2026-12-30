@@ -120,6 +120,8 @@ type State struct {
 
 	down []ebiten.TouchID // touches down, reused
 
+	fingers, mouse bool // see Fingers
+
 	// ToLogical converts a pointer position on the screen to game pixels.
 	// Nil means they are the same.
 	ToLogical func(image.Point) image.Point
@@ -163,8 +165,9 @@ func (s *State) sample() Frame {
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		f.Tap, f.Tapped = image.Pt(ebiten.CursorPosition()), true
 	}
+	s.mouse = f.Tapped
 	s.touch = inpututil.AppendJustPressedTouchIDs(s.touch[:0])
-	if len(s.touch) > 0 {
+	if s.fingers = len(s.touch) > 0; s.fingers {
 		f.Tap, f.Tapped = image.Pt(ebiten.TouchPosition(s.touch[0])), true
 	}
 	f.Cursor = image.Pt(ebiten.CursorPosition())
@@ -228,6 +231,13 @@ func (s *State) Dir() (d world.Dir, ok bool) {
 func (s *State) DirPressed() bool {
 	return s.just[Up] || s.just[Down] || s.just[Left] || s.just[Right]
 }
+
+// Fingers reports whether the player touches the screen, and Mouse whether
+// they click, this tick.
+func (s *State) Fingers() bool { return s.fingers }
+
+// Mouse: see Fingers.
+func (s *State) Mouse() bool { return s.mouse }
 
 // Tap returns the screen position of a mouse click or touch this tick.
 func (s *State) Tap() (image.Point, bool) { return s.tap, s.tapped }

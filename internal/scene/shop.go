@@ -2,7 +2,6 @@ package scene
 
 import (
 	"fmt"
-	"image"
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -23,6 +22,8 @@ type Shop struct {
 	selling bool
 	cursor  int
 	msg     string
+	w, h    int
+	view    listView
 }
 
 // NewShop opens a shop.
@@ -120,26 +121,22 @@ func (s *Shop) title() string {
 
 func (s *Shop) coins() string { return fmt.Sprintf("Coins %d", s.e.story.Count("coin")) }
 
-// rects returns the panel and its rows.
-func (s *Shop) rects() (box image.Rectangle, rows []image.Rectangle) {
+// layout lays the shop out on the screen.
+func (s *Shop) layout() listLayout {
 	rs := s.rows()
 	w := gfx.TextWidth(s.title()) + 12 + gfx.TextWidth(s.coins())
+	var abouts []string
 	for _, r := range rs {
 		w = max(w, gfx.TextWidth(r.text)+12+gfx.TextWidth(r.price)+6)
+		abouts = append(abouts, r.about)
 	}
-	w += 2*boxPad + 8
-	h := (len(rs)+1)*gfx.LineHeight + 2*boxPad + 4
-	box = image.Rect(boxMargin, boxMargin, boxMargin+w, boxMargin+h)
-	for i := range rs {
-		y := box.Min.Y + boxPad + gfx.LineHeight + 4 + i*gfx.LineHeight
-		rows = append(rows, image.Rect(box.Min.X, y, box.Max.X, y+gfx.LineHeight))
-	}
-	return box, rows
+	return s.view.lay(len(rs), s.cursor, w+2*boxPad+8, aboutLines(s.w, abouts), s.w, s.h, 1)
 }
 
 // Update implements Scene.
 func (s *Shop) Update(ctx *Context) {
 	in := ctx.Input
+	s.w, s.h = ctx.W, ctx.H
 	rs := s.rows()
 	if in.Pressed(input.Cancel) || in.Pressed(input.Menu) {
 		ctx.Play("back")
@@ -164,9 +161,20 @@ func (s *Shop) Update(ctx *Context) {
 		s.msg = ""
 	}
 	if p, ok := in.Tap(); ok {
-		box, rows := s.rects()
+		l := s.layout()
+		if c, ok := l.page(p, s.cursor); ok {
+			ctx.Play("move")
+			s.cursor, s.msg = c, ""
+			return
+		}
+		box, rows := l.box, l.rows
 		for i, r := range rows {
 			if p.In(r) && !rs[i].off {
+				if touchSize > 0 && i != s.cursor && rs[i].price != "" { // read it first
+					ctx.Play("move")
+					s.cursor, s.msg = i, ""
+					return
+				}
 				s.cursor = i
 				rs[i].do(s, ctx)
 				return
@@ -184,41 +192,38 @@ func (s *Shop) Update(ctx *Context) {
 
 // Draw implements Scene.
 func (s *Shop) Draw(dst *ebiten.Image) {
-	box, rows := s.rects()
+	l := s.layout()
+	box, rows := l.box, l.rows
 	gfx.Box(dst, box)
 	gfx.Text(dst, s.title(), box.Min.X+boxPad, box.Min.Y+boxPad-1, gfx.ColorAccent)
 	gfx.Text(dst, s.coins(), box.Max.X-boxPad-gfx.TextWidth(s.coins()), box.Min.Y+boxPad-1, gfx.ColorInk)
 	rs := s.rows()
 	for i, r := range rs {
 		row := rows[i]
+		if row.Empty() {
+			continue
+		}
 		col := gfx.ColorInk
 		switch {
 		case r.off:
 			col = gfx.ColorMuted
 		case i == s.cursor:
 			col = gfx.ColorAccent
-			gfx.Text(dst, ">", row.Min.X+boxPad-2, row.Min.Y-1, col)
+			gfx.Text(dst, ">", row.Min.X+boxPad-2, rowTextY(row), col)
 		}
-		gfx.Text(dst, r.text, row.Min.X+boxPad+6, row.Min.Y-1, col)
+		gfx.Text(dst, r.text, row.Min.X+boxPad+6, rowTextY(row), col)
 		if r.price != "" {
-			gfx.Text(dst, r.price, row.Max.X-boxPad-gfx.TextWidth(r.price), row.Min.Y-1, col)
+			gfx.Text(dst, r.price, row.Max.X-boxPad-gfx.TextWidth(r.price), rowTextY(row), col)
 		}
 	}
 	// Under the panel: what just happened, or what the row is.
 	msg, col := s.msg, color.Color(gfx.ColorAccent)
 	if msg == "" && s.cursor < len(rs) {
 		msg, col = rs[s.cursor].about, gfx.ColorInk
-	}
-	if msg != "" {
-		lines := gfx.Wrap(msg, dst.Bounds().Dx()-2*boxMargin-2*boxPad)
-		w := 0
-		for _, l := range lines {
-			w = max(w, gfx.TextWidth(l))
-		}
-		r := image.Rect(box.Min.X, box.Max.Y+2, box.Min.X+w+2*boxPad, box.Max.Y+2+len(lines)*gfx.LineHeight+2*boxPad-2)
-		gfx.Box(dst, r)
-		for i, l := range lines {
-			gfx.Text(dst, l, r.Min.X+boxPad, r.Min.Y+boxPad-2+i*gfx.LineHeight, col)
+		if touchSize > 0 && rs[s.cursor].price != "" {
+			msg += map[bool]string{false: " Tap again to buy it.", true: " Tap again to sell it."}[s.selling]
 		}
 	}
+	l.drawMore(dst)
+	l.drawAbout(dst, msg, col)
 }

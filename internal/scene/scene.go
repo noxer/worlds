@@ -78,6 +78,9 @@ func (s *Stack) SetSounds(snd Sounds) { s.ctx.Sounds = snd }
 // Update updates the top scene.
 func (s *Stack) Update() {
 	if n := len(s.scenes); n > 0 {
+		if e, ok := s.scenes[0].(*Explore); ok && n > 1 {
+			e.holding = 0
+		}
 		s.scenes[n-1].Update(&s.ctx)
 	}
 }

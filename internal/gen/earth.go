@@ -191,6 +191,9 @@ func NewEarth(info world.GenInfo) (world.Generator, error) {
 		}
 		var avoid []infra.Rect
 		for _, p := range info.Patches {
+			if p.Props.Bool("wayside") {
+				continue // put beside a path that is there anyway
+			}
 			avoid = append(avoid, infra.Rect{X: p.X, Y: p.Y, W: p.W, H: p.H})
 		}
 		if e.infra, err = infra.New(infra.Config{Seed: info.Seed, W: info.W, H: info.H, Relief: e, Fixed: fixed, Avoid: avoid, Prefabs: specs, Reserved: info.Names, Stairs: info.Stairs, Share: true}); err != nil {

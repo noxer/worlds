@@ -1,0 +1,683 @@
+# The small stories out in the country, each with a decision, which nobody
+# has to follow: Harrow's mill, the Moot Stone, and the travelling show.
+
+# --- Harrow's mill ---------------------------------------------------------
+mill_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "HARROW'S MILL  -  Honest weight. (Somebody has scratched at the second word.)"
+
+tilly:
+  start: hello
+  starts:
+    - {if: [flag harrow_rest, flag merrit_truth, "!flag tilly_thanked"], node: thanks_truth}
+    - {if: [flag harrow_rest, "!flag tilly_thanked"], node: thanks_hush}
+    - {if: [flag tilly_thanked], node: open}
+    - {if: [flag merrit_seen], node: tell_him}
+    - {if: [item last_sack], node: sack}
+    - {if: [flag harrow_met], node: met}
+    - {if: [flag tilly_key], node: waiting}
+  nodes:
+    hello:
+      speaker: Tilly
+      lines:
+        - You can hear it from here, after dark. The sails go round, and there's no wind. The stones grind, and there's no grain.
+        - It was my grandfather's mill. Old Harrow. He's been dead since before I could walk, and he's never missed a night.
+        - I can't sell it, I can't work it, and I can't sleep.
+      effects: [set mill_lead]
+      choices:
+        - {text: "We'll look into it.", next: key}
+        - {text: "Have you asked him to stop?", next: asked}
+        - {text: "Not tonight."}
+    asked:
+      speaker: Tilly
+      lines:
+        - Me? I was three when he died. I wouldn't know what to call him.
+      choices:
+        - {text: "We'll look into it.", next: key}
+        - {text: "Not tonight."}
+    key:
+      speaker: Tilly
+      lines:
+        - Would you? Here's the key. There are rats in there by day, and by night there's him. I've only ever seen the back of him. He was in a hurry.
+      effects: [give mill_house_key, set tilly_key]
+      next: wait
+    waiting:
+      speaker: Tilly
+      lines:
+        - He starts when it gets dark, and he stops at six in the morning. You could set a clock by him. I have.
+      next: wait
+    wait:
+      speaker: Tilly
+      lines:
+        - Shall I put the kettle on, until it's dark?
+      choices:
+        - {text: "We'll wait here until it's dark.", if: ["!flag night"], do: wait_night}
+        - {text: "Can you take us to Redbridge?", next: cart}
+        - {text: "We'll go in now."}
+    cart:
+      speaker: Tilly
+      lines:
+        - I've a cart, and nothing to put on it. Hop up.
+      choices:
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "Not yet."}
+    met:
+      speaker: Tilly
+      lines:
+        - One sack short? He's been grinding for forty years over one sack?
+        - Everything he had is still up in the loft. The hoist needs weight on both scales before that door will open. Any weight. It isn't fussy.
+      next: wait
+    sack:
+      speaker: Tilly
+      lines:
+        - Merrit, at Redbridge. She's still there! She sits in the inn there, by the wall, and tells people about the winter the snow came up to the sills.
+        - It's a long way with a sack on your back. I'll take you, if you like.
+      choices:
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "Not yet."}
+    tell_him:
+      speaker: Tilly
+      lines:
+        - So it got there in the end. Then somebody had better tell him.
+      next: wait
+    thanks_truth:
+      speaker: Tilly
+      lines:
+        - It's so quiet! I lay awake all night listening to it.
+        - And I know about the weights. Merrit sent word. I've thrown them in the pond, and I've written to every house in Redbridge.
+        - They've ordered forty sacks. To see if I can count, they say. Here, this was his. He won't be cold now.
+      effects: [set tilly_thanked, give millers_coat]
+    thanks_hush:
+      speaker: Tilly
+      lines:
+        - It's so quiet! And Merrit's been telling everyone what an honest man he was. They've ordered forty sacks, on the strength of it.
+        - Some nights, though, just before six, the sails go round once. Only once. As if he'd thought of something, and then thought better of it.
+      effects: [set tilly_thanked]
+    open:
+      speaker: Tilly
+      lines:
+        - Mind the flour. We grind by day now, like other people. The cart's going over to Redbridge, if you want to come.
+      choices:
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "Not today."}
+
+mill_note:
+  start: main
+  nodes:
+    main:
+      lines:
+        - A miller's daybook, thick with flour. The last page is one long tally for the winter of the great snow. Redbridge, forty sacks.
+        - Thirty-nine strokes. The pen has gone through the paper after the last of them.
+
+harrow:
+  start: hello
+  starts:
+    - {if: [flag merrit_truth], node: rest_truth}
+    - {if: [flag merrit_hush], node: rest_hush}
+    - {if: [item last_sack], node: has_sack}
+    - {if: [flag harrow_met], node: again}
+  nodes:
+    hello:
+      speaker: Old Harrow
+      lines:
+        - (He doesn't turn round.) Mind the belt. Thirty-nine. That's thirty-nine.
+        - They're snowed in at Redbridge, and I said forty. A man says forty, it's forty. But it won't fill. I grind all night, and in the morning the sack's as flat as it was.
+        - It ought to be up in the loft with the rest. I can't get up there any more. The hoist wants weight, and I haven't any.
+      effects: [set harrow_met, set mill_lead]
+    again:
+      speaker: Old Harrow
+      lines:
+        - The loft. It wants weight on both scales. Thirty-nine. Thirty-nine...
+    has_sack:
+      speaker: Old Harrow
+      lines:
+        - (He stops. The stones go on without him.) That's it. That's the fortieth. I sewed it shut myself.
+        - It's for Merrit, at Redbridge. She'll have the children with her. Tell her... no. Just give her the sack.
+      choices:
+        - {text: "What about the weights upstairs?", if: [item false_weights], next: weights}
+        - {text: "We'll take it to her."}
+    weights:
+      speaker: Old Harrow
+      lines:
+        - (It's a long time before he says anything.) A tenth. A tenth in every sack, all that winter. I meant to make it up to them. That's what the fortieth was for.
+        - And then I couldn't send it. If I'd sent one over, somebody would have asked me why.
+    rest_truth:
+      speaker: Old Harrow
+      lines:
+        - She knows? You told her? And what did she... "Long enough." She said that?
+        - (He takes off his apron, and folds it, and looks for somewhere to put it down.) Then that's forty.
+      effects: [set harrow_rest]
+    rest_hush:
+      speaker: Old Harrow
+      lines:
+        - She had it? And she said I was an honest man.
+        - (He looks at his hands.) That's not what I was. But it's a kind thing to say to somebody. I'll try and stop on that.
+      effects: [set harrow_rest]
+
+merrit:
+  start: hello
+  starts:
+    - {if: [flag merrit_truth], node: after_truth}
+    - {if: [flag merrit_hush, item false_weights], node: after_hush}
+    - {if: [flag merrit_hush], node: after}
+    - {if: [item last_sack], node: sack}
+  nodes:
+    hello:
+      speaker: Merrit
+      lines:
+        - Sit down, there's room. I was a girl when the snow came up to those sills. Eleven weeks. We ate what Harrow sent, and then we ate the cat's dinner, and then nobody saw the cat.
+      choices:
+        - {text: "Harrow, the miller?", next: miller}
+        - {text: "Any news in Redbridge?", next: news}
+        - {text: "Is there a cart going south?", next: nephew}
+        - {text: "Good day to you."}
+    miller:
+      speaker: Merrit
+      lines:
+        - His mill's on the path to Brookhaven. They say it grinds at night, and nobody in it. I don't hold with that. He was always a daytime sort of man.
+      effects: [set mill_lead]
+    news:
+      speaker: Merrit
+      lines:
+        - Only the stone. It's walked again, if you please, a good ten paces nearer Garwick. Borin's beside himself. That's him there. Don't get him started.
+      effects: [set stone_lead]
+    sack:
+      speaker: Merrit
+      lines:
+        - What's this? "Merrit, at Redbridge." That's my mother's name, too. "Fortieth of forty."
+        - He did send it. All these years we said he'd forgotten us. My mother said he never would. She said there'd be a reason.
+      choices:
+        - {text: "There is. Look at these weights.", if: [item false_weights], next: truth}
+        - {text: "It got held up. That's all.", next: hush}
+    truth:
+      speaker: Merrit
+      lines:
+        - (She weighs one in her hand, and turns it over, and sees.) A tenth light. We were always hungry by the Friday. My mother thought she was counting wrong. She thought it was her.
+        - (After a while.) And he's been up there every night since, has he? Grinding.
+        - You tell him I know. You tell him I'm angry. And then you tell him forty years is long enough.
+      effects: [take last_sack, take false_weights, set merrit_truth, set merrit_seen, set harrow_met]
+      next: nephew
+    hush:
+      speaker: Merrit
+      lines:
+        - Forty years! Well. That's the carters for you.
+        - You tell him, if there's anyone to tell, that it came. And that he was an honest man. I'll see to it that people hear that.
+      effects: [take last_sack, set merrit_hush, set merrit_seen, set harrow_met]
+      next: nephew
+    nephew:
+      speaker: Merrit
+      lines:
+        - My nephew's cart goes down past the mill, and on to Brookhaven. He'll take you, if I tell him to.
+      choices:
+        - {text: "To the mill, please.", do: lift mill_step}
+        - {text: "To Brookhaven, please.", do: lift Brookhaven}
+        - {text: "We'll make our own way."}
+    after_hush:
+      speaker: Merrit
+      lines:
+        - I've made a loaf of it. It's dreadful. I'm eating it anyway. An honest man, I tell them all.
+      choices:
+        - {text: "There's something you should see.", if: ["!flag harrow_rest"], next: truth_late}
+        - {text: "Is your nephew's cart about?", next: nephew}
+        - {text: "Good day to you."}
+    truth_late:
+      speaker: Merrit
+      lines:
+        - (She weighs one in her hand, and turns it over, and sees.) A tenth light. You might have said so before I made the loaf.
+        - (After a while.) My mother thought she was counting wrong. You tell him I know. You tell him I'm angry. And then you tell him forty years is long enough.
+      effects: [take false_weights, clear merrit_hush, set merrit_truth]
+      next: nephew
+    after_truth:
+      speaker: Merrit
+      lines:
+        - Tilly sends a sack every month now. We weigh it, and she laughs, and it's always a bit over.
+      choices:
+        - {text: "Is your nephew's cart about?", next: nephew}
+        - {text: "Good day to you."}
+    after:
+      speaker: Merrit
+      lines:
+        - I've made a loaf of it. It's dreadful. I'm eating it anyway. An honest man, I tell them all.
+      choices:
+        - {text: "Is your nephew's cart about?", next: nephew}
+        - {text: "Good day to you."}
+
+# --- The Moot Stone ---------------------------------------------------------
+moot_sign:
+  start: main
+  starts:
+    - {if: [flag moot_market], node: market}
+  nodes:
+    main:
+      lines:
+        - "THE MOOT STONE. The market is held where the stone stands, and the land it stands on keeps the tolls. BY ORDER, GARWICK. (Under it, in other paint: SAYS WHO? REDBRIDGE.)"
+      effects: [set stone_lead]
+    market:
+      lines:
+        - "THE MOOT MARKET  -  Garwick and Redbridge. Tolls shared. (Under it, in other paint: AGREED.)"
+
+moot_stone:
+  start: main
+  starts:
+    - {if: [flag stone_stays], node: stays}
+  nodes:
+    main:
+      speaker: The Moot Stone
+      lines:
+        - A grey stone, up to your chest, with letters on it that nobody can read. Behind it a line of shallow hollows goes off to the east, each as wide as the stone.
+      effects: [set stone_lead]
+      choices:
+        - {text: "Sit down and wait for the night.", do: wait_night}
+        - {text: "Leave it."}
+    stays:
+      speaker: The Moot Stone
+      lines:
+        - Somebody has put a cushion of moss on the paving beside it, and a jug of water, and a honey cake. The cake has a bite out of it.
+      choices:
+        - {text: "Sit down and wait for the night.", do: wait_night}
+        - {text: "Leave it."}
+
+moot_hollow:
+  start: main
+  nodes:
+    main:
+      lines:
+        - A hollow in the paving, as wide as a big stone. The first market day somebody planted a thistle in it.
+
+grumm:
+  start: hello
+  starts:
+    - {if: [flag stone_stays], node: friend}
+    - {if: [flag grumm_met], node: again}
+  nodes:
+    hello:
+      speaker: The Moot Stone
+      lines:
+        - (The stone opens two yellow eyes. It has one foot in the air. It puts it down again, very slowly.)
+        - "Oh. You are awake. They are never awake."
+        - I am Grumm. I sat down for a rest. When I looked up there was a market on me.
+      effects: [set grumm_met, set stone_lead]
+      next: story
+    again:
+      speaker: Grumm
+      lines:
+        - "Good. You came back. I have done four steps. Good steps."
+      next: choice
+    story:
+      speaker: Grumm
+      lines:
+        - "That was three hundred winters ago. Now I go home. The hills past Corwick. It is not far. Nine more years."
+        - But they shout. They push me back with poles. Then the others push me forward. I do not like it. Is it my fault, the shouting?
+      next: choice
+    choice:
+      speaker: Grumm
+      lines:
+        - What should a stone do?
+      choices:
+        - {text: "Go home. We'll clear the way.", next: go}
+        - {text: "Would you like to stay?", next: stay}
+        - {text: "Let us think about it."}
+    go:
+      speaker: Grumm
+      lines:
+        - "Tonight? All at once? (He thinks about it, for about as long as it takes to boil an egg.) Yes. I will run."
+        - This has been under me all the time. I thought it was a bad dream. You have it.
+        - (He runs. It takes him until morning to get out of sight, and nobody has ever seen anything so happy.)
+      effects: [set stone_gone, set grumm_settled, give stone_cudgel]
+    stay:
+      speaker: Grumm
+      lines:
+        - "I like the market. I like the smell on cake day. But in three hundred winters nobody has said good evening. It makes a stone feel like a stone."
+      choices:
+        - {text: "Good evening, Grumm. (3 honey cakes)", if: [item honey_cake 3], next: cake}
+        - {text: "We'll come back with cake.", if: ["!item honey_cake 3"]}
+        - {text: "Then go home. We'll clear the way.", next: go}
+    cake:
+      speaker: Grumm
+      lines:
+        - "(He holds the first one for a long time before he eats it.) Good evening."
+        - "I will stay. Tell them where I sit is the middle. It is the middle of me. That is middle enough."
+      effects: [take honey_cake 3, set stone_stays, set grumm_settled]
+    friend:
+      speaker: Grumm
+      lines:
+        - "Good evening. You see? I say it first now."
+
+aldith:
+  start: hello
+  starts:
+    - {if: [flag moot_market, flag stone_gone], node: after_gone}
+    - {if: [flag moot_market], node: after_stays}
+    - {if: [flag stone_gone], node: gone}
+    - {if: [flag stone_stays], node: stays}
+    - {if: [flag aldith_heard], node: again}
+  nodes:
+    hello:
+      speaker: Reeve Aldith
+      lines:
+        - Garwick's reeve, for my sins. If you've come about the stone, it's ours. It stands on our side, so the market's ours, and the tolls.
+        - I know what they say in Redbridge. That we creep out at night and shift it. It's them! They want us to look like thieves. It's cunning, for Redbridge.
+      effects: [set aldith_heard, set stone_lead]
+      next: ask
+    again:
+      speaker: Reeve Aldith
+      lines:
+        - Well? Have you caught them at it?
+      next: ask
+    ask:
+      speaker: Reeve Aldith
+      lines:
+        - "Watch it yourselves, one night. It's 800 m east of here, on the path. You'll see: Redbridge men, with poles. My cart will take you there, or over to Redbridge, if you must."
+      choices:
+        - {text: "To the stone, please.", do: lift moot_step}
+        - {text: "To Redbridge, please.", do: lift Redbridge}
+        - {text: "We'll see."}
+    gone:
+      speaker: Reeve Aldith
+      lines:
+        - Gone? What do you mean, gone? Gone where? It went home?
+        - (She sits down.) Then there's no stone. And no side for it to stand on. And I've spent eleven years...
+        - Do you know, I've never once asked Borin how his wife is. We'll hold it where it always was. Halves on the tolls. Take this, for the pair of us.
+      effects: [set moot_market, set aldith_heard, set borin_heard, give coin 40]
+    stays:
+      speaker: Reeve Aldith
+      lines:
+        - It's a what? And its name is what?
+        - We pushed him. With poles. (She has gone quite red.) Every spring, for eleven years, somebody's pushed him back.
+        - The middle, he says. Then it's the middle. Halves on the tolls, and somebody says good evening to him every single night. I'll draw up a list. Take this, for the pair of us.
+      effects: [set moot_market, set aldith_heard, set borin_heard, give coin 40]
+    after_gone:
+      speaker: Reeve Aldith
+      lines:
+        - Borin's wife is very well, thank you. She has a stall. And a letter came from Corwick. They say there's a new hill.
+    after_stays:
+      speaker: Reeve Aldith
+      lines:
+        - Thursdays are mine. I bring the paper and read it to him. He likes the weather.
+
+borin:
+  start: hello
+  starts:
+    - {if: [flag moot_market, flag stone_gone], node: after_gone}
+    - {if: [flag moot_market], node: after_stays}
+    - {if: [flag stone_gone], node: gone}
+    - {if: [flag stone_stays], node: stays}
+    - {if: [flag borin_heard], node: again}
+  nodes:
+    hello:
+      speaker: Reeve Borin
+      lines:
+        - I'm the reeve here, and I'll tell you what I tell everyone. The Moot Stone stood on Redbridge land in my father's time. Now it's on Garwick's. Stones don't walk!
+        - It's Aldith. She has them out there at night with rollers, I'd swear to it. We put it back, every spring, and every spring it's gone again by the hay.
+      effects: [set borin_heard, set stone_lead]
+      next: ask
+    again:
+      speaker: Reeve Borin
+      lines:
+        - You've not caught them yet, then.
+      next: ask
+    ask:
+      speaker: Reeve Borin
+      lines:
+        - "Go and sit by it, one night. It's on the path, 800 m this side of Garwick. Rollers, mark my words. My cart will take you, or to Garwick, if you want to hear them lie."
+      choices:
+        - {text: "To the stone, please.", do: lift moot_step}
+        - {text: "To Garwick, please.", do: lift Garwick}
+        - {text: "We'll see."}
+    gone:
+      speaker: Reeve Borin
+      lines:
+        - It walked. (He says it again, to see if it sounds any better.) It walked home.
+        - Then she never touched it. Eleven years, I've called that woman a thief, at harvest supper, in front of people.
+        - Tell her halves. Halves on the tolls, and I'll carry the tables. No, I'll tell her. Here, you've earned this.
+      effects: [set moot_market, set aldith_heard, set borin_heard, give coin 40]
+    stays:
+      speaker: Reeve Borin
+      lines:
+        - Grumm. It has a name. And it likes cake.
+        - (He looks into his mug.) My father leaned a ladder on him once.
+        - The middle it is, then. Halves on the tolls, and there'll be cake. My wife bakes. Here, you've earned this.
+      effects: [set moot_market, set aldith_heard, set borin_heard, give coin 40]
+    after_gone:
+      speaker: Reeve Borin
+      lines:
+        - Best market we ever had. Aldith and I did the tolls together. She cheats at sums, but only against herself.
+    after_stays:
+      speaker: Reeve Borin
+      lines:
+        - Mondays, I go. We don't say much. He's good company for a man who's tired of talking.
+
+pella:
+  start: main
+  starts:
+    - {if: [flag stone_stays], node: stays}
+  nodes:
+    main:
+      speaker: Pella
+      lines:
+        - Welcome to the Moot Market! Garwick on that side, Redbridge on this, and nobody can remember what the matter was.
+      choices:
+        - {text: "Let's trade.", do: shop moot}
+        - {text: "Just looking."}
+    stays:
+      speaker: Pella
+      lines:
+        - Welcome to the Moot Market! Don't lean on the stone, please. He doesn't mind, but we do.
+      choices:
+        - {text: "Let's trade.", do: shop moot}
+        - {text: "Just looking."}
+
+# --- The travelling show ------------------------------------------------------
+show_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "HALLORAN'S MARVELS! Every night at dusk! Fire! Fortunes! The DANCING BEAR!"
+
+halloran:
+  start: hello
+  starts:
+    - {if: [flag bear_told, flag night], node: evening}
+    - {if: [flag bear_told], node: day}
+    - {if: [flag bruna_back], node: back}
+    - {if: [flag bruna_free], node: free}
+    - {if: [flag bear_job], node: waiting}
+  nodes:
+    hello:
+      speaker: Halloran
+      lines:
+        - "Ladies and gentlemen! Halloran's Marvels! Tonight, for two coins, the one, the only, the DANCING... (He lets his arms fall.) There's no bear."
+        - Bruna. Nine years on the road with me, and this morning the cage is open and she's gone. Stolen! It must be. Who'd leave all this?
+        - Find her, and it's eighty coins. A show without a bear is a man shouting in a field.
+      effects: [set show_lead]
+      choices:
+        - {text: "We'll find her.", next: job}
+        - {text: "Not now."}
+    job:
+      speaker: Halloran
+      lines:
+        - Bless you! Ask Jonna, by the cage. She looks after the animals. The animal. She's hardly said a word all day, poor thing.
+      effects: [set bear_job]
+    waiting:
+      speaker: Halloran
+      lines:
+        - No Bruna yet? Ask Jonna, by the cage. She knew that bear better than anyone.
+    back:
+      speaker: Halloran
+      lines:
+        - Bruna! Look at her! Look at... where's her chain?
+      choices:
+        - {text: "No chain and no cage. Or she goes.", next: terms}
+    terms:
+      speaker: Halloran
+      lines:
+        - No cage? But she'd only... (Bruna sits down on his foot.) She'd only have to walk off, any time she liked.
+        - (He looks at the bear for a while.) And she came back. Nine years, and I never once thought to find out.
+        - Eighty coins. A deal's a deal. And take the bars off that thing, somebody. We'll keep the hats in it.
+      effects: [set bear_told, give coin 80]
+    free:
+      speaker: Halloran
+      lines:
+        - Gone for good? You found her, and you let her... (He opens his mouth, and shuts it again.)
+        - Was she well? Fat? Good. Good. I found her in a trap, you know, no bigger than a hat. I always said it was only until she was grown.
+        - I can't pay you for that. But come by at dusk. I've had an idea. It's either very good, or it's the end of me.
+      effects: [set bear_told]
+    day:
+      speaker: Halloran
+      lines:
+        - Come at dusk, for the show. For you, it's always free.
+      choices:
+        - {text: "We'll wait for the show.", do: wait_night}
+        - {text: "Another time."}
+    evening:
+      speaker: Halloran
+      lines:
+        - "Ladies and gentlemen! You're just in time!"
+      choices:
+        - {text: "Watch the show.", if: [flag bruna_back], next: show_back}
+        - {text: "Watch the show.", if: [flag bruna_free], next: show_free}
+        - {text: "Another time."}
+    show_back:
+      lines:
+        - Vesper swallows a torch, and complains about the taste. Halloran saws a hat in half. Then the lamps go down, and somebody starts to clap in time.
+        - Bruna comes out by herself, with nobody holding anything. She looks at the crowd. She scratches. And then, since she feels like it, she dances.
+        - You've never seen a tent full of people hold its breath before.
+    show_free:
+      lines:
+        - "\"And now,\" says Halloran, \"the INVISIBLE BEAR!\" He bows to nobody. He dances with nobody, round and round, and nobody treads on his foot, and he hops."
+        - They laugh until the tent poles shake. An old man in the front row swears that he can see her.
+        - Far off, in the dark to the south, something large is eating honey, and doesn't hear a thing.
+
+jonna:
+  start: hello
+  starts:
+    - {if: [flag bear_told, flag bruna_back], node: after_back}
+    - {if: [flag bruna_free, flag jonna_thanked], node: after_free}
+    - {if: [flag bruna_free], node: free}
+    - {if: [flag bruna_back], node: back}
+    - {if: [flag jonna_told], node: again}
+    - {if: [flag bear_job], node: asked}
+  nodes:
+    hello:
+      speaker: Jonna
+      lines:
+        - Show's not till dusk. (She's sweeping an empty cage. It's been clean for some time.)
+    asked:
+      speaker: Jonna
+      lines:
+        - I don't know anything. She was there, and then she wasn't.
+      choices:
+        - {text: "The lock isn't broken.", next: lock}
+        - {text: "All right."}
+    lock:
+      speaker: Jonna
+      lines:
+        - (She stops sweeping.) No. It isn't. I opened it.
+        - She used to lie with her nose to the bars, whenever the wind came from the south. There's a wood that way, with wild bees. I thought, just once, she ought to see it.
+        - But there were men on the path this morning with nets, asking after a bear. I never thought of that. Please. The wood's 600 m south of here. Go before they do.
+      effects: [set jonna_told]
+    again:
+      speaker: Jonna
+      lines:
+        - The bee wood, 600 m south of here. Please hurry. They had nets.
+    back:
+      speaker: Jonna
+      lines:
+        - Bruna! She came back? By herself? Then tell him. Tell him no cage, or I'm off too, and I'm taking the broom.
+    after_back:
+      speaker: Jonna
+      lines:
+        - She goes to the wood on Sundays, and she's back by supper. Sticky.
+    free:
+      speaker: Jonna
+      lines:
+        - You let her go. (She laughs, and then she has to blow her nose.) Was there honey?
+        - Here. It's her ribbon, the good one, for the big towns. It's brought me nothing but luck. She won't need it, and you might.
+      effects: [set jonna_thanked, give brunas_ribbon]
+    after_free:
+      speaker: Jonna
+      lines:
+        - I walk down there, some evenings. I don't go in. I just leave a cake on the sign.
+
+vesper:
+  start: main
+  nodes:
+    main:
+      speaker: Madame Vesper
+      lines:
+        - "Fortunes told! I see a road. There's always a road, it's a safe thing to see. Do you want to hear more?"
+      choices:
+        - {text: "What do you see?", if: ["!flag harrow_rest"], next: mill}
+        - {text: "What else?", if: ["!flag moot_market"], next: stone}
+        - {text: "What do you see for us?", if: [flag harrow_rest, flag moot_market], next: us}
+        - {text: "And the bear?", if: [flag bear_job, "!flag jonna_told"], next: bear}
+        - {text: "No, thank you."}
+    mill:
+      speaker: Madame Vesper
+      lines:
+        - "Sails that turn in the dark, and no wind. A dead man counting. (She opens one eye.) It's on the path from Brookhaven to Redbridge. We passed it on Tuesday. I didn't sleep a wink."
+      effects: [set mill_lead]
+      next: main
+    stone:
+      speaker: Madame Vesper
+      lines:
+        - "A stone that isn't where it was. Two villages with one quarrel. (She opens one eye.) That's Garwick and Redbridge, up in the north-west. They nearly put us off the market. Ask at the inns, if you like shouting. There's a girl at the old mill who drives to Redbridge."
+      effects: [set stone_lead]
+      next: main
+    bear:
+      speaker: Madame Vesper
+      lines:
+        - "I see a girl with a broom and a bad conscience. I didn't need the cards for that one."
+    us:
+      speaker: Madame Vesper
+      lines:
+        - "(She looks at the cards for some time, and then puts them away.) You know, most people walk past things. No charge."
+
+bruna_home:
+  start: main
+  nodes:
+    main:
+      speaker: Bruna
+      lines:
+        - (She smells of honey. She leans on you, in a friendly way, until you have to take a step.)
+
+wood_sign:
+  start: main
+  nodes:
+    main:
+      lines:
+        - "WILD BEES. Not ours. Not yours. - Brookhaven"
+
+bruna:
+  start: trapped
+  starts:
+    - {if: [flag defeated.trapper_1, flag defeated.trapper_2, flag defeated.trapper_3, flag defeated.trapper_4], node: safe}
+  nodes:
+    trapped:
+      speaker: Bruna
+      lines:
+        - (A brown bear with a red ribbon, up to her elbows in a hollow tree. She has her back to you, and to the men with the nets. She hasn't noticed any of you.)
+    safe:
+      speaker: Bruna
+      lines:
+        - (She has seen the nets on the ground, and she has seen you. She holds out a paw. There's honeycomb in it, a little used.)
+        - (To the north, on the wind, there's a thread of fiddle music. Her ears go up. Behind her, the bees are humming.)
+      choices:
+        - {text: "Come on, girl. Let's go home.", next: home}
+        - {text: "Stay. Nobody has seen you.", next: stay}
+        - {text: "Not yet."}
+    home:
+      speaker: Bruna
+      lines:
+        - (She thinks it over. She licks the paw clean, for company, and gets up. She doesn't wait for you. She knows the way.)
+      effects: [set bruna_back, set bear_found, set show_lead, set bear_job, set jonna_told]
+    stay:
+      speaker: Bruna
+      lines:
+        - (She looks north once more. Then she sits down, with a sigh, in the sun, like somebody who has got home from a very long day.)
+        - (When you look back from the edge of the trees, she has gone in among them, and there's only the humming.)
+      effects: [set bruna_free, set bear_found, set show_lead, set bear_job, set jonna_told]

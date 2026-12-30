@@ -49,6 +49,7 @@ func (e *Explore) join(name string, quiet bool) {
 // updateHidden sends away the NPCs whose "hide_if" holds: any of its story
 // flags is set, or, with a "!", isn't yet. An enemy beaten stays gone.
 func (e *Explore) updateHidden() {
+	e.updateNight()
 	for _, n := range e.npcs {
 		if n.hideIf != "" && n.schedule == nil {
 			n.active = !n.defeated

@@ -39,7 +39,7 @@ func TestTitle(t *testing.T) {
 		return h.top() == Scene(h.e)
 	})
 	h.runUntil("the fade", 100, func() bool { return h.e.fade == 0 })
-	if h.e.notice == nil || h.e.notice.text != howToPlay {
+	if len(h.e.toasts) == 0 || h.e.toasts[0].text != howToPlay {
 		t.Fatalf("no word on how to play: %+v", h.e.notice)
 	}
 	h.runUntil("the first quest", 100, func() bool { return h.e.story.Flag("quest.arrival") })

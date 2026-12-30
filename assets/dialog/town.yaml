@@ -9,7 +9,7 @@ opening:
       speaker: On the Road
       lines:
         - Four friends, one map between them, and nowhere to be by any particular day.
-        - Ari has the sword, and the ideas. Bryn has the bow, and the better ideas. Cato carries a spear and the cooking pot. Dagny carries everything else.
+        - Ari has the sword, and the ideas. Bryn has the bow, and the better ideas. Cato carries a spear and the cooking pot. Dagny carries everything else, and looks after the bicycles.
         - Yesterday the money ran out. This morning, so did the road, more or less, at a village called Brookhaven.
         - There is always work in a village. The one to ask is the elder, by the well.
 
@@ -275,11 +275,19 @@ innkeeper:
         - text: We can't afford it.
           if: ["!item coin 5"]
           next: broke
+        - text: What do people talk about?
+          next: news
         - text: Not tonight.
     sleep:
       speaker: Marta
       lines:
         - Sleep well. I'll knock at seven.
+    news:
+      speaker: Marta
+      lines:
+        - There's a show with a tent on the path to Marbridge. Nine hundred metres, and you'll hear them before you see them. They've a bear, it says on the bill.
+        - And if you're going the other way, to Redbridge, go by day. Old Harrow's mill is on that path. It grinds at night, and there's nobody in it.
+      effects: [set show_lead, set mill_lead]
     broke:
       speaker: Marta
       lines:

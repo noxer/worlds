@@ -207,7 +207,7 @@ const (
 )
 
 func mapButton(w, k int) image.Rectangle {
-	return cornerButton(w, 0).Add(image.Pt(0, k*(buttonSize+buttonMargin)))
+	return cornerButton(w, 0).Add(image.Pt(0, k*buttonStep()))
 }
 
 // Update implements Scene.
@@ -703,6 +703,9 @@ func (m *WorldMap) drawBar(dst *ebiten.Image) {
 		gfx.FillRect(dst, image.Rect(x, y-4, x+1, y+1), gfx.ColorPaper)
 	}
 	gfx.Text(dst, mapDistance(length), 4+px+4, bar.Min.Y, gfx.ColorPaper)
+	if touchSize > 0 {
+		return // the buttons say it
+	}
 	const keys = "+ -  Enter quests  R you"
 	gfx.Text(dst, keys, m.w-gfx.TextWidth(keys)-4, bar.Min.Y, gfx.ColorPaper)
 }

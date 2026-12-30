@@ -51,7 +51,10 @@ web:
 	mkdir -p $(WEB_OUT)
 	GOOS=js GOARCH=wasm go build $(WEB_FLAGS) -o $(WEB_OUT)/worlds.wasm ./cmd/worlds
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" $(WEB_OUT)/
-	cp web/index.html $(WEB_OUT)/
+	cp web/*.png web/manifest.webmanifest $(WEB_OUT)/
+	v=$$(cat $(WEB_OUT)/worlds.wasm $(WEB_OUT)/wasm_exec.js web/* | sha256sum | cut -c1-12); \
+	size=$$(wc -c < $(WEB_OUT)/worlds.wasm | tr -d ' '); \
+	for f in index.html sw.js; do sed -e "s/@VERSION@/$$v/g" -e "s/@SIZE@/$$size/g" web/$$f > $(WEB_OUT)/$$f; done
 
 serve: web
 	python3 -m http.server --directory $(WEB_OUT) 8080

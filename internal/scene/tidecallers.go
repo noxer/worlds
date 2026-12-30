@@ -44,29 +44,19 @@ func (e *Explore) draymoorDoor(role string) (world.Pos, bool) {
 // coachHours is how long the mail coach takes.
 const coachHours = 24
 
+// homeVillage is the hand-made village where the game starts.
+const homeVillage = "Brookhaven"
+
 // coach carries the party with the mail (the dialog action "coach
 // <place>"): to the step before the inn of Draymoor or of a village, or to
 // where the game starts (the place's name is its settlement's).
 func (e *Explore) coach(place string) {
-	to, ok := e.home, false
+	to, ok := e.home, place == homeVillage
 	if place == archiveCity {
 		to, ok = e.draymoorDoor(infra.RoleInn)
 		to.Y++
-	} else if e.infra != nil {
-		for _, s := range e.infra.Near(e.home.X, e.home.Y, 9000, infra.Village) {
-			if e.infra.Name(s) != place {
-				continue
-			}
-			ok = true
-			for _, site := range e.infra.SitesIn(s.X, s.Y, 1, 1) {
-				for _, b := range site.Buildings {
-					if b.Role == infra.RoleInn {
-						d := e.infra.Door(b)
-						to = mainPos(d.X, d.Y+1)
-					}
-				}
-			}
-		}
+	} else if !ok {
+		to, ok = e.innStep(place)
 	}
 	if !ok {
 		return
@@ -74,6 +64,48 @@ func (e *Explore) coach(place string) {
 	e.clock.Advance(coachHours * 60)
 	e.warpToSpawn(world.Spawn{Pos: to, Facing: world.Down, HasFacing: true}, 0)
 	e.pendingNotice = "A day and a night among the mail bags later, you climb down in " + place + "."
+}
+
+// innStep returns the step before the inn of a village near home.
+func (e *Explore) innStep(village string) (world.Pos, bool) {
+	if e.infra == nil {
+		return world.Pos{}, false
+	}
+	for _, s := range e.infra.Near(e.home.X, e.home.Y, 9000, infra.Village) {
+		if e.infra.Name(s) != village {
+			continue
+		}
+		for _, site := range e.infra.SitesIn(s.X, s.Y, 1, 1) {
+			for _, b := range site.Buildings {
+				if b.Role == infra.RoleInn {
+					d := e.infra.Door(b)
+					return mainPos(d.X, d.Y+1), true
+				}
+			}
+		}
+	}
+	return world.Pos{}, false
+}
+
+// liftHours is how long somebody's cart takes to the next village.
+const liftHours = 2
+
+// lift carries the party on somebody's cart (the dialog action "lift
+// <place>"): to a village's inn, to Brookhaven, or to a spawn of the main
+// map (the mill's step, the Moot Stone's).
+func (e *Explore) lift(place string) {
+	to, ok := e.home, place == homeVillage
+	if sp, found := e.w.Spawn(world.Main.Template, place); found {
+		to, ok = sp.Pos, true
+	} else if !ok {
+		to, ok = e.innStep(place)
+	}
+	if !ok {
+		return
+	}
+	e.clock.Advance(liftHours * 60)
+	e.warpToSpawn(world.Spawn{Pos: to, Facing: world.Down, HasFacing: true}, 0)
+	e.pendingNotice = "Two hours on the back of a cart. It beats walking."
 }
 
 // passage carries the party by boat (the dialog action "go"): to a spawn

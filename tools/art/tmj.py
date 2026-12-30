@@ -29,6 +29,7 @@ FILES = {
     "battle": "tinybattle.tsj",
     "edges": "edges.tsj",
     "people": "people.tsj",
+    "country": "country.tsj",
 }
 TILE = 16
 

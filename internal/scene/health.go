@@ -217,6 +217,33 @@ func (e *Explore) gearHint() string {
 	return ""
 }
 
+// rideHint tells of the bicycles, once, in a game begun at the title: when
+// the party goes a long way from home on foot.
+func (e *Explore) rideHint() {
+	const shown = "hint.ride"
+	l := e.party.Leader()
+	if !e.story.Flag(openingFlag) || e.story.Flag(shown) {
+		return
+	}
+	if e.riding {
+		e.story.SetFlag(shown, true) // they know
+		return
+	}
+	if !l.Pos.Map.IsMain() || e.dist2(l.Pos, e.home) < rideHintAt*rideHintAt {
+		return
+	}
+	e.story.SetFlag(shown, true)
+	text := "It's a long way on foot. Press R, and everyone gets on their bicycles: twice as fast."
+	if touchSize > 0 {
+		text = "It's a long way on foot. Tap yourself, and everyone gets on their bicycles: twice as fast."
+	}
+	e.toasts = append(e.toasts, toast{"The bicycles", text})
+}
+
+// rideHintAt is how many tiles from home the bicycles are told of: past
+// Willow Meadow.
+const rideHintAt = 90
+
 // foeNear reports whether an enemy that would fight is close to p.
 func (e *Explore) foeNear(p world.Pos) bool {
 	for _, n := range e.npcs {
@@ -245,11 +272,13 @@ func (e *Explore) camp() {
 // dialogActions carries out the actions a story dialog asked for (see
 // converse): "rest" (a night at the inn), "shop <id>" (opens a shop),
 // "join <name>" (someone joins the party, see recruits.go), "wait_tide"
-// (until the tide turns, see tides.go), "flames_home" (the fog's lights back
+// (until the tide turns, see tides.go), "wait_night" (until dark, see
+// night.go), "flames_home" (the fog's lights back
 // as they were, see fog.go), "fight <enemy>" (it attacks), "epilogue <ending>" (the last
 // pages, see epilogue.go), "go <map> <spawn>" (a passage to a
 // detail map's spawn; "go draymoor": to Draymoor's quay, see tidecallers.go), "coach
-// <place>" (the mail coach to a place's inn, see there too).
+// <place>" (the mail coach to a place's inn, see there too), "lift <place>" (a
+// cart, to a place nearer by).
 func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 	for _, a := range run.Actions() {
 		switch {
@@ -264,6 +293,8 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.recruit(strings.TrimPrefix(a, "join "))
 		case a == "wait_tide":
 			e.waitForTide()
+		case a == "wait_night":
+			e.waitForNight()
 		case a == "flames_home":
 			e.flamesHome()
 		case strings.HasPrefix(a, "fight "):
@@ -273,6 +304,8 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.epilogue(ctx, strings.TrimPrefix(a, "epilogue "))
 		case strings.HasPrefix(a, "go "):
 			e.passage(strings.Fields(strings.TrimPrefix(a, "go ")))
+		case strings.HasPrefix(a, "lift "):
+			e.lift(strings.TrimPrefix(a, "lift "))
 		case strings.HasPrefix(a, "coach "):
 			e.coach(strings.TrimPrefix(a, "coach "))
 		case strings.HasPrefix(a, "shop "):

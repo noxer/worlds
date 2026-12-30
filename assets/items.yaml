@@ -110,6 +110,30 @@ fathers_pick:
   name: Brann's pick
   text: A miner's pick with a name burnt into the haft. Wil's father's. Only Wil can swing it right.
   equip: {slot: weapon, power: 2, who: [Wil]}
+mill_house_key:
+  name: Mill key
+  text: Tilly's key to Harrow's mill. There's flour in the teeth of it.
+last_sack:
+  name: The fortieth sack
+  text: Flour, sewn shut forty years ago. "Merrit, at Redbridge."
+false_weights:
+  name: Hollow weights
+  text: A miller's weights, each a tenth too light. Somebody in Redbridge might like to know.
+millers_coat:
+  name: Miller's coat
+  text: Thick white felt, and forty years of flour in it. Anyone can wear it.
+  equip: {slot: armour, guard: 1, hp: 6}
+  price: 44
+stone_cudgel:
+  name: Knobbled root
+  text: Something hard that a troll sat on for three hundred years. It has a good swing. For Ari or Dagny.
+  equip: {slot: weapon, power: 2, who: [Ari, Dagny]}
+  price: 80
+brunas_ribbon:
+  name: Bruna's ribbon
+  text: Red silk, for the big towns. Nobody who wears it has ever come to much harm. Anyone can.
+  equip: {slot: armour, guard: 1, hp: 6}
+  price: 44
 stolen_goods:
   name: Stolen goods
   text: A bundle taken back from bandits. Its owner is waiting at a notice board.

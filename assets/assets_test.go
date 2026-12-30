@@ -85,6 +85,9 @@ func TestReachability(t *testing.T) {
 		if strings.HasPrefix(string(id), "hollow_") {
 			continue // by Fenn's boat, and by its bells (scene's TestHollow)
 		}
+		if id == "mill_1" || id == "mill_2" {
+			continue // with Tilly's key, and by the hoist (scene's TestMill)
+		}
 		if strings.HasPrefix(string(id), "counting_") {
 			continue // by the old stair, after the story's end (scene's TestCounting)
 		}

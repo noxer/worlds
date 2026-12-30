@@ -13,6 +13,9 @@ supplies:
 kelmouth:
   name: Merrow & Daughters
   sells: [herb_tonic, cordial, antidote, smelling_salts, mail_shirt, oilskin_brigandine, whalebone_maul]
+moot:
+  name: The Moot Market
+  sells: [honey_cake, herb_tonic, cordial, antidote, smelling_salts, leather_vest, mail_shirt]
 saltmere:
   name: Wenna's Chandlery
   sells: [honey_cake, herb_tonic, cordial, antidote, smelling_salts, mail_shirt, harbour_steel, horn_bow]

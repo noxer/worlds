@@ -24,7 +24,10 @@ const (
 	titleSong     = "country"
 	openingDialog = "opening"
 	openingFlag   = "opening" // set by a new game; the first quest starts with it
-	howToPlay     = "Walk with the arrow keys and talk with Enter, or tap where you want to go. M opens the map and Tab the menu, or the buttons in the corner."
+	howToPlay     = "Walk with the arrow keys and talk with Enter, or tap where you want to go."
+	howToTouch    = "Tap where you want to go, or hold your finger there to keep walking. Tap people and things to use them."
+	howToMenu     = "M opens the map and Tab the menu, or the buttons in the corner."
+	howToButtons  = "The map and the menu are in the corner."
 )
 
 // Title is the title screen.
@@ -105,7 +108,12 @@ func (e *Explore) begin(ctx *Context) {
 		}
 		m.Place(at, world.Down)
 	}
-	e.pendingNotice = howToPlay
+	// A banner, not a notice: that would go with the first step.
+	walk, menu := howToPlay, howToMenu
+	if touchSize > 0 {
+		walk, menu = howToTouch, howToButtons
+	}
+	e.toasts = append(e.toasts, toast{"How to play", walk}, toast{"", menu})
 	e.fade = -fadeTicks // out of the black of the pages
 	if d := e.dialogs[openingDialog]; d != nil {
 		n := d.Nodes[d.Start]
@@ -120,11 +128,12 @@ func (t *Title) rows() (box image.Rectangle, rows []image.Rectangle) {
 		w = max(w, gfx.TextWidth(it.text))
 	}
 	w += 2*boxPad + 12
-	h := len(its)*gfx.LineHeight + 2*boxPad
+	rowH := rowHeight()
+	h := len(its)*rowH + 2*boxPad
 	x, y := (t.w-w)/2, t.h*5/8
 	box = image.Rect(x, y, x+w, y+h)
 	for i := range its {
-		rows = append(rows, image.Rect(x, y+boxPad+i*gfx.LineHeight, x+w, y+boxPad+(i+1)*gfx.LineHeight))
+		rows = append(rows, image.Rect(x, y+boxPad+i*rowH, x+w, y+boxPad+(i+1)*rowH))
 	}
 	return box, rows
 }
@@ -188,9 +197,9 @@ func (t *Title) Draw(dst *ebiten.Image) {
 		r, col := rows[i], gfx.ColorInk
 		if i == t.cursor {
 			col = gfx.ColorAccent
-			gfx.Text(dst, ">", r.Min.X+boxPad, r.Min.Y-1, col)
+			gfx.Text(dst, ">", r.Min.X+boxPad, rowTextY(r), col)
 		}
-		gfx.Text(dst, it.text, r.Min.X+boxPad+8, r.Min.Y-1, col)
+		gfx.Text(dst, it.text, r.Min.X+boxPad+8, rowTextY(r), col)
 	}
 	if t.msg != "" {
 		gfx.Text(dst, t.msg, (t.w-gfx.TextWidth(t.msg))/2, box.Max.Y+4, gfx.ColorAccent)

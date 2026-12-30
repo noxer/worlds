@@ -45,7 +45,14 @@ type Game struct {
 	offX, offY  int
 	uiImg       *ebiten.Image // dialogs, notices, overlays
 	lastUpdate  time.Time
+
+	touch    bool // played with fingers
+	updating bool
 }
+
+// fingerSize is how wide a thing to tap is, in the screen's own units (CSS
+// pixels in a browser).
+const fingerSize = 38
 
 // New loads all content from fsys and sets up the starting scene.
 func New(fsys fs.FS) (*Game, error) {
@@ -110,15 +117,28 @@ func New(fsys fs.FS) (*Game, error) {
 	g.input.ToLogical = func(p image.Point) image.Point {
 		return image.Pt((p.X-g.offX)/g.scale, (p.Y-g.offY)/g.scale)
 	}
+	g.touch = touchScreen()
+	onLeave(func() {
+		if !g.updating {
+			g.stack.Leave()
+		}
+	})
 	return g, nil
 }
 
 // Update implements ebiten.Game. It runs at a fixed 60 ticks per second.
 func (g *Game) Update() error {
+	g.updating = true
+	defer func() { g.updating = false }()
 	t0 := time.Now()
 	g.world.Pump() // also while dialogs or menus are open
 	t1 := time.Now()
 	g.input.Update()
+	if g.input.Fingers() {
+		g.touch = true
+	} else if g.input.Mouse() {
+		g.touch = false
+	}
 	g.stack.Update()
 	if g.sound != nil {
 		g.sound.Update()
@@ -174,6 +194,11 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	g.scale = pixelScale(float64(pw), float64(ph))
 	g.offX, g.offY = (pw-g.w*g.scale)/2, (ph-g.h*g.scale)/2
 	g.stack.SetSize(g.w, g.h)
+	finger := 0
+	if g.touch {
+		finger = int(math.Ceil(fingerSize * ds / float64(g.scale)))
+	}
+	scene.SetTouch(finger)
 	return pw, ph
 }
 
