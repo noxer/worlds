@@ -3,6 +3,7 @@ package scene
 import (
 	"image"
 	"image/color"
+	"math"
 	"sort"
 	"time"
 
@@ -52,13 +53,15 @@ func (m *WorldMap) norm(k squareKey) squareKey {
 	return k
 }
 
-// inView calls f for every square in view with the pixel of its corner.
-func (m *WorldMap) inView(f func(k squareKey, x, y int)) {
-	z := m.scale()
-	left, top := geom.FloorDiv(m.cx, z)-int64(m.w/2), geom.FloorDiv(m.cy, z)-int64(m.h/2)
-	for ty := geom.FloorDiv(top, mapSquare); ty*mapSquare < top+int64(m.h); ty++ {
-		for tx := geom.FloorDiv(left, mapSquare); tx*mapSquare < left+int64(m.w); tx++ {
-			f(m.norm(squareKey{m.zoom, tx, ty}), int(tx*mapSquare-left), int(ty*mapSquare-top))
+// inView calls f for every square in view with the pixels it covers.
+func (m *WorldMap) inView(f func(k squareKey, r image.Rectangle)) {
+	l := m.level()
+	n := mapSquare * mapZooms[l]
+	left, top := m.toPx(m.cx)-m.w/2, m.toPx(m.cy)-m.h/2
+	first := func(edge int) int64 { return int64(math.Floor(float64(edge) * m.mpp / float64(n))) }
+	for ty := first(top); m.toPx(ty*n) < top+m.h; ty++ {
+		for tx := first(left); m.toPx(tx*n) < left+m.w; tx++ {
+			f(m.norm(squareKey{l, tx, ty}), image.Rect(m.toPx(tx*n)-left, m.toPx(ty*n)-top, m.toPx((tx+1)*n)-left, m.toPx((ty+1)*n)-top))
 		}
 	}
 }
@@ -75,10 +78,10 @@ func (t *mapTiles) render(m *WorldMap) {
 		d int
 	}
 	var ws []want
-	m.inView(func(k squareKey, x, y int) {
+	m.inView(func(k squareKey, r image.Rectangle) {
 		if t.m[k] == nil {
-			dx, dy := x+mapSquare/2-m.w/2, y+mapSquare/2-m.h/2
-			ws = append(ws, want{k, dx*dx + dy*dy})
+			d := r.Min.Add(r.Max).Sub(image.Pt(m.w, m.h)).Div(2)
+			ws = append(ws, want{k, d.X*d.X + d.Y*d.Y})
 		}
 	})
 	if len(ws) == 0 {
@@ -125,31 +128,38 @@ func (t *mapTiles) square(m *WorldMap, k squareKey) *ebiten.Image {
 }
 
 // draw draws the squares in view; for one that isn't there yet, what there
-// is of the next wider or closer zoom.
+// is of a wider zoom or the next closer one.
 func (t *mapTiles) draw(m *WorldMap, dst *ebiten.Image) {
 	gfx.FillRect(dst, dst.Bounds(), mapUnknown)
-	m.inView(func(k squareKey, x, y int) {
-		at := func(img *ebiten.Image, scale float64, x, y int) {
-			op := &ebiten.DrawImageOptions{}
-			op.GeoM.Scale(scale, scale)
-			op.GeoM.Translate(float64(x), float64(y))
-			dst.DrawImage(img, op)
-		}
+	at := func(img *ebiten.Image, r image.Rectangle) {
+		op := &ebiten.DrawImageOptions{}
+		b := img.Bounds()
+		op.GeoM.Scale(float64(r.Dx())/float64(b.Dx()), float64(r.Dy())/float64(b.Dy()))
+		op.GeoM.Translate(float64(r.Min.X), float64(r.Min.Y))
+		dst.DrawImage(img, op)
+	}
+	m.inView(func(k squareKey, r image.Rectangle) {
 		if img := t.m[k]; img != nil {
-			at(img, 1, x, y)
+			at(img, r)
 			return
 		}
-		if k.zoom > 0 {
-			if img := t.m[squareKey{k.zoom - 1, k.x / 2, k.y / 2}]; img != nil {
-				o := image.Pt(int(k.x%2), int(k.y%2)).Mul(mapSquare / 2)
-				at(img.SubImage(image.Rectangle{o, o.Add(image.Pt(mapSquare/2, mapSquare/2))}).(*ebiten.Image), 2, x, y)
+		// The part of a wider square: a half, a quarter...
+		for up := 1; up <= k.zoom && mapSquare>>up > 0; up++ {
+			if img := t.m[squareKey{k.zoom - up, k.x >> up, k.y >> up}]; img != nil {
+				n := mapSquare >> up
+				o := image.Pt(int(k.x&(1<<up-1)), int(k.y&(1<<up-1))).Mul(n)
+				at(img.SubImage(image.Rectangle{o, o.Add(image.Pt(n, n))}).(*ebiten.Image), r)
 				return
 			}
 		}
 		if k.zoom+1 < len(mapZooms) {
-			for q := range int64(4) {
-				if img := t.m[squareKey{k.zoom + 1, 2*k.x + q%2, 2*k.y + q/2}]; img != nil {
-					at(img, 0.5, x+int(q%2)*mapSquare/2, y+int(q/2)*mapSquare/2)
+			mid := r.Min.Add(r.Max).Div(2)
+			for q, part := range [4]image.Rectangle{
+				{r.Min, mid}, image.Rect(mid.X, r.Min.Y, r.Max.X, mid.Y),
+				image.Rect(r.Min.X, mid.Y, mid.X, r.Max.Y), {mid, r.Max},
+			} {
+				if img := t.m[squareKey{k.zoom + 1, 2*k.x + int64(q%2), 2*k.y + int64(q/2)}]; img != nil {
+					at(img, part)
 				}
 			}
 		}
@@ -175,7 +185,7 @@ type mapLines struct {
 
 func (l *mapLines) update(m *WorldMap) {
 	ways := m.chart.Ways()
-	view := mapRegion{zoom: m.zoom, cx: m.cx, cy: m.cy, w: m.w, h: m.h, ok: true}
+	view := mapRegion{mpp: m.mpp, cx: m.cx, cy: m.cy, w: m.w, h: m.h, ok: true}
 	if view == l.of && len(ways) == l.ways {
 		return
 	}
@@ -184,7 +194,7 @@ func (l *mapLines) update(m *WorldMap) {
 	}
 	clear(l.pix)
 	l.of, l.ways, l.dirty = view, len(ways), true
-	for _, n := range mapNets(m.scale()) {
+	for _, n := range mapNets(m.detail()) {
 		for _, w := range ways {
 			if w.Net == n {
 				l.way(m, w)
@@ -195,13 +205,12 @@ func (l *mapLines) update(m *WorldMap) {
 
 // way draws one way as a line of pixels.
 func (l *mapLines) way(m *WorldMap, w *infra.Way) {
-	z := m.scale()
-	left, top := geom.FloorDiv(m.cx, z)-int64(m.w/2), geom.FloorDiv(m.cy, z)-int64(m.h/2)
+	left, top := m.toPx(m.cx)-m.w/2, m.toPx(m.cy)-m.h/2
 	ox, oy := m.cx+geom.WrapDelta(m.cx, w.OX, m.e.w.W), m.cy+geom.WrapDelta(m.cy, w.OY, m.e.w.H)
 	col, wide := mapPath, false
 	switch w.Net {
 	case infra.Road:
-		col, wide = mapRoad, z <= 64
+		col, wide = mapRoad, m.mpp <= 90
 	case infra.Rail:
 		col = mapRail
 	}
@@ -213,7 +222,7 @@ func (l *mapLines) way(m *WorldMap, w *infra.Way) {
 	step := 0
 	x0, y0 := 0, 0
 	for i, p := range w.Pts {
-		x, y := int(geom.FloorDiv(ox*16+p[0], 16*z)-left), int(geom.FloorDiv(oy*16+p[1], 16*z)-top)
+		x, y := m.toPx(ox+geom.FloorDiv(p[0], 16))-left, m.toPx(oy+geom.FloorDiv(p[1], 16))-top
 		if i > 0 && (x != x0 || y != y0) && max(x, x0) >= 0 && max(y, y0) >= 0 && min(x, x0) < m.w && min(y, y0) < m.h {
 			n := max(x-x0, x0-x, y-y0, y0-y)
 			for k := 1; k <= n; k++ {

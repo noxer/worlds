@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -164,6 +165,7 @@ func newBattle(e *Explore, n *NPC) *Battle {
 		}
 		c := e.combat.Combatant(m.enemy, name, combat.Enemy)
 		c.Pos = m.Pos
+		c.HP -= (c.HP*e.scars(m)*scarQ + 99) / 100
 		taken[m.Pos] = true
 		cs = append(cs, c)
 		b.actors, b.foes = append(b.actors, &m.Actor), append(b.foes, m)
@@ -876,21 +878,59 @@ func (b *Battle) finish(ctx *Context, o combat.Outcome) {
 			}
 		}
 		e.party.PlaceAll(l.Pos, l.Facing)
+		had := e.story.Items()
 		note := "The fight is won."
 		if got := e.reward(kinds); got != "" {
 			note = "The fight is won: " + got + "."
 		}
-		e.say(note + e.gearHint() + e.campHint())
+		hint := e.campHint()
+		e.say(note + hint)
 		e.updateQuests()
+		var who strings.Builder
+		for _, id := range slices.Sorted(maps.Keys(e.story.Items())) {
+			if e.story.Count(id) > had[id] {
+				who.WriteString(e.tryOn(id))
+			}
+		}
+		if who.Len() > 0 {
+			e.say(note + who.String() + e.gearHint() + hint)
+		}
 		return
 	}
 	for _, n := range b.foes {
 		if n != nil {
 			n.active, n.defeated = true, false
+			e.scar(n)
 		}
 	}
 	e.defeated()
 }
+
+// Whoever beats the party doesn't come away unhurt: each of the story's
+// enemies is missing scarQ percent of its hit points the next time for every
+// fight it has won, up to maxScars times.
+const (
+	scarQ    = 12
+	maxScars = 3
+)
+
+// scars is how often an enemy has won, as far as it counts (the flags
+// "scar1.<name>" and on).
+func (e *Explore) scars(n *NPC) int {
+	k := 0
+	for n.wild == "" && k < maxScars && e.story.Flag(scarFlag(n, k+1)) {
+		k++
+	}
+	return k
+}
+
+func (e *Explore) scar(n *NPC) {
+	if k := e.scars(n); n.wild == "" && k < maxScars {
+		e.story.SetFlag(scarFlag(n, k+1), true)
+	}
+}
+
+func scarFlag(n *NPC, k int) string { return fmt.Sprintf("scar%d.%s", k, n.Name) }
 
 var (
 	battleReach  = color.NRGBA{0x60, 0xa0, 0xff, 0x48}

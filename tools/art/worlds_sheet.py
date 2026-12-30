@@ -302,6 +302,36 @@ def stop_sign():
     rect(d, 6, 4, 6, 7, (244, 196, 48, 255))
     rect(d, 9, 4, 9, 7, (244, 196, 48, 255))
     return t
+def cart_post():
+    """The cart stop: a stout wooden post with the timetable on it."""
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    rect(d, 6, 0, 9, 15, INK)
+    rect(d, 7, 0, 8, 14, WAGON)
+    rect(d, 7, 0, 7, 14, WAGON_HI)
+    rect(d, 4, 13, 11, 15, INK)
+    rect(d, 5, 14, 10, 14, WAGON_SH)
+    rect(d, 3, 3, 12, 10, INK)
+    rect(d, 4, 4, 11, 9, CANVAS)
+    for y in (5, 7):
+        rect(d, 5, y, 10, y, CANVAS_SH)
+    return t
+def cart_wheel():
+    """The wagon wheel on top of it."""
+    t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    d.ellipse((0, 0, 15, 15), fill=INK)
+    d.ellipse((1, 1, 14, 14), fill=(232, 170, 70, 255))
+    d.ellipse((3, 3, 12, 12), fill=INK)
+    spoke = (244, 206, 120, 255)
+    for x, y, x1, y1 in ((7, 3, 8, 12), (3, 7, 12, 8)):
+        rect(d, x, y, x1, y1, spoke)
+    for a, b in ((4, 5), (10, 11)):
+        for c, e in ((4, 5), (10, 11)):
+            rect(d, a, c, b, e, spoke)
+    rect(d, 6, 6, 9, 9, INK)
+    rect(d, 7, 7, 8, 8, (196, 72, 40, 255))
+    return t
 BUS, BUS_HI, BUS_SH = (52, 140, 92, 255), (92, 180, 128, 255), (34, 100, 64, 255)
 BUS_ROOF = (226, 230, 222, 255)
 def bus_e():
@@ -1618,6 +1648,8 @@ TILES = [
     Slot(111, "tallyman", tallyman),
     Slot(219, "bailiff", bailiff),
     Slot(237, "reckoner", reckoner),
+    Slot(238, "cart stop", cart_post, SOLID, above(239)),
+    Slot(239, None, cart_wheel),
     Slot(127, "old_stair", old_stair, SOLID),
 ]
 

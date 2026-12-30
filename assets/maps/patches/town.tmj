@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 5,
- "nextobjectid": 20,
+ "nextobjectid": 21,
  "layers": [
   {
    "id": 1,
@@ -1164,7 +1164,7 @@
     0,
     0,
     267,
-    0,
+    503,
     0,
     0,
     0,
@@ -1193,7 +1193,7 @@
     0,
     0,
     0,
-    84,
+    0,
     0,
     0,
     0,
@@ -1747,7 +1747,7 @@
     0,
     0,
     268,
-    0,
+    504,
     0,
     0,
     0,
@@ -2231,13 +2231,37 @@
      "id": 19,
      "name": "cart_stop",
      "type": "cart_stop",
-     "x": 256,
-     "y": 288,
+     "x": 272,
+     "y": 272,
      "width": 16,
      "height": 16,
      "rotation": 0,
      "visible": true,
      "properties": []
+    },
+    {
+     "id": 20,
+     "name": "kit",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "x": 256,
+     "y": 304,
+     "width": 16,
+     "height": 16,
+     "gid": 571,
+     "properties": [
+      {
+       "name": "dialog",
+       "type": "string",
+       "value": "kit"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      }
+     ]
     }
    ]
   }

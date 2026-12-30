@@ -48,6 +48,37 @@ func (e *Explore) wear(member, slot, id string) bool {
 	return true
 }
 
+// tryOn puts something new from the bag on whoever it helps most: someone
+// with nothing in its slot, or with something it beats in every way. It
+// says who ("" if it stays in the bag).
+func (e *Explore) tryOn(id string) string {
+	it := e.items[id]
+	if it.Equip == nil {
+		return ""
+	}
+	who, most := "", 0
+	for _, m := range e.party.Members {
+		if !it.Equip.Fits(m.Name) {
+			continue
+		}
+		var old story.Equip
+		if q := e.items[e.worn(m.Name, it.Equip.Slot)].Equip; q != nil {
+			old = *q
+		}
+		p, g, h := it.Equip.Power-old.Power, it.Equip.Guard-old.Guard, it.Equip.HP-old.HP
+		if gain := 4*(p+g) + h; p >= 0 && g >= 0 && h >= 0 && gain > most {
+			who, most = m.Name, gain
+		}
+	}
+	if who == "" || !e.wear(who, it.Equip.Slot, id) {
+		return ""
+	}
+	if it.Equip.Slot == "armour" {
+		return " " + who + " puts it on."
+	}
+	return " " + who + " takes it."
+}
+
 // wardrobe returns the items in the bag a member could wear in a slot.
 func (e *Explore) wardrobe(member, slot string) []itemEntry {
 	var out []itemEntry

@@ -88,7 +88,8 @@ cobble(17, 13, 18, 20)       # the way up to the mine
 cobble(17, 0, 18, 12)
 objs.add("north_gate", "road_end", 17, 0)
 objs.add("cart_stop", "cart_stop", 19, 2)
-at(deco, 19, 2, SIGN)
+at(deco, 19, 2, WORLDS + 238)
+at(over, 19, 1, WORLDS + 239)
 objs.spawn("cart_arrival", 17, 3, "down")
 objs.spawn("start_greyfell", 18, 14, "down")
 

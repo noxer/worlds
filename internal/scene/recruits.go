@@ -16,7 +16,12 @@ var recruits = map[string]string{
 }
 
 // recruit adds someone to the party, if they can join and aren't in it.
-func (e *Explore) recruit(name string) { e.join(name, false) }
+func (e *Explore) recruit(name string) {
+	e.join(name, false)
+	for id := range e.story.Items() {
+		e.tryOn(id) // what the party kept for them
+	}
+}
 
 func (e *Explore) join(name string, quiet bool) {
 	look, ok := recruits[name]

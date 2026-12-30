@@ -24,14 +24,17 @@ import (
 // ("800 m north of Marbridge"), and the quests' texts can be laid over the
 // map.
 //
-// It moves with the arrows held or by dragging, and zooms by keys, the
-// wheel, two fingers or buttons. A tap puts the cross on a spot. The
+// It moves with the arrows held or by dragging. Two fingers zoom it freely,
+// what is under them staying under them; keys, buttons, the wheel and a
+// double tap glide it closer or wider. A tap puts the cross on a spot. The
 // terrain is drawn in squares, a few a frame, from the generator's cheap
 // preview (maptiles.go); the ways come from the background (infra.Chart).
 type WorldMap struct {
 	e      *Explore
-	zoom   int   // index into mapZooms
-	cx, cy int64 // the tile at the centre of the view
+	mpp    float64     // the scale: tiles (metres) per pixel
+	glide  float64     // the scale it is gliding to, 0 if it isn't
+	about  image.Point // the pixel that stays where it is meanwhile
+	cx, cy int64       // the tile at the centre of the view
 	w, h   int
 
 	tiles mapTiles
@@ -48,25 +51,30 @@ type WorldMap struct {
 	moved    bool        // and has moved since: a drag, not a tap
 	down     image.Point // where
 	last     []image.Point
-	spread   float64 // two fingers: their distance at the last zoom step
-	wheel    float64 // turned since the last step
-	rest     int     // ticks before the wheel zooms again
+	spread   float64     // two fingers: their distance the tick before, 0 if there weren't two
+	tapped   int64       // the tick of the last tap, for a second one; 0: none
+	tapAt    image.Point // where it was
+	ticks    int64
 }
 
-// mapZooms are the tiles (metres) per pixel of each zoom level, widest
-// first. The widest shows the whole world, but not twice.
+// mapZooms are the levels of detail, as tiles (metres) per pixel, widest
+// first: the terrain is drawn at them and scaled to what the view needs, and
+// they say which places and ways are shown. The widest shows the whole
+// world, but not twice.
 var mapZooms = []int64{2048, 1024, 512, 256, 128, 64, 32, 16, 8}
 
-// mapStart is the zoom the map opens at the first time: the country round
+// mapStart is the level the map opens at the first time: the country round
 // the party, some 20 km of it.
 const mapStart = 5
 
 const (
-	mapPan     = 3  // pixels a tick with an arrow held
-	mapSnap    = 7  // pixels: a spot this close to a place's dot is the place
-	mapDragMin = 4  // pixels the pointer moves before it is a drag
-	wheelRest  = 7  // ticks between two steps of the wheel
-	mapMargin  = 96 // pixels round the view whose places are laid out too
+	mapPan     = 3   // pixels a tick with an arrow held
+	mapSnap    = 7   // pixels: a spot this close to a place's dot is the place
+	mapDragMin = 4   // pixels the pointer moves before it is a drag
+	wheelZoom  = 0.5 // levels a notch of the wheel zooms
+	mapGlide   = 0.3 // the share of the way a glide goes each tick
+	doubleTap  = 20  // ticks between the two taps of a double tap
+	mapMargin  = 96  // pixels round the view whose places are laid out too
 )
 
 // lowestTier is the smallest kind of place shown at a scale.
@@ -105,7 +113,7 @@ type mapPlace struct {
 
 // mapRegion is a view with some margin: what the places are laid out for.
 type mapRegion struct {
-	zoom   int
+	mpp    float64
 	cx, cy int64
 	w, h   int
 	ok     bool
@@ -114,9 +122,9 @@ type mapRegion struct {
 // NewWorldMap opens the map centred on the party, at the zoom it had last.
 func NewWorldMap(e *Explore) *WorldMap {
 	p := e.partyOnMain()
-	m := &WorldMap{e: e, zoom: mapStart, cx: p.X, cy: p.Y}
+	m := &WorldMap{e: e, mpp: float64(mapZooms[mapStart]), cx: p.X, cy: p.Y}
 	if e.mapZoom > 0 {
-		m.zoom = e.mapZoom - 1
+		m.mpp = e.mapZoom
 	}
 	if e.infra != nil {
 		m.chart = e.infra.NewChart()
@@ -143,21 +151,32 @@ func (e *Explore) offMap() bool {
 	return !l.Pos.Map.IsMain() && e.w.TemplateProps(l.Pos.Map.Template).Bool("offmap")
 }
 
-func (m *WorldMap) scale() int64 { return mapZooms[m.zoom] }
+// level is the level of detail closest to the scale (an index into mapZooms).
+func (m *WorldMap) level() int {
+	l := math.Round(math.Log2(float64(mapZooms[0]) / m.mpp))
+	return min(max(int(l), 0), len(mapZooms)-1)
+}
+
+// detail is that level's tiles per pixel.
+func (m *WorldMap) detail() int64 { return mapZooms[m.level()] }
+
+// toPx is the pixel a coordinate falls on, counted from the world's edge, so
+// that all that is drawn moves together.
+func (m *WorldMap) toPx(v int64) int { return int(math.Floor(float64(v) / m.mpp)) }
+
+// span is a length in pixels as one in tiles.
+func (m *WorldMap) span(px int) int64 { return int64(math.Round(float64(px) * m.mpp)) }
 
 // worldAt returns the tile under pixel (px, py).
 func (m *WorldMap) worldAt(px, py int) (int64, int64) {
-	z := m.scale()
-	return geom.Mod((geom.FloorDiv(m.cx, z)+int64(px-m.w/2))*z+z/2, m.e.w.W),
-		geom.Mod((geom.FloorDiv(m.cy, z)+int64(py-m.h/2))*z+z/2, m.e.w.H)
+	at := func(c int64, d int) int64 { return int64((float64(m.toPx(c)+d) + 0.5) * m.mpp) }
+	return geom.Mod(at(m.cx, px-m.w/2), m.e.w.W), geom.Mod(at(m.cy, py-m.h/2), m.e.w.H)
 }
 
 // pixelOf returns the pixel of tile (x, y), the shortest way round.
 func (m *WorldMap) pixelOf(x, y int64) (int, int) {
-	z := m.scale()
 	dx, dy := geom.WrapDelta(m.cx, x, m.e.w.W), geom.WrapDelta(m.cy, y, m.e.w.H)
-	return m.w/2 + int(geom.FloorDiv(m.cx+dx, z)-geom.FloorDiv(m.cx, z)),
-		m.h/2 + int(geom.FloorDiv(m.cy+dy, z)-geom.FloorDiv(m.cy, z))
+	return m.w/2 + m.toPx(m.cx+dx) - m.toPx(m.cx), m.h/2 + m.toPx(m.cy+dy) - m.toPx(m.cy)
 }
 
 // cross is the spot the line at the top speaks of: the one picked, else
@@ -171,23 +190,57 @@ func (m *WorldMap) cross() (int64, int64) {
 
 // pan moves the view by pixels.
 func (m *WorldMap) pan(dx, dy int) {
-	m.cx = geom.Mod(m.cx+int64(dx)*m.scale(), m.e.w.W)
-	m.cy = geom.Mod(m.cy+int64(dy)*m.scale(), m.e.w.H)
+	m.cx = geom.Mod(m.cx+m.span(dx), m.e.w.W)
+	m.cy = geom.Mod(m.cy+m.span(dy), m.e.w.H)
 	m.picked = false
 }
 
-// zoomBy zooms in (+1) or out (-1), keeping what is under pixel p there.
-func (m *WorldMap) zoomBy(d int, p image.Point) {
-	z := m.zoom + d
-	if z < 0 || z >= len(mapZooms) {
+// widest is the widest scale: the first of mapZooms, or on a big screen the
+// closer one at which the world just isn't shown twice.
+func (m *WorldMap) widest() float64 {
+	z := float64(mapZooms[0])
+	if m.w > 0 && m.h > 0 {
+		z = min(z, float64(m.e.w.W)/float64(m.w), float64(m.e.w.H)/float64(m.h))
+	}
+	return z
+}
+
+func (m *WorldMap) clamp(mpp float64) float64 {
+	return min(max(mpp, float64(mapZooms[len(mapZooms)-1])), m.widest())
+}
+
+// zoomTo sets the scale, keeping what is under pixel p there.
+func (m *WorldMap) zoomTo(mpp float64, p image.Point) {
+	was := m.mpp
+	m.mpp = m.clamp(mpp)
+	m.e.mapZoom = m.mpp
+	shift := func(d int) int64 { return int64(math.Round(float64(d) * (was - m.mpp))) }
+	m.cx = geom.Mod(m.cx+shift(p.X-m.w/2), m.e.w.W)
+	m.cy = geom.Mod(m.cy+shift(p.Y-m.h/2), m.e.w.H)
+}
+
+// zoomBy starts a glide by so many levels (in: positive) about pixel p.
+func (m *WorldMap) zoomBy(levels float64, p image.Point) {
+	from := m.mpp
+	if m.glide > 0 {
+		from = m.glide
+	}
+	m.glide, m.about = m.clamp(from*math.Exp2(-levels)), p
+}
+
+// gliding moves a glide on.
+func (m *WorldMap) gliding() {
+	if m.glide == 0 {
 		return
 	}
-	was := m.scale()
-	m.zoom = z
-	m.e.mapZoom = z + 1
-	shift := was - m.scale()
-	m.cx = geom.Mod(m.cx+int64(p.X-m.w/2)*shift, m.e.w.W)
-	m.cy = geom.Mod(m.cy+int64(p.Y-m.h/2)*shift, m.e.w.H)
+	next := m.mpp * math.Pow(m.glide/m.mpp, mapGlide)
+	if r := next / m.glide; r > 0.99 && r < 1.01 {
+		next = m.glide
+	}
+	m.zoomTo(next, m.about)
+	if next == m.glide {
+		m.glide = 0
+	}
 }
 
 // toParty goes back to where the party is.
@@ -238,19 +291,14 @@ func (m *WorldMap) Update(ctx *Context) {
 			m.pan(d.dx, d.dy)
 		}
 	}
-	m.rest = max(m.rest-1, 0)
-	if p, turned := in.Wheel(); turned != 0 {
-		m.wheel += turned
-		if m.rest == 0 && math.Abs(m.wheel) >= 0.5 {
-			m.zoomBy(int(math.Copysign(1, m.wheel)), p)
-			m.wheel, m.rest = 0, wheelRest
-		}
-	} else if m.rest == 0 {
-		m.wheel = 0
+	m.ticks++
+	if p, turned := in.Wheel(); turned != 0 { // browsers differ in how much a notch is
+		m.zoomBy(wheelZoom*min(max(turned, -1), 1), p)
 	}
 	if m.pointer(ctx) {
 		return
 	}
+	m.gliding()
 	m.layout()
 	m.tiles.render(m)
 	if m.chart != nil {
@@ -296,6 +344,7 @@ func (m *WorldMap) pointer(ctx *Context) bool {
 			return false
 		}
 		m.pressing, m.moved, m.down, m.last, m.spread = true, false, p, []image.Point{p}, 0
+		m.glide = 0 // a finger holds it
 	}
 	if !m.pressing {
 		return false
@@ -304,6 +353,12 @@ func (m *WorldMap) pointer(ctx *Context) bool {
 	if len(pts) == 0 { // let go
 		m.pressing = false
 		if !m.moved {
+			if m.tapped > 0 && m.ticks-m.tapped < doubleTap && near(m.down, m.tapAt) {
+				m.tapped = 0
+				m.zoomBy(1, m.down)
+				return false
+			}
+			m.tapped, m.tapAt = m.ticks, m.down
 			m.pick(m.down)
 		}
 		return false
@@ -313,16 +368,12 @@ func (m *WorldMap) pointer(ctx *Context) bool {
 		m.moved = true
 		mid = pts[0].Add(pts[1]).Div(2)
 		dist := math.Hypot(float64(pts[0].X-pts[1].X), float64(pts[0].Y-pts[1].Y))
-		switch {
-		case m.spread == 0:
-			m.spread = max(dist, 1)
-		case dist > 1.5*m.spread:
-			m.zoomBy(1, mid)
-			m.spread *= 2
-		case dist < m.spread/1.5:
-			m.zoomBy(-1, mid)
-			m.spread /= 2
+		dist = max(dist, 1)
+		if m.spread > 0 && len(m.last) == len(pts) {
+			// About where the middle was: the drag below takes it along.
+			m.zoomTo(m.mpp*m.spread/dist, m.last[0].Add(m.last[1]).Div(2))
 		}
+		m.spread = dist
 	} else {
 		m.spread = 0
 		if d := mid.Sub(m.down); max(d.X, -d.X, d.Y, -d.Y) >= mapDragMin {
@@ -346,6 +397,12 @@ func (m *WorldMap) pointer(ctx *Context) bool {
 	return false
 }
 
+// near reports whether two taps are one finger's.
+func near(a, b image.Point) bool {
+	d, r := a.Sub(b), max(touchSize, 8)
+	return max(d.X, -d.X, d.Y, -d.Y) <= r
+}
+
 // pick puts the cross on the spot at a pixel, on the place itself if its
 // dot or name is there.
 func (m *WorldMap) pick(p image.Point) {
@@ -358,15 +415,18 @@ func (m *WorldMap) pick(p image.Point) {
 			return
 		}
 	}
-	if pl := m.placeNear(m.px, m.py); pl != nil {
+	// A finger covers more than the point of a mouse.
+	if pl := m.placeWithin(m.px, m.py, max(mapSnap, touchSize/2)); pl != nil {
 		m.px, m.py = pl.s.X, pl.s.Y
 	}
 }
 
 // placeNear returns the place whose dot is within mapSnap pixels.
-func (m *WorldMap) placeNear(x, y int64) *mapPlace {
+func (m *WorldMap) placeNear(x, y int64) *mapPlace { return m.placeWithin(x, y, mapSnap) }
+
+func (m *WorldMap) placeWithin(x, y int64, px int) *mapPlace {
 	pl, d := m.nearest(x, y)
-	if r := mapSnap * m.scale(); pl == nil || d > r*r {
+	if r := m.span(px); pl == nil || d > r*r {
 		return nil
 	}
 	return pl
@@ -389,7 +449,7 @@ func (m *WorldMap) reading() []string {
 	x, y := m.cross()
 	p := m.e.partyOnMain()
 	dx, dy := geom.WrapDelta(p.X, x, m.e.w.W), geom.WrapDelta(p.Y, y, m.e.w.H)
-	if r := 2 * m.scale(); dx*dx+dy*dy <= r*r {
+	if r := m.span(2); dx*dx+dy*dy <= r*r {
 		return m.youAre()
 	}
 	away := m.e.compass(p.X, p.Y, x, y) + " of you"
@@ -513,20 +573,22 @@ func (m *WorldMap) noteBox() (image.Rectangle, []string) {
 // once for some distance round, so that names stay where they are while the
 // map moves.
 func (m *WorldMap) layout() {
-	z := m.scale()
+	z := m.detail()
 	r := m.placesOf
-	if r.ok && r.zoom == m.zoom && r.w == m.w && r.h == m.h &&
-		geom.Abs(geom.WrapDelta(r.cx, m.cx, m.e.w.W)) < mapMargin*z/2 &&
-		geom.Abs(geom.WrapDelta(r.cy, m.cy, m.e.w.H)) < mapMargin*z/2 {
+	// Zooming, the names stay as they are for as long as it goes on.
+	same := r.mpp == m.mpp || (m.spread > 0 || m.glide > 0) && r.mpp/m.mpp < 1.3 && m.mpp/r.mpp < 1.3
+	if r.ok && same && r.w == m.w && r.h == m.h &&
+		geom.Abs(geom.WrapDelta(r.cx, m.cx, m.e.w.W)) < m.span(mapMargin)/2 &&
+		geom.Abs(geom.WrapDelta(r.cy, m.cy, m.e.w.H)) < m.span(mapMargin)/2 {
 		return
 	}
-	m.placesOf = mapRegion{zoom: m.zoom, cx: m.cx, cy: m.cy, w: m.w, h: m.h, ok: true}
+	m.placesOf = mapRegion{mpp: m.mpp, cx: m.cx, cy: m.cy, w: m.w, h: m.h, ok: true}
 	m.places = m.places[:0]
 	in := m.e.infra
 	if in == nil {
 		return
 	}
-	vw, vh := min(int64(m.w+2*mapMargin)*z, m.e.w.W), min(int64(m.h+2*mapMargin)*z, m.e.w.H)
+	vw, vh := min(m.span(m.w+2*mapMargin), m.e.w.W), min(m.span(m.h+2*mapMargin), m.e.w.H)
 	x0, y0 := geom.Mod(m.cx-vw/2, m.e.w.W), geom.Mod(m.cy-vh/2, m.e.w.H)
 	m.chart.Ask(x0, y0, vw, vh, mapNets(z)...)
 	low := lowestTier(z)
@@ -696,7 +758,7 @@ func (m *WorldMap) drawReading(dst *ebiten.Image) {
 func (m *WorldMap) drawBar(dst *ebiten.Image) {
 	bar := image.Rect(0, m.h-gfx.LineHeight-2, m.w, m.h)
 	gfx.FillRect(dst, bar, mapBar)
-	length, px := scaleBar(m.scale())
+	length, px := scaleBar(m.mpp)
 	y := bar.Min.Y + 9
 	gfx.FillRect(dst, image.Rect(4, y, 4+px, y+1), gfx.ColorPaper)
 	for _, x := range []int{4, 4 + px - 1} {
@@ -711,10 +773,10 @@ func (m *WorldMap) drawBar(dst *ebiten.Image) {
 }
 
 // scaleBar picks a round length whose bar is 25 to 65 pixels long.
-func scaleBar(scale int64) (length int64, px int) {
+func scaleBar(scale float64) (length int64, px int) {
 	for unit := int64(100); ; unit *= 10 {
 		for _, k := range []int64{1, 2, 5} {
-			if n := k * unit / scale; n >= 25 {
+			if n := float64(k*unit) / scale; n >= 25 {
 				return k * unit, int(n)
 			}
 		}

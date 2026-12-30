@@ -8,6 +8,7 @@ import (
 
 	"github.com/noxer/worlds/internal/dialog"
 	"github.com/noxer/worlds/internal/geom"
+	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/sim"
 	"github.com/noxer/worlds/internal/world"
 )
@@ -23,9 +24,9 @@ import (
 //     their hit points;
 //   - after a won fight, members who went down get up with 1 hit point.
 //
-// A lost fight isn't the end: the party wakes up at the inn it last slept
-// at (Brookhaven's before any other) the next morning, healed, but a quarter of its coins is gone, and the enemies of
-// that fight are back.
+// A lost fight isn't the end: the party wakes up at the inn nearest to it
+// the next morning, healed, but a quarter of its coins is gone, and the
+// enemies of that fight are back.
 //
 // What is kept is the hit points each member is missing (zero, and left
 // out, at full health), so that a change of the maximum, by a level gained
@@ -36,7 +37,7 @@ const (
 	campHeals    = 0.75  // the share of the hit points a camp gives back at least
 	campHours    = 8     // how long camping takes
 	defeatCoinsQ = 4     // a defeat costs 1/defeatCoinsQ of the coins
-	innMap       = "inn" // Brookhaven's: where a defeat ends before any other inn
+	innMap       = "inn" // Brookhaven's
 	innBed       = "bed" // the spawn on an inn's map where the party wakes
 )
 
@@ -86,7 +87,7 @@ func ticksTo(c sim.Clock, hour int) int64 {
 }
 
 // lastInn is the inn (its detail map, and instance for a generated
-// village's) the party last slept at, where a defeat ends; Brookhaven's
+// village's) the party last slept at; Brookhaven's
 // before any other.
 func (e *Explore) lastInn() world.MapRef {
 	if e.inn != "" {
@@ -95,6 +96,90 @@ func (e *Explore) lastInn() world.MapRef {
 		}
 	}
 	return world.Detail(innMap)
+}
+
+// innOf is the inn (or the fire to sleep by) of each hand-made map one can
+// lose a fight on, or near.
+var innOf = map[world.MapID]world.MapID{
+	"cellar": innMap, "mill_1": innMap, "mill_2": innMap,
+	"mine_1": "kettle", "mine_2": "kettle", "cave": "kettle",
+	"saltmere": "saltmere_inn", "gullet_1": "saltmere_inn", "gullet_2": "saltmere_inn",
+	"kelmouth": "kelmouth_inn", "kelmouth_1": "kelmouth_inn", "kelmouth_2": "kelmouth_inn",
+	"wolf_rocks": "kelmouth_inn", "wolf_cave": "kelmouth_inn",
+	"hollow_isle": "hollow_isle", "hollow_1": "hollow_isle", "hollow_2": "hollow_isle", "hollow_3": "hollow_isle",
+}
+
+// innReach is how far away an inn may be to be the nearest one: beyond, a
+// defeat ends in the last one slept at.
+const innReach = 5000
+
+// nearInn is the inn nearest to the party, where a defeat ends. For a
+// generated village's or city's, the way out of it is set to its door.
+func (e *Explore) nearInn() world.MapRef {
+	at := e.party.Leader().Pos
+	if id, ok := innOf[at.Map.Template]; ok {
+		if _, ok := e.w.Spawn(id, innBed); ok {
+			return world.Detail(id)
+		}
+	}
+	if !at.Map.IsMain() {
+		if !e.hasBack {
+			return e.lastInn()
+		}
+		at = e.back // the way in to a cave, the archive, the counting house
+	}
+	inn, best := e.lastInn(), int64(innReach*innReach)
+	for id, door := range map[world.MapID]string{innMap: "inn_door", "kettle": "kettle_door"} {
+		if sp, ok := e.w.Spawn(world.Main.Template, door); ok {
+			if d := e.dist2(at, sp.Pos); d < best {
+				inn, best = world.Detail(id), d
+			}
+		}
+	}
+	if e.infra == nil {
+		return inn
+	}
+	var step world.Pos
+	for _, s := range e.infra.Near(at.X, at.Y, innReach, infra.Village) {
+		b, city, ok := e.innBuilding(s)
+		if !ok {
+			continue
+		}
+		d := e.infra.Door(b)
+		p := mainPos(d.X, d.Y+1)
+		if q := e.dist2(at, p); q < best {
+			m := world.MapID(villageInnMap)
+			if city {
+				m = cityInnMap
+			}
+			best, step = q, p
+			inn = world.MapRef{Template: m, Instance: e.villageInstance(&place{S: s})}
+		}
+	}
+	if inn.Instance != 0 && best < innReach*innReach {
+		e.back, e.hasBack = step, true
+		e.innBack, e.hasInnBack = step, true
+	}
+	return inn
+}
+
+// innBuilding is the inn of a generated village, or town or city (city).
+func (e *Explore) innBuilding(s infra.Settlement) (b infra.Building, city, ok bool) {
+	for _, site := range e.infra.SitesIn(s.X, s.Y, 1, 1) {
+		for _, b := range site.Buildings {
+			if b.Role == infra.RoleInn {
+				return b, false, true
+			}
+		}
+	}
+	for _, c := range e.infra.CitiesIn(s.X, s.Y, 1, 1) {
+		for _, b := range c.Buildings(s.X-300, s.Y-300, 600, 600) {
+			if b.Role == infra.RoleInn {
+				return b, true, true
+			}
+		}
+	}
+	return infra.Building{}, false, false
 }
 
 // innName is an inn's name (its map property "inn"; a generated village's
@@ -155,12 +240,32 @@ func (e *Explore) sleepAtInn(inn world.MapRef, note string) {
 func (e *Explore) defeated() {
 	lost := e.story.Count("coin") / defeatCoinsQ
 	e.story.Take("coin", lost)
-	inn := e.lastInn()
+	inn := e.nearInn()
 	note := "You wake up at " + e.innName(inn) + ". Someone carried you here."
 	if lost > 0 {
 		note += " Your purse is " + plural(lost, "coin") + " lighter."
 	}
 	e.sleepAtInn(inn, note)
+	e.defeatHint()
+}
+
+// defeatHint says, after the first fights lost in a game begun at the title,
+// what helps: a different thing each time.
+func (e *Explore) defeatHint() {
+	if !e.story.Flag(openingFlag) {
+		return
+	}
+	for i, text := range []string{
+		"They're hurt too, and will still be when you come back. Until then: the smaller fights nearby make everyone stronger.",
+		"A smith's blade and a vest for everyone make a great difference. So does a camp before the hard ones.",
+		"Tonics can be used in the middle of a fight, and a shove moves an enemy off your friends.",
+	} {
+		if f := fmt.Sprintf("hint.lost%d", i+1); !e.story.Flag(f) {
+			e.story.SetFlag(f, true)
+			e.toasts = append(e.toasts, toast{"Better luck next time", text})
+			return
+		}
+	}
 }
 
 // canCamp reports whether the party can camp here, and if not, why.
@@ -202,19 +307,14 @@ func (e *Explore) campHint() string {
 }
 
 // gearHint tells of the gear page, once, in a game begun at the title: when
-// the party first gets something to wear.
+// someone first puts something on.
 func (e *Explore) gearHint() string {
 	const shown = "hint.gear"
 	if !e.story.Flag(openingFlag) || e.story.Flag(shown) {
 		return ""
 	}
-	for id := range e.story.Items() {
-		if it := e.items[id]; it.Equip != nil {
-			e.story.SetFlag(shown, true)
-			return " Gear, in the menu, lets someone wear it."
-		}
-	}
-	return ""
+	e.story.SetFlag(shown, true)
+	return " Gear, in the menu, shows what everyone wears."
 }
 
 // rideHint tells of the bicycles, once, in a game begun at the title: when
@@ -229,7 +329,7 @@ func (e *Explore) rideHint() {
 		e.story.SetFlag(shown, true) // they know
 		return
 	}
-	if !l.Pos.Map.IsMain() || e.dist2(l.Pos, e.home) < rideHintAt*rideHintAt {
+	if !l.Pos.Map.IsMain() || e.dist2(l.Pos, e.home) < rideHintAt*rideHintAt || e.inVillage(l.Pos) {
 		return
 	}
 	e.story.SetFlag(shown, true)
@@ -238,6 +338,11 @@ func (e *Explore) rideHint() {
 		text = "It's a long way on foot. Tap yourself, and everyone gets on their bicycles: twice as fast."
 	}
 	e.toasts = append(e.toasts, toast{"The bicycles", text})
+}
+
+// inVillage reports whether p is in a village or town, or just outside.
+func (e *Explore) inVillage(p world.Pos) bool {
+	return e.infra != nil && len(e.infra.Near(p.X, p.Y, 60, infra.Village)) > 0
 }
 
 // rideHintAt is how many tiles from home the bicycles are told of: past
@@ -291,6 +396,10 @@ func (e *Explore) dialogActions(ctx *Context, run *dialog.Runner) {
 			e.sleepAtInn(inn, "")
 		case strings.HasPrefix(a, "join "):
 			e.recruit(strings.TrimPrefix(a, "join "))
+		case a == "timetable": // of the cart stop close by
+			if st, ok := e.cartStopNear(6); ok {
+				e.timetable(ctx, st)
+			}
 		case a == "wait_tide":
 			e.waitForTide()
 		case a == "wait_night":

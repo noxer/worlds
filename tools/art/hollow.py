@@ -58,7 +58,7 @@ build("hollow_isle", lv, "The Hollow Isle", "hollow", style="rocks", outdoor=Tru
       echoes=[(11, 25, 1, "straight")],
       spawns={"landing": (24, 31, "up"), "door": (24, 8, "down"), "stair_door": (30, 8, "down"),
               "bed": (31, 26, "down"), "dawn": (24, 26, "up")},
-      more=[("morning", "Morning, by Hedda's fire. The sea breathes in and out round the isle.")])
+      more=[("inn", "Hedda's fire"), ("morning", "Morning, by Hedda's fire. The sea breathes in and out round the isle.")])
 
 # --- Hallow's streets ---------------------------------------------------------------
 # The square and three streets, under a roof of rock. The shell by the well

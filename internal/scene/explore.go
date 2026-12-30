@@ -130,7 +130,7 @@ type kit struct {
 type progress struct {
 	story      *story.State                  // flags and items (see storystate.go)
 	visited    map[infra.ID]infra.Settlement // places the party has been to
-	mapZoom    int                           // the world map's zoom when last open, plus 1
+	mapZoom    float64                       // the world map's scale when last open, 0: never
 	mapNote    string                        // the quest whose text lies over the map
 	wounds     map[string]int                // hit points missing, by member (see health.go)
 	xp         map[string]int                // experience, by member (see levels.go)
@@ -601,6 +601,7 @@ func (e *Explore) Update(ctx *Context) {
 		e.updateWild()
 		e.updateTides()
 		e.rideHint()
+		e.cartHint()
 		e.updatePOIs()
 		e.jobThings()
 		e.updateJobs()
@@ -940,6 +941,9 @@ func (e *Explore) tryGoTo(target world.Pos) bool {
 	}
 	if e.fogged[target] && !e.isLight(target) {
 		return false
+	}
+	if c, ok := e.vehicleAt(target); ok && !c.st.Moving {
+		isSign = true // tapping a waiting cart, train, bus or ferry gets in
 	}
 	if _, ok := e.w.Bump(target); ok {
 		isSign = true // tapping a generated door walks up to it

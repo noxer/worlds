@@ -158,7 +158,7 @@ func TestHollow(t *testing.T) {
 			}
 			h.speakTo("aurren_beaten", c.pick, c.sure)
 			flag(c.flag)
-			if h.e.story.Count(c.gift) != 1 {
+			if h.owned(c.gift) != 1 {
 				t.Fatalf("no %s", c.gift)
 			}
 			p, ok := h.top().(*Epilogue)

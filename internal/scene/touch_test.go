@@ -30,14 +30,15 @@ func TestTouchOnly(t *testing.T) {
 	if !ok {
 		t.Fatalf("no map (top: %T)", h.top())
 	}
-	z := wm.zoom
+	z := wm.mpp
+	still := func() bool { return wm.glide == 0 }
 	h.tapAt(centre(mapButton(320, mapOut)))
-	if wm.zoom != z-1 {
-		t.Errorf("zoom %d after the minus button, want %d", wm.zoom, z-1)
+	if h.runUntil("the glide", 60, still); wm.mpp != 2*z {
+		t.Errorf("scale %v after the minus button, want %v", wm.mpp, 2*z)
 	}
 	h.tapAt(centre(mapButton(320, mapIn)))
-	if wm.zoom != z {
-		t.Errorf("zoom %d after the plus button, want %d", wm.zoom, z)
+	if h.runUntil("the glide", 60, still); wm.mpp != z {
+		t.Errorf("scale %v after the plus button, want %v", wm.mpp, z)
 	}
 	h.tapAt(centre(cornerButton(320, 0)))
 	if h.top() != Scene(h.e) {

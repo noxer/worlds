@@ -89,6 +89,10 @@ func (e *Explore) take(p *pickup) {
 	e.say(text)
 	e.jobPicked(p.key)
 	e.updateQuests()
+	// Only now: a quest may want it in the bag.
+	if who := e.tryOn(p.item); who != "" {
+		e.say(text + who + e.gearHint())
+	}
 }
 
 // restorePickups lays the pickups out as the story says (a loaded game):

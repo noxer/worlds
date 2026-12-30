@@ -1,8 +1,10 @@
 package scene
 
 import (
+	"strings"
 	"testing"
 
+	"github.com/noxer/worlds/internal/combat"
 	"github.com/noxer/worlds/internal/infra"
 	"github.com/noxer/worlds/internal/input"
 	"github.com/noxer/worlds/internal/world"
@@ -126,16 +128,90 @@ func TestReadBeforeUndo(t *testing.T) {
 	}
 }
 
-// TestGearHint: the first thing to wear comes with where to put it on, once.
-func TestGearHint(t *testing.T) {
+// TestTryOn: something new is put on by whoever it helps, with a word on the
+// gear page the first time; what helps nobody stays in the bag.
+func TestTryOn(t *testing.T) {
 	h := newBattleHarness(t)
 	h.e.story.SetFlag(openingFlag, true)
-	h.e.story.Give("herb_tonic", 1)
-	if got := h.e.gearHint(); got != "" {
-		t.Fatalf("a tonic is no gear: %q", got)
+	buy := func(id string) string {
+		h.e.story.Give("coin", 1000)
+		s := &Shop{e: h.e}
+		s.buy(id)
+		return s.msg
 	}
-	h.e.story.Give("leather_vest", 1)
+	if m := buy("iron_sword"); !strings.Contains(m, "Ari takes it") || h.e.worn("Ari", "weapon") != "iron_sword" {
+		t.Errorf("a sword: %q, Ari has %q", m, h.e.worn("Ari", "weapon"))
+	}
+	if buy("iron_sword"); h.e.worn("Dagny", "weapon") != "iron_sword" {
+		t.Error("the second sword isn't Dagny's")
+	}
+	if m := buy("iron_sword"); strings.Contains(m, "takes it") || h.e.story.Count("iron_sword") != 1 {
+		t.Errorf("a third sword: %q", m)
+	}
+	if buy("harbour_steel"); h.e.worn("Ari", "weapon") != "harbour_steel" || h.e.story.Count("iron_sword") != 2 {
+		t.Error("the better blade doesn't take the old one's place")
+	}
 	if h.e.gearHint() == "" || h.e.gearHint() != "" {
 		t.Fatal("the hint about gear isn't shown once")
+	}
+}
+
+// TestDefeatNearInn: a lost fight ends at the inn nearest to it.
+func TestDefeatNearInn(t *testing.T) {
+	h, _ := newCrowdHarness(t)
+	at := func(m world.MapID) {
+		h.e.party.PlaceAll(world.Pos{Map: world.Detail(m), X: 2, Y: 2}, world.Down)
+	}
+	for m, inn := range innOf {
+		at(m)
+		if got := h.e.nearInn(); got != world.Detail(inn) {
+			t.Errorf("lost in %s: wakes in %v, want %s", m, got, inn)
+		}
+		if h.e.innName(world.Detail(inn)) == "the inn" {
+			t.Errorf("%s has no name", inn)
+		}
+	}
+	door, ok := h.e.draymoorDoor("archive")
+	if !ok {
+		t.Fatal("no archive")
+	}
+	h.e.back, h.e.hasBack = world.Pos{Map: world.Main, X: door.X, Y: door.Y + 1}, true
+	at("archive_2")
+	inn, _ := h.e.draymoorDoor("inn")
+	h.e.defeated()
+	h.runUntil("waking up", 400, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == cityInnMap })
+	if h.e.back.X != inn.X || h.e.back.Y != inn.Y+1 {
+		t.Errorf("out of the inn at %v, its door is %v", h.e.back, inn)
+	}
+	h.e.party.PlaceAll(h.e.home, world.Down)
+	if got := h.e.nearInn(); got != world.Detail(innMap) {
+		t.Errorf("lost at home: wakes in %v", got)
+	}
+}
+
+// TestScars: who has beaten the party is still hurt the next time, up to a
+// point, and the player is told what helps.
+func TestScars(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.story.SetFlag(openingFlag, true)
+	last := 1 << 30
+	for i := range maxScars + 2 {
+		b := h.meadowBattle()
+		hp := 0
+		for _, c := range b.f.Combatants() {
+			if c.Team == combat.Enemy {
+				hp += c.HP
+			} else {
+				c.HP, c.Down = 0, true
+			}
+		}
+		if fewer := hp < last; fewer != (i <= maxScars) || hp <= 0 {
+			t.Errorf("fight %d: the enemies have %d HP, before %d", i, hp, last)
+		}
+		last = hp
+		h.playBattle(b)
+	}
+	if len(h.e.toasts) == 0 || !h.e.story.Flag("hint.lost3") {
+		t.Error("no word on what helps")
 	}
 }

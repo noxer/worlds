@@ -1565,6 +1565,9 @@ isn't enough. 32-bit ARM is one reason coordinates are explicitly `int64`.
    (`web/`). Decisions: `docs/decisions/step-32.md`.
 33. **Done.** Played as a new player: the bicycles told of, carts for the
    small stories, a fight made easier. Decisions: `docs/decisions/step-33.md`.
+34. The story played by hand (under way): a cart stop one can find, a map that
+   zooms freely, a softer landing after a lost fight. Decisions:
+   `docs/decisions/step-34.md`.
 
 ## Asset delivery
 

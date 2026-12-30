@@ -125,7 +125,7 @@ bryony:
     end_freed:
       speaker: Bryony
       lines:
-        - Tam's got a house picked out, on Hallow. He's nine. It has crabs in it. He says that's why.
+        - Tam's got a house picked out, on Hallow. He's ten. It has crabs in it. He says that's why.
       effects: [set told_bryony]
     main:
       speaker: Bryony

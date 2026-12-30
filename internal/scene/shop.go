@@ -92,7 +92,7 @@ func (s *Shop) buy(id string) {
 	}
 	s.e.sfx("coin")
 	s.e.story.Give(id, 1)
-	s.msg = "Bought: " + it.Name + "."
+	s.msg = "Bought: " + it.Name + "." + s.e.tryOn(id)
 }
 
 func (s *Shop) sell(id string) {

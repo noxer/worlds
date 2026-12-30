@@ -336,8 +336,9 @@ func TestLastInn(t *testing.T) {
 		}
 	}
 	h.playBattle(b)
-	if h.leader().Pos != kettle.Pos {
-		t.Errorf("after the defeat the party is at %v, want the Kettle", h.leader().Pos)
+	// The meadow is nearer to Brookhaven's inn than to the one slept at.
+	if bed, _ := h.w.Spawn(innMap, innBed); h.leader().Pos != bed.Pos {
+		t.Errorf("after the defeat the party is at %v, want Brookhaven's inn", h.leader().Pos)
 	}
 }
 

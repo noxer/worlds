@@ -130,6 +130,19 @@ town_sign:
       lines:
         - "BROOKHAVEN  -  East: Willow Meadow"
 
+kit:
+  start: main
+  nodes:
+    main:
+      speaker: Kit
+      lines:
+        - I'm Kit. I mind the stop while Jory drives. One cart, one horse, down to Greyfell and back, all day and all night.
+        - It stands here on the path for a quarter of an hour, then it's gone for the better part of one. If you don't see it, wait with me.
+      choices:
+        - text: When does the cart leave?
+          do: timetable
+        - text: Not now.
+
 locked_door:
   start: main
   nodes:
@@ -214,7 +227,7 @@ smith:
       speaker: Hilde
       lines:
         - Work? Find me some copper. Greyfell's sent nothing for a month. Jory says the mine's shut and the foreman won't say why.
-        - Greyfell's south of here, past the lake. Jory's cart leaves from our south gate. Ask for Hale.
+        - Greyfell's south of here, past the lake. Jory's cart leaves from our south gate. If it's out, Kit will be there, by the board with the wheel. In Greyfell, ask for Hale.
       effects: [set deep_job]
 
 lina:

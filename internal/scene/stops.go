@@ -37,7 +37,9 @@ func (e *Explore) stopAt(p world.Pos, id string) (stop, bool) {
 				edges = append(edges, edge)
 			}
 		}
-		return stop{transit.Cart, s, edges, n, n + ". Press to read the timetable."}, true
+		st := stop{transit.Cart, s, edges, n, ""}
+		st.hint = n + ". " + e.cartNews(st) + " Press to read the timetable."
+		return st, true
 	}
 	switch id {
 	case "station":
@@ -63,6 +65,51 @@ func (e *Explore) stopAt(p world.Pos, id string) (stop, bool) {
 		}
 	}
 	return stop{}, false
+}
+
+// cartNews says whether a stop's cart is there, or when it will be.
+func (e *Explore) cartNews(st stop) string {
+	if len(st.edges) == 0 {
+		return ""
+	}
+	now, edge := e.clock.Ticks(), st.edges[0]
+	line, atA, dest := e.line(edge), edge.A.ID == st.s.ID, edge.A
+	if atA {
+		dest = edge.B
+	}
+	if at := line.At(float64(now)); !at.Moving && at.AtA == atA {
+		return "The cart to " + e.infra.Name(dest) + " is here."
+	}
+	arrive, _ := line.NextStop(now, atA)
+	return "The cart to " + e.infra.Name(dest) + " is out, and back at " + clockTime(arrive) + "."
+}
+
+// cartStopNear returns a cart stop within r tiles of the party.
+func (e *Explore) cartStopNear(r int64) (stop, bool) {
+	at := e.party.Leader().Pos
+	for p := range e.cartStops {
+		if at.Map.IsMain() && e.dist2(at, p) <= r*r {
+			return e.stopAt(p, "")
+		}
+	}
+	return stop{}, false
+}
+
+// cartHint tells of the first cart stop the party comes by, once, in a game
+// begun at the title: most of the time there is no cart to be seen at it.
+func (e *Explore) cartHint() {
+	const shown = "hint.cart"
+	if !e.story.Flag(openingFlag) || e.story.Flag(shown) {
+		return
+	}
+	if e.ride != nil {
+		e.story.SetFlag(shown, true) // they know
+		return
+	}
+	if st, ok := e.cartStopNear(5); ok && len(st.edges) > 0 {
+		e.story.SetFlag(shown, true)
+		e.toasts = append(e.toasts, toast{"The cart stop", e.cartNews(st) + " At the board with the wheel you can wait for it."})
+	}
 }
 
 // vehicleBump handles walking into a vehicle, a stop, a taxi or a
@@ -224,6 +271,9 @@ func (e *Explore) timetable(ctx *Context, at stop) {
 		}
 	}
 	text := "Where would you like to go?"
+	if at.kind == transit.Cart {
+		text = e.cartNews(at) + " " + text
+	}
 	if len(lines) == 0 {
 		text = vehicles[at.kind].none
 	}

@@ -265,6 +265,17 @@ func (h *harness) standNear(p world.Pos, d int64) (world.Pos, bool) {
 
 // ---- Talking, menus and taps.
 
+// owned counts an item in the bag and on the party.
+func (h *harness) owned(id string) int {
+	n := h.e.story.Count(id)
+	for _, slots := range h.e.gear {
+		for _, worn := range slots {
+			n += boolCount(worn == id)
+		}
+	}
+	return n
+}
+
 // speakWith stands the party next to the NPC called name and talks to
 // it, picking the choices whose text starts with one of picks in turn
 // (and the last choice offered when none does), until the dialog is over.

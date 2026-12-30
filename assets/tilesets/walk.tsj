@@ -5,11 +5,11 @@
  "name": "walk",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 450,
+ "tilecount": 459,
  "columns": 9,
  "image": "../tiles/walk.png",
  "imagewidth": 144,
- "imageheight": 800,
+ "imageheight": 816,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -4510,6 +4510,96 @@
      "name": "name",
      "type": "string",
      "value": "vesper side 2"
+    }
+   ]
+  },
+  {
+   "id": 450,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit down 0"
+    }
+   ]
+  },
+  {
+   "id": 451,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit down 1"
+    }
+   ]
+  },
+  {
+   "id": 452,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit down 2"
+    }
+   ]
+  },
+  {
+   "id": 453,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit up 0"
+    }
+   ]
+  },
+  {
+   "id": 454,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit up 1"
+    }
+   ]
+  },
+  {
+   "id": 455,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit up 2"
+    }
+   ]
+  },
+  {
+   "id": 456,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit side 0"
+    }
+   ]
+  },
+  {
+   "id": 457,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit side 1"
+    }
+   ]
+  },
+  {
+   "id": 458,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit side 2"
     }
    ]
   }

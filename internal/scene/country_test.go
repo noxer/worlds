@@ -178,7 +178,7 @@ func TestMill(t *testing.T) {
 			h.tick(input.Frame{})
 			h.speakWith("tilly")
 			h.wantFlags("quest.mill.done")
-			if !h.e.sailsTurn() || h.e.story.Count("millers_coat") != boolCount(truth) {
+			if !h.e.sailsTurn() || h.owned("millers_coat") != boolCount(truth) {
 				t.Error("the mill doesn't work by day, or the wrong thanks")
 			}
 		})
@@ -255,8 +255,8 @@ func TestDancingBear(t *testing.T) {
 			h.speakWith("halloran")
 		}
 		h.wantFlags("quest.bear.done")
-		if got := h.e.story.Count("coin") - coins; got != 80*boolCount(back) || h.e.story.Count("brunas_ribbon") != boolCount(!back) {
-			t.Errorf("back %v: %d coins, %d ribbons", back, got, h.e.story.Count("brunas_ribbon"))
+		if got := h.e.story.Count("coin") - coins; got != 80*boolCount(back) || h.owned("brunas_ribbon") != boolCount(!back) {
+			t.Errorf("back %v: %d coins, %d ribbons", back, got, h.owned("brunas_ribbon"))
 		}
 		h.speakWith("halloran", "We'll wait")
 		h.speakWith("halloran", "Watch the show")
