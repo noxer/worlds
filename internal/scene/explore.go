@@ -53,6 +53,8 @@ type NPC struct {
 	wild     string       // a group in the wild: its cell (see wild.go)
 	keeper   bool         // a generated inn's or shop's keeper (see villages.go)
 	local    bool         // a point of interest's person, there while the party is near (see pois.go)
+	busy     bool         // an enemy with something else on its mind: it doesn't attack first
+	thing    bool         // not a person: it doesn't turn to who talks to it (see roadside.go)
 	home     world.Pos    // a wild group member's spot, which it wanders round
 	title    string       // an enemy's own name in a fight (a named beast's)
 	hideIf   string       // a story flag that sends it away (a recruit who joined)
@@ -122,6 +124,8 @@ type kit struct {
 
 	wild     content.Wild                   // the wild's tiers, sprites and beasts
 	villages content.Villages               // generated villages' names, shops and dialogs
+	roads    content.Roads                  // what there is beside the roads (see roadside.go)
+	stormOff bool                           // no storms (tests)
 	presets  map[string]content.DebugPreset // the debug chapter starts
 }
 
@@ -130,7 +134,7 @@ type kit struct {
 type progress struct {
 	story      *story.State                  // flags and items (see storystate.go)
 	visited    map[infra.ID]infra.Settlement // places the party has been to
-	mapZoom    int                           // the world map's zoom when last open, plus 1
+	mapZoom    float64                       // the world map's scale when last open, 0: never
 	mapNote    string                        // the quest whose text lies over the map
 	wounds     map[string]int                // hit points missing, by member (see health.go)
 	xp         map[string]int                // experience, by member (see levels.go)
@@ -142,6 +146,7 @@ type progress struct {
 	back       world.Pos // where the way out of a generated interior leads
 	hasBack    bool
 	wildBeaten map[string]int64 // wild groups beaten, by cell: when (see wild.go)
+	roadDone   map[string]int64 // encounters on the roads done with: when (see roadside.go)
 	jobs       []job            // jobs in hand (see jobs.go)
 	jobsDone   map[string]bool  // jobs finished, by id, lately
 }
@@ -174,6 +179,7 @@ type camera struct {
 
 // layers are the images the world is drawn in (see DrawWorld).
 type layers struct {
+	rainImg            *ebiten.Image // the rain's pattern (see weather.go)
 	groundImg, overImg *ebiten.Image
 	fogImg             *ebiten.Image             // see fog.go
 	lightImg           *ebiten.Image             // light map, see light.go
@@ -207,15 +213,17 @@ type moment struct {
 	// notice is a passive message (e.g. "The door is locked."). It does not
 	// block input and disappears when the leader moves or turns away.
 	notice        *notice
-	pendingNotice string  // shown when the fade is over
-	toasts        []toast // banners waiting to be shown; the first is on show
-	toastAge      int     // ticks the first banner has been shown
-	stack         *Stack  // the scenes this one is in, since its first update
-	pendingBattle *NPC    // an enemy that starts a fight on the next tick
-	calm          int     // ticks left in which no enemy picks a fight (after running away)
-	atTitle       bool    // the title screen is up
-	sinceSave     int     // ticks since the game last saved itself (see autosave.go)
-	saveSoon      bool    // it should, as soon as it can
+	pendingNotice string                // shown when the fade is over
+	rested        bool                  // the party has just rested, and may have something to say
+	toasts        []toast               // banners waiting to be shown; the first is on show
+	toastAge      int                   // ticks the first banner has been shown
+	stack         *Stack                // the scenes this one is in, since its first update
+	pendingBattle *NPC                  // an enemy that starts a fight on the next tick
+	calm          int                   // ticks left in which no enemy picks a fight (after running away)
+	atTitle       bool                  // the title screen is up
+	sinceSave     int                   // ticks since the game last saved itself (see autosave.go)
+	saveSoon      bool                  // it should, as soon as it can
+	encounters    map[string]*encounter // on the roads near the party, by cell (see roadside.go)
 }
 
 // ExploreConfig holds everything the exploration scene needs.
@@ -236,6 +244,7 @@ type ExploreConfig struct {
 
 	Wild     content.Wild                   // the open country's enemies and loot (needed with Infra)
 	Villages content.Villages               // the generated places' people and shops (needed with Infra)
+	Roads    content.Roads                  // what there is beside the roads
 	Presets  map[string]content.DebugPreset // the debug keys' chapter starts
 }
 
@@ -257,6 +266,7 @@ func NewExplore(cfg ExploreConfig) (*Explore, error) {
 
 			wild:     cfg.Wild,
 			villages: cfg.Villages,
+			roads:    cfg.Roads,
 			presets:  cfg.Presets,
 		},
 		party: cfg.Party,
@@ -556,6 +566,9 @@ func (e *Explore) Update(ctx *Context) {
 			return
 		}
 	}
+	if e.talkAfterRest(ctx) {
+		return
+	}
 	if in.Pressed(input.Menu) || in.Pressed(input.Cancel) {
 		e.cancelPath()
 		ctx.Push(NewMenu(e, e.saves))
@@ -601,7 +614,9 @@ func (e *Explore) Update(ctx *Context) {
 		e.updateWild()
 		e.updateTides()
 		e.rideHint()
+		e.cartHint()
 		e.updatePOIs()
+		e.updateRoads(false)
 		e.jobThings()
 		e.updateJobs()
 	}
@@ -612,6 +627,8 @@ func (e *Explore) Update(ctx *Context) {
 	e.updateCave()
 	e.updateHidden()
 	e.updateWander()
+	e.updateWalkers()
+	e.updateWeather()
 	e.updateMusic()
 	if arrived || e.clock.Ticks()%20 == 0 {
 		e.lookOut()
@@ -657,6 +674,29 @@ func (e *Explore) Update(ctx *Context) {
 		e.notice = nil
 	}
 	e.updateCamera(ctx)
+}
+
+// drawHails draws what people by the road call out, over their heads.
+func (e *Explore) drawHails(dst *ebiten.Image) {
+	if e.camLock != nil || e.atTitle || e.notice != nil {
+		return
+	}
+	for n, text := range e.hailsOut() {
+		x, y := e.screen(n.Pos.Map, n.Pos.X*tile+tile/2, n.Pos.Y*tile)
+		w := gfx.TextWidth(text) + 2*boxPad
+		h := gfx.LineHeight + boxPad
+		top, right := max(y-2-h, 2), dst.Bounds().Dx()-2
+		if b := cornerButton(dst.Bounds().Dx(), 1); top < b.Max.Y+2 {
+			right = b.Min.X - 2 // beside the buttons
+		}
+		x0 := max(min(x-w/2, right-w), 2)
+		box := image.Rect(x0, top, x0+w, top+h)
+		if y < -tile || y > dst.Bounds().Dy()+tile || x < -tile || x > dst.Bounds().Dx()+tile {
+			continue
+		}
+		gfx.Box(dst, box)
+		gfx.Text(dst, text, box.Min.X+boxPad, box.Min.Y+boxPad/2, gfx.ColorInk)
+	}
 }
 
 // notice is a passive message shown while the leader stays put.
@@ -748,7 +788,8 @@ func (e *Explore) updateFade() {
 				e.rung, e.playing = nil, nil
 			}
 			e.party.PlaceAll(e.warp.To, facing)
-			e.refreshReach()           // while the screen is black
+			e.refreshReach() // while the screen is black
+			e.updateRoads(true)
 			e.riding = e.restoreRiding // everyone gets off at a door (unless loading)
 			e.restoreRiding = false
 			e.warp = nil
@@ -941,6 +982,12 @@ func (e *Explore) tryGoTo(target world.Pos) bool {
 	if e.fogged[target] && !e.isLight(target) {
 		return false
 	}
+	if c, ok := e.vehicleAt(target); ok && !c.st.Moving {
+		isSign = true // tapping a waiting cart, train, bus or ferry gets in
+	}
+	if isVehicleExit(e.bumps[target]) {
+		isSign = true // and tapping its doors from inside gets off
+	}
 	if _, ok := e.w.Bump(target); ok {
 		isSign = true // tapping a generated door walks up to it
 	}
@@ -1079,7 +1126,9 @@ func (e *Explore) talk(ctx *Context, p world.Pos) {
 	} else if n != nil {
 		id = n.Dialog
 		if d, ok := e.w.DirBetween(p, e.party.Leader().Pos); ok {
-			n.Facing = d
+			if !n.thing {
+				n.Facing = d
+			}
 		}
 	} else if s, ok := e.signs[p]; ok {
 		id = s
@@ -1230,7 +1279,7 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 	e.camX, e.camY = int64(ix)-m, int64(iy)-m
 	mp := e.party.Leader().Pos.Map
 	e.groundImg.Fill(gfx.ColorVoid)
-	e.drawVehicleView(e.groundImg, mp.Template, alpha)
+	e.clearWindows(e.groundImg, mp.Template, alpha)
 	e.drawLayers(e.groundImg, mp, false)
 	e.overImg.Clear()
 	e.drawLayers(e.overImg, mp, true)
@@ -1247,6 +1296,10 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 		op.GeoM.Translate(float64(offX)+math.Round((ix-cx-float64(m))*s), float64(offY)+math.Round((iy-cy-float64(m))*s))
 		screen.DrawImage(img, op)
 	}
+	e.drawOutside(screen, mp.Template, s, float64(offX), float64(offY), cx, cy, alpha)
+	if !mp.IsMain() && !e.aboveClouds(alpha) {
+		e.drawRain(screen, s, float64(offX), float64(offY), cx, cy, alpha) // the inside goes over it
+	}
 	layer(e.groundImg, ebiten.BlendSourceOver)
 	e.drawActors(screen, mp, s, float64(offX), float64(offY), alpha)
 	layer(e.overImg, ebiten.BlendSourceOver)
@@ -1255,6 +1308,9 @@ func (e *Explore) DrawWorld(screen *ebiten.Image, scale, offX, offY int, alpha f
 	}
 	if lit {
 		layer(e.lightImg, multiply)
+	}
+	if mp.IsMain() {
+		e.drawRain(screen, s, float64(offX), float64(offY), cx, cy, alpha)
 	}
 }
 
@@ -1277,6 +1333,7 @@ func (e *Explore) Draw(dst *ebiten.Image) {
 	if e.debug {
 		e.drawDebug(dst)
 	}
+	e.drawHails(dst)
 	e.drawToast(dst)
 	if e.camLock == nil && !e.atTitle { // not in a fight, where there is no menu
 		drawButton(dst, cornerButton(dst.Bounds().Dx(), 0), iconMenu)

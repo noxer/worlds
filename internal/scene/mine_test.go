@@ -122,7 +122,7 @@ func TestLakeHorrorLoot(t *testing.T) {
 	if o := h.playBattle(b); o != combat.Victory {
 		t.Fatalf("outcome %v", o)
 	}
-	if h.e.story.Count("lakeshell_mail") != 1 || h.e.story.Count("pale_pearl") != 1 {
+	if h.owned("lakeshell_mail") != 1 || h.e.story.Count("pale_pearl") != 1 {
 		t.Fatalf("loot: %v", h.e.story.Items())
 	}
 	if h.e.story.Count("coin") < 40 || h.e.xp["Ari"] < 50 {
@@ -222,7 +222,7 @@ func TestWilJoins(t *testing.T) {
 	if !h.e.story.Flag("quest.wil_pick.done") {
 		t.Error("finding the pick doesn't finish Wil's quest")
 	}
-	if !h.e.wear("Wil", "weapon", "fathers_pick") || h.e.wear("Ari", "weapon", "fathers_pick") {
+	if h.e.worn("Wil", "weapon") != "fathers_pick" || h.e.wear("Ari", "weapon", "fathers_pick") {
 		t.Error("the pick is Wil's alone")
 	}
 	// Saved with him, and an older save without him.

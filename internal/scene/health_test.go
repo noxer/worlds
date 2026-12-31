@@ -315,6 +315,7 @@ func TestStore(t *testing.T) {
 // afterwards ends there too, not in Brookhaven; the save keeps it.
 func TestLastInn(t *testing.T) {
 	h := newBattleHarness(t)
+	h.e.story.SetFlag("talk.first", true) // the friends' talk after the night has its own test
 	h.e.story.Give("coin", 20)
 	h.speakWith("kettle_keeper", "A bed for the night")
 	h.runUntil("waking up", 300, func() bool { return h.e.fade == 0 && h.e.warp == nil })
@@ -336,8 +337,9 @@ func TestLastInn(t *testing.T) {
 		}
 	}
 	h.playBattle(b)
-	if h.leader().Pos != kettle.Pos {
-		t.Errorf("after the defeat the party is at %v, want the Kettle", h.leader().Pos)
+	// The meadow is nearer to Brookhaven's inn than to the one slept at.
+	if bed, _ := h.w.Spawn(innMap, innBed); h.leader().Pos != bed.Pos {
+		t.Errorf("after the defeat the party is at %v, want Brookhaven's inn", h.leader().Pos)
 	}
 }
 
@@ -398,5 +400,21 @@ func TestRun(t *testing.T) {
 	bb.flee(&h.stack.ctx)
 	if h.top() != Scene(bb) {
 		t.Fatal("ran from the lake horror")
+	}
+}
+
+// TestCampBehindWall: an enemy behind a wall doesn't keep the party from
+// camping, one in the same room does.
+func TestCampBehindWall(t *testing.T) {
+	h := newBattleHarness(t)
+	h.e.setHP("Ari", 1)
+	at := func(x, y int64) world.Pos { return world.Pos{Map: world.Detail("archive_1"), X: x, Y: y} }
+	h.e.party.PlaceAll(at(13, 3), world.Down) // the stair's room, next to the clerk's
+	if ok, why := h.e.canCamp(); !ok {
+		t.Errorf("by the stair: %s", why)
+	}
+	h.e.party.PlaceAll(at(18, 3), world.Down)
+	if ok, _ := h.e.canCamp(); ok {
+		t.Error("camped right in front of the clerk")
 	}
 }

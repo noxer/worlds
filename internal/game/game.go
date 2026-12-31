@@ -102,7 +102,7 @@ func New(fsys fs.FS) (*Game, error) {
 	explore, err := scene.NewExplore(scene.ExploreConfig{
 		World: c.World, Sheets: sheets, Dialogs: c.Dialogs, Party: party, Start: c.Start,
 		Clock: sim.NewClock(1, 8, 0), Infra: c.Infra, Saves: saves, Combat: c.Combat, Items: c.Items, Shops: c.Shops, Quests: c.Quests,
-		Sounds: snd, Wild: c.Wild, Villages: c.Villages, Presets: c.Debug,
+		Sounds: snd, Wild: c.Wild, Villages: c.Villages, Roads: c.Roads, Presets: c.Debug,
 	})
 	if err != nil {
 		return nil, err

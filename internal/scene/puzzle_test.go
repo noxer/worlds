@@ -230,6 +230,22 @@ func TestWedgedCrate(t *testing.T) {
 	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Leave, and it'll be back") {
 		t.Fatalf("bumping the wedged crate: notice %+v", h.e.notice)
 	}
+	// It can't be pushed off its plate into the corner behind, only back.
+	h.e.moveBlock(crate, cell(12, 6))
+	if h.e.pushBlock(crate, world.Right) && h.e.wedged(crate) {
+		t.Errorf("pushed off its plate to %v, for good", crate.pos)
+	}
+	pool := h.e.puzzle.byKey["archive_2/crate_1"]
+	for _, b := range h.e.basins {
+		if b.key == "archive_2/west_pool" {
+			h.e.setBasin(b, true)
+		}
+	}
+	plate := world.Pos{Map: world.Detail("archive_2"), X: 5, Y: 13}
+	h.e.moveBlock(pool, plate)
+	if h.e.pushBlock(pool, world.Down) || pool.pos != plate {
+		t.Errorf("pushed off its plate against the wall, to %v", pool.pos)
+	}
 }
 
 // TestLocksAfterLoading: every lock opens after loading a save from before

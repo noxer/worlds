@@ -296,6 +296,71 @@ def boards(k):
     return im
 
 
+def spoked(d, x, y):
+    """A cart's wheel, 8 across, with its top left corner at (x, y)."""
+    d.ellipse((x, y, x + 7, y + 7), fill=INK)
+    d.ellipse((x + 1, y + 1, x + 6, y + 6), fill=GOLD_SH)
+    d.rectangle((x + 3, y + 1, x + 4, y + 6), fill=WOOD_SH)
+    d.rectangle((x + 1, y + 3, x + 6, y + 4), fill=WOOD_SH)
+    d.rectangle((x + 3, y + 3, x + 4, y + 4), fill=INK)
+
+
+def handcart(broken):
+    """A carter's cart from the side, 2 by 1; broken, its front wheel is off
+    and that corner is down."""
+    im, d = canvas(2, 1)
+    def drop(x):   # how far the bed has sunk at x
+        return x * 4 // 31 if broken else 0
+    for x in range(3, 29):
+        k = drop(x)
+        d.line((x, 6 + k, x, 10 + k), fill=WOOD)
+        d.point((x, 6 + k), "#d9925f")
+        d.point((x, 10 + k), WOOD_SH)
+        if x % 7 == 2:
+            d.line((x, 7 + k, x, 10 + k), fill=WOOD_SH)
+    for x in range(5, 25):   # the load under its cover
+        top = 2 + (abs(2 * x - 29) // 7) ** 2 // 2
+        for y in range(min(top, 5), 6):
+            d.point((x, y + drop(x)), CREAM_SH if x % 6 == 4 or y == 5 else CREAM)
+    d.line((28, 8 + drop(28), 31, 8 + drop(31)), fill=WOOD_DK)   # the shaft
+    im = outlined(im)
+    d = ImageDraw.Draw(im)
+    spoked(d, 4, 8)
+    if not broken:
+        spoked(d, 19, 8)
+    return im
+
+
+def loose_wheel():
+    im, d = canvas(1, 1)
+    spoked(d, 4, 7)
+    return im
+
+
+def parcel():
+    im, d = canvas(1, 1)
+    d.rectangle((3, 7, 12, 14), fill="#d9a066")
+    d.rectangle((3, 12, 12, 14), fill="#b9804e")
+    d.line((3, 10, 12, 10), fill=CREAM)      # the string, and its bow
+    d.line((7, 7, 7, 14), fill=CREAM)
+    for x, y in ((5, 5), (6, 6), (9, 5), (8, 6)):
+        d.point((x, y), CREAM)
+    d.rectangle((9, 12, 11, 13), fill=CREAM)  # the label
+    return outlined(im)
+
+
+def milestone():
+    im, d = canvas(1, 1)
+    d.rounded_rectangle((4, 3, 11, 14), radius=3, fill=STONE)
+    d.rectangle((10, 5, 11, 14), fill=STONE_SH)
+    d.rectangle((4, 13, 11, 14), fill=STONE_SH)
+    for y, x1 in ((6, 9), (8, 8), (10, 9)):
+        d.line((6, y, x1, y), fill=STONE_DK)
+    for x, y in ((3, 14), (5, 14), (12, 14)):
+        d.point((x, y), MOSS)
+    return outlined(im)
+
+
 DOOR = ("windmill", 1, 3)   # the way in: a lock and a warp go there
 
 # name, picture, whether one can't walk there.
@@ -319,6 +384,11 @@ THINGS = [
     ("tracks", tracks(), False),
     ("boards", boards(0), False),
     ("boards floury", boards(1), False),
+    ("handcart", handcart(False), True),
+    ("handcart broken", handcart(True), True),
+    ("loose wheel", loose_wheel(), True),
+    ("milestone", milestone(), True),
+    ("parcel", parcel(), True),
 ]
 
 

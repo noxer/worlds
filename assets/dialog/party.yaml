@@ -1,0 +1,171 @@
+# What Ari's friends say to each other: after a rest, once in each part of
+# the story (scene/partytalk.go). The first start whose conditions hold is
+# said; each belongs to its part, so what was missed isn't said too late.
+# Wil, if along, speaks first.
+camp:
+  start: first
+  starts:
+    - {if: [flag hollow_slept, "!flag talk.end"], node: slept}
+    - {if: [flag hollow_freed, "!flag talk.end"], node: freed}
+    - {if: [flag hedda_met, flag wil_joined, "!flag isle_end", "!flag talk.isle"], node: isle_wil}
+    - {if: [flag hedda_met, "!flag isle_end", "!flag talk.isle"], node: isle}
+    - {if: [flag kelmouth_mended, "!flag hedda_met", "!flag talk.kelmouth"], node: kelmouth}
+    - {if: [flag tide_told, "!flag kelmouth_mended", "!flag talk.saltmere"], node: saltmere}
+    - {if: [flag pearl_told, "!flag tide_told", "!flag talk.archive"], node: archive}
+    - {if: [flag deep_done, flag wil_joined, "!flag pearl_told", "!flag talk.deep"], node: deep_wil}
+    - {if: [flag deep_done, "!flag pearl_told", "!flag talk.deep"], node: deep}
+    - {if: ["!flag deep_done", "!flag talk.first"], node: first}
+  nodes:
+    first:
+      speaker: Dagny
+      lines:
+        - I said I'd come along for a day.
+      next: first_2
+    first_2:
+      speaker: Cato
+      lines:
+        - You said that yesterday, too. Here, eat something. It's hot. That's the best I can say for it.
+      next: first_3
+    first_3:
+      speaker: Bryn
+      lines:
+        - I'm only here because Ari's the one person in Brookhaven who has never asked me if I miss.
+      next: first_4
+    first_4:
+      speaker: Dagny
+      lines:
+        - Do you?
+      next: first_5
+    first_5:
+      speaker: Bryn
+      lines:
+        - ...Eat your breakfast.
+      effects: [set talk.first]
+
+    deep_wil:
+      speaker: Wil
+      lines:
+        - It's quiet in the mine now. I still wake up listening for it.
+      next: deep
+    deep:
+      speaker: Cato
+      lines:
+        - That thing in the lake was a long way from home. I kept thinking so, even while it was trying to eat Dagny.
+      next: deep_2
+    deep_2:
+      speaker: Dagny
+      lines:
+        - I was thinking other things.
+      next: deep_3
+    deep_3:
+      speaker: Bryn
+      lines:
+        - Nothing swims up a river in the dark for the view. It was running away. I'd like to know what from.
+      effects: [set talk.deep]
+
+    archive:
+      speaker: Bryn
+      lines:
+        - Chisel marks. Somebody stood down there with a hammer, forty years ago, and went home and called it a good day's work.
+      next: archive_2
+    archive_2:
+      speaker: Dagny
+      lines:
+        - When we find them, I'd like a word.
+      next: archive_3
+    archive_3:
+      speaker: Cato
+      lines:
+        - They'll be old by now. Or they'll have taught somebody young, and that's worse.
+      effects: [set talk.archive]
+
+    saltmere:
+      speaker: Dagny
+      lines:
+        - That Morwen was so sure. That the sea wants us, and we ought to be glad. I've never been that sure of anything. I'm not that sure of breakfast.
+      next: saltmere_2
+    saltmere_2:
+      speaker: Cato
+      lines:
+        - People that sure have stopped asking questions. Keep asking, all of you.
+      next: saltmere_3
+    saltmere_3:
+      speaker: Bryn
+      lines:
+        - What's in the soup?
+      next: saltmere_4
+    saltmere_4:
+      speaker: Cato
+      lines:
+        - Not that one.
+      effects: [set talk.saltmere]
+
+    kelmouth:
+      speaker: Cato
+      lines:
+        - I keep thinking about the lamps. Going out every evening to light them, and the fog putting them out behind you. A month of that.
+      next: kelmouth_2
+    kelmouth_2:
+      speaker: Dagny
+      lines:
+        - Bravest thing I've heard of since we left home, and nobody got hit.
+      next: kelmouth_3
+    kelmouth_3:
+      speaker: Bryn
+      lines:
+        - Corvane wrote that the wards are only the locks. I don't like it. People put locks on a door to keep things in, too.
+      effects: [set talk.kelmouth]
+
+    isle_wil:
+      speaker: Wil
+      lines:
+        - If I'd slept for six hundred years, and the first voice I heard was somebody telling me they'd laughed... I'd get up angry, too.
+      next: isle
+    isle:
+      speaker: Dagny
+      lines:
+        - He lay down across it like a dog at a door. I've been trying to think if I would.
+      next: isle_2
+    isle_2:
+      speaker: Cato
+      lines:
+        - You would. We'd never hear the end of it, but you would.
+      next: isle_3
+    isle_3:
+      speaker: Bryn
+      lines:
+        - What I can't get past is the knife. A whole island, cut off the map, so that nobody would have to feel bad about it.
+        - Whatever happens down there, I want it written down.
+      effects: [set talk.isle]
+
+    slept:
+      speaker: Cato
+      lines:
+        - Every year, we told him. I mean to hold us to that. I'll bring soup.
+      next: slept_2
+    slept_2:
+      speaker: Dagny
+      lines:
+        - Hasn't he suffered enough?
+      next: slept_3
+    slept_3:
+      speaker: Bryn
+      lines:
+        - Six hundred years, and all he wanted was somebody to come and tell him how we are. It isn't much. It's a letter, really.
+      effects: [set talk.end]
+
+    freed:
+      speaker: Dagny
+      lines:
+        - First real storm, somebody's going to curse us for it. I'd like to be in an inn when it comes.
+      next: freed_2
+    freed_2:
+      speaker: Cato
+      lines:
+        - He touched the walls, all the way up. Did you see? As if he were putting them to bed.
+      next: freed_3
+    freed_3:
+      speaker: Bryn
+      lines:
+        - We gave a whole coast its weather back. I keep waiting to be sorry, and I'm not.
+      effects: [set talk.end]

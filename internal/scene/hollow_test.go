@@ -152,13 +152,13 @@ func TestHollow(t *testing.T) {
 			if king.active || h.npcByNameActive("aurren") || !h.npcByNameActive("aurren_beaten") {
 				t.Fatal("beaten, he should be there to talk to, and only once")
 			}
-			h.speakWith("aurren_beaten", "Let us think")
+			h.speakWith("aurren_beaten", "Let us think", "Not yet")
 			if h.e.story.Flag("isle_end") {
 				t.Fatal("chosen without choosing")
 			}
 			h.speakTo("aurren_beaten", c.pick, c.sure)
 			flag(c.flag)
-			if h.e.story.Count(c.gift) != 1 {
+			if h.owned(c.gift) != 1 {
 				t.Fatalf("no %s", c.gift)
 			}
 			p, ok := h.top().(*Epilogue)

@@ -134,9 +134,13 @@ func (e *Explore) waitForTide() {
 
 // tideStoneTalk: the tide stone tells the tide, and offers to wait.
 func (e *Explore) tideStoneTalk(ctx *Context) {
+	wait := "Wait till the tide is out."
+	if e.lowTide() {
+		wait = "Wait till the tide is in."
+	}
 	d := &dialog.Dialog{ID: "tide_stone", Start: "main", Nodes: map[string]*dialog.Node{
 		"main": {Speaker: "The tide stone", Lines: []string{"Notches cut by generations of fishers. " + e.tideText()},
-			Choices: []dialog.Choice{{Text: "Wait for the tide to turn.", Do: "wait_tide"}, {Text: "Leave it."}}},
+			Choices: []dialog.Choice{{Text: wait, Do: "wait_tide"}, {Text: "Leave it."}}},
 	}}
 	e.notice = nil
 	e.converse(ctx, d)

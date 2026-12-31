@@ -68,7 +68,7 @@
   stages:
     - id: find
       text: "Wil left his father's pick by the lake in the Drowned Hollow when he fled. That is the cave below Greyfell's mine, the Greyfell Deep. Find the pick."
-      done: [item fathers_pick]
+      done: [flag taken.cave/chest_1]
   effects: []
 
 - id: greyfell_deep
@@ -76,7 +76,7 @@
   start: [flag deep_job]
   stages:
     - id: hale
-      text: "Find Hale, the mine's foreman, in Greyfell, 2.9 km south of Brookhaven. The carrier's cart goes there from Brookhaven's south gate. The mine is at Greyfell's south end."
+      text: "Find Hale, the mine's foreman, in Greyfell, 2.9 km south of Brookhaven. The carrier's cart goes there from Brookhaven's south gate: wait for it by the board with the wheel, where Kit stands. The mine is at Greyfell's south end."
       done: [flag hale_key]
     - id: deep
       text: "Hale gave you the key to the Greyfell Deep, the mine at the south end of Greyfell. Go down through it and find what came up out of the cave below."

@@ -3084,6 +3084,26 @@
    ]
   },
   {
+   "id": 238,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cart stop"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "above",
+     "type": "int",
+     "value": 239
+    }
+   ]
+  },
+  {
    "id": 127,
    "properties": [
     {

@@ -186,6 +186,8 @@ PEOPLE = [
     ("halloran", [COAT, FACE, SHORT, WIDE, MOUSTACHE], dict(hair=BLACK, cloth=RED, under=GOLDEN, accent=BLACK)),
     ("jonna", [OVERALLS, FACE, CURLY, SCARF], dict(skin="brown", hair=BLACK, cloth=WHITE, under=GREEN, accent=ORANGE)),
     ("vesper", [ROBE, OLD_FACE, HOOD], dict(skin="brown", hair=WHITE, cloth=PURPLE, under=GOLDEN, accent=WINE)),
+    # At Brookhaven's cart stop.
+    ("kit", [OVERALLS, FACE, SHORT, WIDE], dict(skin="brown", hair=BLACK, cloth=GREEN, under=SAND, accent=GOLDEN)),
 ]
 COLUMNS, ROWS = 16, 4
 

@@ -45,6 +45,14 @@ func (e *Explore) converse(ctx *Context, d *dialog.Dialog) {
 			e.settleFog()
 		}
 		e.updateQuests() // what was said may start or move on a quest
+		for _, c := range note.changes {
+			if c.N <= 0 {
+				continue
+			}
+			if who := e.tryOn(c.Item); who != "" {
+				e.say(e.changesText(note.changes) + who)
+			}
+		}
 	}))
 }
 
@@ -72,7 +80,7 @@ func (e *Explore) changesText(cs []story.Change) string {
 	}
 	var parts []string
 	if len(got) > 0 {
-		parts = append(parts, "Received: "+strings.Join(got, ", ")+"."+e.gearHint())
+		parts = append(parts, "Received: "+strings.Join(got, ", ")+".")
 	}
 	if len(gave) > 0 {
 		parts = append(parts, "Handed over: "+strings.Join(gave, ", ")+".")

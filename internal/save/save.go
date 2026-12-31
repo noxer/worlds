@@ -107,6 +107,9 @@ type State struct {
 	// Wild is the groups in the wild beaten (by cell) and when, until
 	// they are back.
 	Wild map[string]int64 `json:"wild,omitempty"`
+	// Roads is the encounters on the roads that are done with, and when,
+	// for a day or two.
+	Roads map[string]int64 `json:"roads,omitempty"`
 }
 
 // Encode returns s as JSON.

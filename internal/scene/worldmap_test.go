@@ -2,6 +2,7 @@ package scene
 
 import (
 	"image"
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -35,7 +36,7 @@ func (m *WorldMap) place(name string) *mapPlace {
 }
 
 // TestWorldMap: the map opens on the party, names the places the story
-// begins with, moves while an arrow is held, zooms in steps of two, and
+// begins with, moves while an arrow is held, glides closer and wider, and
 // closes; every zoom but the widest has some name on it.
 func TestWorldMap(t *testing.T) {
 	h, _ := newCrowdHarness(t)
@@ -71,18 +72,23 @@ func TestWorldMap(t *testing.T) {
 	for range 30 {
 		h.tick(f)
 	}
-	if got := geom.WrapDelta(p.X, m.cx, h.w.W); got != 30*mapPan*m.scale() {
+	if got := geom.WrapDelta(p.X, m.cx, h.w.W); got != 30*m.span(mapPan) {
 		t.Errorf("moved %d m in 30 ticks", got)
 	}
 	h.press(input.Ride)
 	if m.cx != p.X {
 		t.Error("R didn't go back to the party")
 	}
+	settle := func() {
+		h.runUntil("the glide", 60, func() bool { return m.glide == 0 })
+		h.tick(input.Frame{})
+	}
 	for range 20 {
 		h.press(input.ZoomOut)
 	}
-	if m.zoom != 0 || int64(m.w)*m.scale() > h.w.W || int64(m.h)*m.scale() > h.w.H {
-		t.Errorf("the widest view (zoom %d) shows the world twice", m.zoom)
+	settle()
+	if m.level() != 0 || m.span(m.w) > h.w.W || m.span(m.h) > h.w.H {
+		t.Errorf("the widest view (%v) shows the world twice", m.mpp)
 	}
 	for z := range mapZooms {
 		h.tick(input.Frame{})
@@ -104,14 +110,15 @@ func TestWorldMap(t *testing.T) {
 			t.Errorf("zoom %d: no names", z)
 		}
 		h.press(input.ZoomIn)
+		settle()
 	}
 	h.press(input.Map)
 	if h.top() != Scene(h.e) || h.leader().Pos != p {
 		t.Fatalf("the map didn't close, or the party moved (top: %T)", h.top())
 	}
 	// It opens at the zoom it had.
-	if m = openMap(t, h); m.zoom != len(mapZooms)-1 {
-		t.Errorf("opened again at zoom %d", m.zoom)
+	if m = openMap(t, h); m.level() != len(mapZooms)-1 {
+		t.Errorf("opened again at zoom %d", m.level())
 	}
 }
 
@@ -130,7 +137,7 @@ func TestMapPointer(t *testing.T) {
 		h.tick(input.Frame{})
 	}
 	drag(image.Pt(100, 100), image.Pt(110, 105), image.Pt(140, 90))
-	if dx, dy := geom.WrapDelta(cx, m.cx, h.w.W), geom.WrapDelta(cy, m.cy, h.w.H); dx != -40*m.scale() || dy != 10*m.scale() {
+	if dx, dy := geom.WrapDelta(cx, m.cx, h.w.W), geom.WrapDelta(cy, m.cy, h.w.H); dx != -m.span(40) || dy != m.span(10) {
 		t.Errorf("a drag by 40,-10 moved the view by %d,%d m", dx, dy)
 	}
 	if m.picked {
@@ -138,7 +145,7 @@ func TestMapPointer(t *testing.T) {
 	}
 	m.toParty()
 	h.tick(input.Frame{})
-	mar := m.place("Marbridge")
+	mar := *m.place("Marbridge") // a copy: the places are laid out anew on the way
 	x, y := m.pixelOf(mar.s.X, mar.s.Y)
 	cx = m.cx
 	drag(centre(mar.label.Add(image.Pt(x, y))), centre(mar.label.Add(image.Pt(x+1, y))))
@@ -147,18 +154,38 @@ func TestMapPointer(t *testing.T) {
 	}
 	// The wheel: what is under the pointer stays there.
 	at := image.Pt(x, y)
+	was := m.mpp
 	h.tick(input.Frame{Cursor: at, Wheel: 1})
-	if nx, ny := m.pixelOf(mar.s.X, mar.s.Y); m.zoom != mapStart+1 || max(nx-x, x-nx, ny-y, y-ny) > 2 {
-		t.Errorf("after the wheel, zoom %d, Marbridge went from %v to %d,%d", m.zoom, at, nx, ny)
+	h.runUntil("the glide", 60, func() bool { return m.glide == 0 })
+	if nx, ny := m.pixelOf(mar.s.X, mar.s.Y); math.Abs(was/m.mpp-math.Exp2(wheelZoom)) > 0.01 || max(nx-x, x-nx, ny-y, y-ny) > 2 {
+		t.Errorf("after the wheel, scale %v, Marbridge went from %v to %d,%d", m.mpp, at, nx, ny)
 	}
-	// Two fingers apart: closer.
+	// Two fingers: the scale follows them, and what they hold stays held,
+	// also while both of them move.
 	h.tick(input.Frame{Tap: image.Pt(150, 90), Tapped: true, Points: []image.Point{{X: 150, Y: 90}}})
-	for _, d := range []int{10, 14, 22} {
-		h.tick(input.Frame{Points: []image.Point{{X: 160 - d, Y: 90}, {X: 160 + d, Y: 90}}})
+	h.tick(input.Frame{Points: []image.Point{{X: 150, Y: 90}, {X: 190, Y: 90}}})
+	was = m.mpp
+	hx, hy := m.worldAt(170, 90)
+	for k := 1; k <= 20; k++ {
+		h.tick(input.Frame{Points: []image.Point{{X: 150 - k, Y: 90 + k}, {X: 190 + k, Y: 90 + k}}})
+		if want := was * 40 / float64(40+2*k); math.Abs(m.mpp/want-1) > 0.001 {
+			t.Fatalf("fingers %d apart: %v m a pixel, want %v", 40+2*k, m.mpp, want)
+		}
+		if x, y := m.pixelOf(hx, hy); max(x-170, 170-x, y-90-k, 90+k-y) > 2 {
+			t.Fatalf("what they held is at %d,%d, not between them", x, y)
+		}
 	}
 	h.tick(input.Frame{})
-	if m.zoom != mapStart+2 {
-		t.Errorf("zoom %d after two fingers went apart, want %d", m.zoom, mapStart+2)
+	if want := was / 2; math.Abs(m.mpp/want-1) > 0.001 || m.glide != 0 {
+		t.Errorf("let go, the scale is %v, not %v", m.mpp, want)
+	}
+	// Two taps on one spot: closer there.
+	was = m.mpp
+	drag(image.Pt(60, 60))
+	drag(image.Pt(61, 60))
+	h.runUntil("the glide", 60, func() bool { return m.glide == 0 })
+	if math.Abs(was/m.mpp-2) > 0.01 {
+		t.Errorf("a double tap went from %v to %v", was, m.mpp)
 	}
 }
 

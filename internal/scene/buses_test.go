@@ -78,16 +78,13 @@ func TestBusJourney(t *testing.T) {
 	above, _ := h.w.Neighbor(seat, world.Up)
 	h.e.party.PlaceAll(above, world.Down)
 	h.press(input.Confirm)
-	h.choose("rest")
-	h.tick(input.Frame{})
-	h.tick(input.Frame{})
-	if !h.e.ride.arrived || h.e.notice == nil || !strings.Contains(h.e.notice.text, in.Name(r.to)) {
-		t.Fatalf("not arrived at %s: %+v, notice %+v", in.Name(r.to), h.e.ride, h.e.notice)
-	}
+	h.choose("rest") // and off, on arrival
 
 	// Off at the other stop.
-	h.e.leaveVehicle(false)
 	h.runUntil("getting off", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, in.Name(r.to)) {
+		t.Errorf("woken with %+v", h.e.notice)
+	}
 	p := h.leader().Pos
 	if h.w.Solid(p) || h.w.Terrain(p) != world.Land {
 		t.Errorf("off at %v: not walkable land", p)

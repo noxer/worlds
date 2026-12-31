@@ -81,7 +81,7 @@ leather_vest:
 mail_shirt:
   name: Mail shirt
   text: Riveted rings, heavy on the shoulders. Too heavy for Bryn.
-  equip: {slot: armour, guard: 1, hp: 4, who: [Ari, Cato, Dagny]}
+  equip: {slot: armour, guard: 1, hp: 4, who: [Ari, Cato, Dagny, Wil]}
   price: 36
 lakeshell_mail:
   name: Lakeshell mail
@@ -104,7 +104,7 @@ silk_vest:
 ogre_hide:
   name: Ogre hide
   text: A slab of ogre skin worn as a coat. It stinks, and nothing gets through it. Too heavy for Bryn.
-  equip: {slot: armour, guard: 3, hp: 4, who: [Ari, Cato, Dagny]}
+  equip: {slot: armour, guard: 3, hp: 4, who: [Ari, Cato, Dagny, Wil]}
   price: 110
 fathers_pick:
   name: Brann's pick

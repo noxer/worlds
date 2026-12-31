@@ -86,8 +86,7 @@ type vehicle struct {
 	sprite func(c transit.Car) (name string, flip bool)
 	draw   func(e *Explore, m world.MapRef, cars []transit.Car, cx, cy float64) []drawable
 
-	deck bool // the view is all round the map (a deck), not through windows
-	sky  bool // away from the stops the windows show the sky
+	sky bool // away from the stops there is only sky outside, seen through the windows; otherwise the world shows all round
 }
 
 var vehicles = map[transit.Kind]*vehicle{
@@ -102,7 +101,7 @@ var vehicles = map[transit.Kind]*vehicle{
 	transit.Ferry: {
 		mapID: ferryMap, exit: "ferry_exit", seat: "ferry_bench",
 		none: "No ferries sail from here.", forced: "All ashore, please.",
-		net: infra.SeaLane, newLine: transit.NewFerry, sprite: twoTileSprite("ferry", "bow", "stern"), deck: true,
+		net: infra.SeaLane, newLine: transit.NewFerry, sprite: twoTileSprite("ferry", "bow", "stern"),
 		dropOff: func(e *Explore, _ *ride, at infra.Settlement) (infra.Point, bool) {
 			pier, ok := e.infra.Harbour(at)
 			if !ok {
@@ -138,7 +137,7 @@ var vehicles = map[transit.Kind]*vehicle{
 	transit.Cart: {
 		mapID: cartMap, exit: "cart_exit", seat: "cart_seat",
 		none: "The carrier doesn't come this way.", forced: "Whoa! This is as far as I go. Everyone down, please.",
-		net: infra.Path, newLine: transit.NewCart, sprite: twoTileSprite("cart", "front", "back"), deck: true,
+		net: infra.Path, newLine: transit.NewCart, sprite: twoTileSprite("cart", "front", "back"),
 		dropOff: func(e *Explore, r *ride, at infra.Settlement) (infra.Point, bool) {
 			x, y := r.line.End(at.ID == r.line.Edge.A.ID) // on the path at the gate
 			return infra.Point{X: geom.Mod(int64(math.Round(x)), e.w.W), Y: geom.Mod(int64(math.Round(y)), e.w.H)}, true
@@ -194,7 +193,9 @@ type vehicleState struct {
 	carts        map[infra.ID]bool              // villages with a cart stop
 	lastTaxi     *transit.Line                  // the taxi just left, until it drives off
 	ride         *ride                          // the party's journey, if it is on one
-	viewImg      *ebiten.Image                  // scratch for a window's view
+	viewImg      *ebiten.Image                  // the world outside, before it is turned
+	viewLight    *ebiten.Image                  // its light, at night
+	skyImg       *ebiten.Image                  // scratch for a window's sky
 }
 
 func newVehicleState() vehicleState {
@@ -332,6 +333,7 @@ func (e *Explore) platformBeside(line *transit.Line, st transit.State) (world.Po
 }
 
 // board takes the party aboard a waiting train that heads for B (toB) or A.
+// It leaves soon: nobody wants to sit through the rest of its stop.
 func (e *Explore) board(line *transit.Line, toB bool) {
 	r := &ride{line: line, toB: toB, from: line.Edge.A, to: line.Edge.B}
 	if !toB {
@@ -341,8 +343,18 @@ func (e *Explore) board(line *transit.Line, toB bool) {
 	if !ok {
 		return
 	}
+	now := e.clock.Ticks()
+	if st := line.At(float64(now)); !st.Moving && st.AtA == toB && st.Until-now > boardingTicks {
+		e.clock.AdvanceTicks(st.Until - now - boardingTicks)
+		e.refreshReach()
+	}
 	e.ride = r
 	e.notice = nil
+	const seats = "hint.seat"
+	if line.Kind != transit.Taxi && e.story.Flag(openingFlag) && !e.story.Flag(seats) {
+		e.story.SetFlag(seats, true)
+		e.toasts = append(e.toasts, toast{"All aboard", "Enjoy the view, or take a seat: then someone wakes you when you're there."})
+	}
 	e.warpToSpawn(sp, 0)
 }
 
@@ -359,9 +371,9 @@ func (e *Explore) updateRide() {
 	st := r.line.At(float64(e.clock.Ticks()))
 	// The landscape outside the windows streams in like the party's
 	// surroundings do on foot.
-	if vx, vy, ok := e.viewPos(0); ok {
+	if vx, vy, d, ok := e.viewPos(0); ok {
 		x, y := geom.Mod(int64(vx), e.w.W), geom.Mod(int64(vy), e.w.H)
-		e.w.Prefetch(world.Pos{Map: world.Main, X: x, Y: y}, world.Right, st.Moving)
+		e.w.Prefetch(world.Pos{Map: world.Main, X: x, Y: y}, d, st.Moving)
 	}
 	if r.line.Kind == transit.Cart && st.Moving && e.clock.Ticks()%24 == 0 {
 		e.sfx("hoof")
@@ -442,6 +454,11 @@ func (e *Explore) restOffer(ctx *Context) {
 			arrive, _ := e.ride.line.NextStop(now, atA)
 			if arrive > now {
 				e.clock.AdvanceTicks(arrive + 1 - now)
+			}
+			to := e.infra.Name(e.ride.to)
+			e.leaveVehicle(false) // woken, and off
+			if e.ride == nil {
+				e.pendingNotice = to + ". You're there."
 			}
 		}
 	}))

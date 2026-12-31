@@ -512,6 +512,16 @@
      "value": "vesper"
     }
    ]
+  },
+  {
+   "id": 50,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "kit"
+    }
+   ]
   }
  ]
 }

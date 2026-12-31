@@ -72,14 +72,11 @@ func TestCartJourney(t *testing.T) {
 		h.e.party.PlaceAll(above, world.Down)
 	}
 	h.press(input.Confirm)
-	h.choose("rest")
-	h.tick(input.Frame{})
-	h.tick(input.Frame{})
-	if !h.e.ride.arrived || h.e.notice == nil || !strings.Contains(h.e.notice.text, "Greyfell") {
-		t.Fatalf("not arrived at Greyfell: %+v, notice %+v", h.e.ride, h.e.notice)
-	}
-	h.e.leaveVehicle(false)
+	h.choose("rest") // and off, on arrival
 	h.runUntil("getting off", 200, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+	if h.e.notice == nil || !strings.Contains(h.e.notice.text, "Greyfell") {
+		t.Errorf("woken with %+v", h.e.notice)
+	}
 	p := h.leader().Pos
 	if h.w.Solid(p) || h.w.Terrain(p) != world.Land {
 		t.Errorf("off at %v: not walkable land", p)
@@ -88,4 +85,85 @@ func TestCartJourney(t *testing.T) {
 	if dx, dy := p.X-gate.Pos.X, p.Y-gate.Pos.Y; dx*dx+dy*dy > 25 {
 		t.Errorf("off at %v, far from Greyfell's gate %v", p, gate.Pos)
 	}
+}
+
+// TestTapCart: a tap on the waiting cart gets the party in.
+func TestTapCart(t *testing.T) {
+	h, _ := newCrowdHarness(t)
+	var post world.Pos
+	for p, s := range h.e.cartStops {
+		if s.Fixed == "town" {
+			post = p
+		}
+	}
+	stand, _ := h.w.Offset(post, 0, -3)
+	h.e.party.PlaceAll(stand, world.Down)
+	h.e.nearLines = nil
+	cart := func() (world.Pos, bool) {
+		for p, c := range h.e.vehicleCells {
+			if !c.st.Moving && h.e.dist2(p, post) < 100 {
+				return p, true
+			}
+		}
+		return world.Pos{}, false
+	}
+	for range 200 {
+		if _, ok := cart(); ok {
+			break
+		}
+		h.e.clock.AdvanceTicks(360)
+		h.tick(input.Frame{})
+	}
+	p, ok := cart()
+	if !ok {
+		t.Fatal("no cart waits")
+	}
+	h.e.goTo(p)
+	h.runUntil("getting in", 2000, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == cartMap })
+	if st := h.e.ride.line.At(float64(h.e.clock.Ticks())); st.Until-h.e.clock.Ticks() > boardingTicks {
+		t.Errorf("it stands there for %d ticks more", st.Until-h.e.clock.Ticks())
+	}
+	// And one on its tailboard, before it leaves, gets off.
+	for q, id := range h.e.bumps {
+		if q.Map == h.leader().Pos.Map && isVehicleExit(id) {
+			h.e.goTo(q)
+			h.runUntil("getting off", 400, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.IsMain() })
+			return
+		}
+	}
+	t.Error("no tailboard")
+}
+
+// TestCartStopFound: whoever comes to the south gate while the cart is out
+// is told, once, that it comes back; Kit there lets the party wait for it.
+func TestCartStopFound(t *testing.T) {
+	h, _ := newCrowdHarness(t)
+	h.e.story.SetFlag(openingFlag, true)
+	kit := h.npc("kit")
+	at, _ := h.w.Neighbor(kit.Pos, world.Left)
+	h.e.party.PlaceAll(at, world.Right)
+	h.e.nearLines = nil
+	stop, ok := h.e.cartStopNear(5)
+	if !ok {
+		t.Fatal("Kit stands far from the stop")
+	}
+	out := func() bool { return strings.Contains(h.e.cartNews(stop), "is out, and back at") }
+	for range 70 {
+		if out() {
+			break
+		}
+		h.e.clock.Advance(1)
+	}
+	if !out() {
+		t.Fatal("the cart never leaves")
+	}
+	h.e.toasts = nil
+	h.e.cartHint()
+	h.e.cartHint()
+	if len(h.e.toasts) != 1 || !strings.Contains(h.e.toasts[0].text, "back at") {
+		t.Fatalf("at the empty gate the player hears %v", h.e.toasts)
+	}
+	h.e.toasts = nil
+	h.speakWith("kit", "When does the cart leave", "To Greyfell")
+	h.runUntil("getting in", 400, func() bool { return h.e.fade == 0 && h.leader().Pos.Map.Template == cartMap })
 }

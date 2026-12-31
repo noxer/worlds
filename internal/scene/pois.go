@@ -115,11 +115,17 @@ func (e *Explore) addFarmer(p *infra.POILayout) {
 	n.Place(world.Pos{Map: world.Main, X: p.Spots[0].X, Y: p.Spots[0].Y}, world.Down)
 	e.npcs = append(e.npcs, n)
 	// What the farmer says: the farm, the danger round about, and food.
+	e.dialogs[id] = e.villageDialog("farmer", id, "{name}", name, "{warning}", e.warning(n.Pos), "{gift}", "farm."+key)
+}
+
+// warning is what somebody at p knows of the danger round about.
+func (e *Explore) warning(p world.Pos) string {
+	v := &e.villages
 	warn := v.Warnings.Quiet
 	dir := func(w string, q *infra.POILayout) string {
-		return strings.ReplaceAll(w, "{dir}", e.compass(p.S.X, p.S.Y, q.S.X, q.S.Y))
+		return strings.ReplaceAll(w, "{dir}", e.compass(p.X, p.Y, q.S.X, q.S.Y))
 	}
-	for _, q := range e.nearPOIs(n.Pos, 1500) {
+	for _, q := range e.nearPOIs(p, 1500) {
 		if q.Kind == infra.POICamp {
 			warn = dir(v.Warnings.Camp, q)
 			break
@@ -131,7 +137,7 @@ func (e *Explore) addFarmer(p *infra.POILayout) {
 			warn = dir(v.Warnings.Cave, q)
 		}
 	}
-	e.dialogs[id] = e.villageDialog("farmer", id, "{name}", name, "{warning}", warn, "{gift}", "farm."+key)
+	return warn
 }
 
 // spriteOf is a Tiny Dungeon character.

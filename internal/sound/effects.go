@@ -45,6 +45,10 @@ var effects = map[string]synth.Effect{
 	"bell_hearth": bell(293.7),
 	"bell_tide":   bell(349.2),
 	"bell_dawn":   bell(440),
+	// A storm: the rain (started again and again, each fading into the
+	// next), and thunder, some way off.
+	"rain":    {Wave: synth.Noise, Freq: 2600, FreqEnd: 2500, Env: synth.Envelope{Attack: 0.5, Decay: 0.1, Sustain: 0.9, Hold: 0.4, Release: 0.6}, Volume: 0.05, Smooth: 0.45},
+	"thunder": {Wave: synth.Noise, Freq: 90, FreqEnd: 24, Env: synth.Envelope{Attack: 0.06, Decay: 0.5, Sustain: 0.45, Hold: 0.5, Release: 1.2}, Volume: 0.4, Smooth: 0.8},
 	// The cart's horse.
 	"hoof": {Wave: synth.Noise, Freq: 700, FreqEnd: 300, Env: synth.Envelope{Attack: 0.002, Decay: 0.035, Release: 0.01}, Volume: 0.16, Smooth: 0.5, Repeat: 1, Gap: 0.12, Step: 0.85},
 }

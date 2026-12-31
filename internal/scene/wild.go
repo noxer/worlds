@@ -219,7 +219,7 @@ const (
 func (e *Explore) updateWander() {
 	now := e.clock.Ticks()
 	for i, n := range e.npcs {
-		if n.wild == "" || !n.active || n.defeated {
+		if n.wild == "" || n.busy || !n.active || n.defeated {
 			continue
 		}
 		if n.Moving() {

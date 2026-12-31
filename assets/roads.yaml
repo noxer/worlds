@@ -1,0 +1,233 @@
+# What the party comes across beside the long roads and paths (package
+# scene, roadside.go): people with news, a cart with its wheel off, a
+# peddler, somebody robbed, a camp at night, a lost parcel, milestones.
+#
+# Placeholders the game fills in: {name} the speaker's name; {hello} and
+# {wet} what a traveller says first, in the dry and in a storm; {news} the
+# nearest danger; {rumour} one of the rumours; {tale} one of the tales;
+# {a}, {adir}, {b}, {bdir} the two places the way joins, and where they are
+# from here; {to}, {todir} where a parcel goes; {key} which encounter it
+# is; {shop} a peddler's shop's id; {coins} what a carter gives.
+
+# Those on foot: look is a Tiny Dungeon character.
+travellers:
+  - look: 99
+    hello: I walk to my sister's every spring and back every autumn. She's never asked why I don't take the bus.
+  - look: 98
+    hello: Mind the ruts. I've had one shoe off since sunrise.
+  - look: 111
+    hello: Forty years I've walked this way, and it's got longer. They'll tell you that can't be.
+  - look: 86
+    hello: I'm looking for work. If anyone asks, I'm looking very hard.
+  - look: 100
+    hello: Oh, good, people. I'd started to answer myself.
+  - look: 112
+    hello: I'm carrying a letter. I'm not supposed to say so. I've been told that twice today.
+  - look: 88
+    hello: I left my hat at an inn two days back. I keep deciding it isn't worth going back for, and then the sun comes out.
+  - look: 85
+    hello: Don't let me hold you up. I'm only sitting here until my feet forgive me.
+# In a storm, any of them.
+wet:
+  - Lovely weather! Say it often enough, and it might take the hint.
+  - It won't last. It never lasts. I've been saying so since the first drop.
+  - You're as wet as I am. That's a comfort, that is.
+
+carter_looks: [85, 98, 100, 88]
+peddler_looks: [111, 84]
+camp_looks: [86, 88, 98, 99, 100, 112]
+
+# What is called out as the party comes by.
+hails:
+  cart: ["Hoy! Lend a hand?", "You there! Strong arms?"]
+  peddler: ["Fresh wares!", "Needles! Cakes! Tonics!"]
+  camp: ["Come and sit!", "There's room at the fire!"]
+  robbed: ["Psst! Over here!", "Help! Thieves!"]
+
+# What people talk about: one whose conditions all hold. Every one must be
+# true wherever and whenever it is told.
+rumours:
+  - {if: ["!flag deep_done"], text: "They've shut the mine at Greyfell, south of Brookhaven. Something came up from under it. I'd not go down there for all the copper in it."}
+  - {if: ["!flag mill_lead"], text: "There's a mill west of Brookhaven, on the path to Redbridge, that grinds all night. The miller's dead, mind you."}
+  - {if: ["!flag stone_lead"], text: "Garwick and Redbridge are at it again, over a stone. It's never where you left it, that stone, and each says it's the other."}
+  - {if: ["!flag show_lead"], text: "There's a travelling show just east of Brookhaven. My cousin saw the bear dance. My cousin said it didn't look happy about it."}
+  - {if: [flag deep_done, "!flag ysolde_seen"], text: "If it's the sea you want to know about, there's an old sailor at the inn in Marbridge. Ysolde. Buy a cake first, it's a long answer."}
+  - {if: [flag pearl_told, "!flag tide_told"], text: "I saw boats with sea-green sails off the coast, going out with the tide and no nets aboard. What do you go out for, without nets?"}
+  - {if: [flag tide_told, "!flag kelmouth_mended"], text: "Nobody's had a letter from Kelmouth in weeks. The ferrymen say there's only fog where it ought to be."}
+  - {if: [flag kelmouth_mended, "!flag isle_end"], text: "They say you can see Kelmouth's lamps again, right across the water. I don't know who did it. I'd like to stand them a cake."}
+  - {if: [flag isle_end], text: "My grandmother had a rhyme about a king asleep under the sea. She'd a different end for it every time. I always liked that."}
+  - text: "Folk will tell you to keep off the open country. They're right. It's the ones who say it from a camp in the woods you want to watch."
+  - text: "If you see a board in a village square, read it. There's always somebody who'd sooner pay than go."
+  - text: "The stones by the road tell you how far it is. They don't tell you it's uphill."
+
+# Told at the fire.
+tales:
+  - - There was a ferryman who couldn't swim, and told nobody. Thirty years he rowed.
+    - Then one day he fell in, and found the water came up to his knees. It always had. He never told anybody that, either.
+  - - My aunt kept a goose that could count to four. You'd put down five cakes, and it would look at you.
+    - She said there are worse things to go through life with than knowing when you're being cheated.
+  - - A smith made a bell so true that it could only ring for somebody who meant it. They hung it in the square, and for a year it didn't make a sound.
+    - Then a child ran into it with a barrow. "Sorry!" said the child, and it rang.
+  - - They say the road was a river, once, that got tired of the sea and went to look for something else.
+    - That's why it's never quite straight. It's still looking.
+  - - Two brothers quarrelled over a field, and built a wall across it, each from his own side. It took them all summer.
+    - When they met in the middle it was the best wall in the valley, and they'd nobody else to show it to.
+
+# A peddler's wares: all of the first, and some of the others.
+stock:
+  always: [honey_cake, herb_tonic, antidote]
+  sometimes: [smelling_salts, leather_vest]
+
+dialogs:
+  traveller:
+    start: main
+    starts:
+      - {if: [flag storm], node: wet}
+    nodes:
+      main:
+        speaker: "{name}"
+        lines: ["{hello}"]
+        choices: &ask
+          - {text: "Is the road safe?", next: news}
+          - {text: "What do people talk about?", next: rumour}
+          - {text: "Where does this lead?", next: way}
+          - {text: Safe travels.}
+      wet:
+        speaker: "{name}"
+        lines: ["{wet}"]
+        choices: *ask
+      news:
+        speaker: "{name}"
+        lines: ["{news}"]
+        choices: *ask
+      rumour:
+        speaker: "{name}"
+        lines: ["{rumour}"]
+        choices: *ask
+      way:
+        speaker: "{name}"
+        lines: ["That way, {a}, {adir}. The other way, {b}, {bdir}. In between, mostly this."]
+        choices: *ask
+
+  cart:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - The wheel's off, the pin's gone, and the horse has walked home on its own. It takes four to lift her, and I'm one.
+        choices:
+          - {text: "We'll lift. (An hour's work)", do: "road help {key}"}
+          - {text: Not now.}
+  cart_fixed:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - Rolling again. I'm in no hurry now. When the horse gets home without me, somebody will come and look.
+  cart_lift: # with a village's inn at one end of the way
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - Rolling again! They're sending another horse, and I'm for {to}, {todir}. There's room under the cover, if you don't mind onions.
+        choices:
+          - {text: "Take us along. (Two hours)", do: "lift {to}"}
+          - {text: "We'll walk, thank you."}
+
+  robbed:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - "Keep your voice down! They came out of the grass and took the lot, and now they're sharing it out. On my own cart!"
+          - They haven't seen you. They're too busy counting.
+  robbed_after:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - I'd have been a week getting over that, and a year paying for it. Here. Don't argue, I've been argued with enough today.
+        choices:
+          - {text: Look after yourself., do: "road thanks {key}"}
+
+  robbed_done:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - The horse bolted when they came. It's cleverer than I am. It'll be back when it's hungry, and then we're off.
+
+  peddler:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - Everything you've forgotten to bring, and at village prices. I'd ask more, but you'd only walk on.
+        choices:
+          - {text: "Let's see it.", do: "shop {shop}"}
+          - {text: "What do people talk about?", next: rumour}
+          - {text: Just passing.}
+      rumour:
+        speaker: "{name}"
+        lines: ["{rumour}"]
+        choices:
+          - {text: "Let's see your wares.", do: "shop {shop}"}
+          - {text: Safe travels.}
+
+  camp:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - Sit, sit. It's a long way to the next roof, and the pot's too big for us.
+        choices:
+          - {text: "We'll stay until morning.", do: "road fire {key}"}
+          - {text: "Tell us a story.", next: tale}
+          - {text: "What do people talk about?", next: rumour}
+          - {text: Good night.}
+      tale:
+        speaker: "{name}"
+        lines: ["{tale}"]
+        next: more
+      rumour:
+        speaker: "{name}"
+        lines: ["{rumour}"]
+        next: more
+      more:
+        speaker: "{name}"
+        lines: ["Shove another branch on, would you?"]
+        choices:
+          - {text: "We'll stay until morning.", do: "road fire {key}"}
+          - {text: Good night.}
+  camp_after:
+    start: main
+    nodes:
+      main:
+        speaker: "{name}"
+        lines:
+          - You snore, one of you. I'll not say who. Go carefully.
+
+  parcel:
+    start: main
+    nodes:
+      main:
+        lines:
+          - "A parcel lies in the grass. It must have fallen off a cart. The label says: {to}. That is {todir} of here."
+        choices:
+          - {text: "Take it there.", do: "road parcel {key}"}
+          - {text: "Leave it."}
+
+  milestone:
+    start: main
+    nodes:
+      main:
+        lines:
+          - "{a}: {adir}. {b}: {bdir}."

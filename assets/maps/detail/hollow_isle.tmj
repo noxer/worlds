@@ -34,6 +34,11 @@
    "value": true
   },
   {
+   "name": "inn",
+   "type": "string",
+   "value": "Hedda's fire"
+  },
+  {
    "name": "morning",
    "type": "string",
    "value": "Morning, by Hedda's fire. The sea breathes in and out round the isle."

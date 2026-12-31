@@ -28,7 +28,7 @@ ysolde:
         - Tobin sent you? About the thing in the Greyfell lake? Then you've seen its pearl, or heard of it.
         - A tide-pearl. They grow only in salt water, in the dark, under a great weight of sea. That creature was far from home, and something drove it up the old waterways to our hills.
         - "The oldest record of tide-pearls is in the drowned archive under Draymoor, a great city far to the south-east, past the sea."
-        - Nobody walks that. But Wystan, by the fire there, drives the mail coach to Draymoor. Tell him I sent you.
+        - Nobody walks that. But Wystan, in the cap there, drives the mail coach to Draymoor. Tell him I sent you.
         - If something is driving the deep things inland, the answer is in Draymoor. I would go myself, if my knees were forty years younger.
       effects: [set ysolde_seen]
     after:
@@ -149,7 +149,7 @@ maren:
         - But sit down a moment. You were next to it. You saw the crack.
         - "That crack was no work of the sea. There were chisel marks, weren't there? Old ones. Somebody broke it on purpose, forty years ago."
         - "The last ledger before the flood names them: the Tidecallers, who pray to the deep and want it in our streets. They kept boats at Saltmere, a fishing town on the cliffs along the coast."
-        - If they broke one ward, they'll be at the others. Fenn, there by the fire, rows the coast. He'll take you to Saltmere.
+        - If they broke one ward, they'll be at the others. Fenn, there in the knitted cap, rows the coast. He'll take you to Saltmere.
       effects: [set tide_lead]
     tide_waiting:
       speaker: Maren

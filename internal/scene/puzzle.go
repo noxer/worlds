@@ -195,14 +195,20 @@ func (e *Explore) openLock(l *piece) {
 }
 
 // pushBlock moves a block a tile in direction d, if the tile beyond is free
-// floor; it reports whether it did.
+// floor; it reports whether it did. A block on a plate stays there if it
+// couldn't be pushed back: one step too many would undo it for good.
 func (e *Explore) pushBlock(b *piece, d world.Dir) bool {
 	to, ok := e.w.Neighbor(b.pos, d)
 	if !ok || e.w.Solid(to) || e.w.Terrain(to) != world.Land || e.npcAt(to) != nil || e.party.Occupies(to) ||
 		e.w.WarpAt(to) != nil {
 		return false
 	}
+	from := b.pos
 	e.moveBlock(b, to)
+	if e.pieceAt(from, pzPlate) != nil && e.wedged(b) {
+		e.moveBlock(b, from)
+		return false
+	}
 	e.sfx("crate")
 	return true
 }
@@ -320,7 +326,9 @@ func (e *Explore) puzzleBump(p world.Pos) bool {
 			e.say(fmt.Sprintf("Small bells are carved in the stone, %d in a row, worn smooth. They seem to be listening.", len(q.tune)))
 		}
 	case e.pieceAt(p, pzBlock) != nil:
-		if e.wedged(e.pieceAt(p, pzBlock)) {
+		if e.pieceAt(p, pzPlate) != nil {
+			e.say("It sits fast on the plate under it.")
+		} else if e.wedged(e.pieceAt(p, pzBlock)) {
 			e.say("It's wedged fast and won't get anywhere useful now. Leave, and it'll be back where it was.")
 		} else {
 			e.say("It won't budge that way.")
